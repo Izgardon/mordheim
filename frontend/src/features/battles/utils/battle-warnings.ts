@@ -23,9 +23,14 @@ export function battleWarningText(warning: BattleWarning, unitName?: string) {
   return warning.message;
 }
 
+/** The warnings already shown on this page, by id and words: a draft's every save answers them again. */
+const shown = new Set<string>();
+
 /**
- * Shows each warning as a toast; the write itself went through. `unitName` names a warning's unit
- * by its key (finalise: the draft's names).
+ * Shows each warning as a toast once; the write itself went through. A warning a later save answers
+ * again in the same words stays quiet (William, 28 Nov 2026: "I keep getting that warning at the top
+ * with every post battle navigation"); one whose words change shows again. `unitName` names a
+ * warning's unit by its key (finalise: the draft's names).
  */
 export function toastBattleWarnings(
   warnings: BattleWarning[] | undefined,
@@ -33,8 +38,10 @@ export function toastBattleWarnings(
 ) {
   for (const warning of warnings ?? []) {
     const name = warning.unit_key ? unitName(warning.unit_key) : undefined;
-    toast.warning(battleWarningText(warning, name), {
-      id: `battle-warning-${warning.code}-${warning.user_id ?? warning.unit_key ?? ""}`,
-    });
+    const id = `battle-warning-${warning.code}-${warning.user_id ?? warning.unit_key ?? ""}`;
+    const text = battleWarningText(warning, name);
+    if (shown.has(`${id}|${text}`)) continue;
+    shown.add(`${id}|${text}`);
+    toast.warning(text, { id });
   }
 }
