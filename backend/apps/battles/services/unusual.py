@@ -1,8 +1,8 @@
 """Unusual postbattle numbers warn, go ahead and are logged; only malformed data is refused (decision 9, SEC-10).
 
-The thresholds are BATL-TWEAK-07's placeholders, to tune in PR C: over 10 XP for one unit, more exploration dice than
-the heroes plus one (or more than the chart's `max_chosen`), an amount above the campaign's exploration chart, finds
-over 100 gc.
+The thresholds are BATL-TWEAK-07's placeholders, to tune in PR C: over 10 XP for one unit, an amount above the
+campaign's exploration chart, finds over 100 gc. How many exploration dice were rolled never warns (William, 28 Nov
+2026: "it shouldnt really show at all as not that important").
 """
 
 from typing import Any
@@ -29,12 +29,9 @@ def _xp_warnings(unit_results: dict[str, dict[str, Any]]) -> list[Warning]:
     return list(warnings.values())
 
 
-def _exploration_warnings(exploration: dict[str, Any], heroes: int, chart: Chart) -> list[Warning]:
+def _exploration_warnings(exploration: dict[str, Any], chart: Chart) -> list[Warning]:
     dice = exploration.get("dice_values") or []
     warnings: list[Warning] = []
-    if len(dice) > min(heroes + 1, chart.max_chosen):
-        message = f"{len(dice)} exploration dice for {heroes} hero{'es' if heroes != 1 else ''}."
-        warnings.append({"code": "unusual_exploration_dice", "message": message, "dice": len(dice)})
     override = exploration.get("amount_override")
     if override is not None and override > table_amount(dice, chart):
         given = table_amount(dice, chart)
@@ -46,9 +43,8 @@ def _exploration_warnings(exploration: dict[str, Any], heroes: int, chart: Chart
 def unusual_value_warnings(postbattle: dict[str, Any], chart: Chart) -> list[Warning]:
     """The warnings for a normalised postbattle: answered with the draft and finalise, logged at finalise."""
     unit_results = postbattle.get("unit_results") or {}
-    heroes = sum(1 for unit_key in unit_results if unit_key.startswith("hero:"))
     exploration = postbattle.get("exploration") or {}
-    warnings = _xp_warnings(unit_results) + _exploration_warnings(exploration, heroes, chart)
+    warnings = _xp_warnings(unit_results) + _exploration_warnings(exploration, chart)
     gold = (postbattle.get("finds") or {}).get("gold_crowns", 0)
     if gold > UNUSUAL_FINDS_GOLD:
         warnings.append({"code": "unusual_finds", "message": f"{gold} gc of finds in one battle.", "gold_crowns": gold})

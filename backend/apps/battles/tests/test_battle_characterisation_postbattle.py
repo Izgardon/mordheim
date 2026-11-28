@@ -217,8 +217,8 @@ class FixturePostbattleTests(BattleTestCase):
             self.post_as(self.player, self.url(battle_id, "postbattle"), {"postbattle_json": postbattle})
         ).data
 
-        self.assertEqual([w["code"] for w in data["warnings"]], ["unusual_exploration_dice", "unusual_finds"])
-        self.assertEqual(data["warnings"][0]["message"], "7 exploration dice for 5 heroes.")
+        # the dice rolled never warn, however many (William, 28 Nov 2026: "not that important")
+        self.assertEqual([w["code"] for w in data["warnings"]], ["unusual_finds"])
         self.assertFalse(WarbandLog.objects.filter(warband=self.warband).exists())
 
     def test_dead_units_lose_their_items(self):
