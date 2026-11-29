@@ -167,6 +167,36 @@ class AftermathStepTests(BattleTestCase):
         self.assertEqual(stored["camp"], camp)
         self.assertEqual(stored["unit_results"][self.h]["xp_earned"], 0)  # the rest stands as it was applied
 
+    def test_an_advance_logs_as_it_locks_in_once_and_undo_marks_it(self):
+        # William, 29 Nov 2026: "Aftermath logs on death rolls, level ups etc should be recorded as they are clicked"
+        self.reach("xp")
+        strength_before = self.hero.strength
+
+        def with_advances(*advances: dict[str, Any]) -> dict[str, Any]:
+            body = self.body("xp", xp=2)
+            body["postbattle_json"]["unit_results"][self.h]["advances"] = list(advances)
+            return body
+
+        def lines() -> list[tuple[str, bool]]:
+            rows = self.warband.logs.filter(feature="advance").order_by("id")
+            return [(row.payload["advance"]["id"], row.undone_at is not None) for row in rows]
+
+        pending = {"id": "Pending", "label": "Needs a D6", "at": 2, "rolls": [5, 1]}
+        strength = {**pending, "id": "S", "label": "+1 Strength", "rolls": [5, 1, 2]}
+        save = self.url(self.battle_id, "postbattle")
+        self.ok(self.post_as(self.player, save, with_advances(pending)))
+        self.assertEqual(lines(), [])  # waiting on its D6: not locked in yet
+        self.ok(self.post_as(self.player, save, with_advances(strength)))
+        self.assertEqual(lines(), [("S", False)])
+        self.ok(self.post_as(self.player, save, with_advances()))  # Undo
+        self.assertEqual(lines(), [("S", True)])
+        self.ok(self.post_as(self.player, save, with_advances(strength)))  # rolled again: a line of its own
+        self.ok(self.post_as(self.player, self.url(self.battle_id, STEP), with_advances(strength)))
+
+        self.assertEqual(lines(), [("S", True), ("S", False)])  # Next logged it no second time
+        self.hero.refresh_from_db()
+        self.assertEqual(self.hero.strength, strength_before + 1)  # and the stat waited for Next
+
     def test_an_unknown_step_is_refused(self):
         answer = self.press_next("camp")
 

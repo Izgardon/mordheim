@@ -557,10 +557,11 @@ class BattleApiTests(APITestCase):
                 "places": [],  # no multiple among the chosen dice
             },
         )
-        self.assertFalse(  # drafts log nothing (BUG-47)
+        self.assertEqual(  # each roll is logged as it locks in, once (William, 29 Nov 2026)
             WarbandLog.objects.filter(
                 warband=self.owner_warband, feature="personnel", entry_type="serious_injury"
-            ).exists()
+            ).count(),
+            1,
         )
 
         response = self.client.post(
@@ -598,11 +599,10 @@ class BattleApiTests(APITestCase):
             format="json",
         )
         self.assertEqual(response.status_code, 200)
-        self.assertFalse(
-            WarbandLog.objects.filter(
-                warband=self.owner_warband, feature="personnel", entry_type="serious_injury"
-            ).exists()
+        injuries = WarbandLog.objects.filter(
+            warband=self.owner_warband, feature="personnel", entry_type="serious_injury"
         )
+        self.assertEqual(injuries.count(), 1)  # the same roll saved again: still the one line
 
         response = self.client.post(
             f"/api/campaigns/{self.campaign.id}/battles/{battle_id}/finalize-postbattle/",

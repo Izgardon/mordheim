@@ -137,6 +137,8 @@ class WarbandLog(models.Model):
     entry_type = models.CharField(max_length=80, db_column="type")
     payload = models.JSONField(db_column="json")
     created_at = models.DateTimeField(auto_now_add=True)
+    # an aftermath line written as its roll locked in, then undone (William, 29 Nov 2026: "keep and mark undone")
+    undone_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         db_table = "warband_log"

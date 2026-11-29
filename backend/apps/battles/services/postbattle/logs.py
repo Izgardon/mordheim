@@ -1,6 +1,6 @@
-"""The warband log entries an aftermath step or Ready writes, in one INSERT and in this order: exploration, finds,
-each unit's serious injury, kept stat changes, missing games, items lost with dead units, mounts lost and the unusual
-values that were allowed (PERF-36: they were written one by one). Only the parts applied are logged, so each step
+"""The warband log entries an aftermath step writes, in one INSERT and in this order: exploration, finds, kept stat
+changes, missing games, items lost with dead units, mounts lost and the unusual values that were allowed (the serious
+injuries and advances were logged as their rolls locked in: lock_logs.py) (PERF-36: they were written one by one). Only the parts applied are logged, so each step
 logs its own and no other (`explored` is None where the exploration wasn't applied). The battle's result is logged
 when the battle ends (services/lifecycle.py)."""
 
@@ -35,8 +35,7 @@ def write_battle_logs(
         entries.append(("battle", "exploration", exploration_log))
     if finds.gold_crowns > 0 or finds.items:
         entries.append(("battle", "finds", {"gold_crowns": finds.gold_crowns, "items": finds.items}))
-    # one injury log per unit: the final roll, re-rolls, what was applied; kept stat changes before and after
-    entries += [("personnel", "serious_injury", injury_log) for injury_log in units.injury_logs if injury_log]
+    # each serious injury was logged as its roll locked in (lock_logs.py); kept stat changes, before and after
     entries += [("personnel", "stats_kept", stat_log) for stat_log in units.stat_logs]
     entries += units.missing_logs  # missing games: units back ("returns"), then injuries' new counts ("misses")
     if any(units.items_lost):

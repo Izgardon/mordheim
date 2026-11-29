@@ -35,7 +35,6 @@ class UnitOutcome:
     """What applying the unit results leaves for the answer and the logs."""
 
     warnings: list[Warning] = field(default_factory=list)
-    injury_logs: list[dict] = field(default_factory=list)
     stat_logs: list[dict] = field(default_factory=list)
     items_lost: list[dict | None] = field(default_factory=list)  # what each unit dying here takes with him
     mounts_lost: list[dict] = field(default_factory=list)  # each mount that died after the battle (mounts.py)
@@ -133,7 +132,6 @@ class UnitResults:
 
     def _apply_to_unit(self, unit: Hero | Hireling, result: _Result, xp: int) -> None:
         """Kept stats, injury effects, kills, XP and death for a hero or hired sword."""
-        self.outcome.injury_logs.append(result.injury.log or {})
         fields = (
             kept_stats(unit, result.stats_override, result.name, self.outcome.stat_logs)
             if result.raw["keep_stats"]
@@ -184,7 +182,6 @@ class UnitResults:
         if not henchman:  # he, or his whole group, was dismissed
             return self._left(result)
         group = self.context.groups[henchman.group_id]
-        self.outcome.injury_logs.append(result.injury.log or {})
         if result.stats_override and result.raw["keep_stats"]:
             self._keep_group_stats(group, result)
         fields: list[str] = []

@@ -77,7 +77,8 @@ def apply_advances(context: FinaliseContext, unit_results: dict[str, dict]) -> l
                 warnings.append(_skipped(name, label, "its D6 wasn't rolled, so the level-up is still on their card"))
                 continue
             try:
-                apply_advance(kind, context.warband, unit, _payload(name_key, name, advance))  # own savepoint
+                # logged when its roll locked in (lock_logs.py): spent here, not logged again
+                apply_advance(kind, context.warband, unit, _payload(name_key, name, advance), log=False)
             except LevelUpRejected as rejected:
                 warnings.append(_skipped(name, label, rejected.detail.lower()))
     return warnings

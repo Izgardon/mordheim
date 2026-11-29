@@ -43,6 +43,7 @@ from ..warnings import Warning
 from . import steps as aftermath
 from .advances import apply_advances
 from .context import FinaliseContext, campaign_settings, load_context
+from .lock_logs import log_locked_rolls
 from .logs import write_battle_logs
 from .missing import apply_missing_games
 from .mounts import lose_mounts
@@ -76,6 +77,7 @@ def save_draft(battle: Battle, participant: BattleParticipant, raw_draft: object
     warnings = _keep_exploration(participant, draft, chart)
     warnings += unusual_value_warnings(draft, chart)
     aftermath.keep(draft, participant)
+    log_locked_rolls(participant, draft)  # each roll's line as it locks in (William, 29 Nov 2026)
     participant.postbattle_json = draft
     participant.save(update_fields=["postbattle_json", "updated_at"])
     return warnings
@@ -194,6 +196,7 @@ def apply_aftermath_step(battle: Battle, participant: BattleParticipant, raw_dra
     if not finishing:  # the finishing apply answered them already, with its tail
         warnings += unusual_value_warnings(draft, chart)
     aftermath.record(draft, participant, add=step if first_time else None, done=finishing, received=received)
+    log_locked_rolls(participant, draft)
     participant.postbattle_json = draft
     fields = ["postbattle_json", "updated_at"]
     if finishing:
@@ -232,6 +235,7 @@ def apply_player_postbattle(battle: Battle, participant: BattleParticipant, raw_
     applied, received = _apply(context, draft, left, final=True)
     warnings += applied
     aftermath.record(draft, participant, add=left, done=True, received=received)
+    log_locked_rolls(participant, draft)
     participant.postbattle_json = draft
     participant.status = BattleParticipant.STATUS_CONFIRMED_POSTBATTLE
     participant.confirmed_at = timezone.now()

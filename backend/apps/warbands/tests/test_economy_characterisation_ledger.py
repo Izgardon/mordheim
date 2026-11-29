@@ -23,7 +23,7 @@ TREASURY_KEYS = [
     "updated_at",
 ]
 CHILD_KEYS = ["id", "action", "description", "price", "notes", "created_by", "corrects_id", "created_at"]
-LOG_KEYS = ["id", "warband_id", "parent_id", "feature", "entry_type", "payload", "created_at"]
+LOG_KEYS = ["id", "warband_id", "parent_id", "feature", "entry_type", "payload", "created_at", "undone_at"]
 START = datetime(2026, 10, 1, tzinfo=UTC)
 
 

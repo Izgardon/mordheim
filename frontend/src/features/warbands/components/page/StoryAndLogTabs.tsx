@@ -94,7 +94,13 @@ export function LogTab({ campaignId, warbandId }: { campaignId: number; warbandI
       <ul className="m-0 flex list-none flex-col border-t border-line p-0">
         {entries.map((entry) => (
           <li key={entry.id} className="flex flex-col gap-0.5 border-b border-line py-2.5">
-            <span className="text-sm text-ink">{describe(entry)}</span>
+            {entry.undone_at ? (
+              <span className="text-sm text-muted-foreground">
+                <s className="line-through">{describe(entry)}</s> (undone)
+              </span>
+            ) : (
+              <span className="text-sm text-ink">{describe(entry)}</span>
+            )}
             <span className="text-xs text-muted-foreground">
               {formatTradeDate(entry.created_at)}
             </span>

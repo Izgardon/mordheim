@@ -799,6 +799,8 @@ export type WarbandLog = {
   entry_type: string;
   payload: Record<string, unknown> | null;
   created_at: string;
+  /** An aftermath roll's line its Undo took back: kept, marked undone (William, 29 Nov 2026). */
+  undone_at?: string | null;
 };
 
 export type WarbandLogCreatePayload = {

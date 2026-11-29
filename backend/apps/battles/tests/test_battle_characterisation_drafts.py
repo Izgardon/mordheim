@@ -1,7 +1,8 @@
 """Postbattle drafts, kills and finalise checks characterised (pass 3, step 0).
 
-Fixed: the draft keeps the exploration roll, re-rolls warn and are logged (BUG-71, decision 9); drafts log
-nothing and finalise logs each unit's final injury roll once (BUG-47, BATL-TEST-14; test_battle_injuries.py). Fixed: finalise and pivotal moments count the kill events and kill history lists ended battles only
+Fixed: the draft keeps the exploration roll, re-rolls warn and are logged (BUG-71, decision 9); each injury roll is
+logged once, as it locks in, and an undone one is kept and marked (William, 29 Nov 2026, which replaced BUG-47's
+"drafts log nothing"; test_battle_injuries.py). Fixed: finalise and pivotal moments count the kill events and kill history lists ended battles only
 (BUG-11, BATL-TEST-10; undo in test_battle_kills.py); a unit dismissed mid-battle is left out of finalise with a
 warning (BUG-73).
 """
@@ -37,28 +38,34 @@ class PostbattleDraftTests(BattleTestCase):
     def results(self, **changes: dict[str, Any]) -> dict[str, dict[str, Any]]:
         return {key: unit_result(key, **changes.get(key, {})) for key in (self.h, self.s)}
 
-    def injury_logs(self) -> list[list[int]]:
+    def injury_logs(self) -> list[tuple[list[int], bool]]:
         rows = WarbandLog.objects.filter(warband=self.warband, entry_type="serious_injury").order_by("id")
-        return [row.payload["rolls"] for row in rows]
+        return [(row.payload["rolls"], row.undone_at is not None) for row in rows]
 
-    def test_drafts_log_nothing_and_a_skip_logs_nothing(self):
-        # BUG-47, BATL-TEST-14: each draft save with a new roll wrote a permanent log, even if the player then skipped
+    def test_each_roll_logs_as_it_locks_in_and_undo_keeps_it_marked(self):
+        # William, 29 Nov 2026: "Aftermath logs on death rolls, level ups etc should be recorded as they are
+        # clicked"; Undo, "keep and mark undone"
         battle_id = self.postbattle()
         first, reroll = injury_roll([1, 1], label="Dead"), injury_roll([4, 5], label="Full Recovery")
 
         self.ok(self.save(battle_id, draft(self.results(**{self.h: {"rolls": [first]}}))))
+        self.assertEqual(self.injury_logs(), [([1, 1], False)])
+        self.ok(self.save(battle_id, draft(self.results(**{self.h: {"rolls": [first]}}))))  # the same: nothing new
         self.ok(self.save(battle_id, draft(self.results(**{self.h: {"rolls": [first, reroll]}}))))
-        self.assertEqual(self.injury_logs(), [])
+        self.assertEqual(self.injury_logs(), [([1, 1], False), ([4, 5], False)])
+        self.ok(self.save(battle_id, draft(self.results(**{self.h: {"rolls": [first]}}))))  # Undo the re-roll
+        self.assertEqual(self.injury_logs(), [([1, 1], False), ([4, 5], True)])
         self.ok(self.post_as(self.player, self.url(battle_id, "skip-postbattle")))
-        self.assertEqual(self.injury_logs(), [])
+        self.assertEqual(self.injury_logs(), [([1, 1], False), ([4, 5], True)])  # what was logged stays
 
-    def test_finalise_logs_each_units_final_roll_once(self):
-        # BUG-47: a roll that never went through a draft was never logged; finalise now logs every unit's last roll
+    def test_finalise_logs_the_rolls_no_draft_carried_once(self):
+        # BUG-47: a roll that never went through a draft is logged when the aftermath takes it, each roll once
         battle_id = self.postbattle()
         rolls = [injury_roll([1, 1], label="anything"), injury_roll([6, 1])]
         self.ok(self.finalize(self.player, battle_id, draft(self.results(**{self.h: {"rolls": rolls}}))))
 
-        log = WarbandLog.objects.get(warband=self.warband, entry_type="serious_injury")
+        self.assertEqual(self.injury_logs(), [([1, 1], False), ([6, 1], False)])
+        log = WarbandLog.objects.filter(warband=self.warband, entry_type="serious_injury").latest("id")
         self.assertEqual(
             (log.feature, log.payload),
             (

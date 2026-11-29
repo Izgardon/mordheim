@@ -17,7 +17,7 @@ class WarbandLogSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = WarbandLog
-        fields = ("id", "warband_id", "parent_id", "feature", "entry_type", "payload", "created_at")
+        fields = ("id", "warband_id", "parent_id", "feature", "entry_type", "payload", "created_at", "undone_at")
 
 
 class WarbandLogCreateSerializer(serializers.Serializer):

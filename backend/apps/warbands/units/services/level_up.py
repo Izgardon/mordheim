@@ -115,6 +115,7 @@ def apply_advance(
     *,
     savepoint: bool = True,
     pick: Callable[[], dict[str, Any]] | None = None,
+    log: bool = True,
 ) -> None:
     """Spend one of `unit`'s level-ups on `payload["advance"]` and log the payload as sent, in one transaction.
 
@@ -132,4 +133,5 @@ def apply_advance(
         if not spend_level_up(unit, stat_field=stat_field, record=record, pick_field=pick_field):
             raise LevelUpRejected("No level ups available")  # spent by another request meanwhile
         logged = {**payload, "pick": pick()} if pick else payload
-        log_warband_event(warband.id, "advance", kind.advance_log_type, logged)
+        if log:  # the Aftermath logged its roll as it locked in (battles/services/postbattle/lock_logs.py)
+            log_warband_event(warband.id, "advance", kind.advance_log_type, logged)

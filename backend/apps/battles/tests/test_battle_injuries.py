@@ -103,7 +103,8 @@ class InjuryFinaliseTests(BattleTestCase):
             list(HeroSpecial.objects.values_list("hero_id", "special__name")), [(self.heroes[2].id, "Old Battle Wound")]
         )
 
-        logs = {log.payload["unit_name"]: log.payload for log in WarbandLog.objects.filter(entry_type="serious_injury")}
+        rows = WarbandLog.objects.filter(entry_type="serious_injury").order_by("id")  # a roll each, the last last
+        logs = {log.payload["unit_name"]: log.payload for log in rows}
         self.assertEqual(sorted(logs), sorted(self.keys))
         self.assertEqual((logs[bea]["rerolls"], logs[bea]["applied"]), ([[1, 1]], True))
         self.assertEqual((logs[di]["applied"], logs[di]["apply_by_hand"]), (False, False))
