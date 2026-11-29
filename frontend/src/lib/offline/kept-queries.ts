@@ -43,6 +43,9 @@ const IN_CAMPAIGN: readonly (readonly Segment[])[] = [
   ["warband", ANY_ID, "stash"],
   // What it can usually buy: the reference pages' "What <warband> can buy" waits for it.
   ["warband", ANY_ID, "who-can"],
+  // Its Battles tab: the ended battles and one opened with its notes, only ever the reader's own.
+  ["warband", ANY_ID, "battles"],
+  ["warband", ANY_ID, "battles", ANY_ID],
   ["battle", ANY_ID, "state"],
   ["battle", ANY_ID, "rosters"],
 ];
