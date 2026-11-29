@@ -391,7 +391,7 @@ class BattleApiTests(APITestCase):
             format="json",
         )
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data["battle"]["status"], "postbattle")
+        self.assertEqual(response.data["battle"]["status"], "ended")  # the End decides the winner
 
         response = self.client.post(
             f"/api/campaigns/{self.campaign.id}/battles/{battle_id}/finalize-postbattle/",
@@ -507,7 +507,7 @@ class BattleApiTests(APITestCase):
             format="json",
         )
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data["battle"]["status"], "postbattle")
+        self.assertEqual(response.data["battle"]["status"], "ended")  # the End decides the winner
         self.assertEqual(response.data["battle"]["winner_warband_ids_json"], [self.owner_warband.id])
 
         response = self.client.post(
@@ -631,7 +631,7 @@ class BattleApiTests(APITestCase):
             format="json",
         )
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data["battle"]["status"], "postbattle")
+        self.assertEqual(response.data["battle"]["status"], "ended")  # the End decides the winner
 
         self.client.force_authenticate(user=self.player)
         response = self.client.post(
@@ -1917,7 +1917,7 @@ class BattleApiTests(APITestCase):
             format="json",
         )
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data["battle"]["status"], "postbattle")
+        self.assertEqual(response.data["battle"]["status"], "ended")  # the End decides the winner
 
         response = self.client.post(
             f"/api/campaigns/{self.campaign.id}/battles/{battle_id}/finalize-postbattle/",
@@ -1943,8 +1943,8 @@ class BattleApiTests(APITestCase):
             format="json",
         )
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data["battle"]["status"], "postbattle")
-        self.assertFalse(PivotalMoment.objects.filter(battle_id=battle_id).exists())
+        self.assertEqual(response.data["battle"]["status"], "ended")  # the End decides the winner
+        self.assertEqual(PivotalMoment.objects.filter(battle_id=battle_id).count(), 4)  # written at the End
 
         self.client.force_authenticate(user=self.player)
         response = self.client.post(
@@ -2369,7 +2369,7 @@ class BattleApiTests(APITestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.owner_warband.refresh_from_db()
-        self.assertIsNone(self.owner_warband.wins)  # decision 3: not at End
+        self.assertEqual(self.owner_warband.wins, 1)  # the End decided it, so it counts then, once
 
         for user in (self.owner, self.player):
             self.client.force_authenticate(user=user)
@@ -2454,7 +2454,7 @@ class BattleApiTests(APITestCase):
             format="json",
         )
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data["battle"]["status"], "postbattle")
+        self.assertEqual(response.data["battle"]["status"], "ended")  # the End decides the winner
 
         owner_hero.refresh_from_db()
         self.assertEqual(owner_hero.kills, 0)
@@ -2488,7 +2488,7 @@ class BattleApiTests(APITestCase):
             WarbandLog.objects.filter(
                 warband=self.owner_warband,
                 feature="battle",
-                entry_type__in=("complete", "exploration"),
+                entry_type="exploration",  # its result was logged at the End
             ).exists()
         )
 
@@ -3131,7 +3131,7 @@ class BattleApiTests(APITestCase):
             format="json",
         )
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data["battle"]["status"], "postbattle")
+        self.assertEqual(response.data["battle"]["status"], "ended")  # the End decides the winner
 
         response = self.client.post(
             f"/api/campaigns/{self.campaign.id}/battles/{battle_id}/config/",
@@ -3336,7 +3336,7 @@ class BattleApiTests(APITestCase):
             format="json",
         )
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data["battle"]["status"], "postbattle")
+        self.assertEqual(response.data["battle"]["status"], "ended")  # the End decides the winner
 
         response = self.client.post(
             f"/api/campaigns/{self.campaign.id}/battles/{battle_id}/finalize-postbattle/",

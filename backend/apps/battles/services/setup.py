@@ -23,7 +23,7 @@ from .numbering import battle_number
 from .one_battle import fighting_refusal
 from .scenario_pick import picked_scenario
 from .timing import invite_deadline
-from .unfinished import BUSY_BATTLE_STATUSES, BUSY_PARTICIPANT_STATUSES, FIGHTING, page_for
+from .unfinished import FIGHTING, UNFINISHED, page_for
 
 logger = logging.getLogger(__name__)
 
@@ -31,13 +31,9 @@ logger = logging.getLogger(__name__)
 def busy_participations(campaign_id: int, user_ids):
     """The players' places in the campaign's unfinished battles (decision 1: they warn), each with `fighting`: he is
     fighting it, which refuses a new battle with him (services/one_battle.py)."""
-    return BattleParticipant.objects.filter(
-        user_id__in=user_ids,
-        battle__campaign_id=campaign_id,
-        battle__flow_type=Battle.FLOW_TYPE_NORMAL,
-        battle__status__in=BUSY_BATTLE_STATUSES,
-        status__in=BUSY_PARTICIPANT_STATUSES,
-    ).annotate(fighting=ExpressionWrapper(FIGHTING, output_field=BooleanField()))
+    return BattleParticipant.objects.filter(UNFINISHED, user_id__in=user_ids, battle__campaign_id=campaign_id).annotate(
+        fighting=ExpressionWrapper(FIGHTING, output_field=BooleanField())
+    )
 
 
 def busy_player_warnings(campaign_id: int, user_ids: list[int], creator_id: int) -> list[dict]:

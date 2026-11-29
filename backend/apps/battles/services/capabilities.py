@@ -109,11 +109,10 @@ def everyones_capabilities(snapshot: dict) -> dict:
     }
 
 
-def manager_actions(battle: Battle, participants: Iterable[BattleParticipant], *, staff: bool) -> dict[str, bool]:
+def manager_actions(battle: Battle, participants: Iterable[BattleParticipant]) -> dict[str, bool]:
     """Settings > Active Battles, for a battle manager (BATL-NEW-03): end a stuck fight with its results
-    (`finish/`), confirm or change the results of a postbattle (`results/`), close a postbattle, or cancel the battle
-    before postbattle while nobody has applied his postbattle (`active-battles/:id/cancel/`). Results already
-    confirmed are the campaign's owner's and admins' to change (`staff`), nobody else's (William, 18 Nov 2026)."""
+    (`finish/`), confirm the results still pending (`results/`, which end the battle), close a postbattle, or cancel
+    the battle before postbattle while nobody has applied his postbattle (`active-battles/:id/cancel/`)."""
     normal = battle.flow_type == Battle.FLOW_TYPE_NORMAL
     applied = any(entry.status == BattleParticipant.STATUS_CONFIRMED_POSTBATTLE for entry in participants)
     cancellable = (
@@ -124,7 +123,7 @@ def manager_actions(battle: Battle, participants: Iterable[BattleParticipant], *
     )
     return {
         "end": normal and battle.status == Battle.STATUS_ACTIVE,
-        "confirm_results": normal and battle.status == POSTBATTLE and (battle.results_pending or staff),
+        "confirm_results": normal and battle.status == POSTBATTLE and battle.results_pending,
         "close_postbattle": battle.status == Battle.STATUS_POSTBATTLE,
         "cancel": battle.status in cancellable and not applied,
     }

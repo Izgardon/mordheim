@@ -18,9 +18,15 @@ from apps.warbands.models import (
     WarbandLog,
     WarbandResource,
 )
-from apps.warbands.tests.roster_support import log_rows, trade_rows
+from apps.warbands.tests.roster_support import log_rows as every_log_row
+from apps.warbands.tests.roster_support import trade_rows
 
 from .battle_support import BattleTestCase, build_fixture_warband, catalogue_item, draft, unit_result
+
+
+def log_rows(warband: Any) -> list[tuple[str, str, dict[str, Any], str | None]]:
+    """The warband's log less the battle's result, written at its End before any aftermath (William, 29 Nov 2026)."""
+    return [row for row in every_log_row(warband) if row[:2] != ("battle", "complete")]
 
 
 class FixturePostbattleTests(BattleTestCase):
@@ -219,7 +225,7 @@ class FixturePostbattleTests(BattleTestCase):
 
         # the dice rolled never warn, however many (William, 28 Nov 2026: "not that important")
         self.assertEqual([w["code"] for w in data["warnings"]], ["unusual_finds"])
-        self.assertFalse(WarbandLog.objects.filter(warband=self.warband).exists())
+        self.assertEqual(log_rows(self.warband), [])
 
     def test_dead_units_lose_their_items(self):
         # Pass 2 decision 7, BATL-TWEAK-08: a dead hero's or hired sword's items stay on his record, out of reach;

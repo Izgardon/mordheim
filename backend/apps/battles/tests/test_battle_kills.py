@@ -6,6 +6,7 @@ moments and kill history count only live kills.
 """
 
 from apps.battles.models import BattleEvent, BattleKill
+from apps.campaigns.models import PivotalMoment
 from apps.warbands.models import Hero, HeroItem
 
 from .battle_support import BattleTestCase, catalogue_item, draft, status_changed, unit_result
@@ -88,15 +89,26 @@ class PostbattleKillTests(BattleTestCase):
         self.rat = Hero.objects.create(warband=self.rival, name="Rat", unit_type="Assassin")
         self.a, self.r = f"hero:{self.abbess.id}", f"hero:{self.rat.id}"
 
+    def test_a_kill_added_after_the_battle_ended_tells_its_pivotal_moments(self):
+        # William, 29 Nov 2026: the battle ends before the aftermaths, so a kill added in one writes the moments again
+        battle_id = self.to_postbattle({self.player: [self.a], self.viewer: [self.r]})
+        carried = PivotalMoment.objects.filter(battle_id=battle_id, kind="carried_the_fight")
+        self.ok(self.kill(self.player, battle_id, self.a, self.r, source="postbattle"), 201)
+        self.assertFalse(carried.exists())
+
+        data = self.ok(self.kill(self.player, battle_id, self.a, self.r, source="postbattle"), 201).data
+
+        self.assertTrue(carried.exists())  # two of her warband's two kills
+        self.ok(self.post_as(self.player, self.url(battle_id, f"events/{data['events'][0]['id']}/void")))
+        self.assertFalse(carried.exists())
+
     def test_a_kill_added_in_postbattle_counts_even_for_a_unit_taken_out(self):
         battle_id = self.to_active({self.player: [self.a], self.viewer: [self.r]})
         self.ok(self.post_as(self.player, self.url(battle_id, "unit-ooa"), {"unit_key": self.a, "out_of_action": True}), 201)  # fmt: skip
         self.finish(battle_id, [self.warband])
 
         response = self.kill(self.player, battle_id, self.a, self.r)  # without source: an active-page tap
-        self.assertEqual(
-            (response.status_code, response.data), (400, status_changed("Battle is not active", "postbattle"))
-        )
+        self.assertEqual((response.status_code, response.data), (400, status_changed("Battle is not active", "ended")))
         data = self.ok(self.kill(self.player, battle_id, self.a, self.r, source="postbattle"), 201).data
 
         self.assertEqual(data["events"][0]["payload_json"]["source"], "postbattle")

@@ -127,8 +127,8 @@ class BattleLockOrderTests(BattleTestCase):
         units = ["hero", "hireling", "henchman", "henchmen_group"]
         self.assertEqual(transactions, [["battle_participant", "warband", *units]])
 
-    def test_closing_postbattle_locks_the_battle_then_the_players_it_skips(self):
-        battle_id = self.to_postbattle({self.player: [self.h], self.viewer: [self.r]})
+    def test_closing_postbattle_locks_the_battle_alone(self):
+        battle_id = self.to_results_pending({self.player: [self.h], self.viewer: [self.r]})
         transactions = self.locks(self.player, "close-postbattle", battle_id)
-        self.assertEqual(transactions[0][:2], ["battle", "battle_participant"])
+        self.assertEqual(transactions[0], ["battle"])  # it skips nobody, so it locks no player
         self.assert_in_order("close-postbattle", transactions)

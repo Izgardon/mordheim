@@ -12,9 +12,8 @@ Ready runs in two transactions (PERF-36), so the battle row is locked only for t
    it touches (read and locked once: services/postbattle/context.py), then the aftermath steps he hasn't applied,
    upkeep, the missing games and the logs are written, and his status becomes confirmed_postbattle. That status is
    the idempotency guard: a repeat waits for the lock, then finds it.
-2. `confirm_postbattle`, under the battle lock: his confirmation event, and the battle's end when everyone still in
-   it has finished and its results are confirmed (the last player to confirm always sees everyone else's committed
-   status). A player can finalise while the others still fight (decision 4): then only his event is added.
+2. `confirm_postbattle`, under the battle lock: his confirmation event. The battle's end never waits for it: it
+   ends when its results are decided (services/finishing.py), and his aftermath may run on after that.
 
 Neither waits for the battle row while it holds a player's rows, so nothing can deadlock with writes that lock the
 battle first (services/locks.py). A step's apply holds the player's rows only.
@@ -34,7 +33,6 @@ from ...validation.postbattle import normalize_postbattle
 from ..broadcast import bump_state_version
 from ..events import append_event
 from ..exploration import keep_exploration
-from ..lifecycle import all_finished, end_battle
 from ..locks import lock_battle
 from ..unusual import unusual_value_warnings
 from ..warnings import Warning
@@ -219,12 +217,10 @@ class Confirmed:
 
 
 def confirm_postbattle(battle_id: int, participant: BattleParticipant, actor_user) -> Confirmed:
-    """Under the battle lock: the player's confirmation, and the battle's end if he was the last one in it."""
+    """Under the battle lock: the player's confirmation event."""
     battle = lock_battle(battle_id)
     participants = list(snapshot_participants().filter(battle_id=battle_id))
     payload = {"participant_user_id": actor_user.id}
     event_type = BattleEvent.TYPE_PARTICIPANT_CONFIRMED_POSTBATTLE
     events = [append_event(battle, event_type, actor_user=actor_user, payload=payload)]
-    if battle.status != Battle.STATUS_ENDED and not battle.results_pending and all_finished(participants):
-        end_battle(battle, actor_user, events, participants)  # pending results end it when confirmed (decision 4)
     return Confirmed(battle, participants, events, bump_state_version(battle))

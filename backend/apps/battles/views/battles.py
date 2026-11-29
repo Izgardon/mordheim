@@ -22,7 +22,7 @@ from ..services.postbattle.suggested import postbattle_guide
 from ..services.presence import mark_participant_seen
 from ..services.rosters import battle_rosters_payload
 from ..services.setup import create_battle, new_battle
-from ..services.unfinished import viewer, viewer_in
+from ..services.unfinished import open_for, viewer, viewer_in
 from ..services.warnings import campaign_warnings
 from .base import BattleScopedView, Scope
 from .responses import broadcast_response, with_capabilities
@@ -43,9 +43,10 @@ class CampaignBattleListCreateView(MethodScopedThrottleMixin, APIView):
             .order_by("-created_at")
             .prefetch_related(participants_prefetch())
         )
-        # ?open=1 skips finished history: callers looking for a resumable battle don't need every battle
+        # ?open=1 skips finished history: callers looking for a resumable battle don't need every battle (an ended
+        # one whose aftermath he hasn't finished is still his to carry on)
         if request.query_params.get("open") in {"1", "true"}:
-            battles = battles.exclude(status__in=(Battle.STATUS_ENDED, Battle.STATUS_CANCELED))
+            battles = battles.filter(open_for(request.user.id))
         if expire_overdue(battles):  # settle what is past its deadline (decision 2), then read again
             battles = battles.all()
         # each with the reader's place in it: his unfinished battle is the first unfinished one (BATL-NEW-01); an

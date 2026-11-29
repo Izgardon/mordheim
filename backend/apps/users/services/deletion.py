@@ -93,8 +93,8 @@ def _warband_row(warband: Warband | None) -> dict[str, Any] | None:
 
 def _open_battle_count(user: Any) -> int:
     """The open battles the user is still in: leaving cancels them or goes on without him, archiving closes them."""
-    places = BattleParticipant.objects.filter(user_id=user.id, battle__status__in=removal_battles.OPEN_STATUSES)
-    return places.exclude(status__in=removal_battles.DONE).values("battle_id").distinct().count()
+    places = BattleParticipant.objects.filter(removal_battles.OPEN_PLACE, user_id=user.id)
+    return places.values("battle_id").distinct().count()
 
 
 def _open_trade_count(user: Any) -> int:

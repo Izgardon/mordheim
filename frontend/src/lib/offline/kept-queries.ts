@@ -71,12 +71,15 @@ export function isKeptQueryKey(queryKey: QueryKey) {
 
 const OVER: readonly string[] = ["ended", "canceled"];
 
-/** A battle that is over is the Battles page's to show: its state and rosters aren't kept. */
+/**
+ * A battle that is over is the Battles page's to show: its state and rosters aren't kept, unless
+ * your aftermath of it is still open (it outlasts the battle: William, 29 Nov 2026).
+ */
 function isBattleOver(query: Query, queryCache: QueryCache) {
   if (query.queryKey[2] !== "battle") return false;
   const stateKey = [...query.queryKey.slice(0, 4), "state"];
   const state = queryCache.find<BattleState>({ queryKey: stateKey, exact: true })?.state.data;
-  return state ? OVER.includes(state.battle.status) : false;
+  return state ? OVER.includes(state.battle.status) && !state.viewer?.unfinished : false;
 }
 
 /** Whether a query is written to the phone now: kept, read successfully, and under a week old. */

@@ -10,6 +10,7 @@ from ..services.combat import record_item_use, record_kill, set_out_of_action
 from ..services.dismount import set_dismounted
 from ..services.errors import BattleError, Refused, battle_status_changed
 from ..services.item_use import check_payload_size
+from ..services.kills import moments_follow_kills
 from ..services.neutrals import (
     add_creatures,
     add_group,
@@ -137,11 +138,12 @@ def _kill_request(data) -> dict:
 def _kill_refusal(scope: Scope, source: str) -> Response | None:
     """Kills are tapped in an active battle, or added in the killer's own postbattle when the request says
     `source: "postbattle"` (decision 5, BATL-NEW-06), so a phone that slept through End isn't taken for one. His
-    postbattle starts when he finishes his battle, while the others may still fight (decision 4)."""
+    postbattle starts when he finishes his battle, while the others may still fight (decision 4), and runs on after
+    the battle ended (William, 29 Nov 2026)."""
     battle, participant = scope.battle, scope.player
     if source == "postbattle":
         in_own_postbattle = participant.status == BattleParticipant.STATUS_FINISHED_BATTLE
-        if battle.status in (Battle.STATUS_ACTIVE, Battle.STATUS_POSTBATTLE) and in_own_postbattle:
+        if battle.status in (Battle.STATUS_ACTIVE, Battle.STATUS_POSTBATTLE, Battle.STATUS_ENDED) and in_own_postbattle:
             return None
         detail = "Kills can be added in postbattle only until you finalise"
         return Response({"detail": detail, "code": "not_in_postbattle"}, status=400)
@@ -163,6 +165,7 @@ class CampaignBattleUnitKillView(BattleWriteView):
         if (refusal := _kill_refusal(scope, self.input["source"])) is not None:
             return refusal
         events, changed = record_kill(scope.battle, scope.player, self.input, scope.user)
+        moments_follow_kills(scope.battle)
         return Written(events, changed=changed, status=status.HTTP_201_CREATED)
 
 

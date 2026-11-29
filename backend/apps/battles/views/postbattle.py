@@ -8,7 +8,6 @@ from apps.realtime.services import send_warband_changed, sender_socket_id
 
 from ..models import Battle, BattleParticipant
 from ..serializers import battle_snapshot, snapshot
-from ..services.broadcast import ALL
 from ..services.closing import skip
 from ..services.errors import Refused
 from ..services.postbattle.finalise import (
@@ -25,11 +24,9 @@ from .rules import only, only_player, refuse, refused, snapshot_when_player
 CONFIRMED = BattleParticipant.STATUS_CONFIRMED_POSTBATTLE
 FINISHED = BattleParticipant.STATUS_FINISHED_BATTLE
 NOT_IN_POSTBATTLE = "Battle is not in postbattle"
-POSTBATTLE_OPEN = (Battle.STATUS_ACTIVE, Battle.STATUS_POSTBATTLE)  # his own postbattle, once he has finished
-
-
-def _changed(scope: Scope):
-    return ALL if scope.battle.status == Battle.STATUS_ENDED else [scope.player.id]
+# his own postbattle, once he has finished: while the others fight, while the results wait, and after the battle
+# ended (William, 29 Nov 2026: "a player shouldnt have to wait on another player to do their aftermath")
+POSTBATTLE_OPEN = (Battle.STATUS_ACTIVE, Battle.STATUS_POSTBATTLE, Battle.STATUS_ENDED)
 
 
 def _bad_draft(exc: ValueError) -> Response:
@@ -134,7 +131,7 @@ class CampaignBattleFinalizePostbattleView(BattleWriteView):
             warnings = apply_player_postbattle(scope.battle, scope.player, raw_draft)  # only the steps left to apply
         with transaction.atomic():
             confirmed = confirm_postbattle(scope.battle.id, scope.player, request.user)
-        changed = ALL if confirmed.battle.status == Battle.STATUS_ENDED else [scope.player.id]
+        changed = [scope.player.id]
         payload = snapshot(confirmed.battle, confirmed.participants)
         publish_snapshot(request, payload, confirmed.events, confirmed.version, changed, "")
         # his warband changed (results, gold, missing games counted down): other members' open pages of it follow
@@ -151,4 +148,4 @@ class CampaignBattleSkipPostbattleView(BattleWriteView):  # skip-postbattle/ (th
     )
 
     def act(self, scope: Scope):
-        return Written(skip(scope.battle, scope.player, scope.user), changed=_changed(scope))
+        return Written(skip(scope.battle, scope.player, scope.user), changed=[scope.player.id])

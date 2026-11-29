@@ -45,6 +45,14 @@ def unit_results(postbattle_json: Any) -> dict[str, dict]:
     return {key: result for key, result in raw.items() if isinstance(key, str) and isinstance(result, dict)}
 
 
+def injured_results(postbattle_json: Any) -> dict[str, dict]:
+    """The stored unit results once his Injuries step is applied ({} before it): an aftermath can outlast its battle
+    (William, 29 Nov 2026), and a draft's death or injury is no record until the step locks it in."""
+    block = postbattle_json.get("aftermath") if isinstance(postbattle_json, dict) else None
+    applied = block.get("applied") if isinstance(block, dict) else None
+    return unit_results(postbattle_json) if isinstance(applied, list) and "injuries" in applied else {}
+
+
 def death_text(name: str, result: dict[str, Any]) -> str:
     """ "Ulla Vorn is dead (Dead)" reads badly: the injury's label only when it says more than "dead"."""
     rolls = result.get("serious_injury_rolls")
@@ -63,7 +71,7 @@ def _deaths(campaign_id: int) -> list[dict[str, Any]]:
     rows = []
     for participant in participants:
         battle = participant.battle
-        for result in unit_results(participant.postbattle_json).values():
+        for result in injured_results(participant.postbattle_json).values():
             if result.get("dead"):
                 name = str(result.get("unit_name") or "").strip() or "A unit"
                 meta = f"{participant.warband.name} · {battle.scenario}"

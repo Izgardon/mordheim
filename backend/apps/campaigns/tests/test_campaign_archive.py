@@ -123,11 +123,15 @@ class ArchiveClosingTests(ArchiveTestCase):
             Battle.STATUS_POSTBATTLE, {self.player: finished, self.rival: finished}, winner_warband_ids_json=[]
         )
         ended = self.battle_in(Battle.STATUS_ENDED, {self.player: BattleParticipant.STATUS_CONFIRMED_POSTBATTLE})
+        # an aftermath that outlasted its battle (William, 29 Nov 2026): skipped, as nothing writes there now
+        outlasted = self.battle_in(
+            Battle.STATUS_ENDED, {self.player: BattleParticipant.STATUS_CONFIRMED_POSTBATTLE, self.rival: finished}
+        )
         sent = self.post_as(self.rival, self.url("trade-requests/"), {"target_user_id": self.player.id})
         self.notify(self.player, Notification.TYPE_BATTLE_INVITE, inviting.id)
         # a reference no battle of this campaign holds: a fixed number collided with one of theirs whenever the
         # id sequence had drifted far enough, and cancelling that battle resolved this notification too
-        apart = max(inviting.id, postbattle.id, ended.id) + 1000
+        apart = max(inviting.id, postbattle.id, ended.id, outlasted.id) + 1000
         elsewhere = self.notify(self.outsider, Notification.TYPE_BATTLE_INVITE, apart, campaign=self.elsewhere)
 
         self.assertEqual(self.archive(self.owner).status_code, 200)
@@ -138,6 +142,8 @@ class ArchiveClosingTests(ArchiveTestCase):
         self.assertEqual(self.status_of(postbattle), Battle.STATUS_ENDED)
         self.assertEqual(set(self.statuses(postbattle).values()), {BattleParticipant.STATUS_CONFIRMED_POSTBATTLE})
         self.assertEqual(self.status_of(ended), Battle.STATUS_ENDED)
+        self.assertEqual(set(self.statuses(outlasted).values()), {BattleParticipant.STATUS_CONFIRMED_POSTBATTLE})
+        self.assertTrue(BattleParticipant.objects.get(battle=outlasted, user=self.rival).skipped_postbattle)
         self.assertEqual(TradeRequest.objects.get(id=sent.json()["id"]).status, TradeRequest.STATUS_CANCELLED)
         self.assertFalse(Notification.objects.filter(campaign_id=self.campaign.id, is_resolved=False).exists())
         self.assertFalse(Notification.objects.get(id=elsewhere.id).is_resolved)

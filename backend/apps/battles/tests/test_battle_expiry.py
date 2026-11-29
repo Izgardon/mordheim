@@ -57,31 +57,32 @@ class BattleExpiryTests(BattleTestCase):
         HeroItem.objects.create(hero=rat, item=potion, cost=10)
         battle_id = self.to_active({self.player: [], self.viewer: [f"hero:{rat.id}"]})
         self.ok(self.use_item(self.viewer, battle_id, {"unit_key": f"hero:{rat.id}", "item_id": potion.id}), 201)
-        self.finish(battle_id, [self.warband])
+        self.ok(self.finish_mine(self.player, battle_id, "won"))
+        self.ok(self.finish_mine(self.viewer, battle_id, "lost"))  # nobody confirms the results
         self.ok(self.finalize(self.player, battle_id, draft({})))
         self.overdue(battle_id)
 
         self.ok(self.get_as(self.campaign_owner, f"/api/campaigns/{self.campaign.id}/active-battles/"))
 
-        self.assertEqual(self.battle(battle_id).status, "ended")
+        self.assertEqual(self.battle(battle_id).status, "ended")  # with the declared winners
         viewer = self.participant(battle_id, self.viewer)
-        self.assertEqual((viewer.status, viewer.skipped_postbattle), ("confirmed_postbattle", True))
+        self.assertEqual((viewer.status, viewer.skipped_postbattle), ("finished_battle", False))  # his own still
         self.assertFalse(HeroItem.objects.filter(hero=rat, item=potion).exists())
         self.assertEqual((self.record(self.warband), self.record(self.rival)), ((1, None), (None, 1)))
         ended = self.event_types(battle_id)[-1]
         self.assertEqual(ended, "battle_ended")
         last = self.battle(battle_id).events.order_by("id").last()
         assert last is not None
-        self.assertEqual(last.payload_json, {"winner_warband_ids": [self.warband.id], "closed_by_user_id": None, "mode": "expired"})  # fmt: skip
+        self.assertEqual(last.payload_json, {"winner_warband_ids": [self.warband.id], "closed_by_user_id": None, "mode": "expired", "unconfirmed_results": True})  # fmt: skip
 
     def test_a_write_settles_an_overdue_battle_first(self):
-        battle_id = self.to_postbattle()
+        battle_id = self.to_results_pending()
         self.overdue(battle_id)
 
-        response = self.finalize(self.viewer, battle_id, draft({}))
+        self.ok(self.finalize(self.viewer, battle_id, draft({})))  # his aftermath outlasts the battle
 
-        self.assertEqual((response.status_code, response.data["code"]), (400, "postbattle_skipped"))
-        self.assertEqual(self.battle(battle_id).status, "ended")  # kept, though the write was refused
+        self.assertEqual(self.battle(battle_id).status, "ended")
+        self.assertEqual(self.statuses(battle_id), ["finished_battle", "confirmed_postbattle"])
 
         invite = self.create_battle()
         self.overdue(invite)

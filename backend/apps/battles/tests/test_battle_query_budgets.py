@@ -121,17 +121,19 @@ class BattleQueryBudgetTests(BattleTestCase):
         # confirm come from the participants already read). The results: the battle (with membership and the
         # campaign's settings) locked, the participants, the battle's UPDATE and event, the version and the answer's
         # snapshot (2). A manager's End reads the participants, locks and moves those still fighting and resets their
-        # trading actions. Each also carries everyone's postbattle suggestions (item 8): the players in postbattle
+        # trading actions. The results also end the battle (William, 29 Nov 2026): its UPDATE, the wins and losses,
+        # the result logs, the battle_ended event and the pivotal moments, so the end's few writes come with them.
+        # Each also carries everyone's postbattle suggestions (item 8): the players in postbattle
         # with their rosters, the live kill events and their units' XP, one read per kind (+5).
         battle_id = self.to_active({self.player: self.fixture.keys, self.viewer: [self.r]})
         self.ok(self.finish_mine(self.player, battle_id, "won"))
         last, _ = self.count(self.viewer, "post", self.url(battle_id, "finish-mine"), {"result": "lost"})
         self.within("finish_mine_last", last, 21)  # +1: the items he used are used up at his finish
         results, _ = self.count(self.viewer, "post", self.url(battle_id, "results"), {"winners": [self.warband.id]})
-        self.within("results", results, 16)
+        self.within("results", results, 25)  # +9: the end
         manager_end = self.to_active({self.player: self.fixture.keys, self.viewer: [self.r]})
         end, _ = self.count(self.campaign_owner, "post", self.url(manager_end, "finish"), {"winners": []})
-        self.within("finish_manager", end, 21)  # +1: every player's item uses read at once
+        self.within("finish_manager", end, 28)  # +1: every player's item uses read at once; +7: the end
 
     def test_writes_leave_presence_alone(self):
         # PERF-35: no write updates the writer's presence (an UPDATE each); only reads do, at most once a minute

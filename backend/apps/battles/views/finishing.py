@@ -2,15 +2,13 @@
 (`results/`), and a battle manager can end a stuck fight with its results (`finish/`, BATL-NEW-03). There is no End
 button for players (services/finishing.py).
 
-Once the results are confirmed, changing them is the campaign's owner's and admins' alone, from Settings > Battles
-(William, 18 Nov 2026: "lets make it changeable in the battle section of settings for owner and admin, nowhere
-else"); the aftermath no longer offers it."""
+Confirming the results ends the battle (William, 29 Nov 2026: "the battle should really end when every player has
+left the battle and a winner has been decided"), so once confirmed they stand."""
 
 from rest_framework.response import Response
 
 from ..models import Battle, BattleParticipant
 from ..serializers import snapshot_participants
-from ..services.access import is_campaign_staff
 from ..services.broadcast import ALL
 from ..services.errors import BattleError
 from ..services.finishing import check_sides, confirm_results, end_fight, finish_player, results_sides
@@ -55,13 +53,7 @@ class CampaignBattleFinishMineView(BattleWriteView):
 
 
 def _may_set_results(scope: Scope) -> Response | None:
-    """Confirming the results while they are pending is the last player to finish's, or a battle manager's;
-    changing them once they are confirmed is the campaign's owner's and admins' alone (William, 18 Nov 2026)."""
-    if not scope.battle.results_pending:
-        if is_campaign_staff(scope.battle):
-            return None
-        detail = "Only the campaign's owner and admins can change the results, in Settings > Battles"
-        return refused(detail, code="change_results_not_allowed", status=403)
+    """Confirming the results while they are pending is the last player to finish's, or a battle manager's."""
     if scope.battle.results_confirmer_id == scope.user.id or scope.manages_battles:
         return None
     detail = "Only the last player to finish, or a battle manager, can confirm the results"
@@ -76,16 +68,15 @@ def _parsed_results(request, *, legacy_winners: bool = False):
 
 
 class CampaignBattleResultsView(BattleWriteView):
-    """POST `{"winners": [...], "losers": [...]}`: the results, until the battle ends. The battle ends now if
-    everyone has finished postbattle. While they are pending it is the Confirm results modal in the aftermath;
-    afterwards only the campaign's owner and admins may change them, from Settings > Battles."""
+    """POST `{"winners": [...], "losers": [...]}`: the results while they are pending (the Confirm results modal in
+    the aftermath, or Settings > Battles), which end the battle."""
 
     in_battle = False  # a battle manager needn't be in the battle
     battle_related = ("campaign__settings",)
     rules = (
         normal_flow("Reported results are confirmed by approving them"),
-        _may_set_results,
         only((Battle.STATUS_POSTBATTLE,), "Results can be confirmed in postbattle, until the battle ends"),
+        _may_set_results,
     )
 
     def parse(self, request):
@@ -95,10 +86,10 @@ class CampaignBattleResultsView(BattleWriteView):
         events = confirm_results(scope.battle, self.input, scope.user)
         if not events:
             return Unchanged()
-        if scope.battle.status == Battle.STATUS_ENDED:
-            return Written(events, changed=ALL)
-        guides = postbattle_guides(scope.battle)  # the winners changed what is suggested (Winning Leader, a die)
-        return Written(events, body=guides.answer_for(scope.user.id), postbattle=guides.broadcast())
+        # the battle ended, and the winners changed what is suggested to everyone still in his aftermath (Winning
+        # Leader, a die): their aftermaths go on (William, 29 Nov 2026)
+        guides = postbattle_guides(scope.battle)
+        return Written(events, changed=ALL, body=guides.answer_for(scope.user.id), postbattle=guides.broadcast())
 
 
 def _manager_only(scope: Scope) -> Response | None:

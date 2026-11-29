@@ -13,7 +13,7 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.test import TestCase, override_settings
 
-from apps.battles.models import Battle
+from apps.battles.models import Battle, BattleParticipant
 from apps.campaigns.e2e_seed.cast import CAMPAIGN_NAME, JOIN_CODE, PASSWORD, PLAYERS
 from apps.campaigns.models import Campaign, CampaignMembership
 from apps.warbands.models import HenchmenGroup, Hero, Warband, WarbandItem
@@ -68,10 +68,12 @@ class SeedE2ETests(TestCase):
 
     def test_a_battle_is_parked_at_each_stage_and_nobody_died(self):
         battles = Battle.objects.filter(campaign=campaign())
-        self.assertEqual(battles.filter(status=Battle.STATUS_ENDED).count(), 2)
+        # the parked post-game's battle ended with its End (William, 29 Nov 2026), its players' aftermaths open
+        self.assertEqual(battles.filter(status=Battle.STATUS_ENDED).count(), 3)
         self.assertEqual(battles.filter(status=Battle.STATUS_PREBATTLE).count(), 1)
         self.assertEqual(battles.filter(status=Battle.STATUS_ACTIVE).count(), 1)
-        self.assertEqual(battles.filter(status=Battle.STATUS_POSTBATTLE).count(), 1)
+        in_aftermath = BattleParticipant.objects.filter(battle__campaign=campaign(), status="finished_battle")
+        self.assertEqual(in_aftermath.values("battle_id").distinct().count(), 1)
         self.assertEqual(battles.count(), 5)
         self.assertFalse(Hero.objects.filter(warband__campaign=campaign(), dead=True).exists())
 

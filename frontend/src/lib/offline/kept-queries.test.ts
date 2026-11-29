@@ -101,6 +101,10 @@ describe("what is written now", () => {
     client.setQueryData(c.battleState(1, 3), state("ended"));
     expect(shouldKeepQuery(query, cache)).toBe(false);
     expect(shouldKeepQuery(rosters, cache)).toBe(false);
+
+    // your aftermath of it is still open: it outlasts the battle (William, 29 Nov 2026)
+    client.setQueryData(c.battleState(1, 3), { ...state("ended"), viewer: { unfinished: true } });
+    expect(shouldKeepQuery(query, cache)).toBe(true);
   });
 });
 

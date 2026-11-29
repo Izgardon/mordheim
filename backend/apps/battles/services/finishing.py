@@ -7,11 +7,13 @@
 - When nobody is left fighting, the fight ends (`end_fight`): the battle enters postbattle for 72 hours (decision 2)
   with the declared winners, and the last player to finish is asked to confirm the results (`results_pending`).
 - `confirm_results` (`results/`): the winners from the Confirm results modal; every other warband still in the
-  battle lost (no winners: "No winner", decision 8). Wins and losses still count once, when the battle ends
-  (decision 3): the end waits for the results, unless postbattle is closed or runs out first, when the declared
-  winners count. A player who finalised before the results keeps what he applied; only the record changes.
+  battle lost (no winners: "No winner", decision 8). Confirming them ends the battle (William, 29 Nov 2026: "the
+  battle should really end when every player has left the battle and a winner has been decided, a player shouldnt
+  have to wait on another player to do their aftermath"), so wins and losses count then, once (decision 3); closing
+  postbattle, or its deadline, ends it with the declared winners. Each player's aftermath is his own and goes on
+  after the end (views/postbattle.py).
 - A battle manager ends a stuck fight with its results in one step (`end_fight` with `results_pending=False`,
-  BATL-NEW-03).
+  BATL-NEW-03), which ends the battle there and then.
 """
 
 from collections.abc import Iterable
@@ -24,7 +26,7 @@ from ..serializers import snapshot_participants
 from ..validation.results import Results
 from .errors import field_error
 from .events import append_event
-from .lifecycle import all_finished, end_battle, reset_trading_for, still_in
+from .lifecycle import end_battle, reset_trading_for, still_in
 from .locks import locked
 from .postbattle.items import consume_for_all, consume_single_use_items
 from .timing import postbattle_deadline
@@ -73,9 +75,9 @@ def end_fight(
     mode: str,
     fighting: list[BattleParticipant] | None = None,
 ) -> list[dict]:
-    """The fight is over: anyone still `fighting` (read here when not given) goes to postbattle (a manager's end),
-    and the battle enters postbattle for 72 hours with these winners; while `results_pending`, `actor` is asked to
-    confirm them."""
+    """The fight is over: anyone still `fighting` (read here when not given) goes to postbattle (a manager's end).
+    While `results_pending` the battle waits in postbattle for 72 hours with these winners and `actor` is asked to
+    confirm them; otherwise the winner is decided and the battle ends now."""
     now = timezone.now()
     if fighting is None:
         in_battle = BattleParticipant.objects.filter(battle_id=battle.id, status=BattleParticipant.STATUS_IN_BATTLE)
@@ -96,7 +98,10 @@ def end_fight(
     payload: dict = {"winner_warband_ids": winner_ids, "mode": mode, "results_pending": results_pending}
     if results_pending:
         payload["results_confirmer_user_id"] = actor.id
-    return [append_event(battle, BattleEvent.TYPE_BATTLE_ENTERED_POSTBATTLE, actor_user=actor, payload=payload)]
+    events = [append_event(battle, BattleEvent.TYPE_BATTLE_ENTERED_POSTBATTLE, actor_user=actor, payload=payload)]
+    if not results_pending:
+        end_battle(battle, actor, events)
+    return events
 
 
 def check_sides(participants: Iterable[BattleParticipant], results: Results) -> list[BattleParticipant]:
@@ -110,8 +115,9 @@ def check_sides(participants: Iterable[BattleParticipant], results: Results) -> 
 
 
 def confirm_results(battle: Battle, results: Results, actor) -> list[dict]:
-    """The winners (and so the losers) from the Confirm results modal; the battle ends if everyone has finished
-    postbattle. Returns the events (none when the same results were already confirmed)."""
+    """The winners (and so the losers) from the Confirm results modal, which end the battle: nobody is fighting
+    (results are confirmed in postbattle only). Returns the events (none when the same results were already
+    confirmed)."""
     participants = list(snapshot_participants().filter(battle_id=battle.id))  # under the battle lock
     playing = check_sides(participants, results)
     if not battle.results_pending and battle.winner_warband_ids_json == results.winners:
@@ -126,8 +132,7 @@ def confirm_results(battle: Battle, results: Results, actor) -> list[dict]:
         "confirmed_by_user_id": actor.id,
     }
     events = [append_event(battle, BattleEvent.TYPE_BATTLE_RESULTS_CONFIRMED, actor_user=actor, payload=payload)]
-    if all_finished(participants):
-        end_battle(battle, actor, events, participants)
+    end_battle(battle, actor, events, participants)
     return events
 
 

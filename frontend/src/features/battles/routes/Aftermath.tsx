@@ -31,7 +31,8 @@ export default function Aftermath() {
     return <p className="text-sm text-danger">{battle.error || "No record of that battle."}</p>;
   }
   if (!participant) return <p className="text-sm text-text2">You weren't in this battle.</p>;
-  if (participant.status === "confirmed_postbattle" || battleState.battle.status === "ended") {
+  // the battle may have ended with its winner: his aftermath is his own and goes on (William, 29 Nov 2026)
+  if (participant.status === "confirmed_postbattle") {
     return <Navigate to={warbandPath} replace />;
   }
   const stillOpen = ["inviting", "prebattle", "active"].includes(battleState.battle.status);

@@ -73,10 +73,9 @@ function battleActions(entry: CampaignActiveBattle, tools: ActiveBattleTools) {
     close_postbattle: entry.battle.status === "postbattle",
     cancel: entry.battle.status !== "postbattle",
   };
-  const results = entry.battle.results_pending ? "Confirm results" : "Change results";
   return [
     actions.confirm_results
-      ? { label: results, danger: false, run: () => tools.askResults(entry, "confirm") }
+      ? { label: "Confirm results", danger: false, run: () => tools.askResults(entry, "confirm") }
       : null,
     actions.end
       ? { label: "End the fight", danger: false, run: () => tools.askResults(entry, "end") }
@@ -149,8 +148,6 @@ function BattleCard({ entry, tools }: { entry: CampaignActiveBattle; tools: Acti
 function ResultsSheet({ tools }: { tools: ActiveBattleTools }) {
   const target = tools.results.target;
   const ending = target?.mode === "end";
-  // the results are already confirmed: this changes them (the owner's and admins' only, server-side)
-  const changing = !ending && target?.battle.battle.results_pending === false;
   const warbands = (target?.battle.participants ?? []).filter(
     (participant: BattleParticipant) => !LEFT.has(participant.status)
   );
@@ -176,13 +173,7 @@ function ResultsSheet({ tools }: { tools: ActiveBattleTools }) {
       open={Boolean(target)}
       onOpenChange={(open) => !open && tools.dismissResults()}
       kicker="Battle manager"
-      title={
-        ending
-          ? "End the fight for everyone"
-          : changing
-            ? "Change the results"
-            : "Confirm the results"
-      }
+      title={ending ? "End the fight for everyone" : "Confirm the results"}
       className="max-w-[480px]"
       footer={
         <div className="grid grid-cols-[1fr_2fr] gap-2">
@@ -196,19 +187,15 @@ function ResultsSheet({ tools }: { tools: ActiveBattleTools }) {
                 ? winners.length
                   ? "End it with these winners"
                   : "End it, no winner"
-                : changing
-                  ? "Change the results"
-                  : "Confirm the results"}
+                : "Confirm the results"}
           </Button>
         </div>
       }
     >
       <p className="m-0 text-sm text-text2">
         {ending
-          ? "Everyone still fighting goes to their post-game with these results. Pick the warbands that won; none picked is no winner."
-          : changing
-            ? "Pick the warbands that won; none picked is no winner. Wins and losses are recorded when the battle ends, so they follow this."
-            : "Pick the warbands that won; none picked is no winner. The battle ends once every post-game is done."}
+          ? "Everyone still fighting goes to their post-game, and the battle ends with these results. Pick the warbands that won; none picked is no winner."
+          : "Pick the warbands that won; none picked is no winner. This ends the battle."}
       </p>
       <div className="flex flex-col gap-1.5">
         {warbands.map((participant) => {
@@ -245,10 +232,9 @@ function ResultsSheet({ tools }: { tools: ActiveBattleTools }) {
 
 /**
  * Settings → Battles (`manage_battles`, BATL-NEW-03): every open battle, stuck ones (idle over a
- * day) first, with the tools that apply now: Confirm or Change results, End the fight, Close
- * post-game and Cancel, each behind its confirm. This is the only place a battle's confirmed
- * results change, and only for the campaign's owner and admins (William, 18 Nov 2026). The
- * overview's stuck-battles Review lands here.
+ * day) first, with the tools that apply now: Confirm results, End the fight, Close post-game and
+ * Cancel, each behind its confirm. Results end the battle (William, 29 Nov 2026), so once
+ * confirmed they stand. The overview's stuck-battles Review lands here.
  */
 export default function BattlesSection({ campaignId }: { campaignId: number }) {
   const section = useActiveBattlesSection(campaignId);
@@ -262,9 +248,6 @@ export default function BattlesSection({ campaignId }: { campaignId: number }) {
     (a, b) => Number(Boolean(b.stuck)) - Number(Boolean(a.stuck))
   );
   const close = tools.close.target;
-  const unfinished = (close?.participants ?? []).filter(
-    (participant) => participant.status === "finished_battle"
-  );
   const closeHasWinners = (close?.battle.winner_warband_ids_json ?? []).length > 0;
   const ends = closeHasWinners
     ? "This ends the battle now and records wins and losses."
@@ -309,22 +292,7 @@ export default function BattlesSection({ campaignId }: { campaignId: number }) {
         onOpenChange={(open) => !open && tools.dismissClose()}
         title="Close the post-game"
         description={
-          <div className="flex flex-col gap-2">
-            <p className="m-0 text-ink">
-              {unfinished.length
-                ? `${ends} These players haven't finished, so they are skipped: nothing from their post-game is applied:`
-                : `Everyone has finished. ${ends}`}
-            </p>
-            {unfinished.length ? (
-              <ul className="m-0 list-disc pl-5">
-                {unfinished.map((participant) => (
-                  <li key={participant.id}>
-                    {participant.user.label} ({participant.warband.name})
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </div>
+          <p className="m-0 text-ink">{`${ends} The results the players declared count.`}</p>
         }
         error={tools.close.error}
         cancelText="Back"

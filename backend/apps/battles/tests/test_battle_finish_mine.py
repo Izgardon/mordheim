@@ -89,14 +89,16 @@ class FinishMineTests(BattleTestCase):
         self.assertFalse(self.state(self.player, battle_id)["capabilities"]["cancel"])
 
         self.ok(self.finish_mine(self.viewer, battle_id, "undecided"))
-        self.ok(self.results(self.viewer, battle_id, [self.rival.id], [self.warband.id]))
-        self.assertEqual(self.battle(battle_id).winner_warband_ids_json, [self.rival.id])
-        self.assertEqual((self.record(self.warband), self.record(self.rival)), ((None, None), (None, None)))
-        data = self.finalise(self.viewer, battle_id).data
+        data = self.ok(self.results(self.viewer, battle_id, [self.rival.id], [self.warband.id])).data
 
-        self.assertEqual(data["battle"]["status"], "ended")
+        # the winner is decided and nobody fights: the battle ends, his aftermath still to do (William, 29 Nov 2026)
+        self.assertEqual((data["battle"]["status"], self.battle(battle_id).winner_warband_ids_json), ("ended", [self.rival.id]))  # fmt: skip
         self.assertEqual((self.record(self.warband), self.record(self.rival)), ((None, 1), (1, None)))
         self.assertEqual(self.warband.logs.get(entry_type="complete").payload["result"], "lost")
+        self.assertIn(str(self.viewer.id), self.battle_events.call_args.kwargs["postbattle"]["suggested"])  # his guide
+        data = self.finalise(self.viewer, battle_id).data
+        self.assertEqual(self.statuses(battle_id), ["confirmed_postbattle", "confirmed_postbattle"])
+        self.assertEqual((self.record(self.warband), self.record(self.rival)), ((None, 1), (1, None)))  # once
 
     def test_the_battle_waits_for_its_results_and_ends_when_they_come(self):
         battle_id = self.active()
@@ -132,13 +134,11 @@ class FinishMineTests(BattleTestCase):
         data = self.ok(self.results(self.campaign_owner, battle_id, [])).data  # "No winner" (decision 8)
         self.assertEqual((data["battle"]["winner_warband_ids_json"], data["battle"]["results_pending"]), ([], False))
         self.assertEqual(data["events"][0]["payload_json"]["loser_warband_ids"], [])
-        self.assertEqual(self.ok(self.results(self.campaign_owner, battle_id, [])).data["events"], [])  # again
-        # confirmed: only the campaign's owner and admins may change them now, from Settings > Battles (William,
-        # 18 Nov 2026: "lets make it changeable in the battle section of settings for owner and admin, nowhere else")
-        refused = self.results(self.viewer, battle_id, [self.rival.id])
-        self.assertEqual((refused.status_code, refused.data["code"]), (403, "change_results_not_allowed"))
-        self.ok(self.results(self.campaign_owner, battle_id, [self.rival.id]))  # changed until the battle ends
-        self.assertEqual(self.battle(battle_id).winner_warband_ids_json, [self.rival.id])
+        self.assertEqual(data["battle"]["status"], "ended")  # confirmed results end it, so they stand
+        for user in (self.viewer, self.campaign_owner):
+            refused = self.results(user, battle_id, [self.rival.id])
+            self.assertEqual((refused.status_code, refused.data["code"]), (400, "battle_status_changed"))
+        self.assertEqual(self.battle(battle_id).winner_warband_ids_json, [])
 
     def test_closing_before_the_results_counts_the_declared_winners(self):
         battle_id = self.active()

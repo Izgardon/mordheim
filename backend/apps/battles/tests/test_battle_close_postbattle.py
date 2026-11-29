@@ -1,5 +1,6 @@
-"""Close postbattle (decision 3, BUG-09, BATL-TWEAK-02): the creator, or anyone with manage_battles, skips everyone
-who hasn't finished and ends the battle, which records the wins and losses once.
+"""Close postbattle (decision 3, BUG-09, BATL-TWEAK-02): the creator, or anyone with manage_battles, ends a battle
+whose results are still pending, with the declared winners, which records the wins and losses once. Nobody's aftermath
+is skipped: each is its player's own (William, 29 Nov 2026).
 """
 
 from decimal import Decimal
@@ -22,31 +23,28 @@ class ClosePostbattleTests(BattleTestCase):
     def battle_in_postbattle(self) -> int:
         battle_id = self.to_active({self.player: [self.a], self.viewer: [self.r]})
         self.ok(self.use_item(self.viewer, battle_id, {"unit_key": self.r, "item_id": self.potion.id}), 201)
-        self.finish(battle_id, [self.warband])
+        self.ok(self.finish_mine(self.player, battle_id, "won"))
+        self.ok(self.finish_mine(self.viewer, battle_id, "lost"))  # the results wait for him to confirm them
         self.ok(self.finalize(self.player, battle_id, draft({self.a: unit_result(self.a, xp=2)})))
         return battle_id
 
-    def test_the_creator_closes_postbattle_for_whoever_hasnt_finished(self):
+    def test_the_creator_closes_postbattle_with_the_declared_winners(self):
         battle_id = self.battle_in_postbattle()
         draft_body = {"postbattle_json": draft({self.r: unit_result(self.r, xp=5)})}
-        self.ok(self.post_as(self.viewer, self.url(battle_id, "postbattle"), draft_body))  # a draft, never applied
+        self.ok(self.post_as(self.viewer, self.url(battle_id, "postbattle"), draft_body))
 
         data = self.ok(self.post_as(self.player, self.url(battle_id, "close-postbattle"))).data
 
         self.assertEqual(data["battle"]["status"], "ended")
-        self.assertEqual(self.statuses(battle_id), ["confirmed_postbattle", "confirmed_postbattle"])
-        skipped = self.participant(battle_id, self.viewer)
-        self.assertEqual((skipped.skipped_postbattle, self.participant(battle_id, self.player).skipped_postbattle), (True, False))  # fmt: skip
+        self.assertEqual(self.statuses(battle_id), ["confirmed_postbattle", "finished_battle"])  # his goes on
+        ended = {"winner_warband_ids": [self.warband.id], "closed_by_user_id": self.player.id, "mode": "closed", "unconfirmed_results": True}  # fmt: skip
         self.assertEqual(
-            [(event["type"], event["payload_json"]) for event in data["events"]],
-            [
-                ("participant_confirmed_postbattle", {"participant_user_id": self.viewer.id, "skipped_postbattle": True, "closed_by_user_id": self.player.id}),
-                ("battle_ended", {"winner_warband_ids": [self.warband.id], "closed_by_user_id": self.player.id, "mode": "closed"}),
-            ],
-        )  # fmt: skip
+            [(event["type"], event["payload_json"]) for event in data["events"]], [("battle_ended", ended)]
+        )
+        self.assertFalse(HeroItem.objects.filter(hero=self.rat, item=self.potion).exists())  # used up at his finish
+        self.ok(self.finalize(self.viewer, battle_id, draft({self.r: unit_result(self.r, xp=5)})))
         self.rat.refresh_from_db()
-        self.assertEqual(self.rat.xp, Decimal(0))  # the skipped draft isn't applied
-        self.assertFalse(HeroItem.objects.filter(hero=self.rat, item=self.potion).exists())  # what he used is gone
+        self.assertEqual(self.rat.xp, Decimal(5))  # his aftermath, after the battle ended
         self.assertEqual((self.record(self.warband), self.record(self.rival)), ((1, None), (None, 1)))
         self.assertEqual(self.ok(self.post_as(self.player, self.url(battle_id, "close-postbattle"))).data["events"], [])
         self.assertEqual((self.record(self.warband), self.record(self.rival)), ((1, None), (None, 1)))  # once

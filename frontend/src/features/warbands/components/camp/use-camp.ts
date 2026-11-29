@@ -37,7 +37,6 @@ export function useFoundPostgame(source: PostgameSource) {
   if (!open.data) return undefined;
   const found = open.data.find(
     (entry) =>
-      entry.battle.status !== "ended" &&
       entry.battle.status !== "canceled" &&
       entry.participants.some(
         (p) =>

@@ -63,22 +63,22 @@ class BattleFinishTests(BattleTestCase):
 
         data = self.ok(self.finish_as(self.campaign_owner, battle_id, {"winners": [self.warband.id, self.warband.id]})).data  # fmt: skip
 
-        self.assertEqual((self.record(self.warband), self.record(self.rival)), ((None, None), (None, None)))
+        # a manager's End decides the winner, so the battle ends with it and they count now, before any aftermath
+        # (William, 29 Nov 2026: "a player shouldnt have to wait on another player to do their aftermath")
+        self.assertEqual((self.record(self.warband), self.record(self.rival)), ((1, None), (None, 1)))
         self.assertEqual(
-            (data["battle"]["status"], data["battle"]["winner_warband_ids_json"]), ("postbattle", [self.warband.id])
+            (data["battle"]["status"], data["battle"]["winner_warband_ids_json"]), ("ended", [self.warband.id])
         )
-        self.assertFalse(data["battle"]["results_pending"])  # a manager's End confirms them
+        self.assertFalse(data["battle"]["results_pending"])
         self.assertEqual(self.statuses(battle_id), ["finished_battle", "finished_battle"])
-        self.assertEqual([event["type"] for event in data["events"]], ["battle_entered_postbattle"])
+        self.assertEqual([event["type"] for event in data["events"]], ["battle_entered_postbattle", "battle_ended"])
         payload = {"winner_warband_ids": [self.warband.id], "mode": "manager", "results_pending": False}
         self.assertEqual(data["events"][0]["payload_json"], payload)
 
         again = self.ok(self.finish(battle_id, [self.rival])).data  # a second End is ignored
         self.assertEqual((again["events"], again["battle"]["winner_warband_ids_json"]), ([], [self.warband.id]))
         self.ok(self.finalize(self.player, battle_id, draft({})))
-        self.assertEqual((self.record(self.warband), self.record(self.rival)), ((None, None), (None, None)))
-        self.ok(self.post_as(self.viewer, self.url(battle_id, "skip-postbattle")))  # the last one ends the battle
-        self.assertEqual((self.record(self.warband), self.record(self.rival)), ((1, None), (None, 1)))
+        self.ok(self.post_as(self.viewer, self.url(battle_id, "skip-postbattle")))
         self.ok(self.post_as(self.viewer, self.url(battle_id, "skip-postbattle")))
         self.assertEqual((self.record(self.warband), self.record(self.rival)), ((1, None), (None, 1)))
 
@@ -99,7 +99,8 @@ class BattleFinishTests(BattleTestCase):
         hero.refresh_from_db()
         self.assertFalse(hero.trading_action)  # still spent
         self.assertEqual(self.battle(battle_id).status, "ended")
-        self.assertEqual(self.event_types(battle_id)[-2:], ["participant_confirmed_postbattle", "battle_ended"])
+        self.assertEqual(self.event_types(battle_id).count("battle_ended"), 1)  # at End, before either aftermath
+        self.assertEqual(self.event_types(battle_id)[-1], "participant_confirmed_postbattle")
 
     def test_no_winner_records_no_wins_or_losses(self):
         # Decision 8: End battle with "No winner" (an empty list); the battle log says so
@@ -116,15 +117,16 @@ class BattleFinishTests(BattleTestCase):
         self.assertEqual(complete.payload, {"result": "no_winner", "with": [], "against": ["Rats"]})
 
     def test_the_result_is_logged_for_every_warband_when_the_battle_ends(self):
-        # Decision 4: a player can finalise before the results are known, so the result log waits for the end; a
-        # skipped warband's win or loss counts (decision 3), so it is logged too (it got none)
-        battle_id = self.to_postbattle(winners=[self.warband])
+        # Decision 4: a player can finalise before the results are known, so the result log waits for the end; the
+        # end is the confirmed results, whatever is left of anyone's aftermath (William, 29 Nov 2026)
+        battle_id = self.to_results_pending()
         self.ok(self.finalize(self.player, battle_id, draft({})))
         self.assertFalse(self.warband.logs.filter(entry_type="complete").exists())
 
-        self.ok(self.post_as(self.viewer, self.url(battle_id, "skip-postbattle")))
+        self.ok(self.post_as(self.viewer, self.url(battle_id, "results"), {"winners": [self.warband.id]}))
 
         self.assertEqual(self.battle(battle_id).status, "ended")
+        self.assertEqual(self.statuses(battle_id), ["confirmed_postbattle", "finished_battle"])  # his goes on
         won = self.warband.logs.get(entry_type="complete").payload
         lost = self.rival.logs.get(entry_type="complete").payload
         self.assertEqual(won, {"result": "won", "with": [], "against": ["Rats"]})
@@ -187,7 +189,7 @@ class BattleCancelTests(BattleTestCase):
 
     def _cancel_after_one_finalised(self, cancel_as: Any, url: str) -> tuple[int, Any]:
         hero = Hero.objects.create(warband=self.warband, name="Abbess", unit_type="Matriarch")
-        battle_id = self.to_postbattle({self.player: [f"hero:{hero.id}"], self.viewer: []})
+        battle_id = self.to_results_pending({self.player: [f"hero:{hero.id}"], self.viewer: []})
         self.ok(self.finalize(self.player, battle_id, draft({f"hero:{hero.id}": unit_result(f"hero:{hero.id}", xp=3)})))
         self.assertEqual(self.statuses(battle_id), ["confirmed_postbattle", "finished_battle"])
         return battle_id, self.post_as(cancel_as, url.format(battle=battle_id))

@@ -190,8 +190,18 @@ class BattleTestCase(RosterTestCase):
         return battle_id
 
     def to_postbattle(self, units: dict[Any, list[str]] | None = None, winners: list[Warband] | None = None) -> int:
+        """Every player in his aftermath after a battle manager's End, which decides the winner and so ends the
+        battle (William, 29 Nov 2026): the aftermaths outlast it."""
         battle_id = self.to_active(units)
         self.finish(battle_id, winners or [self.warband])
+        return battle_id
+
+    def to_results_pending(self, units: dict[Any, list[str]] | None = None, won: Any = None) -> int:
+        """Every player has finished his own battle (`won` declared a win, the others a loss), so the battle waits
+        in postbattle for the last one to confirm the results."""
+        battle_id = self.to_active(units)
+        for user in units or {self.player: [], self.viewer: []}:
+            self.ok(self.finish_mine(user, battle_id, "won" if user is (won or self.player) else "lost"))
         return battle_id
 
     def select(self, user: Any, battle_id: int, keys: list[str], **info: dict[str, Any]) -> Any:

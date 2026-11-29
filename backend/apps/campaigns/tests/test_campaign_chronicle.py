@@ -68,6 +68,7 @@ class ChronicleTestCase(CampaignTestCase):
                 status=BattleParticipant.STATUS_CONFIRMED_POSTBATTLE,
                 postbattle_json={
                     "unit_results": results,
+                    "aftermath": {"applied": ["injuries", "xp", "explore"]},
                     "exploration": {"dice_values": [3, 3], "amount": amount},
                     "finds": {"gold_crowns": 0, "items": [{"name": "Rope"}] if amount else []},
                 },

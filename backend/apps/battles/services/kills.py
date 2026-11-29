@@ -23,6 +23,16 @@ UNDOABLE_TYPES = {
 }
 
 
+def moments_follow_kills(battle: Battle) -> None:
+    """A kill added or undone in an aftermath that outlasted its battle: the battle's pivotal moments, written when
+    it ended, are written again from its live kills (they read only the battle, so the same kills give the same
+    moments)."""
+    if battle.status == Battle.STATUS_ENDED:
+        from apps.campaigns.pivotal_moments import regenerate_pivotal_moments
+
+        regenerate_pivotal_moments(battle)
+
+
 def live_kills(battle_id: int) -> QuerySet[BattleKill]:
     return BattleKill.objects.filter(battle_id=battle_id, voided_at__isnull=True)
 

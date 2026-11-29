@@ -55,7 +55,7 @@ class BattleRecordTests(CampaignTestCase):
                 warband=warband,
                 status=BattleParticipant.STATUS_CONFIRMED_POSTBATTLE,
                 roster_json=roster if warband == self.warband else {},
-                postbattle_json={"unit_results": results},
+                postbattle_json={"unit_results": results, "aftermath": {"applied": ["injuries"]}},
                 battle_notes="Hold the bridge" if warband == self.warband else "",
             )
         self.monks, self.rats = self.warband.id, self.rival_warband.id
@@ -137,6 +137,13 @@ class BattleRecordTests(CampaignTestCase):
             ],
         )  # heroes first, then henchmen; the Rats' Seer came through unhurt, and the Prioress rolled nothing
         self.assertEqual(answer["rounds"], [])
+
+    def test_an_aftermath_whose_injuries_are_not_locked_in_shows_none(self):
+        # William, 29 Nov 2026: the battle ends before every aftermath is done, and a draft's death is no record
+        BattleParticipant.objects.filter(battle=self.battle, warband=self.warband).update(
+            status=BattleParticipant.STATUS_FINISHED_BATTLE, postbattle_json={"unit_results": HURT}
+        )
+        self.assertEqual(self.read().json()["aftermath"], [])
 
     def test_a_warband_taken_off_the_record_and_a_battle_not_ended_show_nothing(self):
         self.out(self.monks, "hero:1", 1)

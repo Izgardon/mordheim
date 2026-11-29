@@ -68,15 +68,13 @@ class BattleCapabilityTests(BattleTestCase):
         self.assertTrue(self.capabilities(self.viewer, battle_id)["start"])
 
     def test_postbattle_is_closed_by_the_creator_or_a_battle_manager(self):
-        battle_id = self.to_postbattle()
+        battle_id = self.to_results_pending(won=self.viewer)  # the player finished first: the viewer confirms
         self.assertEqual(self.capabilities(self.player, battle_id), {**NONE, "close_postbattle": True})
-        self.assertEqual(self.capabilities(self.viewer, battle_id), NONE)
+        self.assertEqual(self.capabilities(self.viewer, battle_id), {**NONE, "confirm_results": True})
         self.assertEqual(self.post_as(self.viewer, self.url(battle_id, "close-postbattle")).status_code, 403)
 
         self.grant_manage_battles(self.viewer)
-        # the results were confirmed when the owner ended the fight, so there is nothing left to confirm here:
-        # changing them is Settings > Battles' and the campaign's staff's (William, 18 Nov 2026)
-        manager = {**NONE, "close_postbattle": True}
+        manager = {**NONE, "close_postbattle": True, "confirm_results": True}
         self.assertEqual(self.capabilities(self.viewer, battle_id), manager)
         self.ok(self.post_as(self.viewer, self.url(battle_id, "close-postbattle")))
 
@@ -85,8 +83,8 @@ class BattleCapabilityTests(BattleTestCase):
 
     def test_owners_and_admins_manage_battles_without_a_grant(self):
         Warband.objects.create(campaign=self.campaign, user=self.admin, name="Crows")
-        battle_id = self.to_postbattle({self.player: [], self.admin: []})
-        self.assertEqual(self.capabilities(self.admin, battle_id), {**NONE, "close_postbattle": True})
+        battle_id = self.to_results_pending({self.player: [], self.admin: []}, won=self.admin)
+        self.assertEqual(self.capabilities(self.admin, battle_id), {**NONE, "close_postbattle": True, "confirm_results": True})  # fmt: skip
         self.ok(self.post_as(self.admin, self.url(battle_id, "close-postbattle")))
         self.assertEqual(self.capabilities(self.admin, battle_id), NONE)
 
@@ -116,4 +114,4 @@ class BattleCapabilityTests(BattleTestCase):
         as_player, as_manager = broadcast["by_user"][str(self.viewer.id)], broadcast["manager"]
         merged = {flag: as_player[flag] or as_manager[flag] for flag in as_player}
         self.assertEqual(merged, self.capabilities(self.viewer, battle_id))
-        self.assertTrue(merged["close_postbattle"])
+        self.assertFalse(merged["close_postbattle"])  # the results ended it

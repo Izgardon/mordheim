@@ -7,12 +7,12 @@ action (`unit_ooa_set`), a neutral creature (`neutral_ooa_set`), or a kill in th
 killer too). An out of action later unset (`unit_ooa_unset`, a creature back up) doesn't show, nor an undone kill's;
 nothing else from the event log does. Then, for each warband, what its Aftermath recorded for its heroes, henchmen and
 hired swords that battle: each serious injury's result and whether he died (`postbattle_json["unit_results"]`, the
-participant's own record of the battle). A participant a battle manager took off the record shows in neither.
+participant's own record of the battle), once his Injuries step has locked them in. A participant a battle manager took off the record shows in neither.
 """
 
 from typing import Any
 
-from apps.campaigns.chronicle import unit_results
+from apps.campaigns.chronicle import injured_results, unit_results
 
 from ..models import Battle, BattleEvent, BattleParticipant
 from ..models.kill import called
@@ -182,7 +182,7 @@ def _roster_order(item: tuple[str, dict[str, Any]]) -> tuple[int, int]:
 
 def _aftermath(row: BattleParticipant) -> dict[str, Any] | None:
     units = []
-    for _key, result in sorted(unit_results(row.postbattle_json).items(), key=_roster_order):
+    for _key, result in sorted(injured_results(row.postbattle_json).items(), key=_roster_order):
         kind, results, dead = result.get("unit_kind"), _results(result), bool(result.get("dead"))
         if kind not in UNIT_KINDS or not (results or dead):
             continue

@@ -36,6 +36,21 @@ class UnfinishedBattleTests(BattleTestCase):
         done = {"participant_status": "confirmed_postbattle", "unfinished": False, "page": "postbattle"}  # waiting
         self.assertEqual(self.viewer_of(self.player, battle_id), done)
 
+    def test_an_aftermath_outlasting_its_battle_is_still_unfinished(self):
+        # William, 29 Nov 2026: the battle ends with its winner, and each aftermath goes on after it
+        battle_id = self.to_postbattle()
+        self.ok(self.finalize(self.player, battle_id, draft({})))
+        self.assertEqual(self.battle(battle_id).status, "ended")
+
+        self.assertNotIn(battle_id, self.open_battles(self.player))  # his is done
+        open_for_him = {"participant_status": "finished_battle", "unfinished": True, "page": "postbattle", "accepting_clears": []}  # fmt: skip
+        self.assertEqual(self.open_battles(self.viewer)[battle_id], open_for_him)
+        Warband.objects.create(campaign=self.campaign, user=self.manager, name="Crows")
+        body = {"participant_user_ids": [self.viewer.id, self.manager.id], "scenario": "Ford"}
+        warnings = self.ok(self.post_as(self.manager, self.battles_url(), body), 201).data["warnings"]
+        busy = next(warning for warning in warnings if warning["user_id"] == self.viewer.id)
+        self.assertEqual((busy["battle_id"], busy["battle_status"], busy["page"]), (battle_id, "ended", "postbattle"))
+
     def test_a_declined_battle_is_not_unfinished(self):
         battle_id = self.create_battle()
         self.ok(self.post_as(self.viewer, self.url(battle_id, "decline")))

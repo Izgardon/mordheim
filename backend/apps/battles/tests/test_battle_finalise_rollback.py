@@ -88,7 +88,9 @@ class FinaliseRollbackTests(BattleTestCase):
         hero.refresh_from_db()
         self.resource.refresh_from_db()
         self.assertEqual((hero.xp, self.resource.amount), (Decimal(0), 1))
-        self.assertEqual((trade_rows(self.warband), log_rows(self.warband)), ([], []))
+        # the battle's result was logged when its End decided it, before any aftermath (William, 29 Nov 2026)
+        logs = [row for row in log_rows(self.warband) if row[:2] != ("battle", "complete")]
+        self.assertEqual((trade_rows(self.warband), logs), ([], []))
         self.assertFalse(WarbandItem.objects.filter(warband=self.warband).exists())
         self.assertEqual(self.participant(battle_id, self.player).status, "finished_battle")
         self.assertNotIn("participant_confirmed_postbattle", self.event_types(battle_id))

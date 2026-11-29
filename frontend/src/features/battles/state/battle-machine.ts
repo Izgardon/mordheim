@@ -63,6 +63,8 @@ export function pageForStatus(
     case "postbattle":
       return status;
     case "ended":
+      // the battle ended with its winner while his aftermath goes on (William, 29 Nov 2026)
+      return participantStatus === "finished_battle" ? "postbattle" : "overview";
     case "canceled":
       return "overview";
     default:

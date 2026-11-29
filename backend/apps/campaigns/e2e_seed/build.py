@@ -78,7 +78,7 @@ def play(api: Api, demo: Demo) -> dict[str, int]:
     battles["postbattle"] = postbattle.open()
     postbattle.ready_and_start()
     postbattle.fight()
-    postbattle.finish()  # nobody finalises: every player's post-game is waiting
+    postbattle.finish()  # the End decides the winner, so the battle ends; every player's aftermath is still waiting
 
     battles["prebattle"] = Battle(api, demo, PARKED_PREBATTLE).open()  # created, joined, picked, nobody ready
 

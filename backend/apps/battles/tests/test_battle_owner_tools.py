@@ -7,7 +7,6 @@ Results already confirmed are the campaign's owner's and admins' to change, here
 
 from typing import Any
 
-from apps.campaigns.models import CampaignMembership, CampaignMembershipPermission, CampaignPermission
 from apps.warbands.models import Warband
 
 from .battle_support import BattleTestCase, draft
@@ -27,7 +26,7 @@ class OwnerToolTests(BattleTestCase):
         inviting = self.create_battle([self.admin], creator=self.manager)
         prebattle = self.create_battle([self.campaign_owner], creator=self.manager)
         self.ok(self.post_as(self.campaign_owner, self.url(prebattle, "join")))
-        postbattle, active = self.to_postbattle(), self.to_active()
+        postbattle, active = self.to_results_pending(), self.to_active()
 
         listing = self.listing()
 
@@ -48,63 +47,26 @@ class OwnerToolTests(BattleTestCase):
         body = {"winners": [self.warband.id], "losers": [self.rival.id]}
         data = self.ok(self.post_as(self.campaign_owner, self.url(battle_id, "finish"), body)).data
 
-        self.assertEqual((data["battle"]["status"], data["battle"]["results_pending"]), ("postbattle", False))
+        # the winner is decided and nobody fights, so the battle ends; the viewer's aftermath is still his to do
+        self.assertEqual((data["battle"]["status"], data["battle"]["results_pending"]), ("ended", False))
         self.assertEqual(self.statuses(battle_id), ["confirmed_postbattle", "finished_battle"])
-        self.assertEqual(self.listing()[battle_id]["actions"], {**NO_TOOLS, "confirm_results": True, "close_postbattle": True})  # fmt: skip
-        self.ok(self.post_as(self.campaign_owner, self.url(battle_id, "close-postbattle")))
-        self.assertEqual(self.battle(battle_id).status, "ended")
         self.assertNotIn(battle_id, self.listing())
         self.assertEqual((self.record(self.warband), self.record(self.rival)), ((1, None), (None, 1)))
 
 
-class ChangeResultsTests(BattleTestCase):
-    """Who may change the results of a battle whose results are confirmed: the campaign's owner and admins, from
-    Settings > Battles. A player granted manage_battles may confirm pending results but not change confirmed ones,
-    and the server says so (William, 18 Nov 2026)."""
-
-    def postbattle_with_results(self) -> int:
-        """A battle in postbattle whose results the owner's End already confirmed."""
-        battle_id = self.to_postbattle()  # finish/ by the campaign owner: the results come with it
-        self.assertFalse(self.battle(battle_id).results_pending)
-        return battle_id
-
-    def grant_manage_battles(self, user: Any) -> None:
-        membership = CampaignMembership.objects.get(campaign=self.campaign, user=user)
-        permission = CampaignPermission.objects.get(code="manage_battles")
-        CampaignMembershipPermission.objects.create(membership=membership, permission=permission)
+class ConfirmedResultsTests(BattleTestCase):
+    """Confirmed results end the battle (William, 29 Nov 2026: "the battle should really end when every player has left
+    the battle and a winner has been decided"), so they stand: nobody changes them, the owner neither."""
 
     def results(self, user: Any, battle_id: int, winners: list[int]) -> Any:
         return self.post_as(user, self.url(battle_id, "results"), {"winners": winners})
 
-    def test_a_player_and_a_granted_battle_manager_are_both_refused(self):
-        battle_id = self.postbattle_with_results()
-        self.grant_manage_battles(self.viewer)
-
-        for user in (self.player, self.viewer):
+    def test_nobody_changes_results_that_ended_the_battle(self):
+        battle_id = self.to_postbattle()  # finish/ by the campaign owner: the results come with it
+        for user in (self.player, self.admin, self.campaign_owner):
             with self.subTest(user=user.username):
                 answer = self.results(user, battle_id, [self.rival.id])
-                self.assertEqual(answer.status_code, 403, answer.data)
-                self.assertEqual(answer.data["code"], "change_results_not_allowed")
-                self.assertIn("Settings", answer.data["detail"])
+                self.assertEqual((answer.status_code, answer.data["code"]), (400, "battle_status_changed"))
         self.assertEqual(self.battle(battle_id).winner_warband_ids_json, [self.warband.id])
-        # and neither page offers it: the aftermath's flag is for confirming pending results only
-        self.assertFalse(self.capabilities_of(self.viewer, battle_id)["confirm_results"])
-        self.assertFalse(self.listing(self.viewer)[battle_id]["actions"]["confirm_results"])
-
-    def test_the_owner_and_an_admin_change_them_from_settings(self):
-        battle_id = self.postbattle_with_results()
-
-        self.ok(self.results(self.campaign_owner, battle_id, [self.rival.id]))
-
-        self.assertEqual(self.battle(battle_id).winner_warband_ids_json, [self.rival.id])
-        self.assertTrue(self.listing(self.admin)[battle_id]["actions"]["confirm_results"])
-        self.ok(self.results(self.admin, battle_id, []))  # no winner
-        self.assertEqual(self.battle(battle_id).winner_warband_ids_json, [])
-
-    def capabilities_of(self, user: Any, battle_id: int) -> dict[str, bool]:
-        answer = self.ok(self.get_as(user, self.url(battle_id, "state")))
-        return dict(answer.data["capabilities"])
-
-    def listing(self, user: Any) -> dict[int, dict[str, Any]]:
-        rows = self.ok(self.get_as(user, f"/api/campaigns/{self.campaign.id}/active-battles/")).data
-        return {row["battle"]["id"]: row for row in rows}
+        rows = self.ok(self.get_as(self.campaign_owner, f"/api/campaigns/{self.campaign.id}/active-battles/")).data
+        self.assertNotIn(battle_id, [row["battle"]["id"] for row in rows])

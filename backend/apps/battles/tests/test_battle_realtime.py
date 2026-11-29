@@ -73,18 +73,27 @@ class BattleBroadcastTests(BattleTestCase):
         self.assertEqual([entry["user"]["id"] for entry in fields["participants"]], [self.player.id])
 
     def test_a_write_with_two_events_sends_both_with_one_version_and_the_snapshot_last(self):
-        battle_id = self.to_postbattle({self.player: [self.a], self.viewer: [self.r]})
-        self.ok(self.post_as(self.viewer, self.url(battle_id, "skip-postbattle")))
+        battle_id = self.to_results_pending({self.player: [self.a], self.viewer: [self.r]})
         version = self.battle(battle_id).state_version
+        sent = len(self.messages())
+
+        self.ok(self.post_as(self.viewer, self.url(battle_id, "results"), {"winners": [self.warband.id]}))
+
+        (first, first_fields), (last, last_fields) = self.messages()[sent:]
+        self.assertEqual((first, last), ("battle_results_confirmed", "battle_ended"))
+        self.assertEqual(first_fields, {"socket_id": None, "state_version": version + 1})
+        self.assertEqual(last_fields["state_version"], version + 1)
+        self.assertEqual(len(last_fields["participants"]), 2)  # the battle ended: everyone changed
+
+    def test_an_aftermath_finished_after_the_end_sends_only_his_row(self):
+        battle_id = self.to_postbattle({self.player: [self.a], self.viewer: [self.r]})
         sent = len(self.messages())
 
         self.ok(self.finalize(self.player, battle_id, draft({self.a: unit_result(self.a)})))
 
-        (first, first_fields), (last, last_fields) = self.messages()[sent:]
-        self.assertEqual((first, last), ("participant_confirmed_postbattle", "battle_ended"))
-        self.assertEqual(first_fields, {"socket_id": None, "state_version": version + 1})
-        self.assertEqual(last_fields["state_version"], version + 1)
-        self.assertEqual(len(last_fields["participants"]), 2)  # the battle ended: everyone changed
+        ((event, fields),) = self.messages()[sent:]
+        self.assertEqual(event, "participant_confirmed_postbattle")
+        self.assertEqual([entry["user"]["id"] for entry in fields["participants"]], [self.player.id])
 
     def test_drafts_broadcast_nothing(self):
         battle_id = self.to_postbattle({self.player: [self.a], self.viewer: [self.r]})

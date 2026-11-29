@@ -2,12 +2,13 @@
 
 from ..models import Battle, BattleEvent, BattleParticipant
 from ..services.errors import Refused
-from ..services.kills import UNDOABLE_TYPES
+from ..services.kills import UNDOABLE_TYPES, moments_follow_kills
 from ..services.locks import locked
 from ..services.undo import void_event
 from .base import BattleWriteView, Scope, Unchanged, Written, not_found
 
-OPEN_STATUSES = (Battle.STATUS_PREBATTLE, Battle.STATUS_ACTIVE, Battle.STATUS_POSTBATTLE)
+# an ended battle too, while his aftermath is open (William, 29 Nov 2026: it outlasts the battle)
+OPEN_STATUSES = (Battle.STATUS_PREBATTLE, Battle.STATUS_ACTIVE, Battle.STATUS_POSTBATTLE, Battle.STATUS_ENDED)
 
 
 class CampaignBattleEventVoidView(BattleWriteView):
@@ -26,4 +27,5 @@ class CampaignBattleEventVoidView(BattleWriteView):
         if scope.battle.status not in OPEN_STATUSES or finalised:
             raise Refused("You can undo only until you finalise postbattle", code="already_finalised")
         undo, others = void_event(scope.battle, scope.player, event, actor_user=scope.user)
+        moments_follow_kills(scope.battle)
         return Written([undo], changed=[scope.player.id, *others])

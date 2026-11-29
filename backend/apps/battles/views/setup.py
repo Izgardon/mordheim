@@ -16,7 +16,16 @@ from ..services.one_battle import (
 from ..services.prebattle import join, leave, set_ready, start
 from ..validation.config import changes_others_see, config_changes
 from .base import BattleWriteView, Scope, Unchanged, Written
-from .rules import creator_only, normal_flow, only, refuse, refuse_player, refused, snapshot_when
+from .rules import (
+    creator_only,
+    in_aftermath_when_ended,
+    normal_flow,
+    only,
+    refuse,
+    refuse_player,
+    refused,
+    snapshot_when,
+)
 
 WAITING_FOR_ANSWERS = "Waiting for all participants to accept invitation"
 FIGHT_OR_AFTER = (Battle.STATUS_ACTIVE, Battle.STATUS_POSTBATTLE, Battle.STATUS_ENDED)
@@ -25,8 +34,10 @@ FIGHT_OR_AFTER = (Battle.STATUS_ACTIVE, Battle.STATUS_POSTBATTLE, Battle.STATUS_
 class CampaignBattleConfigView(BattleWriteView):
     rules = (
         only(
-            (Battle.STATUS_PREBATTLE, Battle.STATUS_ACTIVE, Battle.STATUS_POSTBATTLE), "Battle configuration is locked"
+            (Battle.STATUS_PREBATTLE, Battle.STATUS_ACTIVE, Battle.STATUS_POSTBATTLE, Battle.STATUS_ENDED),
+            "Battle configuration is locked",
         ),
+        in_aftermath_when_ended("Battle configuration is locked"),
     )
 
     def act(self, scope: Scope):

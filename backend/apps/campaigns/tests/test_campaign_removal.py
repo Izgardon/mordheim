@@ -98,7 +98,7 @@ class RemovalBattleTests(RemovalTestCase):
         self.assertEqual(self.status_of(reported), Battle.STATUS_CANCELED)
         self.assertEqual(set(self.statuses(reported).values()), {BattleParticipant.STATUS_REPORTED_RESULT_DECLINED})
 
-    def test_in_postbattle_only_he_is_skipped_and_the_battle_ends_when_the_others_finish(self):
+    def test_in_postbattle_only_he_is_skipped_and_the_battle_waits_for_its_results(self):
         finished = BattleParticipant.STATUS_FINISHED_BATTLE
         battle = self.battle_in(
             Battle.STATUS_POSTBATTLE,
@@ -113,10 +113,16 @@ class RemovalBattleTests(RemovalTestCase):
         self.assertEqual((mine.status, mine.skipped_postbattle), (BattleParticipant.STATUS_CONFIRMED_POSTBATTLE, True))
         self.assertEqual(self.statuses(battle)["Rex"], finished)
 
-        self.post_as(self.rival, self.url(f"battles/{battle.id}/skip-postbattle/"))
+    def test_an_aftermath_that_outlasted_its_battle_is_skipped_too(self):
+        # William, 29 Nov 2026: the battle ends with its results, and each aftermath goes on after it
+        finished = BattleParticipant.STATUS_FINISHED_BATTLE
+        battle = self.battle_in(Battle.STATUS_ENDED, {self.player: finished, self.rival: finished})
 
-        self.assertEqual(self.status_of(battle), Battle.STATUS_ENDED)
-        self.assertEqual(Warband.objects.get(id=self.warband.id).wins, 1)  # a skipped player's result still counts
+        self.remove(self.owner, self.player)
+
+        mine = BattleParticipant.objects.get(battle=battle, user=self.player)
+        self.assertEqual((mine.status, mine.skipped_postbattle), (BattleParticipant.STATUS_CONFIRMED_POSTBATTLE, True))
+        self.assertEqual((self.status_of(battle), self.statuses(battle)["Rex"]), (Battle.STATUS_ENDED, finished))
 
     def test_an_active_battle_someone_applied_a_postbattle_in_skips_him_after_finishing_his_fight(self):
         # decision 4: a player may apply his postbattle before the fight ends; the battle can't be cancelled then

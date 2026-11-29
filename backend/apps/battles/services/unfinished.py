@@ -4,7 +4,8 @@ A battle is unfinished for a player while it is open (inviting to postbattle, no
 something to do in it: answer the invitation, get ready, fight, or finish his postbattle (also the busy rule the
 Start dialog warns with, services/setup.py). `viewer` says so for the reader of a battle, with the page where he
 carries on; with decision 4 that follows his own status, as his postbattle opens when he finishes his battle while
-others fight. The battle's `last_activity_at` is its idle time.
+others fight, and stays open after the battle ended (William, 29 Nov 2026: "a player shouldnt have to wait on another
+player to do their aftermath"). The battle's `last_activity_at` is its idle time.
 """
 
 from django.db.models import Q
@@ -35,6 +36,11 @@ BUSY_PARTICIPANT_STATUSES = (
     BattleParticipant.STATUS_FINISHED_BATTLE,
 )
 DONE_FIGHTING = (BattleParticipant.STATUS_FINISHED_BATTLE, BattleParticipant.STATUS_CONFIRMED_POSTBATTLE)
+# A BattleParticipant filter: his places in unfinished battles, an aftermath still open after its battle ended too.
+UNFINISHED = Q(battle__flow_type=Battle.FLOW_TYPE_NORMAL) & (
+    Q(battle__status__in=BUSY_BATTLE_STATUSES, status__in=BUSY_PARTICIPANT_STATUSES)
+    | Q(battle__status=Battle.STATUS_ENDED, status=BattleParticipant.STATUS_FINISHED_BATTLE)
+)
 
 
 def page_for(battle: Battle, participant: BattleParticipant) -> str | None:
@@ -46,15 +52,21 @@ def page_for(battle: Battle, participant: BattleParticipant) -> str | None:
         return "prebattle"
     if battle.status == Battle.STATUS_ACTIVE:
         return "postbattle" if participant.status in DONE_FIGHTING else "active"
-    return "postbattle" if battle.status == Battle.STATUS_POSTBATTLE else None
+    if battle.status == Battle.STATUS_POSTBATTLE:
+        return "postbattle"
+    in_aftermath = (
+        battle.status == Battle.STATUS_ENDED and participant.status == BattleParticipant.STATUS_FINISHED_BATTLE
+    )
+    return "postbattle" if in_aftermath else None
 
 
 def is_unfinished(battle: Battle, participant: BattleParticipant) -> bool:
-    return (
-        battle.flow_type == Battle.FLOW_TYPE_NORMAL
-        and battle.status in BUSY_BATTLE_STATUSES
-        and participant.status in BUSY_PARTICIPANT_STATUSES
-    )
+    """`UNFINISHED` for a loaded battle and participant."""
+    if battle.flow_type != Battle.FLOW_TYPE_NORMAL:
+        return False
+    if battle.status == Battle.STATUS_ENDED:
+        return participant.status == BattleParticipant.STATUS_FINISHED_BATTLE
+    return battle.status in BUSY_BATTLE_STATUSES and participant.status in BUSY_PARTICIPANT_STATUSES
 
 
 def viewer(battle: Battle, participant: BattleParticipant | None) -> dict:
@@ -72,3 +84,11 @@ def viewer_in(battle: Battle, user_id: int) -> dict:
     """`viewer` for a battle loaded with its participants (no query)."""
     mine = next((entry for entry in battle.participants.all() if entry.user_id == user_id), None)
     return viewer(battle, mine)
+
+
+def open_for(user_id: int) -> Q:
+    """A Battle filter: still open, or ended with the user's aftermath still open (the open battles list)."""
+    in_aftermath = BattleParticipant.objects.filter(user_id=user_id, status=BattleParticipant.STATUS_FINISHED_BATTLE)
+    return ~Q(status__in=(Battle.STATUS_ENDED, Battle.STATUS_CANCELED)) | Q(
+        status=Battle.STATUS_ENDED, id__in=in_aftermath.values("battle_id")
+    )

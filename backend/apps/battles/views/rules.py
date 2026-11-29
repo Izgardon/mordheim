@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 
 from rest_framework.response import Response
 
-from ..models import Battle
+from ..models import Battle, BattleParticipant
 from ..services.errors import battle_status_changed
 from .responses import response_with_snapshot
 
@@ -78,3 +78,18 @@ def normal_flow(detail: str) -> Rule:
 def reported_flow(detail: str) -> Rule:
     """Only for reported results."""
     return lambda scope: refused(detail) if scope.battle.flow_type != Battle.FLOW_TYPE_REPORTED_RESULT else None
+
+
+def in_aftermath_when_ended(detail: str) -> Rule:
+    """An ended battle takes a player's own writes only while his aftermath is open (William, 29 Nov 2026: it
+    outlasts the battle)."""
+
+    def rule(scope: "Scope") -> Response | None:
+        if (
+            scope.battle.status != Battle.STATUS_ENDED
+            or scope.player.status == BattleParticipant.STATUS_FINISHED_BATTLE
+        ):
+            return None
+        return _wrong_status(scope, detail, None)
+
+    return rule

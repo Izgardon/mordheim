@@ -135,9 +135,7 @@ class PostbattleDraftTests(BattleTestCase):
             ({"gold_crowns": 12, "items": []}, {"pay_upkeep": False, "entries": {}}),
         )
         self.assertEqual(stored["unit_results"][self.h]["xp_earned"], 2)
-        self.assertEqual(
-            (data["events"], self.sent()[-1]), ([], "battle_entered_postbattle")
-        )  # a draft broadcasts nothing
+        self.assertEqual((data["events"], self.sent()[-1]), ([], "battle_ended"))  # a draft broadcasts nothing
         self.assertNotIn("warnings", data)
 
     def test_a_reroll_goes_ahead_with_a_warning_and_is_logged(self):

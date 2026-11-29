@@ -1,9 +1,12 @@
 """How a battle moves between phases and how its result is recorded (decision 3, BUG-09).
 
-Wins and losses count once, when the battle ends: when the last player finishes postbattle, or postbattle is closed
-(by a player with the right, or when its deadline passes). The end (`end_battle`) runs under the battle lock with
-its status as the guard, so it runs once per battle, and writes each warband's `battle:complete` log then, from the
-final winners (decision 4: a player may finish his postbattle before the results are known).
+Wins and losses count once, when the battle ends: when every player has left the fight and a winner has been decided
+(William, 29 Nov 2026: "the battle should really end when every player has left the battle and a winner has been
+decided, a player shouldnt have to wait on another player to do their aftermath"), that is when the results are
+confirmed or a battle manager ends the fight with them, or when postbattle is closed (by a player with the right, or
+when its deadline passes) with the declared winners. Each player's aftermath goes on after it. The end
+(`end_battle`) runs under the battle lock with its status as the guard, so it runs once per battle, and writes each
+warband's `battle:complete` log then, from the final winners.
 """
 
 from collections.abc import Iterable
@@ -60,23 +63,6 @@ def still_in(participants: Iterable[BattleParticipant]) -> list[BattleParticipan
     return [entry for entry in participants if entry.status not in BattleParticipant.LEFT_STATUSES]
 
 
-def all_finished(participants: Iterable[BattleParticipant]) -> bool:
-    """Every participant still in the battle has finished postbattle (of participants read under the battle lock)."""
-    playing = still_in(participants)
-    return bool(playing) and all(entry.status == BattleParticipant.STATUS_CONFIRMED_POSTBATTLE for entry in playing)
-
-
-def everyone_confirmed(battle_id: int) -> bool:
-    """Every participant still in the battle has finished postbattle (finalised or skipped)."""
-    participants = BattleParticipant.objects.filter(battle_id=battle_id).exclude(
-        status__in=BattleParticipant.LEFT_STATUSES
-    )
-    return (
-        participants.exists()
-        and not participants.exclude(status=BattleParticipant.STATUS_CONFIRMED_POSTBATTLE).exists()
-    )
-
-
 def record_wins_and_losses(battle: Battle, participants: Iterable[BattleParticipant] | None = None) -> None:
     """A win for each winning warband still in the battle and a loss for every other one; nothing at all when
     nobody won ("No winner", decision 8). `participants`: all of them, when the caller has read them."""
@@ -126,13 +112,6 @@ def end_battle(
     from apps.campaigns.pivotal_moments import generate_pivotal_moments_for_battle
 
     generate_pivotal_moments_for_battle(battle)
-
-
-def end_if_everyone_finished(battle: Battle, actor_user, events: list[dict]) -> None:
-    """After a player finalised or skipped: the battle ends when he was the last one still in postbattle, once its
-    results are confirmed (decision 4; confirming them then ends it)."""
-    if battle.status != Battle.STATUS_ENDED and not battle.results_pending and everyone_confirmed(battle.id):
-        end_battle(battle, actor_user, events)
 
 
 POSTBATTLE_APPLIED = "A player has applied their postbattle, so this battle can't be cancelled; end it instead"

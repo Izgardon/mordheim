@@ -70,7 +70,8 @@ def delete_permanently(campaign: Campaign, name: Any, actor_user: Any) -> None:
 
 
 def _close_battles(campaign_id: int, actor_user: Any, closed: Closed) -> None:
-    rows = Battle.objects.filter(campaign_id=campaign_id, status__in=removal_battles.OPEN_STATUSES).order_by("id")
+    to_close = Battle.objects.filter(removal_battles.TO_CLOSE, campaign_id=campaign_id).values("id")
+    rows = Battle.objects.filter(id__in=to_close).order_by("id")
     for battle in locked(rows):
         events = removal_battles.close_for_archive(battle, actor_user)
         if events:

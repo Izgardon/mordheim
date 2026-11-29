@@ -69,6 +69,13 @@ describe("deriveBattleView", () => {
       })
     ).toEqual({ kind: "redirect", to: "postbattle" });
   });
+
+  it("sends a player whose aftermath outlasted the battle to it, and anyone else to the overview", () => {
+    // William, 29 Nov 2026: the battle ends with its winner while the aftermaths go on
+    expect(pageForStatus("ended", "finished_battle")).toBe("postbattle");
+    expect(pageForStatus("ended", "confirmed_postbattle")).toBe("overview");
+    expect(pageForStatus("ended")).toBe("overview");
+  });
 });
 
 describe("phaseFromPath", () => {

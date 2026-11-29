@@ -23,6 +23,7 @@ from apps.battles.models import Battle, BattleEvent, BattleKill, BattleParticipa
 from apps.battles.services import combat as combat_services
 from apps.battles.services import lifecycle as lifecycle_services
 from apps.battles.services.postbattle import finalise as finalise_services
+from apps.battles.views import postbattle as postbattle_views
 from apps.battles.views.setup import CampaignBattleConfigView
 from apps.campaigns.models import Campaign, CampaignMembership, CampaignRole, PivotalMoment
 from apps.core.testing import Rendezvous, run_concurrently
@@ -92,20 +93,20 @@ class BattleConcurrencyTests(TransactionTestCase):
     def battle_url(self, battle: Battle, action: str) -> str:
         return f"/api/campaigns/{self.campaign.id}/battles/{battle.id}/{action}/"
 
-    def test_two_players_finalising_at_once_end_the_battle_once(self):
-        # BATL-TEST-16: both confirmed, one battle_ended, pivotal moments once, and no trading reset (End battle did
-        # it, BUG-122). The rendezvous sits before the "has everyone finished?" check, where two unlocked finalises
-        # would each miss the other.
-        battle = self.battle(Battle.STATUS_POSTBATTLE, BattleParticipant.STATUS_FINISHED_BATTLE)
+    def test_two_players_finalising_after_the_end_each_apply_once(self):
+        # BATL-TEST-16, now that the battle ends with its results (William, 29 Nov 2026): two aftermaths finished at
+        # once after the end are both confirmed, the battle stays ended once, and nobody's trading action comes back
+        # (BUG-122). The rendezvous holds both between their reads and their confirmations.
+        battle = self.battle(Battle.STATUS_ENDED, BattleParticipant.STATUS_FINISHED_BATTLE)
         Hero.objects.update(trading_action=False)
         rendezvous = Rendezvous()
-        real_check = finalise_services.all_finished
+        real_confirm = finalise_services.confirm_postbattle
         real_reset = lifecycle_services.reset_trading_actions
         url = self.battle_url(battle, "finalize-postbattle")
         sides = ((self.player, self.a), (self.viewer, self.r))
 
         with (
-            mock.patch.object(finalise_services, "all_finished", side_effect=rendezvous.before(real_check)),
+            mock.patch.object(postbattle_views, "confirm_postbattle", side_effect=rendezvous.before(real_confirm)),
             mock.patch.object(lifecycle_services, "reset_trading_actions", wraps=real_reset) as resets,
         ):
             statuses = run_concurrently(
@@ -120,9 +121,9 @@ class BattleConcurrencyTests(TransactionTestCase):
         self.assertEqual(battle.status, Battle.STATUS_ENDED)
         participants = BattleParticipant.objects.filter(battle=battle).order_by("id")
         self.assertEqual(list(participants.values_list("status", flat=True)), ["confirmed_postbattle"] * 2)
-        self.assertEqual(BattleEvent.objects.filter(battle=battle, type="battle_ended").count(), 1)
-        moments = PivotalMoment.objects.filter(battle=battle).values_list("warband_id", "kind")
-        self.assertEqual(list(moments), [(self.warband.id, "untouched_triumph")])
+        confirmed = BattleEvent.objects.filter(battle=battle, type="participant_confirmed_postbattle").count()
+        self.assertEqual((confirmed, BattleEvent.objects.filter(battle=battle, type="battle_ended").count()), (2, 0))
+        self.assertFalse(PivotalMoment.objects.filter(battle=battle).exists())
         self.assertEqual(resets.call_count, 0)
         self.assertEqual(list(Hero.objects.values_list("trading_action", flat=True).distinct()), [False])
 
