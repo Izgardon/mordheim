@@ -141,7 +141,13 @@ export default function AftermathBody({
         />
         <ExperienceTab
           draft={draft}
-          rows={buildXpRows(draft, postgame.sheet, campaign, battleState.suggested_postbattle)}
+          rows={buildXpRows(
+            draft,
+            postgame.sheet,
+            campaign,
+            battleState.suggested_postbattle,
+            postgame.locks.xp
+          )}
           isMobile={isMobile}
           talent={talentContext(campaignId, me.warband.id, postgame.sheet, campaign, draft)}
           onChange={save}

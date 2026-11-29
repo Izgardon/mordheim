@@ -47,13 +47,15 @@ const reasonText = (reasons?: { label: string; xp: number }[]) =>
 /**
  * The Experience tab's rows from the draft: each unit's XP before the battle (its sheet), what it
  * earns (half for a slow learner), why, its table (a hired sword's own, William, 7 Nov 2026)
- * and the advances already rolled.
+ * and the advances already rolled. Once the step is `applied` the sheet already holds the battle's
+ * XP, so it is taken back off to show where each unit started.
  */
 export function buildXpRows(
   draft: BattlePostbattleState,
   sheet: WarbandSheet | undefined,
   campaign: CampaignSummary | null,
-  suggestion: BattlePostbattleSuggestion | undefined
+  suggestion: BattlePostbattleSuggestion | undefined,
+  applied = false
 ): XpRow[] {
   const heroTable = normalizeThresholdList(
     campaign?.hero_level_thresholds,
@@ -81,7 +83,7 @@ export function buildXpRows(
         known.resultKeys.push(key);
         continue;
       }
-      const row = xpRow(key, result.xp_earned, group.xp ?? 0, Boolean(group.half_rate), {
+      const row = xpRow(key, result.xp_earned, group.xp ?? 0, Boolean(group.half_rate), applied, {
         name: group.name,
         type: `Henchmen ×${group.henchmen.filter((member) => !member.dead).length}`,
         group: true,
@@ -102,7 +104,7 @@ export function buildXpRows(
     if (!unit) continue;
     const noXp = "no_level_ups" in unit && Boolean(unit.no_level_ups);
     rows.push(
-      xpRow(key, result.xp_earned, Number(unit.xp ?? 0), Boolean(unit.half_rate), {
+      xpRow(key, result.xp_earned, Number(unit.xp ?? 0), Boolean(unit.half_rate), applied, {
         name: result.unit_name,
         type: result.unit_type,
         group: false,
@@ -120,12 +122,14 @@ export function buildXpRows(
 function xpRow(
   key: string,
   earned: number,
-  from: number,
+  held: number,
   halfRate: boolean,
+  applied: boolean,
   rest: Omit<XpRow, "key" | "resultKeys" | "from" | "earned" | "to" | "halfRate">
 ): XpRow {
-  const to = from + earned * (halfRate ? 0.5 : 1);
-  return { key, resultKeys: [key], from, earned, to, halfRate, ...rest };
+  const gained = earned * (halfRate ? 0.5 : 1);
+  const from = applied ? Math.max(0, held - gained) : held;
+  return { key, resultKeys: [key], from, earned, to: from + gained, halfRate, ...rest };
 }
 
 /** The thresholds this battle's XP crosses (whole XP only), the boxes of the block shown, and more. */

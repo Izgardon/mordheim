@@ -29,4 +29,18 @@ describe("buildXpRows", () => {
     expect(rows.find((row) => row.key === "hero:1")?.thresholds).toEqual([2, 4, 6]);
     expect(rows.find((row) => row.key === "hireling:7")?.thresholds).toEqual([5, 10]);
   });
+
+  it("takes the battle's XP back off a step already applied, to show where each unit started", () => {
+    const campaign = campaignSummary({});
+    const before = buildXpRows(draft, sheet, campaign, undefined);
+    expect(before.map((row) => [row.from, row.to])).toEqual([
+      [4, 6],
+      [4, 6],
+    ]);
+    const after = buildXpRows(draft, sheet, campaign, undefined, true); // the sheet holds the 2 now
+    expect(after.map((row) => [row.from, row.to])).toEqual([
+      [2, 4],
+      [2, 4],
+    ]);
+  });
 });
