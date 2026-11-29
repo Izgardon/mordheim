@@ -811,29 +811,19 @@ export type WarbandLogCreatePayload = {
   payload: Record<string, unknown>;
 };
 
-/** One kill a unit scored (`kill-history/`, from the server's kill table): newest first. */
+/** One unit a unit killed: rolled Dead by his owner after he took him out of action. */
 export type UnitKill = {
   id: number;
   /** His name, else "A Youngblood", else "Someone". */
-  victim: string;
-  victim_kind: "hero" | "henchman" | "hireling" | "temporary" | "creature" | "someone_else";
-  victim_warband: string | null;
-  battle_id: number;
-  scenario: string;
-  /** When the battle ended (ISO). */
-  date: string;
-  /** Null for a kill logged after the fight. */
-  round: number | null;
-  phase: "fight" | "after";
-  how: "melee" | "shooting" | "magic" | "other" | null;
-  /** Which model scored it, for a henchmen group; null otherwise. */
-  by: string | null;
+  name: string;
+  /** The member who killed him, for a henchmen group; null otherwise. */
+  henchman_id: number | null;
 };
 
-/** A unit's take-downs: how many he has taken out of action, and each of them. */
+/** A unit's take-downs (`kill-history/`): how many he has taken out of action, and those he killed. */
 export type UnitKillHistory = {
   taken_out: number;
-  kills: UnitKill[];
+  killed: UnitKill[];
 };
 
 /** How many stash copies of an item have one cost (BUG-117); null: copies of unknown cost. */

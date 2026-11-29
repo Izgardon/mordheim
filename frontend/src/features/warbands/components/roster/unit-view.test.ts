@@ -1,46 +1,24 @@
 import { describe, expect, it } from "vitest";
 
-import type { UnitKill } from "../../types/warband-types";
 import { campaignSummary } from "@/test/campaign-fixtures";
 import { makeHero } from "@/test/warband-fixtures";
 
 import {
   boxRows,
   formatXp,
-  killLine,
   statValues,
+  takenOutLine,
   unitTypeLine,
   xpTable,
   type RosterUnit,
 } from "./unit-view";
 
-const kill = (fields: Partial<UnitKill> = {}): UnitKill => ({
-  id: 1,
-  victim: "Magister Halvard",
-  victim_kind: "hero",
-  victim_warband: "Grey Order",
-  battle_id: 4,
-  scenario: "Street Fight",
-  date: "2026-03-24T20:00:00+00:00",
-  round: 2,
-  phase: "fight",
-  how: "melee",
-  by: null,
-  ...fields,
-});
-
-// William, 22 Nov 2026: "The actual kills text in the popout should just read the name followed by
-// 'in melee' or with ranged or with magic etc for all units"
-describe("killLine", () => {
-  it("names the victim and how they fell", () => {
-    expect(killLine(kill())).toBe("Magister Halvard in melee");
-    expect(killLine(kill({ how: "shooting" }))).toBe("Magister Halvard with ranged");
-    expect(killLine(kill({ how: "magic" }))).toBe("Magister Halvard with magic");
-    expect(killLine(kill({ how: "other" }))).toBe("Magister Halvard by other means");
-  });
-
-  it("is the victim alone when the battle logged no how", () => {
-    expect(killLine(kill({ by: "Kurt", how: null }))).toBe("Magister Halvard");
+// William, 29 Nov 2026: "have an initial simple line of 'this char has taken X units out of
+// action' followed by their kill list"
+describe("takenOutLine", () => {
+  it("counts them in a sentence, one unit or several", () => {
+    expect(takenOutLine("Abbess", 1)).toBe("Abbess has taken 1 unit out of action");
+    expect(takenOutLine("Abbess", 3)).toBe("Abbess has taken 3 units out of action");
   });
 });
 

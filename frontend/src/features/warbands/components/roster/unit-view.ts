@@ -14,7 +14,7 @@ import {
 } from "../../utils/level-thresholds";
 import { isCreatureGroup } from "../../utils/companions";
 import type { Unit, UnitKindKey, UnitListKey } from "../../types/units";
-import type { HenchmenGroup, UnitKill } from "../../types/warband-types";
+import type { HenchmenGroup } from "../../types/warband-types";
 
 /** A unit on the roster with its kind, so one card serves heroes, groups and hired swords. */
 export type RosterUnit =
@@ -174,21 +174,12 @@ const BEASTS = new Set(["mount", "creature", "pet"]);
 export const itemBoxKind = (item: Item): BoxTileKind =>
   BEASTS.has(itemKind(item)) ? "beast" : "item";
 
-/** How a kill was scored, as a kill's line ends (William, 22 Nov 2026). */
-const KILL_HOW: Record<NonNullable<UnitKill["how"]>, string> = {
-  melee: "in melee",
-  shooting: "with ranged",
-  magic: "with magic",
-  other: "by other means",
-};
-
 /**
- * One line of a unit's Kills list: the victim's name and how they fell (William, 22 Nov 2026:
- * "should just read the name followed by 'in melee' or with ranged or with magic etc"), "Magister
- * Halvard in melee"; the victim alone when the battle logged no how.
+ * The line opening a unit's Out of actions (William, 29 Nov 2026: "have an initial simple line of
+ * 'this char has taken X units out of action' followed by their kill list").
  */
-export function killLine(kill: UnitKill) {
-  return kill.how ? `${kill.victim} ${KILL_HOW[kill.how]}` : kill.victim;
+export function takenOutLine(name: string, count: number) {
+  return `${name} has taken ${count} ${count === 1 ? "unit" : "units"} out of action`;
 }
 
 /** The open card's rows of boxes: items, skills, specials (his injuries among them) and spells. */

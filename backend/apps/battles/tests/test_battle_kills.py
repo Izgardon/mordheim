@@ -170,5 +170,6 @@ class NamedKillTests(BattleTestCase):
 
         self.abbess.refresh_from_db()
         self.assertEqual(counted_kills().filter(killer_hero=self.abbess).count(), 3)
+        BattleKill.objects.filter(battle_id=battle_id).update(killed=True)  # each rolled Dead
         history = self.ok(self.get_as(self.player, f"/api/warbands/{self.warband.id}/heroes/{self.abbess.id}/kill-history/")).data  # fmt: skip
-        self.assertEqual(sorted(kill["victim"] for kill in history["kills"]), ["A Youngblood", "Ogre", "Rat"])
+        self.assertEqual(sorted(kill["name"] for kill in history["killed"]), ["A Youngblood", "Ogre", "Rat"])

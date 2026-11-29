@@ -81,7 +81,7 @@ export default function GroupMembers({ group, campaignId, warbandId, canEdit }: 
                 warbandId={warbandId}
                 entry={{ kind: "henchmen_group", unit: group }}
                 align="start"
-                member={{ name: member.name, takenOut: member.taken_out ?? 0 }}
+                member={{ id: member.id, name: member.name, takenOut: member.taken_out ?? 0 }}
               />
               {isMissing(member) ? (
                 <ChipLabel tone="danger" title={member.missing_reason || undefined}>

@@ -450,19 +450,7 @@ describe("An open card's boxes", () => {
 // button"
 describe("An open group's members", () => {
   const knives: RosterUnit = { kind: "henchmen_group", unit: makeVeteranHenchmenGroup() };
-  const kill = (id: number, victim: string, by: string) => ({
-    id,
-    victim,
-    victim_kind: "hero" as const,
-    victim_warband: "The Rats",
-    battle_id: 3,
-    scenario: "Skirmish",
-    date: "2026-11-01T12:00:00Z",
-    round: 2,
-    phase: "fight" as const,
-    how: "melee" as const,
-    by,
-  });
+  const kill = (id: number, name: string, henchman_id: number) => ({ id, name, henchman_id });
 
   beforeEach(() => {
     fakeApi.reset();
@@ -470,7 +458,7 @@ describe("An open group's members", () => {
     fakeApi.on("GET /warbands/9/stash/", []);
     fakeApi.on("GET /warbands/9/henchmen-groups/21/kill-history/", {
       taken_out: 3,
-      kills: [kill(1, "Snikrit", "Blade One"), kill(2, "Skab", "Blade Three")],
+      killed: [kill(1, "Snikrit", 61), kill(2, "Skab", 63)],
     });
   });
 
@@ -504,7 +492,8 @@ describe("An open group's members", () => {
 
     await user.click(blade);
     const list = await screen.findByRole("dialog", { name: "Out of actions of Blade One" });
-    expect(await within(list).findByText("Snikrit in melee")).toBeInTheDocument();
+    expect(within(list).getByText("Blade One has taken 2 units out of action")).toBeInTheDocument();
+    expect(await within(list).findByText("Snikrit")).toBeInTheDocument();
     expect(within(list).queryByText(/Skab/)).not.toBeInTheDocument();
   });
 });

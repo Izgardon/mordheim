@@ -11,47 +11,63 @@ import { useMediaQuery } from "@/lib/use-media-query";
 
 import { unitApi } from "../../units/unit-api";
 import { BADGE } from "./badge-style";
-import { isGroup, killLine, unitKey, type RosterUnit } from "./unit-view";
+import { isGroup, takenOutLine, unitKey, type RosterUnit } from "./unit-view";
 
 /** How many a hero or hired sword has taken out of action, as the server counts them. */
 function takenOut(entry: RosterUnit) {
   return isGroup(entry) ? 0 : (entry.unit.taken_out ?? 0);
 }
 
-/** Each unit he took out of action, newest first; read when shown. */
+/**
+ * The line, then the names of those he killed (William, 29 Nov 2026: "on the popup only list names
+ * of people they have killed, have an initial simple line of 'this char has taken X units out of
+ * action' followed by their kill list"); the kills are read when shown.
+ */
 function KillList({
   campaignId,
   warbandId,
   entry,
-  by,
+  name,
+  count,
+  memberId,
 }: {
   campaignId: number;
   warbandId: number;
   entry: RosterUnit;
+  name: string;
+  count: number;
   /** One member of a group: only the kills that model scored. */
-  by?: string;
+  memberId?: number;
 }) {
   const history = useQuery({
     queryKey: queryKeys.campaign.unitKills(campaignId, warbandId, unitKey(entry)),
     queryFn: () => unitApi(entry.kind).killHistory(warbandId, entry.unit.id),
     staleTime: 30_000,
   });
-  const kills = (history.data?.kills ?? []).filter((kill) => by === undefined || kill.by === by);
-  if (history.isPending)
-    return <span className="text-[13px] text-muted-foreground">Reading them…</span>;
-  if (history.isError) return <span className="text-[13px] text-danger">Couldn't read them.</span>;
-  if (!kills.length) return null;
+  const killed = (history.data?.killed ?? []).filter(
+    (kill) => memberId === undefined || kill.henchman_id === memberId
+  );
   return (
-    <ol className="m-0 flex max-h-72 list-none flex-col overflow-y-auto overscroll-contain p-0">
-      {kills.map((kill) => (
-        <li
-          key={kill.id}
-          className="border-t border-line py-1.5 text-[13px] text-ink first:border-t-0 first:pt-0"
+    <div className="flex flex-col gap-2">
+      <p className="m-0 text-[13px] text-ink">{takenOutLine(name, count)}</p>
+      {history.isError ? (
+        <span className="text-[13px] text-danger">Couldn't read the kills.</span>
+      ) : killed.length ? (
+        <ol
+          aria-label={`Killed by ${name}`}
+          className="m-0 flex max-h-72 list-none flex-col overflow-y-auto overscroll-contain p-0"
         >
-          {killLine(kill)}
-        </li>
-      ))}
-    </ol>
+          {killed.map((kill) => (
+            <li
+              key={kill.id}
+              className="border-t border-line py-1.5 text-[13px] font-bold text-ink first:pt-1.5"
+            >
+              {kill.name}
+            </li>
+          ))}
+        </ol>
+      ) : null}
+    </div>
   );
 }
 
@@ -73,8 +89,8 @@ export default function UnitOutOfActions({
   entry: RosterUnit;
   /** The side of the count its web popover lines up with: its left edge on a card's left. */
   align?: "start" | "end";
-  /** One member of a henchmen group (the members list): their count and their own take-downs. */
-  member?: { name: string; takenOut: number };
+  /** One member of a henchmen group (the members list): their count and their own kills. */
+  member?: { id: number; name: string; takenOut: number };
 }) {
   const [open, setOpen] = useState(false);
   const isMobile = useMediaQuery("(max-width: 960px)");
@@ -98,7 +114,14 @@ export default function UnitOutOfActions({
 
   if (!count) return null;
   const list = (
-    <KillList campaignId={campaignId} warbandId={warbandId} entry={entry} by={member?.name} />
+    <KillList
+      campaignId={campaignId}
+      warbandId={warbandId}
+      entry={entry}
+      name={name}
+      count={count}
+      memberId={member?.id}
+    />
   );
   return (
     <span ref={box} className="relative inline-flex">
@@ -131,7 +154,7 @@ export default function UnitOutOfActions({
         >
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-faint">
-              Out of actions · {count}
+              Out of actions
             </span>
             <IconButton
               aria-label="Close"

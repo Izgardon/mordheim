@@ -124,7 +124,7 @@ class RosterKillHistoryCharacterisationTests(RosterTestCase):
     def _history(self, kind: Kind, unit_id: int) -> Any:
         return self.client.get(unit_url(kind, self.warband.id, unit_id, "kill-history/"))
 
-    def test_kills_newest_first_and_counted_from_battle_kill(self):
+    def test_out_of_actions_and_kills_counted_from_battle_kill(self):
         for kind in KINDS:
             with self.subTest(kind=kind.key):
                 if kind is HENCHMEN:
@@ -136,29 +136,28 @@ class RosterKillHistoryCharacterisationTests(RosterTestCase):
                     unit = make_unit(kind, self.warband)
                     killers = [unit, unit]
                 bridge, tower = self.make_battle("Bridge"), self.make_battle("Tower")
-                record_kill(bridge, killers[0], "Rat One", self.rival)
+                record_kill(bridge, killers[0], "Rat One", self.rival, killed=True)
                 record_kill(tower, killers[1], "Rat Two", self.rival, round=2, how="melee")
                 # left out: an undone kill, and another unit's
-                record_kill(tower, killers[0], "Undone", self.rival, voided_at=timezone.now())
-                record_kill(tower, make_unit(HERO, self.warband), "Elsewhere", self.rival)
+                record_kill(tower, killers[0], "Undone", self.rival, voided_at=timezone.now(), killed=True)
+                record_kill(tower, make_unit(HERO, self.warband), "Elsewhere", self.rival, killed=True)
 
                 response = self._history(kind, unit.id)
 
                 self.assertEqual(response.status_code, 200)
                 body = response.json()
-                by = ("Fallen", "Alive") if kind is HENCHMEN else (None, None)  # which model, for a group
+                by = killers[0].id if kind is HENCHMEN else None  # which member, for a group
                 self.assertEqual(body["taken_out"], 2)
                 self.assertEqual(
-                    [(kill["victim"], kill["victim_warband"], kill["scenario"], kill["round"], kill["how"], kill["by"]) for kill in body["kills"]],
-                    [("Rat Two", "Rats", "Tower", 2, "melee", by[0]), ("Rat One", "Rats", "Bridge", 1, None, by[1])],
-                )  # fmt: skip
+                    body["killed"], [{"id": body["killed"][0]["id"], "name": "Rat One", "henchman_id": by}]
+                )
 
     def test_units_without_kills(self):
         for kind in KINDS:
             with self.subTest(kind=kind.key):
                 unit = make_unit(kind, self.warband, members=()) if kind is HENCHMEN else make_unit(kind, self.warband)
                 response = self._history(kind, unit.id)
-                self.assertEqual(response.json(), {"taken_out": 0, "kills": []})
+                self.assertEqual(response.json(), {"taken_out": 0, "killed": []})
 
     def test_unknown_or_foreign_units_are_404(self):
         for kind in KINDS:

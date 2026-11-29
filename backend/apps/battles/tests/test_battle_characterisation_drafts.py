@@ -11,7 +11,7 @@ from typing import Any
 
 from django.utils import timezone
 
-from apps.battles.models import Battle
+from apps.battles.models import Battle, BattleKill
 from apps.battles.services.taken_out import counted_kills
 from apps.campaigns.models import PivotalMoment
 from apps.special.models import Special
@@ -268,10 +268,9 @@ class PostbattleKillTests(BattleTestCase):
         url = f"/api/warbands/{self.warband.id}/heroes/{self.hero.id}/kill-history/"
         self.ok(self.post_as(self.player, self.url(self.battle_id, "cancel-battle")))
 
-        self.assertEqual(self.ok(self.get_as(self.player, url)).data, {"taken_out": 0, "kills": []})
+        self.assertEqual(self.ok(self.get_as(self.player, url)).data, {"taken_out": 0, "killed": []})
 
         Battle.objects.filter(id=self.battle_id).update(status=Battle.STATUS_ENDED)
-        [kill] = self.ok(self.get_as(self.player, url)).data["kills"]
-        self.assertEqual(
-            (kill["victim"], kill["victim_warband"], kill["scenario"], kill["round"]), ("Rat", "Rats", "Bridge", 1)
-        )
+        BattleKill.objects.filter(battle_id=self.battle_id).update(killed=True)  # rolled Dead
+        data = self.ok(self.get_as(self.player, url)).data
+        self.assertEqual((data["taken_out"], [kill["name"] for kill in data["killed"]]), (1, ["Rat"]))

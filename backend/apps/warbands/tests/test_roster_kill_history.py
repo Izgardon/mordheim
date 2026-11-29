@@ -1,5 +1,7 @@
-"""A unit's kill history (next step 9): its kills from battle_kill, in its own campaign's ended battles only, newest
-first, in one read; a henchmen group's are its members', each naming the model who scored it."""
+"""A unit's out of actions and kills, for his card's modal (William, 29 Nov 2026: "on the popup only list names of
+people they have killed, have an initial simple line of 'this char has taken X units out of action' followed by their
+kill list"): from battle_kill, of his own campaign's battles only, in one read; a henchmen group's are its members',
+each kill naming the member who scored it."""
 
 from typing import Any
 
@@ -34,7 +36,7 @@ class KillHistoryTests(RosterTestCase):
                 response = self.client.get(unit_url(kind, self.warband.id, unit.id, "kill-history/"))
 
                 self.assertEqual(response.status_code, 200)
-                self.assertEqual([kill["scenario"] for kill in response.json()["kills"]], ["Ours"])
+                self.assertEqual(response.json()["taken_out"], 1)
 
     def test_the_kills_are_one_read_whatever_their_number(self):
         battle = self.make_battle()
@@ -46,6 +48,24 @@ class KillHistoryTests(RosterTestCase):
                 with CaptureQueriesContext(connection) as captured:
                     response = self.client.get(unit_url(kind, self.warband.id, unit.id, "kill-history/"))
 
-                self.assertEqual(len(response.json()["kills"]), 3)
+                self.assertEqual(response.json()["taken_out"], 3)
                 reads = [query["sql"] for query in captured if 'FROM "battle_kill"' in query["sql"]]
                 self.assertEqual(len(reads), 1)
+
+    def test_only_the_names_of_those_rolled_dead_are_listed_oldest_first(self):
+        battle = self.make_battle()
+        for kind in KINDS:
+            with self.subTest(kind=kind.key):
+                unit, killer = self._killer(kind)
+                record_kill(battle, killer, "Rat", self.rival, killed=True)
+                record_kill(battle, killer, "Ogre", self.rival)  # taken out of action, and lived
+                record_kill(battle, killer, "", self.rival, victim_type="Youngblood", killed=True)
+
+                body = self.client.get(unit_url(kind, self.warband.id, unit.id, "kill-history/")).json()
+
+                member = killer.id if kind is HENCHMEN else None
+                self.assertEqual(body["taken_out"], 3)
+                self.assertEqual(
+                    [(entry["name"], entry["henchman_id"]) for entry in body["killed"]],
+                    [("Rat", member), ("A Youngblood", member)],
+                )

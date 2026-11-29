@@ -3,7 +3,7 @@ from django.core.cache import cache
 from django.utils import timezone
 from rest_framework.test import APIClient, APITestCase
 
-from apps.battles.models import Battle, BattleParticipant
+from apps.battles.models import Battle, BattleKill, BattleParticipant
 from apps.battles.services.taken_out import counted_kills
 from apps.campaigns.models import (
     Campaign,
@@ -33,9 +33,9 @@ from apps.warbands.models import (
 
 
 def kill_lines(history: dict) -> list[tuple]:
-    """A kill history's kills (next step 9): victim, his warband, scenario, round, how and which model scored it."""
-    keys = ("victim", "victim_warband", "scenario", "round", "how", "by")
-    return [tuple(kill[key] for key in keys) for kill in history["kills"]]
+    """A kill history's kills (William, 29 Nov 2026: "only list names of people they have killed"): the victim's name
+    and which member scored it, for a group."""
+    return [(kill["name"], kill["henchman_id"]) for kill in history["killed"]]
 
 
 class BattleApiTests(APITestCase):
@@ -1702,12 +1702,13 @@ class BattleApiTests(APITestCase):
         self.assertEqual(response.status_code, 201)
 
         Battle.objects.filter(id=battle_id).update(status=Battle.STATUS_ENDED)  # ended battles only (BUG-11)
+        BattleKill.objects.filter(battle_id=battle_id).update(killed=True)  # each victim rolled Dead
         response = self.client.get(f"/api/warbands/{self.owner_warband.id}/heroes/{owner_hero.id}/kill-history/")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["taken_out"], 1)
         self.assertEqual(
             kill_lines(response.data),
-            [(player_hero.name, self.player_warband.name, "Scavenger Hunt", 1, None, None)],
+            [(player_hero.name, None)],
         )
 
     def test_warband_hireling_kill_history_returns_named_kills_and_counts(self):
@@ -1761,12 +1762,13 @@ class BattleApiTests(APITestCase):
         self.assertEqual(response.status_code, 201)
 
         Battle.objects.filter(id=battle_id).update(status=Battle.STATUS_ENDED)  # ended battles only (BUG-11)
+        BattleKill.objects.filter(battle_id=battle_id).update(killed=True)  # each victim rolled Dead
         response = self.client.get(f"/api/warbands/{self.owner_warband.id}/hirelings/{owner_hireling.id}/kill-history/")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["taken_out"], 1)
         self.assertEqual(
             kill_lines(response.data),
-            [(player_hero.name, self.player_warband.name, "Scavenger Hunt", 1, None, None)],
+            [(player_hero.name, None)],
         )
 
     def test_warband_henchmen_group_kill_history_aggregates_member_events(self):
@@ -1844,17 +1846,15 @@ class BattleApiTests(APITestCase):
         self.assertEqual(response.status_code, 201)
 
         Battle.objects.filter(id=battle_id).update(status=Battle.STATUS_ENDED)  # ended battles only (BUG-11)
+        BattleKill.objects.filter(battle_id=battle_id).update(killed=True)  # each victim rolled Dead
         response = self.client.get(
             f"/api/warbands/{self.owner_warband.id}/henchmen-groups/{owner_group.id}/kill-history/"
         )
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["taken_out"], 2)
-        self.assertEqual(  # newest first, each naming the model who scored it (next step 9)
+        self.assertEqual(  # oldest first, each naming the member who scored it
             kill_lines(response.data),
-            [
-                (player_hero_two.name, self.player_warband.name, "Scavenger Hunt", 1, None, "Hook"),
-                (player_hero_one.name, self.player_warband.name, "Scavenger Hunt", 1, None, "Nails"),
-            ],
+            [(player_hero_one.name, member_one.id), (player_hero_two.name, member_two.id)],
         )
 
     def test_warband_kill_history_requires_campaign_membership(self):
