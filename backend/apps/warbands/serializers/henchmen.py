@@ -9,6 +9,7 @@ from apps.battles.services.taken_out import counted_kills
 from apps.special.shared import is_animal_rule
 from apps.warbands.models import Henchman, HenchmenGroup, RosterUnit, on_roster
 from apps.warbands.prefetches import gap_entries, members_for_payload
+from apps.warbands.serializers.advances import AdvancesMixin
 from apps.warbands.services.ledger import MAX_TRADE_PRICE
 from apps.warbands.services.loadouts import lacking_by_row, loadout_totals
 from apps.warbands.units.companions import group_mount_warnings, mount_kinds, mount_payload
@@ -251,8 +252,9 @@ class HenchmenGroupSummarySerializer(HenchmenMembersMixin, UnitSummarySerializer
         )
 
 
-class HenchmenGroupDetailSerializer(HenchmenMembersMixin, UnitDetailSerializer):
+class HenchmenGroupDetailSerializer(AdvancesMixin, HenchmenMembersMixin, UnitDetailSerializer):
     kind = HENCHMEN_GROUP
+    advances = serializers.SerializerMethodField()
 
     class Meta:
         model = HenchmenGroup
@@ -271,6 +273,7 @@ class HenchmenGroupDetailSerializer(HenchmenMembersMixin, UnitDetailSerializer):
             "xp",
             "max_size",
             "level_up",
+            "advances",
             "deeds",
             "notes",
             "large",

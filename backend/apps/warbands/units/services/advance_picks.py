@@ -27,6 +27,7 @@ if TYPE_CHECKING:
 # The advance that gives a pick -> the list it goes into (and back).
 PICK_LISTS = {"Skill": "skills", "Spell": "spells", "Special": "specials"}
 PENDING_FIELDS = {PICK_LISTS[code]: field for code, field in PICKS.items()}
+PICK_CODES = {name: code for code, name in PICK_LISTS.items()}
 
 
 @dataclass(frozen=True)
@@ -120,12 +121,26 @@ def apply_pick(kind: "UnitKindSpec", warband: Warband, unit: RosterUnit, pick: R
     return replace(result, roll=pick.roll)
 
 
+def _fill_history(unit: RosterUnit, code: str, name: str) -> None:
+    """The oldest advance of `code` with no pick yet names the pick (the card's advance list), under the unit's lock;
+    none waiting, nothing changes."""
+    rows = type(unit)._default_manager.select_for_update().filter(pk=unit.pk)
+    history = list(rows.values_list("level_up_history", flat=True).first() or [])
+    for entry in history:
+        if isinstance(entry, dict) and entry.get("code") == code and not entry.get("pick"):
+            entry["pick"] = name
+            rows.update(level_up_history=history)
+            return
+
+
 def pick_later(kind: "UnitKindSpec", warband: Warband, unit: RosterUnit, pick: dict[str, Any]) -> PickResult:
-    """A pick an advance left for later, made from the card: the entry joins the list and one pick fewer is left (never
-    below 0: a pick with none left still counts, with nothing to take away)."""
+    """A pick an advance left for later, made from the card: the entry joins the list, its advance's history entry
+    names it, and one pick fewer is left (never below 0: a pick with none left still counts, with nothing to take
+    away)."""
     result = apply_pick(kind, warband, unit, resolve_pick(kind, warband.campaign_id, pick))
     field = PENDING_FIELDS[pick["list"]]
     type(unit)._default_manager.filter(pk=unit.pk).update(**{field: Greatest(F(field) - 1, 0)})
+    _fill_history(unit, PICK_CODES[pick["list"]], result.name)
     return result
 
 
@@ -143,5 +158,5 @@ def advance_with_pick(
         results.append(apply_pick(kind, warband, unit, resolved))
         return results[0].log()
 
-    apply_advance(kind, warband, unit, payload, pick=make)
+    apply_advance(kind, warband, unit, payload, pick=make, picked=resolved.entry.name)
     return results[0]

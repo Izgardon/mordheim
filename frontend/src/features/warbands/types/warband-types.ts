@@ -315,6 +315,8 @@ export type WarbandHero = UnitCompanionFields &
     taken_out?: number;
     level_up?: number | null;
     level_up_history?: LevelUpHistoryEntry[];
+    /** The advances he took, in order, in the server's words: "+1 Strength", "New skill: Step Aside". */
+    advances?: string[];
     deeds?: string | null;
     /** The player's notes, beside the profile on the open card (William, 8 Nov 2026). */
     notes?: string;
@@ -402,6 +404,8 @@ export type WarbandHireling = UnitCompanionFields &
     taken_out?: number;
     level_up?: number | null;
     level_up_history?: LevelUpHistoryEntry[];
+    /** The advances he took, in order, in the server's words: "+1 Strength", "New skill: Step Aside". */
+    advances?: string[];
     deeds?: string | null;
     /** The player's notes, beside the profile on the open card (William, 8 Nov 2026). */
     notes?: string;
@@ -667,6 +671,8 @@ export type HenchmenGroup = UnitCompanionFields &
     max_size?: number | null;
     level_up?: number | null;
     level_up_history?: LevelUpHistoryEntry[];
+    /** The advances he took, in order, in the server's words: "+1 Strength", "New skill: Step Aside". */
+    advances?: string[];
     deeds?: string | null;
     /** The player's notes, beside the profile on the open card (William, 8 Nov 2026). */
     notes?: string;

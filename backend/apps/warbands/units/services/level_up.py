@@ -47,13 +47,15 @@ class LevelUpRejected(Exception):
         self.detail = detail
 
 
-def advance_record(advance: Mapping[str, Any], labels: Mapping[str, str]) -> dict[str, Any]:
-    """The level_up_history entry for an advance: its code, the client's label (or the default one) and the time."""
+def advance_record(advance: Mapping[str, Any], labels: Mapping[str, str], picked: str | None = None) -> dict[str, Any]:
+    """The level_up_history entry for an advance: its code, the client's label (or the default one), the time and,
+    for a Skill, Spell or Special picked with it, the pick's name (what the card's advance list reads)."""
     code = advance["id"]
     label = advance.get("label")
     if not isinstance(label, str) or not label.strip():
         label = labels.get(code, code)
-    return {"code": code, "label": label, "timestamp": timezone.now().isoformat()}
+    record = {"code": code, "label": label, "timestamp": timezone.now().isoformat()}
+    return {**record, "pick": picked} if picked else record
 
 
 def _appended(record: dict[str, Any]) -> Func:
@@ -115,19 +117,21 @@ def apply_advance(
     *,
     savepoint: bool = True,
     pick: Callable[[], dict[str, Any]] | None = None,
+    picked: str | None = None,
     log: bool = True,
 ) -> None:
     """Spend one of `unit`'s level-ups on `payload["advance"]` and log the payload as sent, in one transaction.
 
     A Skill, Spell or Special advance raises the pick to make later, unless `pick` makes it now (advance_picks.py):
-    it runs after the spend, in the same transaction, and what it returns is logged with the payload as `pick`.
+    it runs after the spend, in the same transaction, and what it returns is logged with the payload as `pick`, its
+    name (`picked`) kept on the history entry.
     Raises LevelUpRejected when the unit has none to spend (or the kind's `no_level_ups` flag is set) and when
     the advance isn't one the kind may take.
     """
     if (kind.has_no_level_ups and getattr(unit, "no_level_ups", False)) or (unit.level_up or 0) <= 0:
         raise LevelUpRejected("No level ups available")
     advance_id = valid_advance_id(kind, payload)
-    record = advance_record(payload["advance"], STAT_LABELS)
+    record = advance_record(payload["advance"], STAT_LABELS, picked)
     with transaction.atomic(savepoint=savepoint):  # a caller already in a transaction may skip the savepoint
         stat_field, pick_field = kind.stat_advances.get(advance_id), None if pick else PICKS.get(advance_id)
         if not spend_level_up(unit, stat_field=stat_field, record=record, pick_field=pick_field):

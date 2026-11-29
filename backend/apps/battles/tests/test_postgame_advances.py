@@ -26,6 +26,9 @@ class AftermathAdvanceTests(RosterTestCase):
         rolls = self.warband.logs.filter(feature="advance").order_by("id").values_list("payload", flat=True)
         dice = [(payload["roll1"]["dice"], payload.get("roll2", {}).get("dice")) for payload in rolls]
         self.assertEqual(dice, [("2D6", "D6"), ("2D6", None)])
+        # his card lists what he took, and nothing of the dice (William, 29 Nov 2026)
+        sheet = self.client.get(f"/api/warbands/{self.warband.id}/sheet/").json()
+        self.assertEqual(sheet["heroes"][0]["advances"], ["+1 Strength", "New skill"])
 
     def test_a_group_takes_its_advance_once_and_a_talent_nobody_picked_waits_for_its_card(self):
         marksmen = make_unit(HENCHMEN, self.warband, weapon_skill=3, members=("Alpha", "Beta"))
@@ -60,6 +63,7 @@ class AftermathAdvanceTests(RosterTestCase):
         self.assertEqual((hero.level_up, hero.available_skills), (1, ["Combat"]))  # his advance waits on his card
         lads.refresh_from_db()
         self.assertEqual(lads.level_up, 1)  # the rest of the group rolls again, on its card
+        self.assertEqual([entry["code"] for entry in lads.level_up_history], ["LGT"])  # his card's "Lad's got talent"
         gamma.refresh_from_db()
         self.assertIsNotNone(gamma.dismissed_at)
 

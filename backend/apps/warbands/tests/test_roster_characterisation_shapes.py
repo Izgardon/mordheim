@@ -196,6 +196,7 @@ HERO_DETAIL = {
     **HERO_SUMMARY,
     "updated_at": "str",  # pass 2: the version a roster Save sends back
     "race": RACE,
+    "advances": [],  # the advances he took, in the server's words (William, 29 Nov 2026)
     "taken_out": "int",  # how many he has taken out of action, from battle_kill (William, 29 Nov 2026)
     "deeds": "str",
     "notes": "str",  # the player's notes (William, 8 Nov 2026)
@@ -233,6 +234,7 @@ HENCHMEN_DETAIL = {
     **HENCHMEN_SUMMARY,
     "updated_at": "str",
     "race": RACE,
+    "advances": [],  # the advances he took, in the server's words (William, 29 Nov 2026)
     "deeds": "str",
     "notes": "str",  # the player's notes (William, 8 Nov 2026)
     "items": [{**ITEM_DETAIL, "carriers": "int"}],
@@ -272,6 +274,7 @@ HIRELING_DETAIL = {
     **HIRELING_SUMMARY,
     "updated_at": "str",
     "race": RACE,
+    "advances": [],  # the advances he took, in the server's words (William, 29 Nov 2026)
     "taken_out": "int",  # how many he has taken out of action, from battle_kill (William, 29 Nov 2026)
     "deeds": "str",
     "notes": "str",  # the player's notes (William, 8 Nov 2026)
@@ -349,7 +352,7 @@ class RosterShapeCharacterisationTests(RosterTestCase):
                     unit_url(kind, self.warband.id, unit.id, "level-up/"), advance, format="json"
                 )
                 self.assertEqual(levelled.status_code, 200)
-                self.assertEqual(shape(levelled.json()), SHAPES[kind.key][1])
+                self.assertEqual(shape(levelled.json()), {**SHAPES[kind.key][1], "advances": ["str"]})
 
     def test_create_responds_with_the_detail_shape(self):
         for kind in KINDS:

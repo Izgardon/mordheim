@@ -9,6 +9,7 @@ from rest_framework import serializers
 
 from apps.hirelings.fees import FeeField
 from apps.warbands.models import Hireling
+from apps.warbands.serializers.advances import AdvancesMixin
 from apps.warbands.units.create_serializer import UnitCreateSerializer
 from apps.warbands.units.kinds import HIRELING
 from apps.warbands.units.serializers import (
@@ -123,8 +124,9 @@ class HirelingSummarySerializer(UnitWarningsMixin, BloodPactMixin, UnitSummarySe
         )
 
 
-class HirelingDetailSerializer(TakenOutMixin, UnitWarningsMixin, BloodPactMixin, UnitDetailSerializer):
+class HirelingDetailSerializer(AdvancesMixin, TakenOutMixin, UnitWarningsMixin, BloodPactMixin, UnitDetailSerializer):
     kind = HIRELING
+    advances = serializers.SerializerMethodField()
     warnings = serializers.SerializerMethodField()
     taken_out = serializers.SerializerMethodField()
     hire_fee = FeeField(read_only=True)
@@ -150,6 +152,7 @@ class HirelingDetailSerializer(TakenOutMixin, UnitWarningsMixin, BloodPactMixin,
             "xp",
             "taken_out",
             "level_up",
+            "advances",
             *PICK_FIELDS,
             "deeds",
             "notes",

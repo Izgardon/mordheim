@@ -3,6 +3,7 @@
 from rest_framework import serializers
 
 from apps.warbands.models import Hero
+from apps.warbands.serializers.advances import AdvancesMixin
 from apps.warbands.units.create_serializer import UnitCreateSerializer
 from apps.warbands.units.kinds import HERO
 from apps.warbands.units.serializers import (
@@ -77,8 +78,9 @@ class HeroSummarySerializer(UnitWarningsMixin, UnitSummarySerializer):
         )
 
 
-class HeroDetailSerializer(TakenOutMixin, UnitWarningsMixin, UnitDetailSerializer):
+class HeroDetailSerializer(AdvancesMixin, TakenOutMixin, UnitWarningsMixin, UnitDetailSerializer):
     kind = HERO
+    advances = serializers.SerializerMethodField()
     warnings = serializers.SerializerMethodField()
     taken_out = serializers.SerializerMethodField()
 
@@ -96,6 +98,7 @@ class HeroDetailSerializer(TakenOutMixin, UnitWarningsMixin, UnitDetailSerialize
             "xp",
             "taken_out",
             "level_up",
+            "advances",
             *PICK_FIELDS,
             "deeds",
             "notes",

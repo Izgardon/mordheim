@@ -10,9 +10,9 @@ import { cn } from "@/lib/utils";
 
 import { useItemLabel } from "../../hooks/units/useItemLabel";
 import UnitBadges, { hasBadges, UnitTradingAction } from "./UnitBadges";
-import UnitOutOfActions from "./UnitOutOfActions";
 import UnitLines from "./UnitLines";
 import UnitProfile from "./UnitProfile";
+import UnitRecordBadges from "./UnitRecordBadges";
 import UnitPendingPicks, { type OnPendingPick } from "./UnitPendingPicks";
 import UnitTitle from "./UnitTitle";
 import UnitWarnings from "./UnitWarnings";
@@ -131,13 +131,11 @@ export default function UnitCard(props: UnitCardProps) {
     <>
       <UnitBadges entry={entry} canEdit={canEdit} onRide={props.onRide} />
       {badgesAt === "trading" ? picks : null}
-      {/* a henchmen group's out of actions sit on each member's line in the members list (William, 22 Nov 2026) */}
-      {open && !isGroup(entry) ? (
-        <UnitOutOfActions
+      {open ? (
+        <UnitRecordBadges
           campaignId={campaign?.id ?? 0}
           warbandId={props.warbandId}
           entry={entry}
-          align={entry.kind === "hero" ? "start" : "end"}
         />
       ) : null}
     </>
