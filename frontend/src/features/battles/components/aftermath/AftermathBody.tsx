@@ -161,11 +161,12 @@ export default function AftermathBody({
   const back = () => (index > 0 ? step(AFTERMATH_TABS[index - 1].id) : undefined);
   const next = AFTERMATH_TABS[index + 1];
   // Next applies the step it leaves, there and then (William, 18 Nov 2026); it stays put if that
-  // fails, so the error is read where the numbers are. After the last one his aftermath is done.
+  // fails, so the error is read where the numbers are. The last one finishes his post-game, with
+  // its upkeep (William, 29 Nov 2026), and After the battle waits on the warband page.
   const onward = async () => {
     if (!(await postgame.applyStep(tab))) return;
     if (next) step(next.id);
-    else navigate(`${warbandPath}?camp=recruit`);
+    else navigate(warbandPath);
   };
   const applying = postgame.applyingStep !== null;
   const nav = (
@@ -186,7 +187,7 @@ export default function AftermathBody({
         disabled={applying || drafting.isSavingDraft}
         onClick={() => void onward()}
       >
-        {applying ? "Applying…" : next ? `Next: ${isMobile ? next.short : next.label}` : "To camp"}
+        {applying ? "Applying…" : next ? `Next: ${isMobile ? next.short : next.label}` : "Finish"}
         {isMobile || applying ? null : <ArrowRight aria-hidden="true" />}
       </Button>
     </div>

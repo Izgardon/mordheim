@@ -12,7 +12,7 @@ counts this battle off the units missing games, as it always did.
 from decimal import Decimal
 from typing import Any
 
-from apps.warbands.models import Hero, LedgerAction, WarbandItem, WarbandResource, WarbandTrade
+from apps.warbands.models import Hero, Hireling, LedgerAction, WarbandItem, WarbandResource, WarbandTrade
 
 from .battle_support import BattleTestCase, catalogue_item, draft, unit_result
 
@@ -107,7 +107,7 @@ class AftermathStepTests(BattleTestCase):
         self.assertEqual(self.stashed(), 1)
         after = self.aftermath()
         self.assertEqual(after["applied"], ["explore"])
-        self.assertIsNotNone(after["done_at"])  # his aftermath is done: he is not prompted for it again
+        self.assertIsNone(after["done_at"])  # two steps to go
         self.assertEqual(after["received"], {"shards": 2, "resource": "Wyrdstone", "gold": 20, "items": 1})
 
         self.ok(self.press_next("explore", **self.explored()))
@@ -116,6 +116,40 @@ class AftermathStepTests(BattleTestCase):
         self.warband.refresh_from_db()
         self.assertEqual((self.shards.amount, self.warband.gold, self.rewards()), (2, self.gold + 20, [20]))
         self.assertEqual(self.stashed(), 1)
+
+    def test_the_third_step_finishes_his_post_game_with_its_upkeep(self):
+        # William, 29 Nov 2026: "Once injuries, experience or explore are all completed you should not be considered
+        # in a battle anymore"; camp's Ready went, "upkeep and missing games are applied when the third step is
+        # finished"
+        ogre = Hireling.objects.create(warband=self.warband, name="Gorg", unit_type="Ogre")
+        upkeep = {"pay_upkeep": True, "entries": {f"hireling:{ogre.id}": {"unit_name": "Gorg", "cost": 15}}}
+        self.ok(self.press_next("injuries"))
+        self.ok(self.press_next("xp", xp=3))
+        self.assertEqual(self.participant(self.battle_id, self.player).status, "finished_battle")
+
+        data = self.ok(self.press_next("explore", upkeep=upkeep, **self.explored())).data
+
+        mine = self.participant(self.battle_id, self.player)
+        self.assertEqual((mine.status, mine.skipped_postbattle), ("confirmed_postbattle", False))
+        self.assertIsNotNone(self.aftermath()["done_at"])
+        self.assertEqual(data["events"][0]["type"], "participant_confirmed_postbattle")
+        self.assertEqual(self.sent()[-1], "participant_confirmed_postbattle")  # everyone sees he is done
+        self.warband.refresh_from_db()
+        self.assertEqual(self.warband.gold, self.gold + 20 - 15)  # the finds in, the upkeep out
+        viewer = self.ok(self.get_as(self.player, self.url(self.battle_id, "state"))).data["viewer"]
+        self.assertFalse(viewer["unfinished"])
+
+    def test_camp_still_saves_its_record_once_he_is_done(self):
+        for step in ("injuries", "xp"):
+            self.ok(self.press_next(step))
+        self.ok(self.press_next("explore", **self.explored()))
+        camp = {"veterans": {"dice": [3, 4], "spent": 2}, "sold": [{"name": "Wyrdstone", "quantity": 1, "gold": 35}]}
+
+        self.ok(self.save(camp=camp, xp=9))
+
+        stored = self.participant(self.battle_id, self.player).postbattle_json
+        self.assertEqual(stored["camp"], camp)
+        self.assertEqual(stored["unit_results"][self.h]["xp_earned"], 0)  # the rest stands as it was applied
 
     def test_an_unknown_step_is_refused(self):
         answer = self.press_next("camp")

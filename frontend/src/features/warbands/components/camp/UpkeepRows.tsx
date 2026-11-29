@@ -71,7 +71,7 @@ function UpkeepRow({ camp, line }: { camp: OpenCamp; line: UpkeepLine }) {
       ...draft,
       upkeep: { ...draft.upkeep, entries: { ...draft.upkeep.entries, [line.key]: entry } },
     });
-  // an edit saves to the draft once the typing stops: Ready charges what it holds
+  // an edit saves to the draft once the typing stops: the aftermath's last step charges what it holds
   useEffect(() => {
     if (!edited.current) return;
     const timer = window.setTimeout(() => write(entryOf(line.entry, payment)), 600);
@@ -168,9 +168,9 @@ function UpkeepRow({ camp, line }: { camp: OpenCamp; line: UpkeepLine }) {
 /**
  * Camp's upkeep (the fees step): each hired sword's fee, gold and resources, prefilled from his
  * upkeep and editable, each resource from one of the warband's resources (the one of its name to
- * start). Pay is a tick; Ready charges everyone still on the roster what their line holds. An
- * upkeep nothing charges says what it asks instead and reads Paid: Ready records it and moves
- * nothing (William, 18 Nov 2026).
+ * start). Pay is a tick; the aftermath's last step charges everyone still on the roster what their
+ * line holds (William, 29 Nov 2026). An upkeep nothing charges says what it asks instead and reads
+ * Paid: that step records it and moves nothing (William, 18 Nov 2026).
  */
 export default function UpkeepRows({ camp, lines }: { camp: OpenCamp; lines: UpkeepLine[] }) {
   return (

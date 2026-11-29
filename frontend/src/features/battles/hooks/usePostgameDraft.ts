@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { applyAftermathStep, finalizeBattlePostbattle } from "@/features/battles/api/battles-api";
+import { applyAftermathStep } from "@/features/battles/api/battles-api";
 import { aftermathLocks } from "@/features/battles/components/aftermath/aftermath-locks";
 import { toPostbattleExplorationPayload } from "@/features/battles/components/postbattle/postbattle-utils";
 import { useConfirmResults } from "@/features/battles/hooks/useConfirmResults";
@@ -25,8 +25,9 @@ const NO_RESOURCES: WarbandResource[] = [];
 /**
  * The post-game draft of a loaded battle, as the Aftermath page and camp share it: the draft saved
  * as you go (the existing postbattle draft), the exploration roll, the results to confirm, the
- * warband's sheet, `applyStep` (the aftermath's Next, which hands that step's results to the
- * warband there and then) and Ready, which applies whatever is left of it and charges upkeep.
+ * warband's sheet and `applyStep` (the aftermath's Next, which hands that step's results to the
+ * warband there and then; the third also charges upkeep and finishes the post-game: William,
+ * 29 Nov 2026).
  */
 export function usePostgameDraft({
   campaignId,
@@ -72,7 +73,6 @@ export function usePostgameDraft({
     userId: battle.userId,
     applyBattleResponse,
   });
-  const [isFinalizing, setIsFinalizing] = useState(false);
   const [applyingStep, setApplyingStep] = useState<AftermathStep | null>(null);
   const { draft, setDraftError } = drafting;
   const { exploration } = explore;
@@ -106,7 +106,14 @@ export function usePostgameDraft({
       setApplyingStep(step);
       setDraftError("");
       try {
-        applied(await applyAftermathStep(campaignId, battleId, step, sent()));
+        const answer = await applyAftermathStep(campaignId, battleId, step, sent());
+        applied(answer);
+        const mine = answer.participants.find((entry) => entry.id === participant.id);
+        if (mine?.status === "confirmed_postbattle") {
+          // the third step finished his post-game: he is in no battle any more
+          clearCurrentBattleSession();
+          void refreshOpenBattles();
+        }
         return true;
       } catch (error) {
         setDraftError(getErrorMessage(error, "Unable to apply this step"));
@@ -115,37 +122,19 @@ export function usePostgameDraft({
         setApplyingStep(null);
       }
     },
-    [applied, battleId, campaignId, draft, exploration, sent, setDraftError]
+    [
+      applied,
+      battleId,
+      campaignId,
+      clearCurrentBattleSession,
+      draft,
+      exploration,
+      participant.id,
+      refreshOpenBattles,
+      sent,
+      setDraftError,
+    ]
   );
-
-  /** Ready: applies what is left of the aftermath, charges upkeep and finishes your part. */
-  const finalize = useCallback(async () => {
-    if (!draft || !exploration) return false;
-    setIsFinalizing(true);
-    setDraftError("");
-    try {
-      const answer = await finalizeBattlePostbattle(campaignId, battleId, sent());
-      applied(answer);
-      clearCurrentBattleSession();
-      void refreshOpenBattles();
-      return true;
-    } catch (error) {
-      setDraftError(getErrorMessage(error, "Unable to finish the post-game"));
-      return false;
-    } finally {
-      setIsFinalizing(false);
-    }
-  }, [
-    applied,
-    battleId,
-    campaignId,
-    clearCurrentBattleSession,
-    draft,
-    exploration,
-    refreshOpenBattles,
-    sent,
-    setDraftError,
-  ]);
 
   return {
     sheet: sheet.data,
@@ -157,9 +146,6 @@ export function usePostgameDraft({
     applyingStep,
     /** What the aftermath has already handed over to the warband (the server's record). */
     locks: aftermathLocks(draft),
-    finalize,
-    isFinalizing,
-    ready: Boolean(draft && exploration),
   };
 }
 

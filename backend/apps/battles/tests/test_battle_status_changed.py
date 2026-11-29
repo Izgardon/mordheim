@@ -2,7 +2,6 @@
 (BUG-19's server half): a page that slept through a phase change reads the state again when it sees it. The old
 `detail` stays, and refusals that already had their own code keep it."""
 
-
 from .battle_support import BattleTestCase, status_changed
 
 

@@ -13,7 +13,7 @@ const LEFT = new Set(["declined", "canceled_prebattle", "reported_result_decline
 function standing(participant: BattleParticipant) {
   switch (participant.status) {
     case "confirmed_postbattle":
-      return { text: "Ready", tone: "text-good" };
+      return { text: "Aftermath done", tone: "text-good" };
     case "finished_battle":
       return { text: "In the aftermath", tone: "text-accent-text" };
     case "in_battle":

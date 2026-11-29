@@ -1,0 +1,99 @@
+import { useState } from "react";
+import { ChevronDown, X } from "lucide-react";
+
+import { IconButton } from "@/components/ui/icon-button";
+import PlaceRollPanel from "@/features/battles/components/aftermath/PlaceRollPanel";
+import { useCampaignExplorationChart } from "@/features/exploration/api/exploration-queries";
+import type { FoundPlace } from "@/features/exploration/utils/places-found";
+import { cn } from "@/lib/utils";
+
+import { useAfterBattleView } from "./after-battle-view";
+import type { OpenCamp } from "./camp-types";
+import CampRows from "./CampRows";
+import ExplorationResult from "./ExplorationResult";
+import SellDialog from "./SellDialog";
+import VeteransDialog from "./VeteransDialog";
+
+const label = "text-[10px] font-bold uppercase tracking-[0.12em] text-faint";
+
+/**
+ * After the battle, once the Aftermath's three steps are done (William, 29 Nov 2026: "we need to
+ * make the section collapsible ... step 3 is visible as well as that has the exploration result
+ * that they might need to refer back to"): the exploration result, then camp's rows as a
+ * checklist. It stays until his next battle starts (the server's `viewer.after_battle`) or he
+ * dismisses it; open, closed or dismissed is remembered per battle in this browser.
+ */
+export default function AfterBattle({ camp }: { camp: OpenCamp }) {
+  const battleId = camp.battleState.battle.id;
+  const { view, change } = useAfterBattleView(battleId);
+  const { data: chart } = useCampaignExplorationChart(camp.campaignId);
+  const [modal, setModal] = useState<"sell" | "recruit" | null>(null);
+  const [reading, setReading] = useState<{ found: FoundPlace | null; open: boolean }>({
+    found: null,
+    open: false,
+  });
+  if (view === "dismissed") return null;
+  const open = view === "open";
+
+  return (
+    <section
+      aria-label="After the battle"
+      className="flex flex-col border border-accent-line bg-panel"
+    >
+      <div className="flex items-center gap-1 pr-1">
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={() => change(open ? "closed" : "open")}
+          className="flex min-h-12 min-w-0 flex-1 items-center gap-2 px-3 text-left"
+        >
+          <ChevronDown
+            className={cn("h-4 w-4 shrink-0 text-accent-text", !open && "-rotate-90")}
+            aria-hidden="true"
+          />
+          <span className="flex min-w-0 flex-col">
+            <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-accent-text">
+              After the battle
+            </span>
+            <span className="truncate text-sm font-semibold text-head">{camp.title}</span>
+            <span className="truncate text-xs text-muted-foreground">{camp.subtitle}</span>
+          </span>
+        </button>
+        <IconButton aria-label="Dismiss" look="plain" onClick={() => change("dismissed")}>
+          <X className="h-4 w-4" aria-hidden="true" />
+        </IconButton>
+      </div>
+      {open ? (
+        <div className="flex flex-col gap-3 border-t border-line p-3">
+          {camp.postgame.locks.explore ? (
+            <div className="flex flex-col gap-2">
+              <span className={label}>Explore</span>
+              <ExplorationResult
+                camp={camp}
+                chart={chart}
+                onReadAndRoll={(found) => setReading({ found, open: true })}
+              />
+            </div>
+          ) : null}
+          <div className="flex flex-col border border-border bg-surface">
+            <span className={cn(label, "px-2.5 pb-1 pt-2")}>Camp</span>
+            <CampRows
+              camp={camp}
+              onSell={() => setModal("sell")}
+              onRecruit={() => setModal("recruit")}
+            />
+          </div>
+        </div>
+      ) : null}
+      <SellDialog camp={camp} open={modal === "sell"} onClose={() => setModal(null)} />
+      <VeteransDialog camp={camp} open={modal === "recruit"} onClose={() => setModal(null)} />
+      <PlaceRollPanel
+        key={reading.found?.place.name}
+        campaignId={camp.campaignId}
+        found={reading.found}
+        open={reading.open}
+        onOpenChange={(next) => setReading((now) => ({ ...now, open: next }))}
+      />
+    </section>
+  );
+}

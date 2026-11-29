@@ -17,7 +17,6 @@ export const CAMP_LINKS = [
   { id: "recruit", label: "Recruit" },
   { id: "upkeep", label: "Upkeep" },
   { id: "buy", label: "Buy" },
-  { id: "ready", label: "Ready" },
 ] as const;
 
 type AftermathHeaderProps = {

@@ -583,6 +583,11 @@ export type BattleViewer = {
    * clears (one battle at a time): your own cancelled, the others left.
    */
   accepting_clears?: { battle_id: number; outcome: "cancel" | "withdraw" }[];
+  /**
+   * The open battles list only: your post-game of it is done and it is your last battle to start,
+   * so the warband page keeps its After the battle section (William, 29 Nov 2026).
+   */
+  after_battle?: boolean;
 };
 
 /** The battle as the pages cache it. */

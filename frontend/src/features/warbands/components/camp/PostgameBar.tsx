@@ -18,7 +18,7 @@ export function campDone(camp: CampState): Record<CampRow, boolean> {
     sell: Boolean(record.sold?.length),
     recruit: Boolean(record.recruited?.length),
     hire: false,
-    upkeep: upkeepLines(camp).every((line) => line.status !== "due"),
+    upkeep: camp.done || upkeepLines(camp).every((line) => line.status !== "due"),
     pacts: false, // a roll is never owed: the rule only lets a 12 through
     buy: camp.bought,
   };
@@ -32,7 +32,7 @@ const Tick = ({ className }: { className?: string }) => (
  * The web's post-game bar (design E), in the top bar over your warband page (William, 28 Nov
  * 2026): the battle and its result, the Aftermath's three steps linking to the Aftermath, each
  * ticked only once its Next was pressed, camp's steps, which tick when done and jump to their row
- * in camp (Ready opens the confirm), and To the aftermath. One line, the two groups told apart by
+ * in camp, and To the aftermath. One line, the two groups told apart by
  * a rule: the battle's name gives way first, then the steps scroll sideways.
  */
 export default function PostgameBar({ camp }: { camp: CampState }) {
@@ -43,12 +43,11 @@ export default function PostgameBar({ camp }: { camp: CampState }) {
     { tab: "xp", label: "Experience", done: done.xp },
     { tab: "explore", label: "Explore", done: done.explore },
   ];
-  const chips: { id: CampRow | "ready"; label: string; done: boolean }[] = [
+  const chips: { id: CampRow; label: string; done: boolean }[] = [
     { id: "sell", label: "Sell", done: campTicks.sell },
     { id: "recruit", label: "Recruit", done: campTicks.recruit },
     { id: "upkeep", label: "Upkeep", done: campTicks.upkeep },
     { id: "buy", label: "Buy", done: campTicks.buy },
-    { id: "ready", label: "Ready", done: false },
   ];
 
   return (
@@ -84,10 +83,9 @@ export default function PostgameBar({ camp }: { camp: CampState }) {
                   type="button"
                   onClick={() => {
                     camp.setCamp(entry.id);
-                    if (entry.id !== "ready")
-                      document
-                        .getElementById(`camp-row-${entry.id}`)
-                        ?.scrollIntoView({ block: "center" });
+                    document
+                      .getElementById(`camp-row-${entry.id}`)
+                      ?.scrollIntoView({ block: "center" });
                   }}
                   className={cn(
                     chip,

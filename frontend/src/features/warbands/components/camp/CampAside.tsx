@@ -2,25 +2,23 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Check, ChevronRight } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { SectionTitle } from "@/components/ui/section-title";
 import { PHASE_ACTION } from "@/features/battles/utils/open-battles";
 
 import type { OpenCamp } from "./camp-types";
 import CampRows from "./CampRows";
-import ReadyDialog from "./ReadyDialog";
 import SellDialog from "./SellDialog";
 import VeteransDialog from "./VeteransDialog";
 
 /**
- * Camp (design E): on the web the sidebar beside the roster, all rows at once with Ready up at the
- * bottom; on a phone the post-game card (the battle and its result, the Aftermath's steps, each
- * ticked once its Next was pressed, with To the aftermath, the camp block, Ready up).
- * Sell, Recruit and Ready open their modals (sheets on a phone).
+ * Camp while the post-game is open (design E): on the web the sidebar beside the roster, all rows
+ * at once; on a phone the post-game card (the battle and its result, the Aftermath's steps, each
+ * ticked once its Next was pressed, with To the aftermath, then the camp block). There is no Ready:
+ * the Aftermath's third step finishes it (William, 29 Nov 2026). Sell and Recruit open their
+ * modals (sheets on a phone).
  */
 export default function CampAside({ camp }: { camp: OpenCamp }) {
   const [modal, setModal] = useState<"sell" | "recruit" | null>(null);
-  const readyOpen = camp.focus === "ready";
   const done = camp.postgame.locks;
   const steps = [
     { label: "Injuries", done: done.injuries },
@@ -30,16 +28,10 @@ export default function CampAside({ camp }: { camp: OpenCamp }) {
   const rows = (
     <CampRows camp={camp} onSell={() => setModal("sell")} onRecruit={() => setModal("recruit")} />
   );
-  const ready = (
-    <Button className="min-h-12 text-[15px]" onClick={() => camp.setCamp("ready")}>
-      Ready up
-    </Button>
-  );
   const modals = (
     <>
       <SellDialog camp={camp} open={modal === "sell"} onClose={() => setModal(null)} />
       <VeteransDialog camp={camp} open={modal === "recruit"} onClose={() => setModal(null)} />
-      <ReadyDialog camp={camp} open={readyOpen} onClose={() => camp.setCamp(null)} />
     </>
   );
 
@@ -78,7 +70,6 @@ export default function CampAside({ camp }: { camp: OpenCamp }) {
           </span>
           {rows}
         </div>
-        {ready}
         {modals}
       </section>
     );
@@ -96,7 +87,6 @@ export default function CampAside({ camp }: { camp: OpenCamp }) {
         <SectionTitle id="camp-heading">Camp</SectionTitle>
       </div>
       {rows}
-      <div className="mt-2.5 flex flex-col">{ready}</div>
       {modals}
     </section>
   );

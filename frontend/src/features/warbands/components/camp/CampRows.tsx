@@ -155,17 +155,19 @@ export default function CampRows({
         sub={
           !lines.length
             ? "No hired swords to pay"
-            : lines.some((line) => line.status === "due")
-              ? `${dueText(lines)} due, charged at Ready`
-              : "Settled"
+            : camp.done
+              ? `Paid ${upkeepCharged(camp)} gc`
+              : lines.some((line) => line.status === "due")
+                ? `${dueText(lines)} due, charged when Explore is done`
+                : "Settled"
         }
-        action={lines.some((line) => line.status === "due") ? "Pay all" : undefined}
+        action={!camp.done && lines.some((line) => line.status === "due") ? "Pay all" : undefined}
         done={done.upkeep}
         onAction={() =>
           setPaid(lines.filter((line) => line.status === "due").map((line) => line.key))
         }
       >
-        <UpkeepRows camp={camp} lines={lines} />
+        {camp.done ? null : <UpkeepRows camp={camp} lines={lines} />}
       </Row>
       {camp.campaign?.enable_blood_pacts ? (
         <Row
@@ -180,7 +182,7 @@ export default function CampRows({
         {...row("buy")}
         title="Buy items"
         done={done.buy}
-        sub={`${camp.gold - upkeepCharged(camp)} gc to spend`}
+        sub={`${camp.done ? camp.gold : camp.gold - upkeepCharged(camp)} gc to spend`}
         action="Store"
         onAction={camp.onStore}
       />

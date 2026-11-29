@@ -1,17 +1,20 @@
-"""A player's postbattle: the draft he saves, the aftermath step he leaves, and Ready, which applies what is left of
-it to his warband (decision 3: wins and losses wait for the battle's end).
+"""A player's postbattle: the draft he saves, the aftermath step he leaves, and finishing it all at once (the
+`finalize-postbattle/` a new battle's start sends for an open post-game).
 
 Each aftermath step applies its own results when the player presses Next (`apply_aftermath_step`, William,
 18 Nov 2026; which step hands over what, and what may be changed afterwards, is services/postbattle/steps.py). The
-steps already applied are kept with the draft and are never applied twice, so Ready applies only what is left of
-them, and always the camp's tail: upkeep and the games this battle counts off the units missing them.
+steps already applied are kept with the draft and are never applied twice. The third one finishes his post-game
+(William, 29 Nov 2026: "Once injuries, experience or explore are all completed you should not be considered in a
+battle anymore, the rest are fluff"; camp's Ready went, "upkeep and missing games are applied when the third step is
+finished"): with it go the camp's tail, upkeep and the games this battle counts off the units missing them, and his
+status becomes confirmed_postbattle. Camp after that is a checklist of its own (`save_camp`).
 
-Ready runs in two transactions (PERF-36), so the battle row is locked only for the last step:
+Finishing runs in two transactions (PERF-36), so the battle row is locked only for the last step:
 
-1. `apply_player_postbattle`, under the player's own participant lock: the draft is checked once against the rows
-   it touches (read and locked once: services/postbattle/context.py), then the aftermath steps he hasn't applied,
-   upkeep, the missing games and the logs are written, and his status becomes confirmed_postbattle. That status is
-   the idempotency guard: a repeat waits for the lock, then finds it.
+1. `apply_player_postbattle` (or the third step's `apply_aftermath_step`), under the player's own participant lock:
+   the draft is checked once against the rows it touches (read and locked once: services/postbattle/context.py),
+   then the aftermath steps he hasn't applied, upkeep, the missing games and the logs are written, and his status
+   becomes confirmed_postbattle. That status is the idempotency guard: a repeat waits for the lock, then finds it.
 2. `confirm_postbattle`, under the battle lock: his confirmation event. The battle's end never waits for it: it
    ends when its results are decided (services/finishing.py), and his aftermath may run on after that.
 
@@ -28,6 +31,7 @@ from apps.exploration.selectors import chart_for, chart_for_campaign
 
 from ...models import Battle, BattleEvent, BattleParticipant
 from ...serializers import snapshot_participants
+from ...validation.camp import normalize_camp
 from ...validation.config import normalize_unit_information
 from ...validation.postbattle import normalize_postbattle
 from ..broadcast import bump_state_version
@@ -156,13 +160,21 @@ def _read_and_check(battle: Battle, participant: BattleParticipant, draft: dict,
     return context
 
 
-def apply_aftermath_step(battle: Battle, participant: BattleParticipant, raw_draft: object, step: str) -> list[Warning]:
+@dataclass
+class StepApplied:
+    warnings: list[Warning]
+    finished: bool  # it was the last of the three: his post-game is done (confirm it under the battle lock)
+
+
+def apply_aftermath_step(battle: Battle, participant: BattleParticipant, raw_draft: object, step: str) -> StepApplied:
     """Apply the aftermath step the player has just left and record it, holding only his rows (William, 18 Nov 2026:
-    "I still want results on a page to be applied as soon as next is clicked"). Idempotent: a step already applied
-    writes nothing to the warband, only the draft. ValueError for a draft that can't be applied or a change to what
-    has already left the aftermath (raised inside the transaction, so nothing it wrote is kept: BUG-124)."""
+    "I still want results on a page to be applied as soon as next is clicked"); the last of the three also applies
+    upkeep and the missing games and finishes his post-game. Idempotent: a step already applied writes nothing to
+    the warband, only the draft. ValueError for a draft that can't be applied or a change to what has already left
+    the aftermath (raised inside the transaction, so nothing it wrote is kept: BUG-124)."""
     chart = _chart(battle)
     first_time = step not in aftermath.applied(participant)
+    finishing = first_time and aftermath.remaining(participant) == {step}
     # he came back and left the step again: the draft is checked as a save is, and nothing is written to the warband
     draft = (
         normalize_postbattle(raw_draft, chart.max_dice)
@@ -176,15 +188,34 @@ def apply_aftermath_step(battle: Battle, participant: BattleParticipant, raw_dra
     if first_time:
         context = _read_and_check(battle, participant, draft, chart)
         warnings += _keep_exploration(participant, draft, chart)
-        applied, received = _apply(context, draft, frozenset({step}), final=False)
+        applied, received = _apply(context, draft, frozenset({step}), final=finishing)
         warnings += applied
     else:
         warnings += _keep_exploration(participant, draft, chart)
-    warnings += unusual_value_warnings(draft, chart)
-    aftermath.record(draft, participant, add=step if first_time else None, done=step == EXPLORE, received=received)
+    if not finishing:  # the finishing apply answered them already, with its tail
+        warnings += unusual_value_warnings(draft, chart)
+    aftermath.record(draft, participant, add=step if first_time else None, done=finishing, received=received)
     participant.postbattle_json = draft
+    fields = ["postbattle_json", "updated_at"]
+    if finishing:
+        participant.status = BattleParticipant.STATUS_CONFIRMED_POSTBATTLE
+        participant.confirmed_at = timezone.now()
+        fields += ["status", "confirmed_at"]
+    participant.save(update_fields=fields)
+    return StepApplied(warnings, finished=finishing)
+
+
+def save_camp(participant: BattleParticipant, raw_draft: object) -> None:
+    """Once his post-game is done, camp is a checklist (William, 29 Nov 2026): a save keeps only its record (the
+    veterans' roll, what was sold and recruited); everything else the aftermath applied stands as stored."""
+    camp = normalize_camp(raw_draft) if isinstance(raw_draft, dict) else {}
+    stored = dict(participant.postbattle_json) if isinstance(participant.postbattle_json, dict) else {}
+    if camp:
+        stored["camp"] = camp
+    else:
+        stored.pop("camp", None)
+    participant.postbattle_json = stored
     participant.save(update_fields=["postbattle_json", "updated_at"])
-    return warnings
 
 
 def apply_player_postbattle(battle: Battle, participant: BattleParticipant, raw_draft: object) -> list[Warning]:

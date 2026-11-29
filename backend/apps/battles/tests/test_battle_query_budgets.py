@@ -189,10 +189,12 @@ class BattleQueryBudgetTests(BattleTestCase):
         # and doesn't grow with the units: the fixture's 5 heroes, 2 hired swords and 8 henchmen in 3 groups.
         battle_id, postbattle = self._fixture_postbattle()
         url = self.url(battle_id, "postbattle-step")
-        for step in ("injuries", "xp", "explore"):
+        # the third also finishes his post-game, as finalising does (William, 29 Nov 2026): upkeep, the missing
+        # games, his status, then the battle row for his confirmation, its event and the version
+        for step, budget in (("injuries", 25), ("xp", 25), ("explore", 31)):
             with self.subTest(step=step):
                 queries, _ = self.count(self.player, "post", url, {"step": step, "postbattle_json": postbattle})
-                self.within(f"step_{step}", queries, 25)
+                self.within(f"step_{step}", queries, budget)
         # pressed again, it writes nothing to the warband: the draft's own save and its checks
         queries, _ = self.count(self.player, "post", url, {"step": "explore", "postbattle_json": postbattle})
         self.within("step_again", queries, 14)
@@ -209,17 +211,6 @@ class BattleQueryBudgetTests(BattleTestCase):
         body = {"postbattle_json": postbattle}
         queries, _ = self.count(self.player, "post", self.url(battle_id, "finalize-postbattle"), body)
         self.within("finalise_first", queries, 31)
-
-    def test_finalising_the_fixture_warband_last_stays_within_budget(self):
-        # + ending the battle: its UPDATE and event, the wins and losses (one UPDATE each for winners and losers, from
-        # the participants already read; decision 3 moved them here from End), every warband's result log in one
-        # INSERT (decision 4) and the pivotal moments (the trading reset went to End only, BUG-122). Was 76.
-        battle_id, postbattle = self._fixture_postbattle()
-        self.ok(self.post_as(self.viewer, self.url(battle_id, "skip-postbattle")))
-        body = {"postbattle_json": postbattle}
-        queries, _ = self.count(self.player, "post", self.url(battle_id, "finalize-postbattle"), body)
-        self.assertEqual(self.battle(battle_id).status, "ended")
-        self.within("finalise_last", queries, 40)
 
     def test_a_locked_battle_write_locks_only_the_battle_and_participant_rows(self):
         # PERF-37, BATL-TEST-19: the battle row first, then the participant, whose query joins its user and warband

@@ -38,7 +38,8 @@ QUERY_BUDGETS: dict[str, tuple[str, int]] = {
     ),  # constant in warbands (apps/warbands/tests/test_summary_service.py); the member check is the list (PERF-41)
     "battle_history": ("/api/campaigns/{campaign}/battle-history/", 4),  # + its moments and kill counts (next 9)
     "top_killers": ("/api/campaigns/{campaign}/top-killers/", 2),
-    "open_battles": ("/api/campaigns/{campaign}/battles/?open=1", 2),
+    # +1: the reader's last battle to start, whose After the battle the list keeps (William, 29 Nov 2026)
+    "open_battles": ("/api/campaigns/{campaign}/battles/?open=1", 3),
     "battle_list": ("/api/campaigns/{campaign}/battles/", 3),
     "notifications": ("/api/notifications/", 1),
     # Warband sheet

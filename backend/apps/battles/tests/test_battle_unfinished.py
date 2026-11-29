@@ -21,7 +21,7 @@ class UnfinishedBattleTests(BattleTestCase):
     def test_the_page_follows_the_players_own_progress(self):
         battle_id = self.create_battle()
         invited = {"participant_status": "invited", "unfinished": True, "page": "prebattle"}  # the invite gate
-        self.assertEqual(self.open_battles(self.viewer)[battle_id], {**invited, "accepting_clears": []})
+        self.assertEqual(self.open_battles(self.viewer)[battle_id], {**invited, "after_battle": False, "accepting_clears": []})  # fmt: skip
 
         self.ok(self.post_as(self.viewer, self.url(battle_id, "join")))
         for user in (self.player, self.viewer):
@@ -29,7 +29,7 @@ class UnfinishedBattleTests(BattleTestCase):
         self.ok(self.post_as(self.player, self.url(battle_id, "start")))
         self.ok(self.finish_mine(self.player, battle_id, "won"))  # decision 4: his postbattle while the other fights
 
-        self.assertEqual(self.open_battles(self.player)[battle_id], {"participant_status": "finished_battle", "unfinished": True, "page": "postbattle", "accepting_clears": []})  # fmt: skip
+        self.assertEqual(self.open_battles(self.player)[battle_id], {"participant_status": "finished_battle", "unfinished": True, "page": "postbattle", "after_battle": False, "accepting_clears": []})  # fmt: skip
         self.assertEqual(self.viewer_of(self.viewer, battle_id), {"participant_status": "in_battle", "unfinished": True, "page": "active"})  # fmt: skip
 
         self.ok(self.finalize(self.player, battle_id, draft({})))
@@ -42,14 +42,30 @@ class UnfinishedBattleTests(BattleTestCase):
         self.ok(self.finalize(self.player, battle_id, draft({})))
         self.assertEqual(self.battle(battle_id).status, "ended")
 
-        self.assertNotIn(battle_id, self.open_battles(self.player))  # his is done
-        open_for_him = {"participant_status": "finished_battle", "unfinished": True, "page": "postbattle", "accepting_clears": []}  # fmt: skip
+        # his is done: listed only for its After the battle section (William, 29 Nov 2026), until his next battle
+        done = {"participant_status": "confirmed_postbattle", "unfinished": False, "page": None, "after_battle": True, "accepting_clears": []}  # fmt: skip
+        self.assertEqual(self.open_battles(self.player)[battle_id], done)
+        open_for_him = {"participant_status": "finished_battle", "unfinished": True, "page": "postbattle", "after_battle": False, "accepting_clears": []}  # fmt: skip
         self.assertEqual(self.open_battles(self.viewer)[battle_id], open_for_him)
         Warband.objects.create(campaign=self.campaign, user=self.manager, name="Crows")
         body = {"participant_user_ids": [self.viewer.id, self.manager.id], "scenario": "Ford"}
         warnings = self.ok(self.post_as(self.manager, self.battles_url(), body), 201).data["warnings"]
         busy = next(warning for warning in warnings if warning["user_id"] == self.viewer.id)
         self.assertEqual((busy["battle_id"], busy["battle_status"], busy["page"]), (battle_id, "ended", "postbattle"))
+
+    def test_the_after_the_battle_section_stays_until_his_next_battle_starts(self):
+        first = self.to_postbattle()
+        self.ok(self.finalize(self.player, first, draft({})))
+        self.assertTrue(self.open_battles(self.player)[first]["after_battle"])
+        invited = self.create_battle()  # an invitation starts nothing
+        self.assertTrue(self.open_battles(self.player)[first]["after_battle"])
+
+        self.ok(self.post_as(self.viewer, self.url(invited, "join")))
+        for user in (self.player, self.viewer):
+            self.ok(self.post_as(user, self.url(invited, "ready"), {"ready": True}))
+        self.ok(self.post_as(self.player, self.url(invited, "start")))
+
+        self.assertNotIn(first, self.open_battles(self.player))
 
     def test_a_declined_battle_is_not_unfinished(self):
         battle_id = self.create_battle()

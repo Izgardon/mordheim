@@ -1,37 +1,43 @@
 import { campaignUrl, expect, test, warbandStat } from "../fixtures/app";
 
 /**
- * E2E-01 steps 8-9 on the battle the seed parks in the post-game: the owner walks his aftermath
- * and presses Ready.
+ * E2E-01 steps 8-9 on the battle the seed parks in the post-game: the owner walks his aftermath,
+ * and its third step finishes it (William, 29 Nov 2026: camp's Ready went; "upkeep and missing
+ * games are applied when the third step is finished").
  *
- * What it catches: the one-shot the app is least able to lose — finalise. The Ready dialog states
- * what the warband will hold afterwards, so the test reads that number and asserts the warband
- * ends up with it. A finalise that charges a different upkeep, charges it twice, or leaves the
- * aftermath open afterwards fails here.
+ * What it catches: the one-shot the app is least able to lose. Camp says what upkeep is due before
+ * the last step, so the test reads it and asserts the warband pays exactly that once. A finish that
+ * charges a different upkeep, charges it twice, or leaves the post-game open afterwards fails here.
  */
-test("the owner finishes his post-game and the warband holds what the Ready dialog promised", async ({
+test("the owner's third step finishes his post-game and pays the upkeep camp said was due", async ({
   seed,
   signIn,
   problems,
 }) => {
   const page = await signIn("owner");
-  await page.goto(campaignUrl(seed, `/battles/${seed.battles.postbattle}/postbattle`));
-  await expect(page.getByText("After battle")).toBeVisible();
+  await page.goto(campaignUrl(seed, "/warband"));
+  const due = (await page.locator("#camp-row-upkeep").innerText()).match(
+    /(\d+) gc due/,
+  );
+  expect(due, "camp says what upkeep is due").not.toBeNull();
+  const before = Number(
+    (await warbandStat(page, "Gold").innerText()).match(/\d+/)![0],
+  );
 
+  await page.goto(
+    campaignUrl(seed, `/battles/${seed.battles.postbattle}/postbattle`),
+  );
+  await expect(page.getByText("After battle")).toBeVisible();
   await page.getByRole("button", { name: /^Next: Experience$/ }).click();
   await page.getByRole("button", { name: /^Next: Explore$/ }).click();
-  await page.getByRole("link", { name: "Ready", exact: true }).click();
+  await page.getByRole("button", { name: /^Finish$/ }).click();
 
-  const dialog = page.getByRole("dialog");
-  await expect(dialog.getByText("Ready for the next battle?")).toBeVisible();
-  const promised = (await dialog.innerText()).match(/(\d+) → (\d+) gc/);
-  expect(promised, "the Ready dialog states the gold after upkeep").not.toBeNull();
-  const [, before, after] = promised!;
-
-  await expect(warbandStat(page, "Gold")).toHaveText(`${before} gc`);
-  await dialog.getByRole("button", { name: "Ready", exact: true }).click();
-
-  await expect(warbandStat(page, "Gold")).toHaveText(`${after} gc`);
+  await expect(
+    page.getByRole("region", { name: "After the battle" }),
+  ).toBeVisible();
+  await expect(warbandStat(page, "Gold")).toHaveText(
+    `${before - Number(due![1])} gc`,
+  );
   await expect(page.getByText("To the aftermath")).toHaveCount(0);
   expect(problems).toEqual([]);
 });

@@ -132,4 +132,19 @@ describe("CampRows", () => {
     expect(screen.queryByText("Sworn")).toBeNull();
     expect(screen.getAllByLabelText("First D6 rolled")).toHaveLength(2); // the veterans' and his
   });
+
+  // William, 29 Nov 2026: the third step charged it, so camp says what was paid and offers no Pay
+  it("reads the upkeep as paid once the post-game is done", () => {
+    const entries = { "hireling:6": { unit_name: "Gwen", cost: 20 } };
+    show({
+      done: true,
+      draft: { ...draft, upkeep: { pay_upkeep: true, entries } } as never,
+      resources: [],
+      hirelings: [{ id: 6, name: "Gwen", upkeep_fee: blankFee() }] as never,
+    });
+
+    expect(screen.getByText("Paid 20 gc")).toBeVisible();
+    expect(screen.queryByRole("button", { name: /^Pay/ })).toBeNull();
+    expect(screen.getByText("120 gc to spend")).toBeVisible(); // already out of the gold
+  });
 });

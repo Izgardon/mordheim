@@ -111,7 +111,7 @@ class BattleExpiryTests(BattleTestCase):
             self.assertEqual([self.battle(battle_id).status for battle_id in battles], ["inviting", "canceled"])
             self.read_list()
         self.assertEqual([self.battle(battle_id).status for battle_id in battles], ["canceled", "canceled"])
-        self.assertEqual(nothing_due, 3)  # membership, battles, participants: no extra query
+        self.assertEqual(nothing_due, 4)  # membership, his last battle to start, battles, participants
 
 
 class ExpireBattlesCommandTests(BattleTestCase):

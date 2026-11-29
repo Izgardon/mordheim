@@ -80,15 +80,33 @@ def viewer(battle: Battle, participant: BattleParticipant | None) -> dict:
     }
 
 
-def viewer_in(battle: Battle, user_id: int) -> dict:
-    """`viewer` for a battle loaded with its participants (no query)."""
+def viewer_in(battle: Battle, user_id: int, after_battle_id: int | None = None) -> dict:
+    """`viewer` for a battle loaded with its participants (no query), and `after_battle`: it is the battle his
+    finished post-game's After the battle section shows (`last_started`)."""
     mine = next((entry for entry in battle.participants.all() if entry.user_id == user_id), None)
-    return viewer(battle, mine)
+    done = mine is not None and mine.status == BattleParticipant.STATUS_CONFIRMED_POSTBATTLE
+    return {**viewer(battle, mine), "after_battle": done and battle.id == after_battle_id}
 
 
-def open_for(user_id: int) -> Q:
-    """A Battle filter: still open, or ended with the user's aftermath still open (the open battles list)."""
+def last_started(user_id: int, campaign_id: int) -> int | None:
+    """The user's last battle in the campaign to start (one query): once his post-game of it is done, the warband
+    page keeps its After the battle section (camp and the exploration result) until his next battle starts (William,
+    29 Nov 2026: "make sure ... step 3 is visible as well as that has the exploration result that they might need to
+    refer back to")."""
+    places = BattleParticipant.objects.filter(
+        user_id=user_id, battle__campaign_id=campaign_id, battle__flow_type=Battle.FLOW_TYPE_NORMAL
+    )
+    started = places.filter(battle__started_at__isnull=False).exclude(battle__status=Battle.STATUS_CANCELED)
+    started = started.exclude(status__in=BattleParticipant.LEFT_STATUSES)
+    return started.order_by("-battle__started_at", "-battle_id").values_list("battle_id", flat=True).first()
+
+
+def open_for(user_id: int, after_battle_id: int | None) -> Q:
+    """A Battle filter: still open, ended with the user's aftermath still open, or the battle his After the battle
+    section shows (the open battles list)."""
     in_aftermath = BattleParticipant.objects.filter(user_id=user_id, status=BattleParticipant.STATUS_FINISHED_BATTLE)
-    return ~Q(status__in=(Battle.STATUS_ENDED, Battle.STATUS_CANCELED)) | Q(
-        status=Battle.STATUS_ENDED, id__in=in_aftermath.values("battle_id")
+    return (
+        ~Q(status__in=(Battle.STATUS_ENDED, Battle.STATUS_CANCELED))
+        | Q(status=Battle.STATUS_ENDED, id__in=in_aftermath.values("battle_id"))
+        | Q(id=after_battle_id)
     )

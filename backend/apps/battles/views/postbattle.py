@@ -1,5 +1,6 @@
-"""A player's postbattle: saving the draft, applying the aftermath step he leaves, Ready, or skipping the aftermath.
-It starts when he finishes his battle, so the others may still be fighting (decision 4)."""
+"""A player's postbattle: saving the draft, applying the aftermath step he leaves (the third finishes it), finishing
+it at once, or skipping the aftermath. It starts when he finishes his battle, so the others may still be fighting
+(decision 4), and outlasts the battle (William, 29 Nov 2026). Once it is done, camp's record still saves."""
 
 from django.db import transaction
 from rest_framework.response import Response
@@ -14,6 +15,7 @@ from ..services.postbattle.finalise import (
     apply_aftermath_step,
     apply_player_postbattle,
     confirm_postbattle,
+    save_camp,
     save_draft,
 )
 from ..services.postbattle.steps import STEPS, AftermathLocked
@@ -48,12 +50,14 @@ def _skipped(scope: Scope) -> Response | None:
 class CampaignBattlePostbattleSaveView(BattleWriteView):
     rules = (
         only(POSTBATTLE_OPEN, NOT_IN_POSTBATTLE),
-        snapshot_when_player(CONFIRMED),
-        only_player((FINISHED,), "You must enter postbattle before saving it"),
+        only_player((FINISHED, CONFIRMED), "You must enter postbattle before saving it"),
     )
 
     def act(self, scope: Scope):
         raw_draft = scope.request.data.get("postbattle_json", scope.player.postbattle_json)
+        if scope.player.status == CONFIRMED:  # his post-game is done: camp's checklist alone still saves
+            save_camp(scope.player, raw_draft)
+            return Unchanged(activity=True)
         try:
             warnings = save_draft(scope.battle, scope.player, raw_draft)
         except ValueError as exc:
@@ -95,10 +99,12 @@ class CampaignBattlePostbattleStepView(BattleWriteView):
             if (refusal := self.refusal(scope)) is not None:
                 return refusal
             raw_draft = request.data.get("postbattle_json", scope.player.postbattle_json)
-            warnings = apply_aftermath_step(scope.battle, scope.player, raw_draft, step)
+            applied = apply_aftermath_step(scope.battle, scope.player, raw_draft, step)
+        if applied.finished:  # the third step: his post-game is done, as finishing it at once does
+            return confirmed_answer(request, scope, applied.warnings)
         # his warband changed (injuries, XP, gold, shards): other members' open pages of it read it again
         send_warband_changed(scope.battle.campaign_id, scope.player.warband_id, sender_socket_id(request))
-        return answer(battle_snapshot(scope.battle.id, viewer_user_id=scope.user.id), [], warnings=warnings)
+        return answer(battle_snapshot(scope.battle.id, viewer_user_id=scope.user.id), [], warnings=applied.warnings)
 
 
 class CampaignBattleFinalizePostbattleView(BattleWriteView):
@@ -129,14 +135,18 @@ class CampaignBattleFinalizePostbattleView(BattleWriteView):
                 return refusal
             raw_draft = request.data.get("postbattle_json", scope.player.postbattle_json)
             warnings = apply_player_postbattle(scope.battle, scope.player, raw_draft)  # only the steps left to apply
-        with transaction.atomic():
-            confirmed = confirm_postbattle(scope.battle.id, scope.player, request.user)
-        changed = [scope.player.id]
-        payload = snapshot(confirmed.battle, confirmed.participants)
-        publish_snapshot(request, payload, confirmed.events, confirmed.version, changed, "")
-        # his warband changed (results, gold, missing games counted down): other members' open pages of it follow
-        send_warband_changed(scope.battle.campaign_id, scope.player.warband_id, sender_socket_id(request))
-        return answer(payload, confirmed.events, warnings=warnings)
+        return confirmed_answer(request, scope, warnings)
+
+
+def confirmed_answer(request, scope: Scope, warnings: list) -> Response:
+    """His post-game is done: its confirmation under the battle lock, sent to everyone, and his warband's change."""
+    with transaction.atomic():
+        confirmed = confirm_postbattle(scope.battle.id, scope.player, request.user)
+    payload = snapshot(confirmed.battle, confirmed.participants)
+    publish_snapshot(request, payload, confirmed.events, confirmed.version, [scope.player.id], "")
+    # his warband changed (results, gold, missing games counted down): other members' open pages of it follow
+    send_warband_changed(scope.battle.campaign_id, scope.player.warband_id, sender_socket_id(request))
+    return answer(payload, confirmed.events, warnings=warnings)
 
 
 class CampaignBattleSkipPostbattleView(BattleWriteView):  # skip-postbattle/ (the page's Skip aftermath)
