@@ -10,8 +10,7 @@ import { makeHero, makeVeteranHenchmenGroup } from "@/test/warband-fixtures";
 import UnitBadges, { hasBadges } from "./UnitBadges";
 import type { RosterUnit } from "./unit-view";
 
-const badges = (entry: RosterUnit) =>
-  render(<UnitBadges entry={entry} campaign={null} canEdit onRide={vi.fn()} />);
+const badges = (entry: RosterUnit) => render(<UnitBadges entry={entry} canEdit onRide={vi.fn()} />);
 
 describe("The card's Missing badge", () => {
   it("says a hero's games", () => {
@@ -21,12 +20,12 @@ describe("The card's Missing badge", () => {
 
   it("counts a group's members who miss games, and is absent while every one fights", () => {
     const group = makeVeteranHenchmenGroup();
-    expect(hasBadges({ kind: "henchmen_group", unit: group }, null)).toBe(false);
+    expect(hasBadges({ kind: "henchmen_group", unit: group })).toBe(false);
     group.henchmen[0] = { ...group.henchmen[0], missing_games: 1 };
 
     badges({ kind: "henchmen_group", unit: group });
 
     expect(screen.getByText("Missing · 1 member")).toBeInTheDocument();
-    expect(hasBadges({ kind: "henchmen_group", unit: group }, null)).toBe(true);
+    expect(hasBadges({ kind: "henchmen_group", unit: group })).toBe(true);
   });
 });

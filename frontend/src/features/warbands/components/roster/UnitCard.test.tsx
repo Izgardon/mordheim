@@ -166,28 +166,33 @@ describe("A roster card's trim", () => {
   });
 });
 
-describe("A hired sword's blood pact badge", () => {
+// William, 29 Nov 2026: "sounds good" to a blood drop in place of his icon and a dark red edge
+describe("A blood-pacted hired sword's card", () => {
   const pacted: RosterUnit = {
     kind: "hireling",
     unit: hired({ name: "Grukk", unit_type: "Ogre Bodyguard", blood_pacted: true }),
   };
 
-  it("shows while the campaign has blood pacts on", () => {
+  it("carries the blood drop and the red edge, and no Blood pact badge", () => {
     renderCard(pacted, false, { enable_blood_pacts: true } as CampaignSummary);
 
-    expect(screen.getByText("Blood pact")).toBeVisible();
+    const drop = screen.getByRole("img", { name: "Blood pact" });
+    expect(drop).toHaveAttribute("data-marker", "blood_pact");
+    expect(drop).toHaveClass("text-danger");
+    expect(screen.getByRole("article")).toHaveClass("border-l-danger");
+    expect(screen.getByRole("article")).not.toHaveClass("border-l-metal-silver");
+    expect(screen.queryByText("Blood pact")).toBeNull();
   });
 
-  it("stays off while they are off, and off a hired sword without one", () => {
-    renderCard(pacted);
-    expect(screen.queryByText("Blood pact")).toBeNull();
-
+  it("leaves a hired sword without one his coin and silver edge", () => {
     renderCard(
       { kind: "hireling", unit: hired({ name: "Free", unit_type: "Pit Fighter" }) },
       false,
       { enable_blood_pacts: true } as CampaignSummary
     );
-    expect(screen.queryByText("Blood pact")).toBeNull();
+
+    expect(screen.queryByRole("img", { name: "Blood pact" })).toBeNull();
+    expect(screen.getByRole("article")).toHaveClass("border-l-metal-silver");
   });
 });
 

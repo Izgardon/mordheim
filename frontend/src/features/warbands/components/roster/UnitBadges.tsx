@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 
 import { Chip, ChipLabel } from "@/components/ui/chip";
 import { Switch } from "@/components/ui/switch";
-import type { CampaignSummary } from "@/features/campaigns/types/campaign-types";
 
 import { isMissing, missingGamesOf, missingLabel } from "../../units/missing-games";
 import { carriedMounts } from "../../utils/companions";
@@ -23,20 +22,18 @@ function missingBadge(entry: RosterUnit) {
 /**
  * A card's top row of badges, every one the same chip (William, 12 Nov 2026: the row "is busy, with
  * different element sizes and styles crammed together"): a chip per mount he carries (its name
- * while ridden, "On foot" while not; pressing it mounts or dismounts), Missing and a
- * pact-sworn hired sword's Blood pact (while the campaign has them on), in the head or, a hero's,
- * opposite his trading action (UnitCard). Advance ready sits on the card's top edge, and a hero's
+ * while ridden, "On foot" while not; pressing it mounts or dismounts) and Missing, in the head or,
+ * a hero's, opposite his trading action (UnitCard). A blood pact is the card's drop and red edge
+ * (UnitTitle), not a badge. Advance ready sits on the card's top edge, and a hero's
  * bounties show only on the overview (William: "dont need to see the bounty on the warband sheet
  * for a unit").
  */
 export default function UnitBadges({
   entry,
-  campaign,
   canEdit,
   onRide,
 }: {
   entry: RosterUnit;
-  campaign: CampaignSummary | null;
   canEdit: boolean;
   onRide: (rowId: number, on: boolean) => void;
 }) {
@@ -64,23 +61,15 @@ export default function UnitBadges({
           {missing}
         </ChipLabel>
       ) : null}
-      {campaign?.enable_blood_pacts && entry.kind === "hireling" && entry.unit.blood_pacted ? (
-        <ChipLabel tone="accent" className={BADGE}>
-          Blood pact
-        </ChipLabel>
-      ) : null}
     </>
   );
 }
 
-/** Whether the unit has a badge to show: a mount, Missing, picks to choose or a blood pact. */
-export function hasBadges(entry: RosterUnit, campaign: CampaignSummary | null) {
+/** Whether the unit has a badge to show: a mount, Missing or picks to choose. */
+export function hasBadges(entry: RosterUnit) {
   const { unit } = entry;
   return Boolean(
-    carriedMounts(unit.items).length ||
-      missingBadge(entry) ||
-      waitingPicks(entry).length ||
-      (campaign?.enable_blood_pacts && entry.kind === "hireling" && entry.unit.blood_pacted)
+    carriedMounts(unit.items).length || missingBadge(entry) || waitingPicks(entry).length
   );
 }
 

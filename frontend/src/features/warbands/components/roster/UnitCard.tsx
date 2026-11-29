@@ -19,10 +19,10 @@ import UnitWarnings from "./UnitWarnings";
 import {
   buysItems,
   isGroup,
-  KIND_TRIM,
   liveMembers,
   statValues,
   unitDomId,
+  unitStripe,
   xpInfo,
   type RosterUnit,
 } from "./unit-view";
@@ -69,7 +69,7 @@ const ADVANCE =
 export default function UnitCard(props: UnitCardProps) {
   const { entry, campaign, open, canEdit } = props;
   const itemLabel = useItemLabel(campaign?.id ?? 0, props.warbandId);
-  const trim = KIND_TRIM[entry.kind];
+  const stripe = unitStripe(entry);
   // editing: no head (name, type, profile), straight into the form (William); on a phone the form
   // is a sheet, which portals out of the card
   if (props.editing) {
@@ -80,7 +80,7 @@ export default function UnitCard(props: UnitCardProps) {
         expanded
         className={cn(
           "col-span-full flex min-w-0 scroll-mt-24 flex-col p-3.5 max-[960px]:hidden",
-          trim.stripe
+          stripe
         )}
       >
         {props.children}
@@ -129,7 +129,7 @@ export default function UnitCard(props: UnitCardProps) {
   );
   const badges = (
     <>
-      <UnitBadges entry={entry} campaign={campaign} canEdit={canEdit} onRide={props.onRide} />
+      <UnitBadges entry={entry} canEdit={canEdit} onRide={props.onRide} />
       {badgesAt === "trading" ? picks : null}
       {/* a henchmen group's kills sit on each member's line in the members list (William, 22 Nov 2026) */}
       {open && !isGroup(entry) ? (
@@ -188,7 +188,7 @@ export default function UnitCard(props: UnitCardProps) {
       expanded={open}
       className={cn(
         "flex min-w-0 scroll-mt-24 flex-col gap-3 p-3.5",
-        trim.stripe,
+        stripe,
         open && "col-span-full"
       )}
     >
@@ -209,7 +209,7 @@ export default function UnitCard(props: UnitCardProps) {
           canEdit={canEdit}
           onTradingAction={props.onTradingAction}
           open={open}
-          start={badgesAt === "trading" && (open || hasBadges(entry, campaign)) ? badges : null}
+          start={badgesAt === "trading" && (open || hasBadges(entry)) ? badges : null}
         />
         {members.length ? (
           <div className="flex flex-wrap items-center justify-between gap-1.5">

@@ -5,12 +5,13 @@ import type { CampaignSummary } from "@/features/campaigns/types/campaign-types"
 import { formatFee } from "@/features/hirelings/fees";
 
 import UnitSectionLabel from "./UnitSectionLabel";
-import { xpInfo, type RosterUnit } from "./unit-view";
+import { isBloodPacted, xpInfo, type RosterUnit } from "./unit-view";
 import XpTrack from "./XpTrack";
 
 /**
  * An open card's experience, across its full width: the XP track with − and + (a point
- * each, which the server counts half at half rate), and a hired sword's upkeep. A waiting
+ * each, which the server counts half at half rate), and a hired sword's upkeep
+ * (none while he is blood-pacted). A waiting
  * advance is the card's Advance ready, on its top edge only (William, 7 Nov 2026: "remove advance
  * btn next to xp bar").
  */
@@ -55,7 +56,8 @@ export default function UnitXp({
       ) : (
         <span className="text-xs text-muted-foreground">No XP</span>
       )}
-      {entry.kind === "hireling" ? (
+      {/* a pact-sworn hired sword is asked for no upkeep (William, 29 Nov 2026) */}
+      {entry.kind === "hireling" && !isBloodPacted(entry) ? (
         <dl className="m-0 flex gap-3 text-[13px]">
           <dt className="text-faint">Upkeep</dt>
           <dd className="m-0 text-ink">{formatFee(entry.unit.upkeep_fee)}</dd>

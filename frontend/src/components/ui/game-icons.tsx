@@ -15,6 +15,7 @@ import {
   GiCrownCoin,
   GiCrystalGrowth,
   GiDeathSkull,
+  GiDrop,
   GiHorseHead,
   GiKnapsack,
   GiLaurels,
@@ -155,7 +156,8 @@ export type UnitMarker =
   | "henchmen_ranged"
   | "henchmen"
   | "animal"
-  | "hired";
+  | "hired"
+  | "blood_pact";
 
 export const UNIT_MARKER_ICONS: Record<UnitMarker, IconType> = {
   leader: GiCrown,
@@ -170,6 +172,8 @@ export const UNIT_MARKER_ICONS: Record<UnitMarker, IconType> = {
   // an animal group (William, 24 Nov 2026: option A of six)
   animal: GiPawPrint,
   hired: GiCrownCoin,
+  // a blood-pacted hired sword (William, 29 Nov 2026: "sounds good" to a blood drop and a red edge)
+  blood_pact: GiDrop,
 };
 
 /** A game icon at the text's size and colour (the tokens), hidden from screen readers. */

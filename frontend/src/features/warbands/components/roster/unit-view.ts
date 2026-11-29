@@ -54,7 +54,21 @@ export const KIND_TRIM: Record<RosterUnit["kind"], ReturnType<typeof trim>> = {
   hireling: trim("border-l-metal-silver", "text-metal-silver"),
 };
 
-/** The game icon before a card's name: the leader's crown, a hero's helmet, a group, a hired sword. */
+/** A hired sword sworn to a blood pact: no upkeep asked, and outside the hired-sword cap (the server's rule). */
+export const isBloodPacted = (entry: RosterUnit) =>
+  entry.kind === "hireling" && Boolean(entry.unit.blood_pacted);
+
+/**
+ * The stripe down a card's left edge: its kind's metal, a blood-pacted hired sword's the danger red
+ * (William, 29 Nov 2026: "sounds good" to a blood drop and a dark red edge).
+ */
+export const unitStripe = (entry: RosterUnit) =>
+  isBloodPacted(entry) ? `${STRIPE} border-l-danger` : KIND_TRIM[entry.kind].stripe;
+
+/**
+ * The game icon before a card's name: the leader's crown, a hero's helmet, a group, a hired sword
+ * (a blood drop when he is pacted).
+ */
 export function unitMarker(entry: RosterUnit): UnitMarker {
   if (entry.kind === "henchmen_group") {
     if (entry.unit.is_animal) return "animal";
@@ -63,7 +77,7 @@ export function unitMarker(entry: RosterUnit): UnitMarker {
     );
     return ranged ? "henchmen_ranged" : "henchmen";
   }
-  if (entry.kind === "hireling") return "hired";
+  if (entry.kind === "hireling") return isBloodPacted(entry) ? "blood_pact" : "hired";
   if (entry.unit.is_leader) return "leader";
   // a hero who casts shows what kind of caster he is; the leader keeps his crown
   if (entry.unit.caster === "Priest") return "priest";

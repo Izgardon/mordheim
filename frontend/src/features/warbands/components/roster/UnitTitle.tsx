@@ -1,13 +1,19 @@
 import { ChipLabel } from "@/components/ui/chip";
-import { UNIT_MARKER_ICONS } from "@/components/ui/game-icons";
+import { UNIT_MARKER_ICONS, type UnitMarker } from "@/components/ui/game-icons";
 import { cn } from "@/lib/utils";
 
 import { isCreature, KIND_TRIM, unitMarker, unitTypeLine, type RosterUnit } from "./unit-view";
 
+const MARKER_LABELS: Partial<Record<UnitMarker, string>> = {
+  leader: "Leader",
+  blood_pact: "Blood pact",
+};
+
 /**
  * A roster card's title, which opens and closes it: its marker (William, 22 Nov 2026: "game icons
  * ... the leader's crown can move into that space and the rest have helmets") in its kind's metal,
- * beside the name and, under it, the type (a group's count after it).
+ * a blood-pacted hired sword's drop in
+ * the danger red, beside the name and, under it, the type (a group's count after it).
  */
 export default function UnitTitle({
   entry,
@@ -23,6 +29,8 @@ export default function UnitTitle({
   const trim = KIND_TRIM[entry.kind];
   const marker = unitMarker(entry);
   const Marker = UNIT_MARKER_ICONS[marker];
+  // the leader's crown and a blood pact's drop say something the card shows nowhere else
+  const label = MARKER_LABELS[marker];
   return (
     <button
       type="button"
@@ -33,10 +41,8 @@ export default function UnitTitle({
       <Marker
         focusable="false"
         data-marker={marker}
-        className={cn("h-5 w-5 shrink-0", trim.text)}
-        {...(marker === "leader"
-          ? { role: "img", "aria-label": "Leader" }
-          : { "aria-hidden": true })}
+        className={cn("h-5 w-5 shrink-0", marker === "blood_pact" ? "text-danger" : trim.text)}
+        {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}
       />
       <span className="flex min-w-0 flex-col gap-0.5">
         <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-display text-[19px] font-semibold leading-tight text-head">
