@@ -20,6 +20,7 @@ import AftermathMenu from "./AftermathMenu";
 import AftermathNav from "./AftermathNav";
 import { AftermathReadOnly } from "./aftermath-read-only";
 import { upkeepGold } from "./lock-prompt";
+import { talentContext } from "./talent-context";
 import AftermathSkeleton from "./AftermathSkeleton";
 import { buildStatChangeRows, withKeptStats } from "./aftermath-stats";
 import { buildXpRows } from "./aftermath-xp";
@@ -142,6 +143,7 @@ export default function AftermathBody({
           draft={draft}
           rows={buildXpRows(draft, postgame.sheet, campaign, battleState.suggested_postbattle)}
           isMobile={isMobile}
+          talent={talentContext(campaignId, me.warband.id, postgame.sheet, campaign, draft)}
           onChange={save}
         />
       </>

@@ -5,6 +5,7 @@ import { TALENT_AGAIN_NOTE } from "@/features/warbands/utils/levelup-utils";
 import { cn } from "@/lib/utils";
 
 import { useAftermathReadOnly } from "./aftermath-read-only";
+import AftermathTalent, { type TalentContext } from "./AftermathTalent";
 import {
   advanceLabel,
   awaitsFollowUp,
@@ -27,11 +28,14 @@ export default function XpAdvanceLine({
   row,
   index,
   repeat,
+  talent,
   onAdvances,
 }: {
   row: XpRow;
   index: number;
   repeat: boolean;
+  /** Resolves a group's lad's got talent here, when given. */
+  talent?: TalentContext;
   onAdvances: (advances: XpRow["advances"]) => void;
 }) {
   const readOnly = useAftermathReadOnly();
@@ -95,6 +99,14 @@ export default function XpAdvanceLine({
           </button>
         )}
       </div>
+      {talent && row.group && done.id === "LGT" && !repeat ? (
+        <AftermathTalent
+          advance={done}
+          memberIds={row.resultKeys.map((key) => Number(key.split(":")[1]))}
+          talent={talent}
+          onChange={put}
+        />
+      ) : null}
       {repeat && !readOnly ? (
         <div className="flex flex-wrap items-center gap-2.5">
           <p role="alert" className="m-0 text-[13px] font-semibold text-danger">

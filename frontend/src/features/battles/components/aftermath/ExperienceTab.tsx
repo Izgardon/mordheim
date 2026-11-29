@@ -15,6 +15,7 @@ import {
   type XpRow,
 } from "./aftermath-xp";
 import { useAftermathReadOnly } from "./aftermath-read-only";
+import type { TalentContext } from "./AftermathTalent";
 import XpAdvanceLine from "./XpAdvanceLine";
 
 const BOX = { had: "bg-strong", earned: "bg-primary", empty: "bg-transparent" } as const;
@@ -22,11 +23,13 @@ const BOX = { had: "bg-strong", earned: "bg-primary", empty: "bg-transparent" } 
 function XpCard({
   row,
   isMobile,
+  talent,
   onEarned,
   onAdvances,
 }: {
   row: XpRow;
   isMobile: boolean;
+  talent?: TalentContext;
   onEarned: (earned: number) => void;
   onAdvances: (advances: XpRow["advances"]) => void;
 }) {
@@ -127,6 +130,7 @@ function XpCard({
           row={row}
           index={index}
           repeat={isRepeat(row, index)}
+          talent={talent}
           onAdvances={onAdvances}
         />
       ))}
@@ -152,18 +156,21 @@ function XpCard({
  * the boxes of its current block, and Advance when a threshold is reached (its 2D6 rolled or typed
  * in, and then a hero's follow-up D6 the same way, from an empty box: the app never rolls that one
  * for him); the roll's result shows and the next block follows, so a unit can advance twice. A
- * repeat is greyed, warned about and rolled again (`XpAdvanceLine`). Saved with the draft and taken
- * at Ready.
+ * repeat is greyed, warned about and rolled again (`XpAdvanceLine`); a group's lad's got talent
+ * picks who joins the heroes there (`AftermathTalent`). Saved with the draft and taken at its Next.
  */
 export default function ExperienceTab({
   draft,
   rows,
   isMobile,
+  talent,
   onChange,
 }: {
   draft: BattlePostbattleState;
   rows: XpRow[];
   isMobile: boolean;
+  /** A group's lad's got talent is resolved here (William, 29 Nov 2026). */
+  talent?: TalentContext;
   onChange: (next: BattlePostbattleState) => void;
 }) {
   if (!rows.length) {
@@ -176,6 +183,7 @@ export default function ExperienceTab({
           key={row.key}
           row={row}
           isMobile={isMobile}
+          talent={talent}
           onEarned={(earned) => onChange(withCorrectedXp(draft, row, earned))}
           onAdvances={(advances) => onChange(withAdvances(draft, row, advances))}
         />

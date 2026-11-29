@@ -1,5 +1,5 @@
-"""The post-game (next step 3): advances rolled in the Aftermath are taken at finalise, and the draft keeps the camp's
-record and the upkeep ticks."""
+"""The post-game (next step 3): advances rolled in the Aftermath are taken at finalise, the lad's got talent promoted
+with them, and the draft keeps the camp's record and the upkeep ticks."""
 
 from django.test import SimpleTestCase
 
@@ -27,14 +27,14 @@ class AftermathAdvanceTests(RosterTestCase):
         dice = [(payload["roll1"]["dice"], payload.get("roll2", {}).get("dice")) for payload in rolls]
         self.assertEqual(dice, [("2D6", "D6"), ("2D6", None)])
 
-    def test_a_group_takes_its_advance_once_and_leaves_the_lads_got_talent_for_its_card(self):
+    def test_a_group_takes_its_advance_once_and_a_talent_nobody_picked_waits_for_its_card(self):
         marksmen = make_unit(HENCHMEN, self.warband, weapon_skill=3, members=("Alpha", "Beta"))
         talent = make_unit(HENCHMEN, self.warband, members=("Gamma",))
         keys = [f"henchman:{member.id}" for member in marksmen.henchmen.order_by("id")]
         talent_key = f"henchman:{talent.henchmen.get().id}"
         extra = {key: {"advances": [advance("WS", 2, 3, 4)]} for key in keys}
 
-        self.play_battle(
+        answer = self.play_battle(
             {**dict.fromkeys(keys, 2), talent_key: 2}, {**extra, talent_key: {"advances": [advance("LGT", 2, 6, 6)]}}
         )
 
@@ -42,6 +42,26 @@ class AftermathAdvanceTests(RosterTestCase):
         talent.refresh_from_db()
         self.assertEqual((marksmen.weapon_skill, marksmen.level_up), (4, 0))
         self.assertEqual(talent.level_up, 1)
+        messages = [warning["message"] for warning in answer["warnings"]]
+        self.assertTrue(any("lad's got talent wasn't taken" in message for message in messages), messages)
+
+    def test_the_lads_got_talent_is_promoted_in_the_aftermath(self):
+        # William, 29 Nov 2026, option a: resolved in the Experience tab, through the card's own promotion
+        make_unit(HERO, self.warband, available_skills=["Combat"])
+        lads = make_unit(HENCHMEN, self.warband, members=("Gamma", "Delta"))
+        gamma, delta = lads.henchmen.order_by("id")
+        promote = {"henchman_id": gamma.id, "skill_lists": ["Combat"]}
+        talented = {**advance("LGT", 2, 6, 6), "promote": promote}
+        results = {f"henchman:{member.id}": {"advances": [talented]} for member in (gamma, delta)}
+
+        self.play_battle({f"henchman:{gamma.id}": 2, f"henchman:{delta.id}": 2}, results)
+
+        hero = self.warband.heroes.get(name="Gamma")
+        self.assertEqual((hero.level_up, hero.available_skills), (1, ["Combat"]))  # his advance waits on his card
+        lads.refresh_from_db()
+        self.assertEqual(lads.level_up, 1)  # the rest of the group rolls again, on its card
+        gamma.refresh_from_db()
+        self.assertIsNotNone(gamma.dismissed_at)
 
     def test_an_advance_still_waiting_on_its_d6_is_left_on_the_card(self):
         """The Aftermath doesn't roll a hero's follow-up D6 for him (William, 18 Nov 2026), so an advance can

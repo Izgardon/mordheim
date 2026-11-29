@@ -156,7 +156,14 @@ export type BattlePostbattleUnitResult = {
  * lad's got talent, resolved from the card, or Pending while a hero's follow-up D6 is still to be
  * rolled or typed), the threshold it was for and the dice (2D6, then the D6 that followed).
  */
-export type BattlePostbattleAdvance = { id: string; label: string; at: number; rolls: number[] };
+export type BattlePostbattleAdvance = {
+  id: string;
+  label: string;
+  at: number;
+  rolls: number[];
+  /** The lad's got talent's picks, promoted at the Experience step's Next (William, 29 Nov 2026). */
+  promote?: { henchman_id: number; skill_lists: string[]; dismiss_hero_id: number | null };
+};
 
 export type BattlePostbattleExploration = {
   dice_values: number[];

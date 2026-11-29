@@ -14,8 +14,9 @@ from .coerce import coerce_int
 
 MAX_ADVANCES = 20
 MAX_CAMP_ENTRIES = 20
-# What an Aftermath advance may be: a stat, a pending pick, the lad's got talent (resolved from the card), or
-# "Pending", a hero's 2D6 whose follow-up D6 the player hasn't rolled yet (left on his card at finalise).
+# What an Aftermath advance may be: a stat, a pending pick, the lad's got talent (with `promote`, resolved at the
+# Experience step's Next), or "Pending", a hero's 2D6 whose follow-up D6 the player hasn't rolled yet (left on his
+# card at finalise).
 ADVANCE_IDS = {"M", "WS", "BS", "S", "T", "W", "I", "A", "Ld", "Skill", "Spell", "Special", "LGT", "Pending"}
 
 
@@ -48,11 +49,29 @@ def _advance(entry: Any) -> dict[str, Any]:
     advance_id = entry.get("id")
     if advance_id not in ADVANCE_IDS:
         raise ValueError("postbattle advance id is invalid")
-    return {
+    cleaned = {
         "id": advance_id,
         "label": _label(entry.get("label"), "postbattle advance label", 60),
         "at": coerce_int(entry.get("at", 0), field_name="postbattle advance at", minimum=0, maximum=9999),
         "rolls": _dice(entry.get("rolls"), "postbattle advance rolls", 3),
+    }
+    if advance_id == "LGT" and entry.get("promote") is not None:
+        cleaned["promote"] = _promotion(entry["promote"])
+    return cleaned
+
+
+def _promotion(value: Any) -> dict[str, Any]:
+    """The lad's got talent's picks, as the card's promote/ takes them: who, his skill lists, who makes room."""
+    if not isinstance(value, dict):
+        raise ValueError("postbattle advance promote must be an object")
+    lists = _listed(value.get("skill_lists"), "promote skill_lists must be a list")
+    if len(lists) > MAX_ADVANCES:
+        raise ValueError("promote skill_lists has too many lists")
+    dismiss = value.get("dismiss_hero_id")
+    return {
+        "henchman_id": coerce_int(value.get("henchman_id"), field_name="promote henchman_id", minimum=1),
+        "skill_lists": [_label(name, "promote skill list", 120) for name in lists],
+        "dismiss_hero_id": None if dismiss is None else coerce_int(dismiss, field_name="dismiss_hero_id", minimum=1),
     }
 
 
