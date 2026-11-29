@@ -65,7 +65,7 @@ describe("rollAdvance and withFollowUp", () => {
     // William, 18 Nov 2026: the second box opens blank, so the D6 is his to roll or type
     expect(rollAdvance(false, 6, [4, 4])).toEqual({
       id: "Pending",
-      label: "Not rolled yet",
+      label: "Needs a D6",
       at: 6,
       rolls: [4, 4],
     });
@@ -85,7 +85,7 @@ describe("rollAdvance and withFollowUp", () => {
   });
 
   it("counts an advance still waiting on its D6 as one to come", () => {
-    const waiting = { id: "Pending", label: "Not rolled yet", at: 6, rolls: [4, 4] };
+    const waiting = { id: "Pending", label: "Needs a D6", at: 6, rolls: [4, 4] };
     expect(advancesWaiting(row([waiting]))).toBe(1);
     expect(advancesWaiting(row([withFollowUp(waiting, 5)]))).toBe(0);
   });
@@ -110,7 +110,7 @@ describe("ExperienceTab", () => {
   it("shows a hero's follow-up D6 in its box and takes it typed over", async () => {
     const user = setupUser();
     const onChange = show(row([{ id: "I", label: "+1 Initiative", at: 6, rolls: [4, 4, 2] }]));
-    expect(screen.getByText("2D6 4 · 4")).toBeInTheDocument();
+    expect(screen.getByText("2D6 4 · 4 = 8")).toBeInTheDocument();
     expect(screen.getByLabelText("D6 rolled")).toHaveValue("2");
     await user.type(screen.getByLabelText("D6 rolled"), "5");
     expect(advancesOf(onChange)).toEqual([
@@ -120,8 +120,8 @@ describe("ExperienceTab", () => {
 
   it("opens the follow-up D6's box empty and takes the face typed in", async () => {
     const user = setupUser();
-    const onChange = show(row([{ id: "Pending", label: "Not rolled yet", at: 6, rolls: [4, 4] }]));
-    expect(screen.getByText("2D6 4 · 4")).toBeInTheDocument();
+    const onChange = show(row([{ id: "Pending", label: "Needs a D6", at: 6, rolls: [4, 4] }]));
+    expect(screen.getByText("2D6 4 · 4 = 8")).toBeInTheDocument();
     expect(screen.getByLabelText("D6 rolled")).toHaveValue("");
     await user.type(screen.getByLabelText("D6 rolled"), "2");
     expect(advancesOf(onChange)).toEqual([
@@ -132,12 +132,21 @@ describe("ExperienceTab", () => {
   it("fills the follow-up D6's box when it is rolled instead", async () => {
     const user = setupUser();
     vi.mocked(rollDie).mockReturnValueOnce(6);
-    const onChange = show(row([{ id: "Pending", label: "Not rolled yet", at: 6, rolls: [4, 4] }]));
+    const onChange = show(row([{ id: "Pending", label: "Needs a D6", at: 6, rolls: [4, 4] }]));
     await user.click(screen.getByRole("button", { name: "Roll D6" }));
     expect(screen.getByLabelText("D6 rolled")).toHaveValue("6");
     expect(advancesOf(onChange)).toEqual([
       { id: "Ld", label: "+1 Leadership", at: 6, rolls: [4, 4, 6] },
     ]);
+  });
+
+  // William, 29 Nov 2026: "just better highlighting and arrows"
+  it("points a 2D6 that needs a D6 to its highlighted roll, then to the result", () => {
+    show(row([{ id: "Pending", label: "Needs a D6", at: 6, rolls: [4, 4] }]));
+    const box = screen.getByRole("group", { name: "Roll D6: Initiative or Leadership" });
+    expect(box).toHaveClass("border-primary");
+    expect(screen.getByText("1–3 Initiative, 4–6 Leadership")).toBeInTheDocument();
+    expect(screen.getByText("Needs a D6")).toHaveClass("text-accent-hi");
   });
 
   it("takes a 2D6 that needs a D6 and leaves the box blank", async () => {
@@ -146,7 +155,7 @@ describe("ExperienceTab", () => {
     await user.type(screen.getByLabelText("First D6 rolled"), "4");
     await user.keyboard("4");
     expect(advancesOf(onChange)).toEqual([
-      { id: "Pending", label: "Not rolled yet", at: 6, rolls: [4, 4] },
+      { id: "Pending", label: "Needs a D6", at: 6, rolls: [4, 4] },
     ]);
     expect(rollDie).not.toHaveBeenCalled();
   });

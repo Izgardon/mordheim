@@ -160,7 +160,19 @@ export function advancesWaiting(row: XpRow) {
  * draft and leaves the level-up on his card if the battle is finalised with it still waiting.
  */
 export const PENDING_ADVANCE = "Pending";
-const PENDING_LABEL = "Not rolled yet";
+const PENDING_LABEL = "Needs a D6";
+
+/**
+ * The two stats a hero's 2D6 of 6, 8 or 9 leaves to his D6 (1-3 the first, 4-6 the second):
+ * ["Strength", "Attacks"]; null for any other total.
+ */
+export function followUpChoice(rolls: number[]) {
+  const total = (rolls[0] ?? 0) + (rolls[1] ?? 0);
+  if (!needsHero1d6Followup(total)) return null;
+  const low = resolveHero1d6Stat(total, 1);
+  const high = resolveHero1d6Stat(total, 6);
+  return low && high ? [resolveAdvanceLabel(low), resolveAdvanceLabel(high)] : null;
+}
 
 /** An advance that still waits on its D6: its stat isn't known yet. */
 export const awaitsFollowUp = (advance: BattlePostbattleAdvance) => advance.id === PENDING_ADVANCE;

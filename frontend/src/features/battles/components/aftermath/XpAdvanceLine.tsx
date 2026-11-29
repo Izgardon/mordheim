@@ -1,3 +1,5 @@
+import { ArrowRight } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import DiceEntry from "@/components/ui/dice-entry";
 import type { BattlePostbattleAdvance } from "@/features/battles/types/battle-types";
@@ -9,6 +11,7 @@ import AftermathTalent, { type TalentContext } from "./AftermathTalent";
 import {
   advanceLabel,
   awaitsFollowUp,
+  followUpChoice,
   rollAdvance,
   withAdvanceAt,
   withFollowUp,
@@ -18,8 +21,10 @@ import {
 const PILL = "min-h-7 border px-2 text-xs font-bold";
 
 /**
- * One advance already rolled in the Experience step: the XP it came at, the 2D6 that gave it, a
- * hero's follow-up D6 (rolled or typed from an empty box), what it gives, and Undo. A repeat — the
+ * One advance already rolled in the Experience step: the XP it came at, the 2D6 that gave it, and,
+ * where a hero's 2D6 needs his D6, an arrow to a highlighted "Roll D6: Strength or Attacks" with
+ * the D6 rolled or typed right there (William, 29 Nov 2026: "just better highlighting and
+ * arrows"), then an arrow to what it gives ("Needs a D6" until it is in), and Undo. A repeat — the
  * lad's got talent on a group that has just had it — is greyed with the warning and a 2D6 to roll
  * again (William, 12 Nov 2026: "greyed with a warning, and a prompt to re-roll"), the same bar the
  * warband page's advance dialog puts on the table before the roll. Nothing is refused.
@@ -43,6 +48,9 @@ export default function XpAdvanceLine({
   const put = (advance: BattlePostbattleAdvance) =>
     onAdvances(withAdvanceAt(row.advances, index, advance));
   const choosable = !row.group && done.rolls.length === 2 && done.rolls[0] + done.rolls[1] === 7;
+  const choice = row.group ? null : followUpChoice(done.rolls);
+  const waiting = awaitsFollowUp(done);
+  const arrow = <ArrowRight className="h-4 w-4 shrink-0 text-accent-text" aria-hidden="true" />;
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -52,23 +60,55 @@ export default function XpAdvanceLine({
         </span>
         <span className="font-mono text-muted-foreground">
           2D6 {done.rolls.slice(0, 2).join(" · ")}
+          {choice ? ` = ${done.rolls[0] + done.rolls[1]}` : ""}
         </span>
-        {readOnly && done.rolls.length > 2 ? (
-          <span className="font-mono text-muted-foreground">D6 {done.rolls[2]}</span>
-        ) : !readOnly && (done.rolls.length > 2 || awaitsFollowUp(done)) ? (
-          <DiceEntry
-            dice="D6"
-            size="sm"
-            total={done.rolls[2] ?? null}
-            onFaces={([face]) => put(withFollowUp(done, face))}
-            button={(roll) => (
-              <Button size="sm" variant="secondary" className="h-9" onClick={roll}>
-                Roll D6
-              </Button>
-            )}
-          />
+        {choice ? (
+          <>
+            {arrow}
+            <div
+              role="group"
+              aria-label={`Roll D6: ${choice[0]} or ${choice[1]}`}
+              className={cn(
+                "flex flex-wrap items-center gap-2 border px-2 py-1",
+                waiting ? "border-primary bg-accent-soft" : "border-border"
+              )}
+            >
+              <span className={cn("font-bold", waiting ? "text-accent-hi" : "text-text2")}>
+                Roll D6: {choice[0]} or {choice[1]}
+              </span>
+              {readOnly ? (
+                <span className="font-mono text-muted-foreground">D6 {done.rolls[2] ?? "–"}</span>
+              ) : (
+                <DiceEntry
+                  dice="D6"
+                  size="sm"
+                  total={done.rolls[2] ?? null}
+                  onFaces={([face]) => put(withFollowUp(done, face))}
+                  button={(roll) => (
+                    <Button
+                      size="sm"
+                      variant={waiting ? "primary" : "secondary"}
+                      className="h-9"
+                      onClick={roll}
+                    >
+                      Roll D6
+                    </Button>
+                  )}
+                />
+              )}
+              <span className="text-xs text-muted-foreground">
+                1–3 {choice[0]}, 4–6 {choice[1]}
+              </span>
+            </div>
+          </>
         ) : null}
-        <span className={cn("font-bold", repeat ? "text-muted-foreground" : "text-head")}>
+        {arrow}
+        <span
+          className={cn(
+            "font-bold",
+            waiting ? "text-accent-hi" : repeat ? "text-muted-foreground" : "text-head"
+          )}
+        >
           {done.label}
         </span>
         {choosable && !readOnly
