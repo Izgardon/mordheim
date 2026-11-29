@@ -52,6 +52,9 @@ export const queryKeys = {
     /** One ended battle round by round and its aftermath (the Battles page's open row). */
     battleRecord: (campaignId: number, battleId: number) =>
       ["campaign", campaignId, "battle-history", battleId, "record"] as const,
+    /** What Change result offers for an ended battle (Settings → Battles, the owner and admins). */
+    resultChoices: (campaignId: number, battleId: number) =>
+      ["campaign", campaignId, "battle-history", battleId, "result"] as const,
     chronicle: (campaignId: number, kind: string) =>
       ["campaign", campaignId, "chronicle", kind] as const,
     /** The open bounties, with your warband's gold (`bounty.changed` writes each one in). */

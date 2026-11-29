@@ -1,4 +1,5 @@
 from .battles import CampaignBattleListCreateView, CampaignBattleRosterView, CampaignBattleStateView
+from .change_result import CampaignBattleChangeResultView
 from .closing import CampaignBattleClosePostbattleView
 from .combat import (
     CampaignBattleEventCreateView,
@@ -36,6 +37,7 @@ from .setup import (
 from .undo import CampaignBattleEventVoidView
 
 __all__ = [
+    "CampaignBattleChangeResultView",
     "CampaignBattlePostbattleStepView",
     "CampaignBattleEventVoidView",
     "CampaignBattleDeclineView",

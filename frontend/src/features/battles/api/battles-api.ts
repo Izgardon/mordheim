@@ -251,6 +251,33 @@ export function confirmBattleResults(
   return battleWrite(campaignId, battleId, "results/", results);
 }
 
+/** A warband's result in an ended battle: won, lost, or no winner when nobody won (decision 8). */
+export type WarbandResult = "won" | "lost" | "no_winner";
+
+/** `GET change-result/`: each warband still in an ended battle, its player and its result now. */
+export type ResultChoices = {
+  battle: { id: number; number: number | null; scenario: string };
+  warbands: Array<{ id: number; name: string; player: string; result: WarbandResult }>;
+};
+
+/** What Change result offers for an ended battle (the campaign's owner and admins). */
+export function getResultChoices(campaignId: number, battleId: number) {
+  return apiRequest<ResultChoices>(battlePath(campaignId, battleId, "change-result/"));
+}
+
+/**
+ * Changes an ended battle's result (William, 29 Nov 2026: "Yes in settings page changing a result
+ * would be helpful"): the server corrects the wins and losses, logs the change and writes the
+ * pivotal moments again.
+ */
+export function changeBattleResult(
+  campaignId: number,
+  battleId: number,
+  results: { winners: number[]; losers: number[] }
+) {
+  return battleWrite(campaignId, battleId, "change-result/", results);
+}
+
 /** What a player says about his own fight when he finishes it (decision 4). */
 export type DeclaredResult = "won" | "lost" | "undecided";
 

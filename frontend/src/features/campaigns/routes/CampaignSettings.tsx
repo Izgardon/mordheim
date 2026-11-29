@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { campaignCapabilities, isArchived } from "../capabilities";
 import BattlesSection from "../components/settings/BattlesSection";
 import CampaignSection from "../components/settings/CampaignSection";
+import EndedBattles from "../components/settings/EndedBattles";
 import FeedbackReportCard from "../components/settings/FeedbackReportCard";
 import JoinCode from "../components/settings/JoinCode";
 import PlayersSection from "../components/settings/PlayersSection";
@@ -27,7 +28,15 @@ function SectionBody({ id, campaign }: { id: SectionId; campaign: CampaignSummar
     case "players":
       return <PlayersSection campaign={campaign} />;
     case "battles":
-      return <BattlesSection campaignId={campaign.id} />;
+      return (
+        <div className="flex flex-col gap-4">
+          <BattlesSection campaignId={campaign.id} />
+          {/* the owner's and admins' (William, 29 Nov 2026: "in settings page changing a result") */}
+          {campaignCapabilities(campaign).change_results ? (
+            <EndedBattles campaignId={campaign.id} />
+          ) : null}
+        </div>
+      );
     case "warband":
       return <WarbandSection campaign={campaign} />;
     case "feedback":

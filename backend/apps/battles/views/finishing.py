@@ -3,7 +3,8 @@
 button for players (services/finishing.py).
 
 Confirming the results ends the battle (William, 29 Nov 2026: "the battle should really end when every player has
-left the battle and a winner has been decided"), so once confirmed they stand."""
+left the battle and a winner has been decided"); an ended battle's result changes only in Settings > Battles
+(views/change_result.py)."""
 
 from rest_framework.response import Response
 

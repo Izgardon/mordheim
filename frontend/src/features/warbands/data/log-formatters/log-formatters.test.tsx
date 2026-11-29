@@ -115,6 +115,11 @@ describe("log formatters, by feature", () => {
     ).toContain("= 100: Mutationthen D66 44: Mace Tail (Spiked Tail)(applied)");
   });
 
+  it("show a changed result in the server's words", () => {
+    const message = "Anna changed the result of Battle 3: won (was lost).";
+    expect(textOf(log("battle", "result_changed", { result: "won", message }))).toBe(message);
+  });
+
   it("cover every entry that has its own formatter", () => {
     expect(Object.keys(LOG_FORMATTERS).sort()).toEqual(
       [
@@ -136,6 +141,7 @@ describe("log formatters, by feature", () => {
         "personnel:unit_missing",
         "personnel:unit_returns",
         "battle:complete",
+        "battle:result_changed",
         "battle:exploration",
         "battle:finds",
         "battle:items_lost",

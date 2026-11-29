@@ -62,9 +62,9 @@ const createdOn = (value: string) => {
 type BattleAction = { label: string; danger: boolean; run: () => void };
 
 /**
- * The battle manager's tools that apply to a battle now, as the server's `actions` say. Results
- * already confirmed are the campaign's owner's and admins' to change, here and nowhere else
- * (William, 18 Nov 2026), so the server leaves `confirm_results` off for anyone else.
+ * The battle manager's tools that apply to a battle now, as the server's `actions` say. An ended
+ * battle's result changes in the Ended battles card below (`EndedBattles`), the owner's and
+ * admins' alone.
  */
 function battleActions(entry: CampaignActiveBattle, tools: ActiveBattleTools) {
   const actions = entry.actions ?? {
@@ -233,8 +233,8 @@ function ResultsSheet({ tools }: { tools: ActiveBattleTools }) {
 /**
  * Settings → Battles (`manage_battles`, BATL-NEW-03): every open battle, stuck ones (idle over a
  * day) first, with the tools that apply now: Confirm results, End the fight, Close post-game and
- * Cancel, each behind its confirm. Results end the battle (William, 29 Nov 2026), so once
- * confirmed they stand. The overview's stuck-battles Review lands here.
+ * Cancel, each behind its confirm. Results end the battle (William, 29 Nov 2026); an ended
+ * battle's result changes in Ended battles. The overview's stuck-battles Review lands here.
  */
 export default function BattlesSection({ campaignId }: { campaignId: number }) {
   const section = useActiveBattlesSection(campaignId);

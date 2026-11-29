@@ -52,6 +52,10 @@ const battleComplete: LogFormatter = (log) => {
   return `${verb} the battle with ${withNames.join(", ")} against ${againstNames.join(", ")}.`;
 };
 
+/** An ended battle's result changed in Settings (William, 29 Nov 2026): the server's own line. */
+const resultChanged: LogFormatter = (log) =>
+  payloadOf<{ message?: string }>(log).message || "The battle's result was changed.";
+
 const exploration: LogFormatter = (log) => {
   const payload = payloadOf<BattleExplorationPayload>(log);
   const dice = Array.isArray(payload.dice)
@@ -149,6 +153,7 @@ const finds: LogFormatter = (log) => {
 /** A battle's result, exploration and finds. */
 export const BATTLE_FORMATTERS: Record<string, LogFormatter> = {
   "battle:complete": battleComplete,
+  "battle:result_changed": resultChanged,
   "battle:exploration": exploration,
   "battle:finds": finds,
   "battle:items_lost": itemsLost,

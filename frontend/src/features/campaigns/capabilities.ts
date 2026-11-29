@@ -28,6 +28,8 @@ export const CAMPAIGN_CAPABILITIES = [
   "leave",
   // the campaign's own rules, not house rules: its owner and admins (William, 7 Nov 2026)
   "manage_campaign_rules",
+  // an ended battle's result, in Settings → Battles (William, 18 Nov 2026: "for owner and admin")
+  "change_results",
   // One code for adding and editing the whole catalogue, and one for deleting (decisions 4, 5).
   "edit_catalogue",
   "delete_catalogue",

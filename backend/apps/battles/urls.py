@@ -2,6 +2,7 @@ from django.urls import path
 
 from .views import (
     CampaignBattleCancelView,
+    CampaignBattleChangeResultView,
     CampaignBattleClosePostbattleView,
     CampaignBattleConfigView,
     CampaignBattleCreatorCancelView,
@@ -185,6 +186,11 @@ urlpatterns = [
         "campaigns/<int:campaign_id>/battles/<int:battle_id>/finalize-postbattle/",
         CampaignBattleFinalizePostbattleView.as_view(),
         name="campaigns-battles-finalize-postbattle",
+    ),
+    path(  # an ended battle's result, from Settings > Battles: the owner and admins (William, 29 Nov 2026)
+        "campaigns/<int:campaign_id>/battles/<int:battle_id>/change-result/",
+        CampaignBattleChangeResultView.as_view(),
+        name="campaigns-battles-change-result",
     ),
     path(
         "campaigns/<int:campaign_id>/battles/<int:battle_id>/close-postbattle/",

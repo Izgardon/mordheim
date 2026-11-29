@@ -107,6 +107,7 @@ export function capabilitiesFor(
     remove_posts: isStaff,
     leave: !isOwner,
     manage_campaign_rules: isStaff,
+    change_results: isStaff,
     edit_catalogue: holds("edit_catalogue"),
     delete_catalogue: holds("delete_catalogue"),
     edit_book_catalogue: holds("edit_catalogue"),

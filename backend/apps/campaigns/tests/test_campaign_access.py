@@ -16,7 +16,7 @@ from django.urls import URLPattern, get_resolver
 from django.utils import timezone
 from rest_framework.request import Request
 
-from apps.battles.models import Battle
+from apps.battles.models import Battle, BattleParticipant
 from apps.campaigns import views as campaign_views
 from apps.campaigns.access import CAMPAIGN_RULES, CAPABILITIES, load_campaign_access
 from apps.campaigns.constants import PERMISSION_CODES
@@ -120,6 +120,7 @@ REPRESENTATIVE: dict[str, tuple[str, str, dict[str, Any] | None]] = {
     "restore": ("POST", "restore/", {}),
     "leave": ("POST", "leave/", {}),
     "manage_campaign_rules": ("POST", "campaign-rules/", {"title": "Curfew"}),
+    "change_results": ("POST", "battles/{ended_battle}/change-result/", {"winners": []}),
     "remove_posts": ("DELETE", "messages/{message}/", None),
     "edit_catalogue": ("POST", "/api/skills/", {"campaign_id": "{campaign}", "name": "Dodge"}),
     "delete_catalogue": ("DELETE", "/api/items/{item}/", None),  # an item nothing holds
@@ -159,6 +160,17 @@ class CampaignAccessFixture(CampaignTestCase):
         battle = Battle.objects.create(
             campaign=campaign, created_by_user=cls.player, scenario="Ford", status=Battle.STATUS_INVITING
         )
+        ended = Battle.objects.create(
+            campaign=campaign,
+            created_by_user=cls.player,
+            scenario="Bridge",
+            status=Battle.STATUS_ENDED,
+            winner_warband_ids_json=[cls.warband.id],
+        )
+        for user, warband in ((cls.player, cls.warband), (cls.rival, cls.rival_warband)):
+            BattleParticipant.objects.create(
+                battle=ended, user=user, warband=warband, status=BattleParticipant.STATUS_CONFIRMED_POSTBATTLE
+            )
         place_group = CampaignLocationGroup.objects.create(campaign=campaign, name="Old Town")
         camp_group = CampaignEncampmentGroup.objects.create(campaign=campaign, name="The wall")
         scenario = Scenario.objects.create(name="Skirmish")
@@ -169,6 +181,7 @@ class CampaignAccessFixture(CampaignTestCase):
             "admin": cls.admin.id,
             "rival_warband": cls.rival_warband.id,
             "battle": battle.id,
+            "ended_battle": ended.id,
             "message": CampaignMessage.objects.create(campaign=campaign, user=cls.rival, username="Rex", body="Hi").id,
             "warband": cls.warband.id,
             "camp_group": camp_group.id,
