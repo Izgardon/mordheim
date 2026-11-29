@@ -68,4 +68,20 @@ describe("PostgameBar", () => {
       "/campaigns/1/battles/2/postbattle"
     );
   });
+
+  // William, 29 Nov 2026: each chip opens its own tab, and one not open yet goes nowhere
+  it("opens each step's own tab, once the step before it is done", () => {
+    show(camp(["injuries"]));
+    const steps = within(screen.getByRole("list", { name: "Aftermath" }));
+    expect(steps.getByRole("link", { name: /Injuries/ })).toHaveAttribute(
+      "href",
+      "/campaigns/1/battles/2/postbattle?step=injuries"
+    );
+    expect(steps.getByRole("link", { name: /Experience/ })).toHaveAttribute(
+      "href",
+      "/campaigns/1/battles/2/postbattle?step=xp"
+    );
+    expect(steps.queryByRole("link", { name: /Explore/ })).toBeNull();
+    expect(steps.getByText("Explore")).toHaveAttribute("aria-disabled", "true");
+  });
 });

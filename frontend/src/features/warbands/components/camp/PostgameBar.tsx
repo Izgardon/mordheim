@@ -5,6 +5,7 @@ import AftermathSteps, {
   STEP_CHIP,
   StepTick,
 } from "@/features/battles/components/aftermath/AftermathSteps";
+import { stepChips } from "@/features/battles/components/aftermath/aftermath-tabs";
 import { PHASE_ACTION } from "@/features/battles/utils/open-battles";
 import { cn } from "@/lib/utils";
 
@@ -26,19 +27,16 @@ export function campDone(camp: CampState): Record<CampRow, boolean> {
 
 /**
  * The web's post-game bar (design E), in the top bar over your warband page (William, 28 Nov
- * 2026): the battle and its result, the Aftermath's three steps linking to the Aftermath, each
- * ticked only once its Next was pressed, camp's steps, which tick when done and jump to their row
+ * 2026): the battle and its result, the Aftermath's three steps each opening its own tab once the
+ * step before it is done, each ticked only once its Next was pressed, camp's steps, which tick when done and jump to their row
  * in camp, and To the aftermath. One line, the two groups told apart by
  * a rule: the battle's name gives way first, then the steps scroll sideways.
  */
 export default function PostgameBar({ camp }: { camp: CampState }) {
   const done = camp.postgame.locks;
   const campTicks = campDone(camp);
-  const steps = [
-    { tab: "injuries", label: "Injuries", done: done.injuries, href: camp.aftermathPath },
-    { tab: "xp", label: "Experience", done: done.xp, href: camp.aftermathPath },
-    { tab: "explore", label: "Explore", done: done.explore, href: camp.aftermathPath },
-  ];
+  // each opens its own tab, once the step before it is done (William, 29 Nov 2026)
+  const steps = stepChips(done, camp.aftermathPath);
   const chips: { id: CampRow; label: string; done: boolean }[] = [
     { id: "sell", label: "Sell", done: campTicks.sell },
     { id: "recruit", label: "Recruit", done: campTicks.recruit },

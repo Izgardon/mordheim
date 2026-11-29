@@ -3,10 +3,9 @@ via the next button it should lock in and confirm any result on a previous page 
 button is clicked on the exploration page that aftermath stage is complete for that player and they shouldn't be
 prompted anymore"; services/postbattle/steps.py).
 
-Pressing Next writes that step's results to the warband there and then, once: a second press writes nothing. What
-left the aftermath is locked (the gold and items found), and everything else may still be changed, with a warning
-that it only changes the battle's record. Ready then applies whatever is left of the aftermath, charges upkeep and
-counts this battle off the units missing games, as it always did.
+Pressing Next writes that step's results to the warband there and then, once: a second press writes nothing. The
+steps go in order, and the third finishes the post-game with its upkeep and missing games (William, 29 Nov 2026);
+finishing it at once (what a new battle's start sends) applies whatever is left.
 """
 
 from decimal import Decimal
@@ -41,6 +40,11 @@ class AftermathStepTests(BattleTestCase):
 
     def press_next(self, step: str, **fields: Any) -> Any:
         return self.post_as(self.player, self.url(self.battle_id, STEP), self.body(step, **fields))
+
+    def reach(self, step: str) -> None:
+        """Press Next on every step before `step`: they unlock in order (William, 29 Nov 2026)."""
+        for earlier in ("injuries", "xp", "explore")[: ("injuries", "xp", "explore").index(step)]:
+            self.ok(self.press_next(earlier))
 
     def save(self, **fields: Any) -> Any:
         body = self.body("injuries", **fields)
@@ -86,18 +90,30 @@ class AftermathStepTests(BattleTestCase):
         self.assertEqual(self.aftermath()["applied"], ["injuries"])
 
     def test_next_on_the_experience_step_applies_the_xp_once(self):
+        self.reach("xp")
         self.ok(self.press_next("xp", xp=3))
 
         self.hero.refresh_from_db()
-        self.assertEqual((self.hero.xp, self.hero.kills), (Decimal(3), 0))  # the kill waits for the injuries step
+        self.assertEqual((self.hero.xp, self.hero.kills), (Decimal(3), 1))  # the kill went with the injuries
 
         self.ok(self.press_next("xp", xp=3))
 
         self.hero.refresh_from_db()
         self.assertEqual(self.hero.xp, Decimal(3))
-        self.assertEqual(self.aftermath()["applied"], ["xp"])
+        self.assertEqual(self.aftermath()["applied"], ["injuries", "xp"])
+
+    def test_the_steps_are_applied_in_order(self):
+        # William, 29 Nov 2026: "you cant click experience or navigate there until injuries are done"
+        for step, ahead in (("xp", "Injuries"), ("explore", "Injuries")):
+            answer = self.press_next(step)
+            self.assertEqual((answer.status_code, answer.data), (400, {"detail": f"Finish {ahead} first.", "code": "aftermath_step_order"}))  # fmt: skip
+        self.ok(self.press_next("injuries"))
+        answer = self.press_next("explore")
+        self.assertEqual(answer.data["detail"], "Finish Experience first.")
+        self.assertEqual(self.aftermath()["applied"], ["injuries"])
 
     def test_next_on_the_explore_step_hands_over_the_shards_gold_and_items_once_and_finishes_the_aftermath(self):
+        self.reach("explore")
         self.ok(self.press_next("explore", **self.explored()))
 
         self.shards.refresh_from_db()
@@ -106,8 +122,8 @@ class AftermathStepTests(BattleTestCase):
         self.assertEqual(self.rewards(), [20])
         self.assertEqual(self.stashed(), 1)
         after = self.aftermath()
-        self.assertEqual(after["applied"], ["explore"])
-        self.assertIsNone(after["done_at"])  # two steps to go
+        self.assertEqual(after["applied"], ["injuries", "xp", "explore"])
+        self.assertIsNotNone(after["done_at"])  # his aftermath is done: he is not prompted for it again
         self.assertEqual(after["received"], {"shards": 2, "resource": "Wyrdstone", "gold": 20, "items": 1})
 
         self.ok(self.press_next("explore", **self.explored()))
@@ -159,29 +175,19 @@ class AftermathStepTests(BattleTestCase):
 
     # what may be changed afterwards
 
-    def test_the_gold_and_items_found_are_locked_once_handed_over_and_say_where_to_change_them(self):
+    def test_the_finds_and_dice_stand_once_his_post_game_is_done(self):
+        self.reach("explore")
         self.ok(self.press_next("explore", **self.explored()))
+        sections = self.explored(gold=90)
+        sections["exploration"]["dice_values"] = [4, 4]
 
-        answer = self.save(**self.explored(gold=90))
+        self.ok(self.save(**sections))  # only camp's record saves now
+        self.ok(self.press_next("explore", **sections))
 
-        self.assertEqual(answer.status_code, 400, answer.data)
-        self.assertEqual(answer.data["code"], "aftermath_locked")
-        self.assertIn("already in your warband", answer.data["detail"])
-        self.assertIn("stash", answer.data["detail"])
+        stored = self.participant(self.battle_id, self.player).postbattle_json
+        self.assertEqual((stored["finds"]["gold_crowns"], stored["exploration"]["dice_values"]), (20, [1, 2]))
         self.warband.refresh_from_db()
         self.assertEqual((self.warband.gold, self.rewards()), (self.gold + 20, [20]))
-        # and the same through Next, for a player who edits the step and presses it again
-        self.assertEqual(self.press_next("explore", **self.explored(gold=90)).status_code, 400)
-
-    def test_an_item_taken_off_the_finds_is_locked_too(self):
-        self.ok(self.press_next("explore", **self.explored()))
-        sections = self.explored()
-        sections["finds"]["items"] = []
-
-        answer = self.save(**sections)
-
-        self.assertEqual(answer.status_code, 400, answer.data)
-        self.assertEqual(answer.data["code"], "aftermath_locked")
 
     def test_the_injuries_and_xp_stay_editable_and_warn_that_they_only_change_the_record(self):
         self.ok(self.press_next("injuries"))
@@ -199,21 +205,7 @@ class AftermathStepTests(BattleTestCase):
         self.hero.refresh_from_db()
         self.assertEqual((self.hero.xp, self.hero.dead), (Decimal(3), False))  # the record changed, not the warband
 
-    def test_the_exploration_dice_may_be_changed_after_the_step_with_a_warning(self):
-        self.ok(self.press_next("explore", **self.explored()))
-        sections = self.explored()
-        sections["exploration"]["dice_values"] = [4, 4]
-
-        warnings = self.warnings(self.save(**sections))
-
-        self.assertIn("aftermath_already_applied", warnings)
-        self.assertIn("exploration_rerolled", warnings)
-        self.shards.refresh_from_db()
-        self.assertEqual(self.shards.amount, 2)  # the shards received stay as they are
-        stored = self.participant(self.battle_id, self.player).postbattle_json
-        self.assertEqual(stored["exploration"]["dice_values"], [4, 4])  # the record followed
-
-    # Ready
+    # finishing at once
 
     def test_ready_applies_only_what_is_left_of_the_aftermath_and_charges_the_upkeep(self):
         for step, fields in (("injuries", {}), ("xp", {"xp": 3}), ("explore", self.explored())):
@@ -245,6 +237,7 @@ class AftermathStepTests(BattleTestCase):
         self.assertEqual(self.aftermath()["applied"], ["injuries", "xp", "explore"])
 
     def test_skipping_the_aftermath_keeps_what_was_already_applied(self):
+        self.reach("xp")
         self.ok(self.press_next("xp", xp=3))
 
         self.ok(self.post_as(self.player, self.url(self.battle_id, "skip-postbattle")))

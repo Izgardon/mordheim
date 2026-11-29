@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 import AftermathAside, { opponentsOf, resultText } from "./AftermathAside";
 import { AFTERMATH_BODY, AFTERMATH_MAIN } from "./aftermath-layout";
 import { receivedLine } from "./aftermath-locks";
+import { STEP_PARAM, stepChips, stepFromParam } from "./aftermath-tabs";
 import AftermathHeader, { AFTERMATH_TABS, type AftermathTab } from "./AftermathHeader";
 import AftermathMenu from "./AftermathMenu";
 import AftermathSkeleton from "./AftermathSkeleton";
@@ -75,7 +76,15 @@ export default function AftermathBody({
   });
   // the campaign's chart: its places and their rules text, which no broadcast carries (apps/exploration)
   const { data: chart } = useCampaignExplorationChart(campaignId);
-  const [tab, setTab] = useState<AftermathTab>("injuries");
+  // the tab is the URL's `?step=` (the warband page's chips open one), open only once the step
+  // before it is done (William, 29 Nov 2026)
+  const [params, setParams] = useSearchParams();
+  const tab: AftermathTab = stepFromParam(params.get(STEP_PARAM), postgame.locks);
+  const setTab = (next: AftermathTab) => {
+    const changed = new URLSearchParams(params);
+    changed.set(STEP_PARAM, next);
+    setParams(changed, { replace: true });
+  };
   const tabs = useTabScroll();
   // a tab keeps the tab bar at the top of the screen; Next and Back land at the step's start
   const pick = (next: AftermathTab) => {
@@ -203,6 +212,10 @@ export default function AftermathBody({
         error={drafting.draftError}
         tab={tab}
         onTab={pick}
+        steps={stepChips(
+          postgame.locks,
+          `/campaigns/${campaignId}/battles/${battleState.battle.id}/postbattle`
+        )}
         tabsRef={tabs.barRef}
         warbandPath={warbandPath}
         isMobile={isMobile}

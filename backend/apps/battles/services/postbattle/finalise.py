@@ -172,6 +172,7 @@ def apply_aftermath_step(battle: Battle, participant: BattleParticipant, raw_dra
     upkeep and the missing games and finishes his post-game. Idempotent: a step already applied writes nothing to
     the warband, only the draft. ValueError for a draft that can't be applied or a change to what has already left
     the aftermath (raised inside the transaction, so nothing it wrote is kept: BUG-124)."""
+    aftermath.check_order(participant, step)
     chart = _chart(battle)
     first_time = step not in aftermath.applied(participant)
     finishing = first_time and aftermath.remaining(participant) == {step}

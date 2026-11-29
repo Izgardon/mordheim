@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { ChevronDown, X } from "lucide-react";
 
 import { IconButton } from "@/components/ui/icon-button";
@@ -75,6 +76,12 @@ export default function AfterBattle({ camp }: { camp: OpenCamp }) {
               />
             </div>
           ) : null}
+          <Link
+            to={camp.aftermathPath}
+            className="self-start text-[13px] font-semibold text-accent-text hover:text-accent-hi"
+          >
+            View the aftermath
+          </Link>
           <div className="flex flex-col border border-border bg-surface">
             <span className={cn(label, "px-2.5 pb-1 pt-2")}>Camp</span>
             <CampRows

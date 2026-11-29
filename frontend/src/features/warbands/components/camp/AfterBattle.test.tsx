@@ -1,4 +1,5 @@
 import { screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { renderWithQueryClient } from "@/test/query-test-utils";
@@ -28,6 +29,7 @@ const camp = {
   battleState: { battle: { id: 41 } },
   title: "Street Fight, Battle 3",
   subtitle: "Won against Ash Choir",
+  aftermathPath: "/campaigns/1/battles/41/postbattle",
   draft: {
     unit_results: {},
     upkeep: { pay_upkeep: true, entries: {} },
@@ -55,7 +57,11 @@ describe("AfterBattle", () => {
   // William, 29 Nov 2026: collapsible, with the exploration result to refer back to
   it("shows the exploration result and camp, folds away and is dismissed", async () => {
     const user = setupUser();
-    renderWithQueryClient(<AfterBattle camp={camp} />);
+    renderWithQueryClient(
+      <MemoryRouter>
+        <AfterBattle camp={camp} />
+      </MemoryRouter>
+    );
 
     expect(screen.getByText("8 Wyrdstone, 20 gc and 1 item: Rope")).toBeVisible();
     expect(screen.getByLabelText("Exploration dice")).toHaveTextContent("35");

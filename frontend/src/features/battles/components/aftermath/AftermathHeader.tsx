@@ -4,6 +4,8 @@ import { Check, ChevronLeft } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
+import AftermathSteps, { STEP_CHIP, type AftermathStepChip } from "./AftermathSteps";
+
 export const AFTERMATH_TABS = [
   { id: "injuries", label: "Injuries", short: "Injuries" },
   { id: "xp", label: "Experience", short: "XP" },
@@ -27,6 +29,8 @@ type AftermathHeaderProps = {
   error: string;
   tab: AftermathTab;
   onTab: (tab: AftermathTab) => void;
+  /** The steps as chips: done, and locked until the one before is (`stepChips`). */
+  steps: AftermathStepChip[];
   /** The tab bar, which a tab change keeps at the top of the screen (`useTabScroll`). */
   tabsRef?: Ref<HTMLDivElement>;
   warbandPath: string;
@@ -46,34 +50,36 @@ function SaveState({ saving, error }: { saving: boolean; error: string }) {
   );
 }
 
-/** The Aftermath's header (design E): kicker, title and result, saved state, the three tabs. */
+/**
+ * The Aftermath's header (design E): kicker, title and result, saved state, the three tabs. They
+ * open in order (William, 29 Nov 2026); on the web they are the warband page's bar's chips.
+ */
 export default function AftermathHeader(props: AftermathHeaderProps) {
   const { tab, onTab } = props;
-  const tabs = (
+  const mobileTabs = (
     <div
       ref={props.tabsRef}
       role="tablist"
       aria-label="Aftermath"
-      className={cn(
-        props.isMobile ? "grid grid-cols-3 border-b border-line bg-rail" : "flex gap-1"
-      )}
+      className="grid grid-cols-3 border-b border-line bg-rail"
     >
       {AFTERMATH_TABS.map((entry, index) => {
         const current = entry.id === tab;
+        const locked = props.steps.find((step) => step.tab === entry.id)?.locked ?? false;
         return (
           <button
             key={entry.id}
             type="button"
             role="tab"
             aria-selected={current}
-            onClick={() => onTab(entry.id)}
+            aria-disabled={locked || undefined}
+            onClick={() => (locked ? undefined : onTab(entry.id))}
             className={cn(
-              "flex min-h-12 items-center justify-center gap-2 border-b-2 text-sm font-bold",
-              props.isMobile ? "text-[13px]" : "-mb-px border px-[18px]",
+              "flex min-h-12 items-center justify-center gap-2 border-b-2 text-[13px] font-bold",
               current
                 ? "border-b-primary text-head"
                 : "border-transparent border-b-transparent text-muted-foreground",
-              current && !props.isMobile && "border-line bg-page"
+              locked && "cursor-not-allowed text-faint opacity-50"
             )}
           >
             <span
@@ -84,7 +90,7 @@ export default function AftermathHeader(props: AftermathHeaderProps) {
             >
               {index + 1}
             </span>
-            {props.isMobile ? entry.short : entry.label}
+            {entry.short}
           </button>
         );
       })}
@@ -109,7 +115,7 @@ export default function AftermathHeader(props: AftermathHeaderProps) {
           <SaveState saving={props.saving} error={props.error} />
           {props.menu}
         </header>
-        {tabs}
+        {mobileTabs}
       </div>
     );
   }
@@ -129,9 +135,12 @@ export default function AftermathHeader(props: AftermathHeaderProps) {
           {props.menu}
         </div>
       </div>
-      <nav aria-label="Post-game steps" className="flex flex-wrap items-end gap-x-6">
-        {tabs}
-        <div className="flex flex-wrap items-center gap-2 pb-3">
+      <nav aria-label="Post-game steps" className="flex flex-wrap items-center gap-x-2.5 pb-3">
+        <div ref={props.tabsRef}>
+          <AftermathSteps steps={props.steps} current={tab} onPick={onTab} />
+        </div>
+        <span aria-hidden="true" className="h-6 w-px shrink-0 bg-border" />
+        <div className="flex flex-wrap items-center gap-2">
           <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-faint">
             Then at camp
           </span>
@@ -139,7 +148,7 @@ export default function AftermathHeader(props: AftermathHeaderProps) {
             <Link
               key={link.id}
               to={`${props.warbandPath}?camp=${link.id}`}
-              className="flex min-h-8 items-center border border-border px-2.5 text-[13px] font-semibold text-muted-foreground hover:text-ink"
+              className={cn(STEP_CHIP, "border-border text-muted-foreground hover:text-ink")}
             >
               {link.label}
             </Link>

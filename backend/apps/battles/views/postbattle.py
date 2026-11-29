@@ -18,7 +18,7 @@ from ..services.postbattle.finalise import (
     save_camp,
     save_draft,
 )
-from ..services.postbattle.steps import STEPS, AftermathLocked
+from ..services.postbattle.steps import STEPS, AftermathLocked, StepOutOfOrder
 from .base import LOCK_PLAYER, BattleWriteView, Scope, Unchanged, Written
 from .responses import answer, publish_snapshot
 from .rules import only, only_player, refuse, refused, snapshot_when_player
@@ -35,7 +35,7 @@ def _bad_draft(exc: ValueError) -> Response:
     """A draft that can't be applied: the reason, and for a change to what has left the aftermath its code and where
     to make the change instead (services/postbattle/steps.py)."""
     body = {"detail": str(exc)}
-    if isinstance(exc, AftermathLocked):
+    if isinstance(exc, (AftermathLocked, StepOutOfOrder)):
         body["code"] = exc.code
     return Response(body, status=400)
 

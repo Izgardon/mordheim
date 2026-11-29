@@ -61,6 +61,25 @@ class AftermathLocked(ValueError):
     code = LOCKED
 
 
+OUT_OF_ORDER = "aftermath_step_order"
+LABELS = {INJURIES: "Injuries", XP: "Experience", EXPLORE: "Explore"}
+
+
+class StepOutOfOrder(ValueError):
+    """A step applied before the one ahead of it (William, 29 Nov 2026: "you cant click experience or navigate there
+    until injuries are done")."""
+
+    code = OUT_OF_ORDER
+
+
+def check_order(participant: BattleParticipant, step: str) -> None:
+    """Refuse a step whose predecessor hasn't been applied, in the server's words."""
+    done = applied(participant)
+    ahead = next((earlier for earlier in STEPS[: STEPS.index(step)] if earlier not in done), None)
+    if ahead is not None:
+        raise StepOutOfOrder(f"Finish {LABELS[ahead]} first.")
+
+
 def block(participant: BattleParticipant) -> dict[str, Any]:
     """The stored aftermath block, `{}` for a player who has applied nothing."""
     stored = participant.postbattle_json if isinstance(participant.postbattle_json, dict) else {}

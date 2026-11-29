@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Check } from "lucide-react";
 
+import type { AftermathStep } from "@/features/battles/types/battle-types";
 import { cn } from "@/lib/utils";
 
 /** The chips' look, shared with camp's chips in the same bar. */
@@ -12,28 +13,80 @@ export const StepTick = ({ className }: { className?: string }) => (
 );
 
 export type AftermathStepChip = {
-  tab: string;
+  tab: AftermathStep;
   label: string;
   /** Its Next was pressed: the server's `aftermath.applied`. */
   done: boolean;
+  /** Not open yet: the step before it isn't done (greyed, and goes nowhere). */
+  locked: boolean;
   href: string;
 };
 
+const look = (step: AftermathStepChip, current: boolean) =>
+  cn(
+    STEP_CHIP,
+    step.locked
+      ? "cursor-not-allowed border-line text-faint opacity-50"
+      : current
+        ? "border-accent-line bg-accent-soft text-accent-hi"
+        : "border-border text-text2 hover:text-ink"
+  );
+
 /**
- * The Aftermath's three steps as the web's post-game bar shows them (design E): a chip each,
- * ticked once its Next was pressed.
+ * The Aftermath's three steps as chips (design E), ticked once its Next was pressed: links into
+ * the Aftermath on the warband page's bar, and the Aftermath's own tabs on the web (`onPick`), so
+ * both read alike. A step not open yet is greyed and goes nowhere (William, 29 Nov 2026).
  */
-export default function AftermathSteps({ steps }: { steps: AftermathStepChip[] }) {
+export default function AftermathSteps({
+  steps,
+  current,
+  onPick,
+}: {
+  steps: AftermathStepChip[];
+  /** The step on show (the Aftermath's tabs). */
+  current?: AftermathStep;
+  /** Render tabs that pick a step instead of links. */
+  onPick?: (tab: AftermathStep) => void;
+}) {
   return (
-    <ol aria-label="Aftermath" className="m-0 flex list-none gap-1 p-0">
-      {steps.map((step) => (
-        <li key={step.tab}>
-          <Link to={step.href} className={cn(STEP_CHIP, "border-border text-text2 hover:text-ink")}>
+    <ol
+      aria-label="Aftermath"
+      role={onPick ? "tablist" : undefined}
+      className="m-0 flex list-none gap-1 p-0"
+    >
+      {steps.map((step) => {
+        const on = step.tab === current;
+        const body = (
+          <>
             {step.done ? <StepTick className="text-accent-text" /> : null}
             {step.label}
-          </Link>
-        </li>
-      ))}
+          </>
+        );
+        return (
+          <li key={step.tab} role={onPick ? "presentation" : undefined}>
+            {onPick ? (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={on}
+                aria-disabled={step.locked || undefined}
+                onClick={() => (step.locked ? undefined : onPick(step.tab))}
+                className={look(step, on)}
+              >
+                {body}
+              </button>
+            ) : step.locked ? (
+              <span aria-disabled="true" className={look(step, false)}>
+                {body}
+              </span>
+            ) : (
+              <Link to={step.href} className={look(step, false)}>
+                {body}
+              </Link>
+            )}
+          </li>
+        );
+      })}
     </ol>
   );
 }
