@@ -127,11 +127,12 @@ class WarbandResourceSaleView(WarbandScopedView):
             return Response({"detail": str(shortage), "code": "not_enough_resource"}, status=400)
         if sale is None:
             return Response(NOT_FOUND, status=404)
-        resource, trade = sale
+        resource, trade, warnings = sale
         body = {
             "resource": WarbandResourceSerializer(resource).data,
             "trade": WarbandTradeSerializer(trade).data,
             "summary": WarbandSummarySerializer(self.warband).data,
+            "warnings": warnings,  # sold again since the last battle (William, 29 Nov 2026)
         }
         return Response(body)
 

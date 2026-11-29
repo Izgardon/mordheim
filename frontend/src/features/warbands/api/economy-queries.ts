@@ -4,6 +4,7 @@ import { queryKeys } from "@/lib/query-keys";
 import { applyWarbandUpdate, isWarbandQuery, type WarbandUpdate } from "./warband-cache";
 import { sheetWarband } from "./warband-queries";
 import { prependTreasuryRow } from "./ledger-queries";
+import { toastServerWarnings } from "../utils/server-warnings";
 import {
   createWarbandResource,
   deleteWarbandResource,
@@ -101,10 +102,12 @@ export function useResourceSale(warbandId: number) {
       quantity: number;
       price: number;
     }) => sellWarbandResource(warbandId, resourceId, sale),
-    onSuccess: ({ resource, summary, trade }) => {
+    onSuccess: ({ resource, summary, trade, warnings }) => {
       patchSheetResources(queryClient, warbandId, replaceResource(resource));
       applyWarbandUpdate(queryClient, warbandId, { summary });
       prependTreasuryRow(queryClient, warbandId, trade);
+      // sold again since the last battle: camp and the warband page alike (William, 29 Nov 2026)
+      toastServerWarnings(warnings);
     },
   });
 }

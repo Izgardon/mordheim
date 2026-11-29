@@ -6,6 +6,7 @@ from django.db.models.functions import Cast, Greatest, Least
 
 from apps.warbands.models import LedgerAction, Warband, WarbandResource, WarbandTrade
 from apps.warbands.services import economy_log, ledger
+from apps.warbands.services.sold_again import sold_again_warnings
 
 MAX_AMOUNT = 2_147_483_647  # WarbandResource.amount is a 32-bit integer column
 
@@ -40,14 +41,16 @@ def change_resource(
 
 def sell_resource(
     warband: Warband, resource_id: int, quantity: int, price: int
-) -> tuple[WarbandResource, WarbandTrade] | None:
+) -> tuple[WarbandResource, WarbandTrade, list[dict[str, str]]] | None:
     """POST resources/<id>/sell/: take `quantity` off the resource and write its "Sell" ledger row (the price
-    the player gave) and its log line ("Sold 3 Wyrdstone for 65 gc") in one transaction. None when there is no
-    such resource; ResourceShortage when it holds less than `quantity`."""
+    the player gave) and its log line ("Sold 3 Wyrdstone for 65 gc") in one transaction, with the warning a second
+    sale since the warband's last battle gives (sold_again.py). None when there is no such resource;
+    ResourceShortage when it holds less than `quantity`."""
     rows = WarbandResource.objects.filter(warband=warband, id=resource_id)
     name = rows.values_list("name", flat=True).first()
     if name is None:
         return None
+    warnings = sold_again_warnings(warband, name)
     with transaction.atomic():
         # the gold first: it locks the warband before the resource row, as postbattle does
         description = f"{name} x {quantity}" if quantity > 1 else name
@@ -56,4 +59,4 @@ def sell_resource(
             raise ResourceShortage(f"Not enough {name} to sell.")  # rolls the gold back
         resource = rows.get()  # after the guarded UPDATE, which keeps the row locked until commit
         economy_log.log_resource_sale(warband, name, quantity, price)
-    return resource, trade
+    return resource, trade, warnings

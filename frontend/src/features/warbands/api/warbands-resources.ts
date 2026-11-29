@@ -1,6 +1,7 @@
 import { apiRequest } from "../../../lib/api-client";
 import { socketIdHeaders } from "@/lib/realtime/socket-headers";
 
+import type { ServerWarning } from "../types/companion-types";
 import type { WarbandResource, WarbandTrade, WarbandUnitsSummary } from "../types/warband-types";
 
 /** `POST resources/<id>/sell/`: the resource, its "Sell" ledger row and the new summary. */
@@ -8,6 +9,8 @@ export type WarbandResourceSale = {
   resource: WarbandResource;
   trade: WarbandTrade;
   summary: WarbandUnitsSummary;
+  /** "You've already sold Wyrdstone since your last battle." (the sale went ahead). */
+  warnings?: ServerWarning[];
 };
 
 export function createWarbandResource(warbandId: number, payload: { name: string }) {

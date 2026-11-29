@@ -7,7 +7,9 @@ resource was gone and no gold came in.
 from typing import Any
 
 from django.test import SimpleTestCase
+from django.utils import timezone
 
+from apps.battles.models import Battle, BattleParticipant
 from apps.warbands.models import WarbandResource
 from apps.warbands.services.summary import warband_gold
 from apps.warbands.utils.wyrdstone_prices import size_band
@@ -41,7 +43,8 @@ class ResourceSaleTests(RosterTestCase):
 
         self.assertEqual(response.status_code, 200)
         body = response.json()
-        self.assertEqual(list(body), ["resource", "trade", "summary"])
+        self.assertEqual(list(body), ["resource", "trade", "summary", "warnings"])
+        self.assertEqual(body["warnings"], [])
         self.assertEqual(
             body["resource"],
             {
@@ -63,6 +66,35 @@ class ResourceSaleTests(RosterTestCase):
 
         last = self._sell(quantity=1, price=0)
         self.assertEqual((last.json()["resource"]["amount"], last.json()["trade"]["description"]), (0, "Wyrdstone"))
+
+    def test_a_second_sale_since_the_last_battle_warns_and_goes_ahead(self):
+        # William, 29 Nov 2026: "warning when selling primary resource for a second time after a battle saying you
+        # have done this already", in camp and between battles alike
+        WarbandResource.objects.create(warband=self.warband, name="Treasure", amount=2)
+        again = [{"code": "sold_again", "message": "You've already sold Wyrdstone since your last battle."}]
+        self.assertEqual(self._sell(quantity=1, price=10).json()["warnings"], [])
+        self.assertEqual(self._sell(quantity=1, price=10).json()["warnings"], again)  # sold, and warned
+        self.assertEqual(self._amount(), 1)
+        battle = self.make_battle()
+        BattleParticipant.objects.create(
+            battle=battle, user=self.player, warband=self.warband, status="finished_battle", finished_at=timezone.now()
+        )
+
+        with self.assertNumQueries(16):  # the sale's own reads and writes, and one more for the warning
+            first = self._sell(quantity=1, price=10)
+        self.assertEqual(first.json()["warnings"], [])  # a new battle since: a fresh start
+        cancelled = self.make_battle()
+        Battle.objects.filter(id=cancelled.id).update(status=Battle.STATUS_CANCELED)
+        BattleParticipant.objects.create(
+            battle=cancelled,
+            user=self.player,
+            warband=self.warband,
+            status="finished_battle",
+            finished_at=timezone.now(),
+        )
+        self.shards.amount = 2
+        self.shards.save(update_fields=["amount"])
+        self.assertEqual(self._sell(quantity=1, price=10).json()["warnings"], again)  # a cancelled one doesn't count
 
     def test_a_sale_leaves_a_plain_log_line(self):
         # the Log reads "Sold 3 Wyrdstone for 65 gc", worded from the payload

@@ -5,6 +5,7 @@
  * before, the price as typed. The sale is noted in camp.
  */
 import { screen, waitFor } from "@testing-library/react";
+import { toast } from "sonner";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { fakeApi } from "@/test/fake-api";
@@ -21,6 +22,10 @@ vi.mock("@/lib/api-client", async (importOriginal) => ({
   apiRequest: (await import("@/test/fake-api")).fakeApi.apiRequest,
 }));
 vi.mock("@/lib/use-media-query", () => ({ useMediaQuery: () => false }));
+vi.mock("sonner", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("sonner")>()),
+  toast: Object.assign(vi.fn(), { warning: vi.fn(), error: vi.fn(), success: vi.fn() }),
+}));
 
 const shards: WarbandResource = {
   id: 3,
@@ -89,6 +94,23 @@ describe("Camp's Sell", () => {
         ...draft,
         camp: { sold: [{ name: "Wyrdstone", quantity: 2, gold: 61 }] },
       })
+    );
+  });
+
+  // William, 29 Nov 2026: "warning when selling primary resource for a second time after a battle"
+  it("toasts the server's warning when the resource was already sold since the last battle", async () => {
+    const user = setupUser();
+    const message = "You've already sold Wyrdstone since your last battle.";
+    fakeApi.on("POST /warbands/9/resources/3/sell/", {
+      resource: { ...shards, amount: 4 },
+      trade: { id: 2, action: "Sell", description: "Wyrdstone", price: 40, children: [] },
+      summary: {},
+      warnings: [{ code: "sold_again", message }],
+    });
+    open();
+    await user.click(screen.getByRole("button", { name: "Sell" }));
+    await waitFor(() =>
+      expect(toast.warning).toHaveBeenCalledWith(message, { id: "server-warning-sold_again" })
     );
   });
 
