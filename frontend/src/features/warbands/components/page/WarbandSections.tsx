@@ -6,6 +6,7 @@ import type { Warband } from "../../types/warband-types";
 import EditUnitForm from "../roster/EditUnitForm";
 import RosterSections from "../roster/RosterSections";
 import type { RosterUnit } from "../roster/unit-view";
+import BattlesTab from "../battles/BattlesTab";
 import WarbandEncampments from "../encampments/WarbandEncampments";
 import WarbandRules from "../rules/WarbandRules";
 import WarbandInfo from "./WarbandInfo";
@@ -33,8 +34,9 @@ type WarbandSectionsProps = {
 /**
  * The warband page's tabs and what each holds (William, 20 Nov 2026: the tab bar sits under the
  * warband's name, and the stats, resources, plot and rules it used to sit under are the top of the
- * **Roster** tab, so Treasury, Backstory and Log open with nothing above them). A workshop's
- * warband has its cost for its gold, and no Treasury, Log, resources, plot or encampments.
+ * **Roster** tab, so Treasury, Battles, Backstory and Log open with nothing above them). A
+ * workshop's warband has its cost for its gold, and no Treasury, Battles, Log, resources, plot or
+ * encampments.
  */
 export default function WarbandSections(props: WarbandSectionsProps) {
   const { campaignId, campaign, warband, sheet, canEdit } = props;
@@ -103,6 +105,8 @@ export default function WarbandSections(props: WarbandSectionsProps) {
           </div>
         ) : tab === "Treasury" ? (
           <TreasuryTab campaignId={campaignId} warbandId={warbandId} canEdit={canEdit} />
+        ) : tab === "Battles" ? (
+          <BattlesTab campaignId={campaignId} warbandId={warbandId} />
         ) : tab === "Backstory" ? (
           <BackstoryTab
             warband={warband}

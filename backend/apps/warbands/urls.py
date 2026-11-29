@@ -6,6 +6,8 @@ from .units.kinds import HENCHMEN_GROUP, HERO, HIRELING
 from .units.urls import unit_urlpatterns
 from .views import (
     CampaignWarbandTypesView,
+    WarbandBattlesView,
+    WarbandBattleView,
     WarbandBeastRecruitView,
     WarbandDetailView,
     WarbandGroupListView,
@@ -73,6 +75,12 @@ urlpatterns = [
     ),
     path("warbands/<int:warband_id>/who-can/", WarbandWhoCanView.as_view(), name="warbands-who-can"),
     path("warbands/<int:warband_id>/record/", WarbandRecordView.as_view(), name="warbands-record"),
+    path("warbands/<int:warband_id>/battles/", WarbandBattlesView.as_view(), name="warbands-battles"),
+    path(
+        "warbands/<int:warband_id>/battles/<int:battle_id>/",
+        WarbandBattleView.as_view(),
+        name="warbands-battle",
+    ),
     path("warbands/<int:warband_id>/template/", WarbandTemplateForWarbandView.as_view(), name="warbands-template"),
     path(
         "warbands/<int:warband_id>/location-visits/",

@@ -76,11 +76,13 @@ describe("the rail's References and Rules", () => {
 });
 
 describe("the rail's Campaign section", () => {
-  it("leads to the overview, the battles and the campaign's scenarios (William, 24 Nov 2026)", () => {
+  // William, 29 Nov 2026: "lets just keep the all battles page, ... remove it from web nav"
+  it("leads to the overview and the campaign's scenarios, and no longer the battles", () => {
     renderRail(`${BASE}/scenarios`);
 
     const campaign = screen.getByRole("group", { name: "Campaign" });
-    expect(links(campaign)).toEqual(["Overview", "Battles", "Scenarios"]);
+    expect(links(campaign)).toEqual(["Overview", "Scenarios"]);
+    expect(screen.queryByRole("link", { name: "Battles" })).toBeNull();
     expect(within(campaign).getByRole("link", { name: "Scenarios" })).toHaveAttribute(
       "aria-current",
       "page"

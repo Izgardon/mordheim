@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 
 import { useCampaignBattleHistory, useCampaignPlayers } from "../api/campaign-queries";
 import { campaignCapabilities } from "../capabilities";
+import AllBattlesLink from "../components/overview/AllBattlesLink";
 import BattleRows from "../components/overview/BattleRows";
 import Chronicle from "../components/overview/Chronicle";
 import { exportCampaign } from "../components/overview/export-campaign";
@@ -109,12 +110,13 @@ export default function Overview() {
       closed
     />
   );
-  const allLink =
-    history.length > RECENT ? (
-      <Link to={battlesHref} className="text-[13px] font-semibold text-accent-text">
-        All {history.length}
-      </Link>
-    ) : null;
+  // the web's only way to the All battles page, the rail having none (William, 29 Nov 2026: "make
+  // sure there is a link in overview page on web")
+  const allLink = (
+    <Link to={battlesHref} className="text-[13px] font-semibold text-accent-text">
+      All battles
+    </Link>
+  );
   const onExport = () =>
     exportCampaign(
       campaign,
@@ -179,6 +181,8 @@ export default function Overview() {
       >
         <CampaignRulesLink campaignId={campaignId} canManage={capabilities.manage_campaign_rules} />
         <ScenariosLink campaignId={campaignId} />
+        {/* a phone's is its Battles tab's View full battle logs */}
+        {isMobile ? null : <AllBattlesLink campaignId={campaignId} />}
       </div>
       {isMobile ? (
         <>

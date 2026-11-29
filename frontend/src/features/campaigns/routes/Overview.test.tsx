@@ -305,6 +305,24 @@ describe("the overview's campaign rules link", () => {
   });
 });
 
+// William, 29 Nov 2026: "remove it from web nav, make sure there is a link in overview page on web"
+describe("the overview's way to All battles on the web", () => {
+  it("is a row beside the scenarios and a link in the Battles section's head, with few battles or none", async () => {
+    renderApp(BASE);
+
+    const row = await screen.findByRole("region", { name: "All battles" });
+    expect(within(row).getByRole("link", { name: "All battles" })).toHaveAttribute(
+      "href",
+      `${BASE}/battles`
+    );
+    const battles = screen.getByRole("region", { name: "Battles" });
+    expect(within(battles).getByRole("link", { name: "All battles" })).toHaveAttribute(
+      "href",
+      `${BASE}/battles`
+    );
+  });
+});
+
 describe("the overview on a phone (William, 25 Nov 2026)", () => {
   afterEach(() => {
     phone = false;

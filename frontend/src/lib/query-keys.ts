@@ -188,6 +188,12 @@ export const queryKeys = {
     /** Its last ten ended battles (the header's Record window). */
     warbandRecord: (campaignId: number, warbandId: number) =>
       ["campaign", campaignId, "warband", warbandId, "record"] as const,
+    /** Every ended battle (the Battles tab). */
+    warbandBattles: (campaignId: number, warbandId: number) =>
+      ["campaign", campaignId, "warband", warbandId, "battles"] as const,
+    /** One of them, opened on the Battles tab with its notes. */
+    warbandBattle: (campaignId: number, warbandId: number, battleId: number) =>
+      ["campaign", campaignId, "warband", warbandId, "battles", battleId] as const,
     warbandTreasury: (campaignId: number, warbandId: number) =>
       ["campaign", campaignId, "warband", warbandId, "treasury"] as const,
     /** The warband's log entries, as the Logs tab lists them. */

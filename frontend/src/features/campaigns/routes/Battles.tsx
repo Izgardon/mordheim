@@ -16,7 +16,8 @@ import { campaignCapabilities, isArchived } from "../capabilities";
 import type { CampaignLayoutContext } from "./CampaignLayout";
 
 /**
- * The Battles page (the rail's Battles, design E's rows): every ended battle, newest first, each
+ * The All battles page (design E's rows; the overview's All battles, a phone's View full battle
+ * logs, no longer the rail's: William, 29 Nov 2026): every ended battle, newest first, each
  * opening to its whole record (BattleRecord: turn by turn, then its aftermath) and its moments.
  * At its top Start battle, or the way to your battle while you have one; your open battles listed
  * when you have several; results to answer above the rows.

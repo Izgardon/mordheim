@@ -2,7 +2,7 @@
  * Where the warband page's sections sit (William, 20 Nov 2026: "the tab system should sit at the
  * top of the warband page under the warband name"). The stats, the resources, the plot and the
  * warband rules used to sit above the tab bar, so every tab opened under them; they are now the
- * top of the Roster tab, and Treasury, Backstory and Log open with nothing above them.
+ * top of the Roster tab, and Treasury, Battles, Backstory and Log open with nothing above them.
  */
 import { screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -109,6 +109,25 @@ describe("the warband page's sections", () => {
     expect(screen.queryByRole("region", { name: "Resources" })).toBeNull();
     expect(screen.queryByRole("region", { name: "Campaign points" })).toBeNull();
     expect(screen.queryByRole("region", { name: "Warband rules" })).toBeNull();
+  });
+
+  // William, 29 Nov 2026: "a new Battles tab in warband page"
+  it("has a Battles tab after Treasury, listing its battles", async () => {
+    fakeApi.on("GET /warbands/9/battles/", { battles: [], can_read_notes: true });
+    const user = setupUser();
+    show();
+
+    expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
+      "Roster",
+      "Treasury",
+      "Battles",
+      "Backstory",
+      "Log",
+    ]);
+    await user.click(screen.getByRole("tab", { name: "Battles" }));
+
+    expect(await screen.findByText("No battles fought yet.")).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Resources" })).toBeNull();
   });
 
   it("shows a workshop's warband as its roster and backstory, with its cost and no gold, record, resources, plot or encampments", () => {

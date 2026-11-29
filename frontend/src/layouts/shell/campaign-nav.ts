@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { BookOpenText, LayoutGrid, Map, Swords, Tent } from "lucide-react";
+import { BookOpenText, LayoutGrid, Map, Tent } from "lucide-react";
 import type { IconType } from "react-icons";
 import {
   GiBrutalHelm,
@@ -61,7 +61,7 @@ export const REFERENCE_SECTIONS: { title: string; links: NavLink[] }[] = [
 ];
 
 export const OVERVIEW_LINK: NavLink = { label: "Overview", path: "", icon: LayoutGrid };
-/** The campaign's scenarios (William, 24 Nov 2026), after Battles; a phone reaches them from the overview. */
+/** The campaign's scenarios (William, 24 Nov 2026), after the overview; a phone reaches them from the overview. */
 export const SCENARIOS_LINK: NavLink = {
   label: "Scenarios",
   path: "scenarios",
@@ -69,7 +69,6 @@ export const SCENARIOS_LINK: NavLink = {
 };
 /** Search everything's page, the field at the head of References opens. */
 const SEARCH_PATH = "search";
-export const BATTLES_ICON = Swords;
 
 /**
  * "My warband": the warband, the Encampments page and the campaign's Trade locations page (William,

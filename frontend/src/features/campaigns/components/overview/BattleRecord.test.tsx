@@ -52,7 +52,6 @@ const out = (name: string, warband: string, by: string | null = null) => ({
   by,
 });
 const record: BattleRecord = {
-  your_notes: "",
   rounds: [
     { round: 1, out_of_action: [out("Tisk", "Rats", "Ott the Red"), out("Snik", "Rats")] },
     { round: 2, out_of_action: [out("Zombie 1", "", "Hans")] },
@@ -119,17 +118,13 @@ describe("The Battles page's open battle", () => {
     expect(after).toHaveTextContent("Wiped Out");
   });
 
-  it("shows the battle notes you wrote", async () => {
+  // William, 29 Nov 2026: "remove warband notes from it" (the warband's Battles tab holds them)
+  it("shows no battle notes, even ones the server still sent", async () => {
     fakeApi.on(RECORD, { ...record, your_notes: "Hold the bridge" });
     show(true);
 
-    expect(await screen.findByLabelText("Your battle notes")).toHaveTextContent("Hold the bridge");
-  });
-
-  it("shows no notes block where you wrote none", async () => {
-    show(true);
-
     expect(await screen.findByText("Turn 1")).toBeInTheDocument();
+    expect(screen.queryByText("Hold the bridge")).toBeNull();
     expect(screen.queryByLabelText("Your battle notes")).toBeNull();
   });
 

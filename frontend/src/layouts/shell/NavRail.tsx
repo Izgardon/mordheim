@@ -7,7 +7,6 @@ import SearchEverythingField from "@/features/search/components/SearchEverything
 import { cn } from "@/lib/utils";
 
 import {
-  BATTLES_ICON,
   isAftermathPath,
   OVERVIEW_LINK,
   REFERENCE_SECTIONS,
@@ -59,15 +58,15 @@ type NavRailProps = {
   userName: string;
   /** The dice, chat and notifications buttons (`CampaignTools`). */
   tools: ReactNode;
-  /** A battle you can go back to: Rejoin beside Battles goes there. */
-  onRejoinBattle?: () => void;
 };
 
 /**
  * The web shell's left rail (232 px, design E), under the web bar: campaign, tools, sections,
- * you.
+ * you. The campaign's All battles page is the overview's link, not the rail's (William, 29 Nov
+ * 2026: "remove it from web nav, make sure there is a link in overview page on web"); your open
+ * battle is the web bar's rejoin banner.
  */
-export default function NavRail({ campaign, userName, tools, onRejoinBattle }: NavRailProps) {
+export default function NavRail({ campaign, userName, tools }: NavRailProps) {
   const { pathname } = useLocation();
   const base = `/campaigns/${campaign.id}`;
   const to = (link: NavLink) => (link.path ? `${base}/${link.path}` : base);
@@ -77,7 +76,6 @@ export default function NavRail({ campaign, userName, tools, onRejoinBattle }: N
       : pathname === base;
   // The Aftermath belongs to your warband (its post-game), not to the battle.
   const onAftermath = isAftermathPath(pathname);
-  const onBattles = !onAftermath && isCurrent("battles");
 
   return (
     <nav aria-label="Campaign" className="flex min-h-full flex-col gap-[22px] px-3.5 py-[22px]">
@@ -105,23 +103,6 @@ export default function NavRail({ campaign, userName, tools, onRejoinBattle }: N
           icon={OVERVIEW_LINK.icon}
           current={isCurrent("")}
         />
-        <div className="relative flex flex-col">
-          <RailLink
-            to={`${base}/battles`}
-            label="Battles"
-            icon={BATTLES_ICON}
-            current={onBattles}
-          />
-          {onRejoinBattle ? (
-            <button
-              type="button"
-              onClick={onRejoinBattle}
-              className="absolute inset-y-0 right-0 px-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-accent-text hover:text-accent-hi"
-            >
-              Rejoin
-            </button>
-          ) : null}
-        </div>
         <RailLink
           to={to(SCENARIOS_LINK)}
           label={SCENARIOS_LINK.label}

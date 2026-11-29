@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 
 import { warbandRecordQuery } from "../../api/warband-queries";
 import { formatTradeDate } from "../../utils/warband-utils";
-import { RESULT_LABEL, opponentsLine } from "./header-windows";
+import { RESULT_LABEL, RESULT_TONE, opponentsLine } from "./header-windows";
 
 type RecordWindowProps = {
   open: boolean;
@@ -19,8 +19,6 @@ type RecordWindowProps = {
   /** "3–2": its wins and losses. */
   record: string;
 };
-
-const RESULT_TONE = { won: "text-good", lost: "text-danger", no_winner: "text-faint" } as const;
 
 /** Its last ten battles (the server's), each opening on the Battles page. */
 export default function RecordWindow(props: RecordWindowProps) {

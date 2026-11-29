@@ -43,6 +43,13 @@ export const RESULT_LABEL: Record<WarbandRecordBattle["result"], string> = {
   no_winner: "No winner",
 };
 
+/** Each result's colour, as the record and the Battles tab show it. */
+export const RESULT_TONE: Record<WarbandRecordBattle["result"], string> = {
+  won: "text-good",
+  lost: "text-danger",
+  no_winner: "text-faint",
+};
+
 /** "Rats and Beasts": the warbands it fought. */
 export function opponentsLine(battle: WarbandRecordBattle) {
   const names = battle.opponents.map((opponent) => opponent.name);

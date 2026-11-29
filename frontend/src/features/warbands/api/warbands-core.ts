@@ -5,6 +5,8 @@ import type {
   Warband,
   WarbandCreatePayload,
   WarbandUpdatePayload,
+  WarbandBattleNotes,
+  WarbandBattles,
   WarbandRecordBattle,
   WarbandRulesChanged,
   WarbandUnitsSummary,
@@ -24,6 +26,16 @@ export function getWarbandSummary(warbandId: number) {
 /** Its last ten ended battles, newest first, each with its result and the other warbands. */
 export function getWarbandRecord(warbandId: number) {
   return apiRequest<WarbandRecordBattle[]>(`/warbands/${warbandId}/record/`);
+}
+
+/** Every ended battle, newest first (the Battles tab). */
+export function getWarbandBattles(warbandId: number) {
+  return apiRequest<WarbandBattles>(`/warbands/${warbandId}/battles/`);
+}
+
+/** One of them with its unit notes and your own battle notes (whoever may edit the warband). */
+export function getWarbandBattle(warbandId: number, battleId: number) {
+  return apiRequest<WarbandBattleNotes>(`/warbands/${warbandId}/battles/${battleId}/`);
 }
 
 export function getWarbandSheet(warbandId: number) {

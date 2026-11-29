@@ -201,14 +201,7 @@ export default function CampaignLayout() {
           />
         )
       }
-      rail={
-        <NavRail
-          campaign={campaign}
-          userName={userName}
-          tools={tools}
-          onRejoinBattle={onRejoinBattle}
-        />
-      }
+      rail={<NavRail campaign={campaign} userName={userName} tools={tools} />}
       {...(isMobile ? mobileChrome : {})}
     >
       <CampaignPageNotices

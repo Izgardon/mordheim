@@ -4,8 +4,8 @@ A snapshot is `{"battle": ..., "participants": [...]}`; reads and writes add the
 shape depends on the page asking (`?view=`): `active` is the lightest, `full` has everything.
 
 A player's battle notes are his alone ("Only you see these"), so no participant carries them: a snapshot read for
-someone adds his own as `your_notes` (`snapshot(..., viewer_user_id=...)`, as `services/record.py` answers the
-finished battle's). A snapshot built for nobody — every broadcast, which one message sends to the whole channel —
+someone adds his own as `your_notes` (`snapshot(..., viewer_user_id=...)`; a finished battle's are on his warband's
+Battles tab, apps/warbands/services/battle_notes.py). A snapshot built for nobody — every broadcast, which one message sends to the whole channel —
 has no such key, so notes cannot ride it.
 """
 

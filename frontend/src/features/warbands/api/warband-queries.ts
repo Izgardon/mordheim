@@ -1,7 +1,13 @@
 import { queryOptions } from "@tanstack/react-query";
 
 import { queryKeys } from "@/lib/query-keys";
-import { getWarband, getWarbandRecord, getWarbandSheet } from "./warbands-api";
+import {
+  getWarband,
+  getWarbandBattle,
+  getWarbandBattles,
+  getWarbandRecord,
+  getWarbandSheet,
+} from "./warbands-api";
 
 import type { WarbandSheet } from "../types/warband-sheet";
 import type { Warband, WarbandUnitsSummary } from "../types/warband-types";
@@ -30,6 +36,20 @@ export const warbandRecordQuery = (campaignId: number, warbandId: number) =>
   queryOptions({
     queryKey: queryKeys.campaign.warbandRecord(campaignId, warbandId),
     queryFn: () => getWarbandRecord(warbandId),
+  });
+
+/** Every ended battle, newest first (the Battles tab). */
+export const warbandBattlesQuery = (campaignId: number, warbandId: number) =>
+  queryOptions({
+    queryKey: queryKeys.campaign.warbandBattles(campaignId, warbandId),
+    queryFn: () => getWarbandBattles(warbandId),
+  });
+
+/** One battle opened on the Battles tab, with its notes. */
+export const warbandBattleQuery = (campaignId: number, warbandId: number, battleId: number) =>
+  queryOptions({
+    queryKey: queryKeys.campaign.warbandBattle(campaignId, warbandId, battleId),
+    queryFn: () => getWarbandBattle(warbandId, battleId),
   });
 
 /** The page's warband: the warband body with the summary's gold, rating and lists over it. */

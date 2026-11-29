@@ -142,6 +142,18 @@ export type WarbandRecordBattle = {
   opponents: { id: number; name: string; won: boolean }[];
 };
 
+/** `GET warbands/<id>/battles/`: every ended battle, newest first, and whether the reader may open one's notes. */
+export type WarbandBattles = { battles: WarbandRecordBattle[]; can_read_notes: boolean };
+
+/**
+ * `GET warbands/<id>/battles/<battle>/`: one of them with the notes written on its units (each named as the battle
+ * named him) and its player's own battle notes, null for anyone else.
+ */
+export type WarbandBattleNotes = WarbandRecordBattle & {
+  battle_notes: string | null;
+  unit_notes: { key: string; name: string; notes: string }[];
+};
+
 export type WarbandUnitsSummary = WarbandRosterCounts & {
   resources?: WarbandResource[];
   rating?: number;
