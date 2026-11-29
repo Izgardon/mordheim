@@ -6,7 +6,8 @@ typed: each new one writes its warband log line there and then, in the shape the
 `personnel:serious_injury`, an advance's `advance:<kind>`). An advance still waiting on its hero's D6 ("Pending")
 locks in when the D6 comes. Undo takes a roll out of the draft, and its line stays, marked undone (`undone_at`). The
 same roll saved again changes nothing; a roll that gained detail in place (a Mutation's follow-up D66, the apply tick)
-has its line's payload brought up to date. Next then logs neither again (services/postbattle/logs.py,
+has its line's payload brought up to date. A Dead result makes the victim's take-down a kill there and then
+(dead_kills.py). Next then logs neither again (services/postbattle/logs.py,
 advances.py); the gold and stat effects stay at Next.
 
 Which line belongs to which roll is the server's own record, `postbattle_json["aftermath"]["logged"]`:
@@ -24,6 +25,7 @@ from ...models import BattleParticipant
 from ...validation.unit_keys import parse_unit_key
 from ..injuries import injury_outcome
 from .advances import PENDING
+from .dead_kills import mark_dead_kills
 from .steps import block
 
 ADVANCE_LOG_TYPES = {"hero": "hero", "henchman": "henchmen", "hireling": "hireling"}
@@ -93,6 +95,7 @@ def log_locked_rolls(participant: BattleParticipant, draft: dict) -> None:
         logged[key] = {"id": row.id, "sig": now[key][0], "payload": now[key][1][2]}
     _refresh_in_place(logged, now)
     draft.setdefault("aftermath", {})["logged"] = logged
+    mark_dead_kills(participant, draft)  # a Dead roll makes its take-down a kill as it locks in (William, 29 Nov 2026)
 
 
 def _refresh_in_place(logged: dict[str, dict], now: dict[str, tuple[list, tuple[str, str, dict]]]) -> None:

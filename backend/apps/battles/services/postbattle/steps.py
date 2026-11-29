@@ -119,6 +119,7 @@ def record(
         "done_at": before.get("done_at") or (timezone.now().isoformat() if done else None),
         "received": {**(before.get("received") or {}), **(received or {})},
         "logged": before.get("logged") or {},  # which log line is which locked-in roll (lock_logs.py)
+        "killed": before.get("killed") or [],  # his units rolled Dead, whose take-downs are kills (dead_kills.py)
     }
 
 

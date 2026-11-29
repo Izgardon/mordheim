@@ -6,6 +6,8 @@ sword (dramatis personae among them), never a temporary unit, a pet or a creatur
 or a victim that isn't a row (a temporary unit or a pet, a neutral creature, someone named by hand), kept as columns
 only. Exactly the unit keys matching each kind are set (check constraints); they are SET_NULL, so a kill outlives the
 unit's row with the names and traits saved at the time. Undo sets `voided_at`: the row stays, and nothing counts it.
+A take-down becomes a kill (`killed`) when its victim's owner rolls him Dead in his aftermath (William, 29 Nov 2026:
+"just dead result").
 """
 
 from typing import Any
@@ -56,6 +58,8 @@ class BattleKill(models.Model):
     how = models.CharField(max_length=10, choices=[(how, how.title()) for how in HOWS], null=True, blank=True)
     earns_xp = models.BooleanField(default=True)
     took_out_victim = models.BooleanField(default=False)  # the kill put its victim out of action (undo puts him back)
+    # a real kill: the victim's owner rolled him Dead in his aftermath (postbattle/dead_kills.py); its Undo takes it back
+    killed = models.BooleanField(default=False)
     voided_at = models.DateTimeField(null=True, blank=True)  # undone: kept, counted nowhere
     created_at = models.DateTimeField(default=timezone.now)
 

@@ -20,6 +20,7 @@ from .item_use import item_use_payload
 from .locks import locked
 from .neutral_groups import creature_type, neutral_groups
 from .neutrals import find_creature, put_back, take_out
+from .postbattle.dead_kills import killed_on_record
 from .roster_units import roster_pet
 from .selection import custom_unit_entry, selected_unit_keys
 from .unit_information import is_empty, unit_entry
@@ -216,10 +217,7 @@ def record_kill(battle: Battle, participant: BattleParticipant, kill: dict, acto
         payload["round"] = battle.round
     if taken_out:
         payload["victim_ooa"] = True
-    if kill.get("how"):
-        payload["how"] = kill["how"]
-    if kill["notes"]:
-        payload["notes"] = kill["notes"]
+    payload |= {name: kill[name] for name in ("how", "notes") if kill.get(name)}
     event = append_event(battle, BattleEvent.TYPE_UNIT_KILL_RECORDED, actor_user=actor, payload=payload)
     BattleKill.objects.create(
         battle=battle,
@@ -230,6 +228,7 @@ def record_kill(battle: Battle, participant: BattleParticipant, kill: dict, acto
         how=kill.get("how") or None,
         earns_xp=kill["earned_xp"],
         took_out_victim=taken_out,
+        killed=bool(victim_rows) and killed_on_record(victim_participant, battle.id, victim),
         killer_warband_id=participant.warband_id,
         killer_kind=killer["unit_type"],
         **_keys("killer", killer_rows),
