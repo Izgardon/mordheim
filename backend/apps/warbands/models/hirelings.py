@@ -29,7 +29,6 @@ class Hireling(RosterUnit, PendingPicks):
     # or typed by hand; `price` is the gold its hire cost
     hire_fee = models.JSONField(default=no_fee)
     upkeep_fee = models.JSONField(default=no_fee)
-    kills = models.PositiveIntegerField(default=0)
     caster = models.CharField(
         max_length=20,
         default="No",

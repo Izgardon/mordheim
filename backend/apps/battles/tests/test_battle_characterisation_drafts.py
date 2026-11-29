@@ -12,6 +12,7 @@ from typing import Any
 from django.utils import timezone
 
 from apps.battles.models import Battle
+from apps.battles.services.taken_out import counted_kills
 from apps.campaigns.models import PivotalMoment
 from apps.special.models import Special
 from apps.warbands.models import HeroSpecial, WarbandLog, WarbandResource
@@ -250,8 +251,7 @@ class PostbattleKillTests(BattleTestCase):
         )
         self.ok(self.finalize(self.viewer, self.battle_id, draft({self.r: unit_result(self.r)})))
 
-        self.hero.refresh_from_db()
-        self.assertEqual(self.hero.kills, 2)
+        self.assertEqual(counted_kills().filter(killer_hero=self.hero).count(), 2)
         moments = PivotalMoment.objects.filter(battle_id=self.battle_id).order_by("kind")
         self.assertEqual(
             list(moments.values_list("warband_id", "kind", "detail")),
@@ -268,7 +268,7 @@ class PostbattleKillTests(BattleTestCase):
         url = f"/api/warbands/{self.warband.id}/heroes/{self.hero.id}/kill-history/"
         self.ok(self.post_as(self.player, self.url(self.battle_id, "cancel-battle")))
 
-        self.assertEqual(self.ok(self.get_as(self.player, url)).data, {"total_kills": 0, "kills": []})
+        self.assertEqual(self.ok(self.get_as(self.player, url)).data, {"taken_out": 0, "kills": []})
 
         Battle.objects.filter(id=self.battle_id).update(status=Battle.STATUS_ENDED)
         [kill] = self.ok(self.get_as(self.player, url)).data["kills"]

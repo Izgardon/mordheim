@@ -32,6 +32,7 @@ from apps.warbands.models import (
     Warband,
     WarbandItem,
 )
+from apps.warbands.tests.roster_support import record_kill
 
 
 class CampaignApiTests(APITestCase):
@@ -816,18 +817,28 @@ class CampaignApiTests(APITestCase):
             name="Outsiders",
         )
 
-        top_hero = Hero.objects.create(warband=owner_warband, name="Captain Wolf", unit_type="Captain", kills=9)
-        Hireling.objects.create(warband=owner_warband, name="Ogre Bodyguard", unit_type="Ogre", kills=7)
-        Hero.objects.create(warband=owner_warband, name="Zero Hero", unit_type="Youngblood", kills=0)
+        top_hero = Hero.objects.create(warband=owner_warband, name="Captain Wolf", unit_type="Captain")
+        ogre = Hireling.objects.create(warband=owner_warband, name="Ogre Bodyguard", unit_type="Ogre")
+        Hero.objects.create(warband=owner_warband, name="Zero Hero", unit_type="Youngblood")
 
         group = HenchmenGroup.objects.create(warband=player_warband, name="Black Knives", unit_type="Thugs")
-        Henchman.objects.create(group=group, name="Blade One", kills=8)
-        Henchman.objects.create(group=group, name="Blade Two", kills=7)
+        blade_one = Henchman.objects.create(group=group, name="Blade One")
+        blade_two = Henchman.objects.create(group=group, name="Blade Two")
 
-        Hireling.objects.create(warband=player_warband, name="Albrecht", unit_type="Warlock", kills=7)
-        Hero.objects.create(warband=player_warband, name="Boris", unit_type="Champion", kills=6)
-        Hero.objects.create(warband=player_warband, name="Celia", unit_type="Champion", kills=5)
-        Hero.objects.create(warband=other_warband, name="Foreign Killer", unit_type="Vampire", kills=99)
+        albrecht = Hireling.objects.create(warband=player_warband, name="Albrecht", unit_type="Warlock")
+        boris = Hero.objects.create(warband=player_warband, name="Boris", unit_type="Champion")
+        celia = Hero.objects.create(warband=player_warband, name="Celia", unit_type="Champion")
+        foreign = Hero.objects.create(warband=other_warband, name="Foreign Killer", unit_type="Vampire")
+        scored = ((top_hero, 9), (ogre, 7), (blade_one, 8), (blade_two, 7), (albrecht, 7), (boris, 6), (celia, 5))
+        for killer, count in (*scored, (foreign, 99)):  # their take-downs in an ended battle (battle_kill)
+            battle = Battle.objects.create(
+                campaign=killer.group.warband.campaign if isinstance(killer, Henchman) else killer.warband.campaign,
+                created_by_user=owner,
+                scenario="Skirmish",
+                status=Battle.STATUS_ENDED,
+            )
+            for number in range(count):
+                record_kill(battle, killer, f"Rat {number}")
 
         self.client.force_authenticate(user=owner)
         response = self.client.get(f"/api/campaigns/{campaign['id']}/top-killers/")
@@ -860,9 +871,9 @@ class CampaignApiTests(APITestCase):
             user=owner,
             name="Iron Vultures",
         )
-        Hero.objects.create(warband=warband, name="Captain Wolf", unit_type="Captain", kills=0)
+        Hero.objects.create(warband=warband, name="Captain Wolf", unit_type="Captain")
         group = HenchmenGroup.objects.create(warband=warband, name="Black Knives", unit_type="Thugs")
-        Henchman.objects.create(group=group, name="Blade One", kills=0)
+        Henchman.objects.create(group=group, name="Blade One")
 
         self.client.force_authenticate(user=owner)
         response = self.client.get(f"/api/campaigns/{campaign['id']}/top-killers/")

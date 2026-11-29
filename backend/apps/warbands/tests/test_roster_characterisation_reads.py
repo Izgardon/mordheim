@@ -62,7 +62,7 @@ class RosterListCharacterisationTests(RosterTestCase):
 
     def test_henchmen_reads_list_only_living_members_by_id(self):
         group = make_unit(HENCHMEN, self.warband, members=("Alpha",))
-        Henchman.objects.create(group=group, name="Fallen", dead=True, kills=3)
+        Henchman.objects.create(group=group, name="Fallen", dead=True)
         Henchman.objects.create(group=group, name="Gamma")
         for url in (
             unit_url(HENCHMEN, self.warband.id),

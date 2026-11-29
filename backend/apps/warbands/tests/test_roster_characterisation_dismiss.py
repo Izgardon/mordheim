@@ -124,16 +124,16 @@ class RosterKillHistoryCharacterisationTests(RosterTestCase):
     def _history(self, kind: Kind, unit_id: int) -> Any:
         return self.client.get(unit_url(kind, self.warband.id, unit_id, "kill-history/"))
 
-    def test_kills_newest_first_and_total_from_the_stored_count(self):
+    def test_kills_newest_first_and_counted_from_battle_kill(self):
         for kind in KINDS:
             with self.subTest(kind=kind.key):
                 if kind is HENCHMEN:
                     unit = make_unit(kind, self.warband, members=())
-                    alive = Henchman.objects.create(group=unit, name="Alive", kills=1)
-                    fallen = Henchman.objects.create(group=unit, name="Fallen", kills=3, dead=True)
+                    alive = Henchman.objects.create(group=unit, name="Alive")
+                    fallen = Henchman.objects.create(group=unit, name="Fallen", dead=True)
                     killers = [alive, fallen]  # dead members' kills still count
                 else:
-                    unit = make_unit(kind, self.warband, kills=4)
+                    unit = make_unit(kind, self.warband)
                     killers = [unit, unit]
                 bridge, tower = self.make_battle("Bridge"), self.make_battle("Tower")
                 record_kill(bridge, killers[0], "Rat One", self.rival)
@@ -147,7 +147,7 @@ class RosterKillHistoryCharacterisationTests(RosterTestCase):
                 self.assertEqual(response.status_code, 200)
                 body = response.json()
                 by = ("Fallen", "Alive") if kind is HENCHMEN else (None, None)  # which model, for a group
-                self.assertEqual(body["total_kills"], 4)
+                self.assertEqual(body["taken_out"], 2)
                 self.assertEqual(
                     [(kill["victim"], kill["victim_warband"], kill["scenario"], kill["round"], kill["how"], kill["by"]) for kill in body["kills"]],
                     [("Rat Two", "Rats", "Tower", 2, "melee", by[0]), ("Rat One", "Rats", "Bridge", 1, None, by[1])],
@@ -158,7 +158,7 @@ class RosterKillHistoryCharacterisationTests(RosterTestCase):
             with self.subTest(kind=kind.key):
                 unit = make_unit(kind, self.warband, members=()) if kind is HENCHMEN else make_unit(kind, self.warband)
                 response = self._history(kind, unit.id)
-                self.assertEqual(response.json(), {"total_kills": 0, "kills": []})
+                self.assertEqual(response.json(), {"taken_out": 0, "kills": []})
 
     def test_unknown_or_foreign_units_are_404(self):
         for kind in KINDS:

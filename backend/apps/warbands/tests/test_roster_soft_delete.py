@@ -53,24 +53,21 @@ class DismissedUnitTests(RosterTestCase):
     def test_a_dismissed_unit_keeps_its_kill_history(self):
         for kind in KINDS:
             with self.subTest(kind=kind.key):
-                if kind is HENCHMEN:
-                    unit = make_unit(kind, self.warband, members=())
-                    Henchman.objects.create(group=unit, name="Killer", kills=3)
-                else:
-                    unit = make_unit(kind, self.warband, kills=3)
+                unit = make_unit(kind, self.warband, members=("Killer",))
+                self.score(unit.henchmen.get() if kind is HENCHMEN else unit, 3)
                 self._dismiss(kind, unit)
 
                 history = self.client.get(unit_url(kind, self.warband.id, unit.id, "kill-history/"))
-                self.assertEqual((history.status_code, history.json()["total_kills"]), (200, 3))
+                self.assertEqual((history.status_code, history.json()["taken_out"]), (200, 3))
 
     def test_dismissed_units_and_members_still_count_in_top_killers(self):
-        hero = make_unit(HERO, self.warband, name="Gone hero", kills=4)
-        sword = make_unit(HIRELING, self.warband, name="Gone sword", kills=3)
-        group = make_unit(HENCHMEN, self.warband, members=())
-        Henchman.objects.create(group=group, name="Gone group member", kills=2)
-        kept = make_unit(HENCHMEN, self.warband, members=())
-        Henchman.objects.create(group=kept, name="Stays", kills=0)
-        left_out = Henchman.objects.create(group=kept, name="Left out", kills=1)
+        hero = make_unit(HERO, self.warband, name="Gone hero")
+        sword = make_unit(HIRELING, self.warband, name="Gone sword")
+        group = make_unit(HENCHMEN, self.warband, members=("Gone group member",))
+        kept = make_unit(HENCHMEN, self.warband, members=("Stays", "Left out"))
+        left_out = kept.henchmen.get(name="Left out")
+        for killer, count in ((hero, 4), (sword, 3), (group.henchmen.get(), 2), (left_out, 1)):
+            self.score(killer, count)
         for kind, unit in ((HERO, hero), (HIRELING, sword), (HENCHMEN, group)):
             self._dismiss(kind, unit)
         stays = kept.henchmen.get(name="Stays")

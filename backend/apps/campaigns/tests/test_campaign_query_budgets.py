@@ -29,6 +29,7 @@ from apps.campaigns.models import (
 )
 from apps.core.testing import count_get_queries
 from apps.warbands.models import Hero, Warband
+from apps.warbands.tests.roster_support import record_kill
 
 from .campaign_support import CampaignTestCase, make_user
 
@@ -85,9 +86,12 @@ class CampaignQueryBudgetTests(CampaignTestCase):
             CampaignLocation.objects.create(campaign=campaign, group=group, name=f"Ruin {user.first_name}")
         CampaignHouseRule.objects.create(campaign=campaign, title="No running")
         CampaignRule.objects.create(campaign=campaign, title="Curfew")
-        Hero.objects.create(warband=cls.warband, name="Abbess", unit_type="Matriarch", kills=3)
-        Hero.objects.create(warband=cls.rival_warband, name="Grey Seer", unit_type="Seer", kills=2)
+        abbess = Hero.objects.create(warband=cls.warband, name="Abbess", unit_type="Matriarch")
+        seer = Hero.objects.create(warband=cls.rival_warband, name="Grey Seer", unit_type="Seer")
         ended = cls._battle(Battle.STATUS_ENDED)
+        for killer, count in ((abbess, 3), (seer, 2)):  # the top killers, from battle_kill
+            for number in range(count):
+                record_kill(ended, killer, f"Rat {number}")
         PivotalMoment.objects.create(
             campaign=campaign,
             battle=ended,

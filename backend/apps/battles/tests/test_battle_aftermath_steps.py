@@ -59,6 +59,11 @@ class AftermathStepTests(BattleTestCase):
 
     # reading back
 
+    def taken_out(self) -> int:
+        """How many the hero has taken out of action, as his card reads it (his payload's `taken_out`)."""
+        sheet = self.ok(self.get_as(self.player, f"/api/warbands/{self.warband.id}/sheet/")).data
+        return int(next(hero["taken_out"] for hero in sheet["heroes"] if hero["id"] == self.hero.id))
+
     def warnings(self, response: Any) -> list[str]:
         return [warning["code"] for warning in self.ok(response).data.get("warnings", [])]
 
@@ -80,13 +85,12 @@ class AftermathStepTests(BattleTestCase):
         self.ok(self.press_next("injuries"))
 
         self.hero.refresh_from_db()
-        self.assertEqual((self.hero.kills, self.hero.xp), (1, Decimal(0)))  # his kill; the XP waits for its own step
+        self.assertEqual((self.taken_out(), self.hero.xp), (1, Decimal(0)))  # his take-down; the XP waits for its step
         self.assertEqual(self.aftermath()["applied"], ["injuries"])
 
         self.ok(self.press_next("injuries"))  # he came back to the step and left it again
 
-        self.hero.refresh_from_db()
-        self.assertEqual(self.hero.kills, 1)  # not paid twice
+        self.assertEqual(self.taken_out(), 1)  # not counted twice
         self.assertEqual(self.aftermath()["applied"], ["injuries"])
 
     def test_next_on_the_experience_step_applies_the_xp_once(self):
@@ -94,7 +98,7 @@ class AftermathStepTests(BattleTestCase):
         self.ok(self.press_next("xp", xp=3))
 
         self.hero.refresh_from_db()
-        self.assertEqual((self.hero.xp, self.hero.kills), (Decimal(3), 1))  # the kill went with the injuries
+        self.assertEqual((self.hero.xp, self.taken_out()), (Decimal(3), 1))
 
         self.ok(self.press_next("xp", xp=3))
 
@@ -246,7 +250,7 @@ class AftermathStepTests(BattleTestCase):
         self.ok(answer)
         self.hero.refresh_from_db()
         self.warband.refresh_from_db()
-        self.assertEqual((self.hero.xp, self.hero.kills), (Decimal(3), 1))  # nothing applied twice
+        self.assertEqual((self.hero.xp, self.taken_out()), (Decimal(3), 1))  # nothing applied twice
         self.assertEqual((self.warband.gold, self.rewards()), (self.gold + 20, [20]))
         self.assertEqual(self.participant(self.battle_id, self.player).status, "confirmed_postbattle")
         self.assertEqual(self.aftermath()["applied"], ["injuries", "xp", "explore"])
@@ -262,7 +266,7 @@ class AftermathStepTests(BattleTestCase):
         self.hero.refresh_from_db()
         self.shards.refresh_from_db()
         self.warband.refresh_from_db()
-        self.assertEqual((self.hero.xp, self.hero.kills), (Decimal(3), 1))
+        self.assertEqual((self.hero.xp, self.taken_out()), (Decimal(3), 1))
         self.assertEqual((self.shards.amount, self.warband.gold), (2, self.gold + 20))
         self.assertEqual(self.aftermath()["applied"], ["injuries", "xp", "explore"])
 

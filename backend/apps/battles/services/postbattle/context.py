@@ -3,11 +3,10 @@
 The rows are locked in the battle lock order (services/locks.py): the warband, then its heroes, the hired swords the
 draft names, the henchmen of the groups it names and those groups; the battle row is not held. Each unit comes with
 the names of what it carries (for a unit that dies here), the warband with the draft's exploration resource and
-whether any unit of it misses games and its live kills in the battle (battle_kill, next step 9), and the player's
-own item uses come in one read.
+whether any unit of it misses games, and the player's own item uses come in one read.
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any
 
 from django.contrib.postgres.expressions import ArraySubquery
@@ -30,7 +29,6 @@ from apps.warbands.units.services.missing import missing_members
 
 from ...models import Battle, BattleParticipant
 from ...validation.unit_keys import parse_unit_key
-from ..kills import count_killers, live_killers
 from ..locks import locked
 from .validate import upkeep_hireling_ids
 
@@ -50,7 +48,6 @@ class FinaliseContext:
     hirelings: dict[int, Hireling]  # those the draft names, as results or upkeep
     henchmen: list[Henchman]  # every member of the groups the draft names
     groups: dict[int, HenchmenGroup]
-    kills: dict[str, int] = field(default_factory=dict)  # live kills per unit key of the warband (decision 5)
 
     def hero(self, unit_id: int) -> Hero | None:
         """A hero of the results, unless he was dismissed since the battle started (BUG-73)."""
@@ -73,8 +70,8 @@ MISSING_MEMBERS = "missing_members"  # a group misses no games: its members do (
 
 def _locked_warband(battle_id: int, warband_id: int, resource_id: int | None) -> Warband:
     """The warband, locked, with the draft's exploration resource, else its default resource (`resource_pk`,
-    `resource_name`), whether any of its units misses games (one per kind), so a finalise without them reads none, and
-    its live kills in the battle (`killers`, battle_kill)."""
+    `resource_name`), and whether any of its units misses games (one per kind), so a finalise without them reads
+    none."""
     missing = {
         name: Exists(on_roster(model.objects.filter(warband_id=OuterRef("pk"), missing_games__gt=0)))
         for name, model in MISSING_UNITS.items()
@@ -85,7 +82,6 @@ def _locked_warband(battle_id: int, warband_id: int, resource_id: int | None) ->
     warbands = locked(
         Warband.objects.annotate(
             **missing,
-            killers=live_killers(battle_id, OuterRef("pk")),
             resource_pk=Subquery(resources.values("id")[:1]),
             resource_name=Subquery(resources.values("name")[:1]),
         )
@@ -140,5 +136,4 @@ def load_context(battle: Battle, participant: BattleParticipant, draft: dict, ch
         hirelings=hirelings,
         henchmen=henchmen,
         groups=locked_groups,
-        kills=dict(count_killers(getattr(warband, "killers", None))),
     )

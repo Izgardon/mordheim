@@ -10,7 +10,6 @@ from decimal import Decimal
 from typing import Any
 
 from apps.hirelings.fees import make_fee
-from apps.warbands.models import Henchman
 
 from .roster_support import HENCHMEN, HERO, HIRELING, KINDS, Kind, RosterTestCase, make_unit, unit_url
 
@@ -144,7 +143,7 @@ SPELL_DETAIL = {
 }
 MISSING = {"missing_games": "int", "missing_reason": "str"}  # missing games: how many and why (edit mode)
 # gaps: the loadout rows he lacks; a member misses games on his own, a group none (William, 25 Nov 2026)
-MEMBER = {"id": "int", "name": "str", "kills": "int", "dead": "bool", **MISSING, "gaps": []}
+MEMBER = {"id": "int", "name": "str", "taken_out": "int", "dead": "bool", **MISSING, "gaps": []}
 PICKS = {"pending_skills": "int", "pending_spells": "int", "pending_specials": "int"}  # picks to make later
 HIRE_FEE: dict[str, Any] = {
     "kind": "str",
@@ -197,7 +196,7 @@ HERO_DETAIL = {
     **HERO_SUMMARY,
     "updated_at": "str",  # pass 2: the version a roster Save sends back
     "race": RACE,
-    "kills": "int",
+    "taken_out": "int",  # how many he has taken out of action, from battle_kill (William, 29 Nov 2026)
     "deeds": "str",
     "notes": "str",  # the player's notes (William, 8 Nov 2026)
     "dead": "bool",
@@ -273,7 +272,7 @@ HIRELING_DETAIL = {
     **HIRELING_SUMMARY,
     "updated_at": "str",
     "race": RACE,
-    "kills": "int",
+    "taken_out": "int",  # how many he has taken out of action, from battle_kill (William, 29 Nov 2026)
     "deeds": "str",
     "notes": "str",  # the player's notes (William, 8 Nov 2026)
     "items": [ITEM_DETAIL],
@@ -287,10 +286,9 @@ SHAPES = {
     HIRELING.key: (HIRELING_SUMMARY, HIRELING_DETAIL),
 }
 KIND_FIELDS: dict[str, dict[str, Any]] = {
-    HERO.key: {"kills": 2, "is_leader": True},
+    HERO.key: {"is_leader": True},
     HENCHMEN.key: {},
     HIRELING.key: {
-        "kills": 1,
         "hire_fee": make_fee(gold=30),
         "upkeep_fee": make_fee(gold=15, resources=[("Wyrdstone", 1)]),
     },  # fmt: skip
@@ -317,8 +315,6 @@ class RosterShapeCharacterisationTests(RosterTestCase):
         getattr(unit, kind.specials).create(special=self.specials[0])
         if kind.spells:
             getattr(unit, kind.spells).create(spell=self.spells[0])
-        if kind is HENCHMEN:
-            Henchman.objects.filter(group=unit).update(kills=1)
         return unit
 
     def test_list_rows_use_the_summary_shape(self):

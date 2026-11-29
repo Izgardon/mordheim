@@ -199,8 +199,8 @@ describe("The lad's got talent", () => {
     level_up: 1,
     initiative: 3,
     henchmen: [
-      { id: 71, name: "Alpha", kills: 0, dead: false },
-      { id: 72, name: "Beta", kills: 0, dead: false },
+      { id: 71, name: "Alpha", taken_out: 0, dead: false },
+      { id: 72, name: "Beta", taken_out: 0, dead: false },
     ],
   } as never);
   const openGroup = (unit = group) =>

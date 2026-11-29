@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 import { useItemLabel } from "../../hooks/units/useItemLabel";
 import UnitBadges, { hasBadges, UnitTradingAction } from "./UnitBadges";
-import UnitKills from "./UnitKills";
+import UnitOutOfActions from "./UnitOutOfActions";
 import UnitLines from "./UnitLines";
 import UnitProfile from "./UnitProfile";
 import UnitPendingPicks, { type OnPendingPick } from "./UnitPendingPicks";
@@ -114,10 +114,10 @@ export default function UnitCard(props: UnitCardProps) {
   ) : null;
 
   const name = unit.name;
-  // the badges and (open) kills sit on the row under the head, leaving the head to the name
+  // the badges and (open) out of actions sit on the row under the head, leaving the head to the name
   // (William, 22 Nov 2026): opposite a hero's trading action, beside a group's members; a hired
   // sword has no such row, so theirs stay in the head, his picks to choose on a line under it.
-  // Closed, no kills; open, no picks to choose (the boxes show them).
+  // Closed, no out of actions; open, no picks to choose (the boxes show them).
   const badgesAt = entry.kind === "hero" ? "trading" : members.length ? "members" : "head";
   const picks = open ? null : (
     <UnitPendingPicks
@@ -131,9 +131,9 @@ export default function UnitCard(props: UnitCardProps) {
     <>
       <UnitBadges entry={entry} canEdit={canEdit} onRide={props.onRide} />
       {badgesAt === "trading" ? picks : null}
-      {/* a henchmen group's kills sit on each member's line in the members list (William, 22 Nov 2026) */}
+      {/* a henchmen group's out of actions sit on each member's line in the members list (William, 22 Nov 2026) */}
       {open && !isGroup(entry) ? (
-        <UnitKills
+        <UnitOutOfActions
           campaignId={campaign?.id ?? 0}
           warbandId={props.warbandId}
           entry={entry}

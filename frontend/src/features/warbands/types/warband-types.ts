@@ -311,7 +311,8 @@ export type WarbandHero = UnitCompanionFields &
     race_name?: string | null;
     price: number | null;
     xp: number | null;
-    kills?: number | null;
+    /** How many he has taken out of action: his battles' take-downs once his player left the fight. */
+    taken_out?: number;
     level_up?: number | null;
     level_up_history?: LevelUpHistoryEntry[];
     deeds?: string | null;
@@ -397,7 +398,8 @@ export type WarbandHireling = UnitCompanionFields &
     upkeep_fee?: Fee;
     rating?: number | null;
     xp: number | null;
-    kills?: number | null;
+    /** How many he has taken out of action: his battles' take-downs once his player left the fight. */
+    taken_out?: number;
     level_up?: number | null;
     level_up_history?: LevelUpHistoryEntry[];
     deeds?: string | null;
@@ -638,7 +640,8 @@ export type HenchmanGap = {
 export type Henchman = MissingGamesFields & {
   id: number;
   name: string;
-  kills: number;
+  /** How many he has taken out of action (the server counts them; never sent back). */
+  taken_out?: number;
   dead: boolean;
   cost?: number | string;
   /** The loadout rows he lacks. */
@@ -743,7 +746,6 @@ export type HenchmenGroupPayload = {
   henchmen?: {
     id?: number;
     name: string;
-    kills?: number;
     dead?: boolean;
     /** Parsed server-side with int(float(value)); only read for new henchmen. */
     cost?: number | string;
@@ -828,9 +830,9 @@ export type UnitKill = {
   by: string | null;
 };
 
-/** A unit's kills: its kill counter and the kills of its campaign's ended battles. */
+/** A unit's take-downs: how many he has taken out of action, and each of them. */
 export type UnitKillHistory = {
-  total_kills: number;
+  taken_out: number;
   kills: UnitKill[];
 };
 

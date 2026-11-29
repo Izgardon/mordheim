@@ -326,6 +326,12 @@ class RosterTestCase(APITestCase):
             campaign=self.campaign, created_by_user=self.player, scenario=scenario, status=Battle.STATUS_ENDED
         )
 
+    def score(self, killer: Hero | Hireling | Henchman, count: int) -> None:
+        """`count` take-downs by `killer` in an ended battle: what he has taken out of action."""
+        battle = self.make_battle()
+        for number in range(count):
+            record_kill(battle, killer, f"Rat {number + 1}")
+
     def play_battle(
         self, xp_by_unit_key: dict[str, int], extra: dict[str, dict[str, Any]] | None = None
     ) -> dict[str, Any]:

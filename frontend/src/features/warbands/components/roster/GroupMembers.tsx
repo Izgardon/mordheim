@@ -9,7 +9,7 @@ import { gapLine, memberGaps, memberShare, sitsOut, type MemberGap } from "../..
 import { isMissing, missingGamesOf, missingLabel } from "../../units/missing-games";
 import { isCreatureGroup } from "../../utils/companions";
 import type { HenchmenGroup } from "../../types/warband-types";
-import UnitKills from "./UnitKills";
+import UnitOutOfActions from "./UnitOutOfActions";
 import { liveMembers } from "./unit-view";
 
 type GroupMembersProps = {
@@ -75,13 +75,13 @@ export default function GroupMembers({ group, campaignId, warbandId, canEdit }: 
           <div key={member.id} className="flex flex-col gap-1.5 border-t border-line pt-2">
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-bold text-ink">{member.name}</span>
-              {/* the group's kills live here, a member's own count opening their own kills */}
-              <UnitKills
+              {/* the group's out of actions live here, a member's own count opening their own */}
+              <UnitOutOfActions
                 campaignId={campaignId}
                 warbandId={warbandId}
                 entry={{ kind: "henchmen_group", unit: group }}
                 align="start"
-                member={{ name: member.name, kills: member.kills ?? 0 }}
+                member={{ name: member.name, takenOut: member.taken_out ?? 0 }}
               />
               {isMissing(member) ? (
                 <ChipLabel tone="danger" title={member.missing_reason || undefined}>

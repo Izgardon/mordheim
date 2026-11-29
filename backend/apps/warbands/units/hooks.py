@@ -68,11 +68,6 @@ class UnitHooks:
     def after_dismiss(self, warband: Warband) -> None:
         pass
 
-    def kill_tally(self, kind: "UnitKindSpec", unit: Any) -> tuple[dict[str, Any], int]:
-        """(the battle_kill filter for its kills, total kills) for the unit's kill history: `killer_hero` or
-        `killer_hireling`."""
-        return {f"killer_{kind.key}": unit}, unit.kills or 0
-
 
 class LeaderHooks(UnitHooks):
     """Heroes: exactly one living leader whenever the warband has living heroes.
@@ -108,7 +103,7 @@ class LeaderHooks(UnitHooks):
         ensure_single_living_leader(warband.id)
 
 
-MEMBER_FIELDS = ("name", "kills", "dead", "missing_games", "missing_reason")
+MEMBER_FIELDS = ("name", "dead", "missing_games", "missing_reason")
 
 
 @dataclass(frozen=True)
@@ -176,10 +171,7 @@ def sync_members(group: HenchmenGroup, entries: MemberEntries) -> MemberSync:
     if any("name" not in entry for entry in new_entries):  # an id not of this group's is a new member: named too
         raise RosterError(NAME_NEEDED, "invalid", {"henchmen": [NAME_NEEDED]})
     created = Henchman.objects.bulk_create(
-        [
-            Henchman(group=group, name=entry["name"], kills=entry.get("kills", 0), dead=entry.get("dead", False))
-            for entry in new_entries
-        ]
+        [Henchman(group=group, name=entry["name"], dead=entry.get("dead", False)) for entry in new_entries]
     )
     living_before = sum(1 for member in members.values() if not member.dead and member.dismissed_at is None)
     to_stash = [members[member_id] for member_id, share in dismissed.items() if share == "stash"]
@@ -309,8 +301,3 @@ class HenchmenHooks(UnitHooks):
                 )
             )
         ledger.record_entries(charges)
-
-    def kill_tally(self, kind: "UnitKindSpec", unit: Any) -> tuple[dict[str, Any], int]:
-        """Kills are credited to members, dead and dismissed ones included: the group's kills, and their total."""
-        members: Mapping[int, int] = dict(Henchman.objects.filter(group=unit).values_list("id", "kills"))
-        return {"killer_group": unit}, sum(int(kills or 0) for kills in members.values())

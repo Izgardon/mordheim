@@ -12,6 +12,7 @@ from typing import Any, Literal
 from django.db import models
 from django.db.models import F, Prefetch, QuerySet
 
+from apps.battles.services.taken_out import taken_out_count
 from apps.warbands.models import (
     HenchmenGroup,
     HenchmenGroupItem,
@@ -130,6 +131,7 @@ class UnitKindSpec:
     recruit: RecruitSpec
     cap: CapSpec | None
     unknown_type: str  # the dismiss log's fallback for a unit without a type
+    killer: str  # the battle_kill column naming it as the killer: its take-downs (battles/services/taken_out.py)
     hired_from_catalogue: bool = False  # hirelings: `hire/` copies a hired sword or dramatis persona onto the warband
     row_annotations: Mapping[str, Any] = field(default_factory=dict)  # read with each unit's row for its payloads
     hooks: UnitHooks = field(default_factory=UnitHooks)  # differences that are behaviour (units/hooks.py)
@@ -225,6 +227,8 @@ HERO = UnitKindSpec(
     # living ones only (BUG-29), and the hirelings in a hero's place (the fees and skill lists step)
     cap=CapSpec("max_heroes", 6, "heroes", "hero_cap_reached", counted=on_roster, others=in_heros_places),
     unknown_type="Unknown Type",
+    killer="killer_hero",
+    row_annotations={"taken_out": taken_out_count("killer_hero")},
     hooks=LeaderHooks(),
 )
 
@@ -251,6 +255,7 @@ HENCHMEN_GROUP = UnitKindSpec(
     recruit=RecruitSpec(LedgerAction.RECRUIT, "new_henchmen_group", "remove_henchmen_group"),
     cap=None,  # group max_size and warband max_units only warn (decision 12, BUG-67)
     unknown_type="Unknown",
+    killer="killer_group",  # its members' (dead and dismissed ones too); each member's own on his row
     hooks=HenchmenHooks(),
     row_annotations={"beast_kind": F("source_beast__kind")},  # a group recruited from a creature: its kind
 )
@@ -289,6 +294,8 @@ HIRELING = UnitKindSpec(
         exempt=_outside_the_cap,
     ),
     unknown_type="Unknown Type",
+    killer="killer_hireling",
+    row_annotations={"taken_out": taken_out_count("killer_hireling")},
     hired_from_catalogue=True,
 )
 

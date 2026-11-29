@@ -1,7 +1,7 @@
 """Each unit's kills by who was taken out, for the postbattle page (decision 5, BATL-NEW-06).
 
-The list is the battle's live kills (battle_kill, services/kills.py), the same ones finalise counts into `kills` and
-that kill history, pivotal moments and the suggested XP read: removing a kill voids it (`events/:id/void/`, its
+The list is the battle's live kills (battle_kill, services/kills.py), the same ones a unit's out-of-action count
+(services/taken_out.py), kill history, pivotal moments and the suggested XP read: removing a kill voids it (`events/:id/void/`, its
 event's id), adding one records a `source: "postbattle"` kill (`unit-kill/`) with a victim from another roster
 (`victim_unit_key`) or a typed name (`victim_name`).
 """

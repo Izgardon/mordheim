@@ -57,7 +57,6 @@ class HenchmenGroup(RosterUnit):
 class Henchman(models.Model):
     group = models.ForeignKey(HenchmenGroup, related_name="henchmen", on_delete=models.CASCADE)
     name = models.CharField(max_length=120)
-    kills = models.PositiveIntegerField(default=0)
     dead = models.BooleanField(default=False)
     dismissed_at = models.DateTimeField(null=True, blank=True)  # left out of a group save: kept as a record
     # Missing games, one member's own (William, 25 Nov 2026): he stays in the group and its size, out of the rating and

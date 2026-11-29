@@ -168,10 +168,9 @@ export function useUnitEditDraft(entry: RosterUnit, campaignId: number, warbandI
       ...(isGroup(entry)
         ? {
             henchmen: [
-              ...members.map(({ id, name, kills, dead, kit, missing_games, missing_reason }) => ({
+              ...members.map(({ id, name, dead, kit, missing_games, missing_reason }) => ({
                 id,
                 name,
-                kills,
                 dead,
                 ...(id === undefined
                   ? kitLists(kit)

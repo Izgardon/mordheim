@@ -10,7 +10,7 @@ const group = { items: [row(1, "Sword"), row(2, "Light Armour"), row(3, "Horse")
 const skritt: Henchman = {
   id: 7,
   name: "Skritt",
-  kills: 0,
+  taken_out: 0,
   dead: false,
   gaps: [
     { id: 1, row_id: 3, item_id: 30, reason: "lost", left: false },

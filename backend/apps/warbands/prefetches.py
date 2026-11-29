@@ -12,6 +12,7 @@ from django.contrib.postgres.expressions import ArraySubquery
 from django.db.models import Model, OuterRef, Prefetch
 from django.db.models.functions import JSONObject
 
+from apps.battles.services.taken_out import taken_out_count
 from apps.items.models import ItemAvailability, ItemAvailabilityWarband, ItemRuleLink
 from apps.warbands.models import Henchman, HenchmanItemGap, on_roster
 from apps.warbands.services.prices import house_rule_prices
@@ -89,7 +90,12 @@ def members_with_gaps(members: Any) -> Any:
     return members.annotate(gap_entries=gap_entries()).order_by("id")
 
 
+def members_for_payload(members: Any) -> Any:
+    """Members as a payload lists them: with their gaps and how many each has taken out of action, in id order."""
+    return members_with_gaps(members).annotate(taken_out=taken_out_count("killer_henchman"))
+
+
 def alive_henchmen_prefetch() -> Prefetch:
     """A group's living members with their gaps, in id order: what every roster payload lists (dead and dismissed
     ones are records)."""
-    return Prefetch("henchmen", queryset=members_with_gaps(on_roster(Henchman.objects.all())))
+    return Prefetch("henchmen", queryset=members_for_payload(on_roster(Henchman.objects.all())))

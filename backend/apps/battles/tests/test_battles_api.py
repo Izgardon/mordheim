@@ -4,6 +4,7 @@ from django.utils import timezone
 from rest_framework.test import APIClient, APITestCase
 
 from apps.battles.models import Battle, BattleParticipant
+from apps.battles.services.taken_out import counted_kills
 from apps.campaigns.models import (
     Campaign,
     CampaignMembership,
@@ -661,7 +662,7 @@ class BattleApiTests(APITestCase):
         self.assertEqual(response.data["battle"]["status"], "ended")
 
         owner_hero.refresh_from_db()
-        self.assertEqual(owner_hero.kills, 2)
+        self.assertEqual(counted_kills().filter(killer_hero=owner_hero).count(), 2)
         self.assertEqual(float(owner_hero.xp), 4.0)
         self.assertTrue(owner_hero.dead)
         self.assertTrue(HeroSpecial.objects.filter(hero=owner_hero, special=injury_special).exists())
@@ -720,7 +721,7 @@ class BattleApiTests(APITestCase):
         )
         self.assertEqual(response.status_code, 200)
         owner_hero.refresh_from_db()
-        self.assertEqual(owner_hero.kills, 2)
+        self.assertEqual(counted_kills().filter(killer_hero=owner_hero).count(), 2)
 
     def test_postbattle_save_preserves_upkeep_while_clearing_exploration(self):
         data = self._create_battle()
@@ -1659,7 +1660,6 @@ class BattleApiTests(APITestCase):
             warband=self.owner_warband,
             name="Captain Wolf",
             unit_type="Captain",
-            kills=2,
         )
         player_hero = Hero.objects.create(
             warband=self.player_warband,
@@ -1704,7 +1704,7 @@ class BattleApiTests(APITestCase):
         Battle.objects.filter(id=battle_id).update(status=Battle.STATUS_ENDED)  # ended battles only (BUG-11)
         response = self.client.get(f"/api/warbands/{self.owner_warband.id}/heroes/{owner_hero.id}/kill-history/")
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data["total_kills"], 2)
+        self.assertEqual(response.data["taken_out"], 1)
         self.assertEqual(
             kill_lines(response.data),
             [(player_hero.name, self.player_warband.name, "Scavenger Hunt", 1, None, None)],
@@ -1719,7 +1719,6 @@ class BattleApiTests(APITestCase):
             warband=self.owner_warband,
             name="Johann",
             unit_type="Bounty Hunter",
-            kills=3,
         )
         player_hero = Hero.objects.create(
             warband=self.player_warband,
@@ -1764,7 +1763,7 @@ class BattleApiTests(APITestCase):
         Battle.objects.filter(id=battle_id).update(status=Battle.STATUS_ENDED)  # ended battles only (BUG-11)
         response = self.client.get(f"/api/warbands/{self.owner_warband.id}/hirelings/{owner_hireling.id}/kill-history/")
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data["total_kills"], 3)
+        self.assertEqual(response.data["taken_out"], 1)
         self.assertEqual(
             kill_lines(response.data),
             [(player_hero.name, self.player_warband.name, "Scavenger Hunt", 1, None, None)],
@@ -1780,8 +1779,8 @@ class BattleApiTests(APITestCase):
             name="The Lads",
             unit_type="Youngbloods",
         )
-        member_one = Henchman.objects.create(group=owner_group, name="Nails", kills=2)
-        member_two = Henchman.objects.create(group=owner_group, name="Hook", kills=1, dead=True)
+        member_one = Henchman.objects.create(group=owner_group, name="Nails")
+        member_two = Henchman.objects.create(group=owner_group, name="Hook", dead=True)
         player_hero_one = Hero.objects.create(
             warband=self.player_warband,
             name="Shade",
@@ -1849,7 +1848,7 @@ class BattleApiTests(APITestCase):
             f"/api/warbands/{self.owner_warband.id}/henchmen-groups/{owner_group.id}/kill-history/"
         )
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data["total_kills"], 3)
+        self.assertEqual(response.data["taken_out"], 2)
         self.assertEqual(  # newest first, each naming the model who scored it (next step 9)
             kill_lines(response.data),
             [
@@ -2457,7 +2456,7 @@ class BattleApiTests(APITestCase):
         self.assertEqual(response.data["battle"]["status"], "ended")  # the End decides the winner
 
         owner_hero.refresh_from_db()
-        self.assertEqual(owner_hero.kills, 0)
+        self.assertEqual(counted_kills().filter(killer_hero=owner_hero).count(), 0)
         self.assertEqual(float(owner_hero.xp), 0.0)
         self.assertFalse(owner_hero.dead)
 

@@ -25,17 +25,17 @@ class HenchmenMemberSyncCharacterisationTests(RosterTestCase):
     def _patch(self, payload: dict[str, Any]) -> Any:
         return self.client.patch(unit_url(HENCHMEN, self.warband.id, self.group.id), payload, format="json")
 
-    def _members(self) -> list[tuple[str, int, bool]]:
+    def _members(self) -> list[tuple[str, bool]]:
         """The members still in the group, dead ones included (dismissed members have left it)."""
-        return sorted(not_dismissed(self.group.henchmen.all()).values_list("name", "kills", "dead"))
+        return sorted(not_dismissed(self.group.henchmen.all()).values_list("name", "dead"))
 
     def test_members_list_renames_adds_and_removes(self):
         response = self._patch(
-            {"henchmen": [{"id": self.alpha.id, "name": "Alpha Prime", "kills": 2}, {"name": "Gamma", "cost": 30}]}
+            {"henchmen": [{"id": self.alpha.id, "name": "Alpha Prime"}, {"name": "Gamma", "cost": 30}]}
         )
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(self._members(), [("Alpha Prime", 2, False), ("Gamma", 0, False)])
+        self.assertEqual(self._members(), [("Alpha Prime", False), ("Gamma", False)])
         self.assertIsNotNone(Henchman.objects.get(id=self.beta.id).dismissed_at)  # left out: dismissed (decision 4)
         self.assertEqual(Henchman.objects.get(id=self.alpha.id).name, "Alpha Prime")  # updated in place
         self.assertEqual(trade_rows(self.warband), [("Recruit", "Gamma into Zealots", -30, None)])
@@ -45,44 +45,46 @@ class HenchmenMemberSyncCharacterisationTests(RosterTestCase):
         self.assertEqual(sorted(m["name"] for m in response.json()["henchmen"]), ["Alpha Prime", "Gamma"])
 
     def test_fields_missing_from_a_member_entry_keep_their_values(self):
-        # BUG-94: missing fields used to be reset (name to "", kills to 0, dead to False)
-        Henchman.objects.filter(id=self.alpha.id).update(kills=3)
-        self._patch({"henchmen": [{"id": self.alpha.id}, {"id": self.beta.id, "kills": 1}]})
-        self.assertEqual(self._members(), [("Alpha", 3, False), ("Beta", 1, False)])
+        # BUG-94: missing fields used to be reset (name to "", dead to False)
+        Henchman.objects.filter(id=self.alpha.id).update(missing_reason="Hurt")
+        self._patch({"henchmen": [{"id": self.alpha.id}, {"id": self.beta.id, "name": "Beta Two"}]})
+        self.assertEqual(self._members(), [("Alpha", False), ("Beta Two", False)])
+        self.assertEqual(Henchman.objects.get(id=self.alpha.id).missing_reason, "Hurt")
 
     def test_omitting_the_members_list_leaves_members_alone(self):
         self._patch({"name": "Renamed"})
-        self.assertEqual(self._members(), [("Alpha", 0, False), ("Beta", 0, False)])
+        self.assertEqual(self._members(), [("Alpha", False), ("Beta", False)])
 
     def test_dead_members_missing_from_the_payload_survive(self):
         # BUG-04: only living members are candidates for removal. This used to hold only because the
         # view's living-only prefetch also scoped the serializer's member query; it is now explicit
         # (see the test below).
-        fallen = Henchman.objects.create(group=self.group, name="Fallen", kills=3, dead=True)
+        fallen = Henchman.objects.create(group=self.group, name="Fallen", dead=True)
+        self.score(fallen, 3)
         living = [{"id": self.alpha.id, "name": "Alpha"}]
 
         self._patch({"henchmen": living})
 
-        self.assertTrue(Henchman.objects.filter(id=fallen.id, dead=True, kills=3).exists())
+        self.assertTrue(Henchman.objects.filter(id=fallen.id, dead=True).exists())
         self.assertIsNotNone(Henchman.objects.get(id=self.beta.id).dismissed_at)  # living and missing: dismissed
         kill_history = self.client.get(unit_url(HENCHMEN, self.warband.id, self.group.id, "kill-history/"))
-        self.assertEqual(kill_history.json()["total_kills"], 3)
+        self.assertEqual(kill_history.json()["taken_out"], 3)
 
     def test_member_sync_keeps_dead_members_however_the_group_was_loaded(self):
         # BUG-04: without the view's living-only prefetch the old sync saw the dead member and deleted it
-        Henchman.objects.create(group=self.group, name="Fallen", kills=3, dead=True)
+        Henchman.objects.create(group=self.group, name="Fallen", dead=True)
         group = HenchmenGroup.objects.get(id=self.group.id)
         serializer = HenchmenGroupUpdateSerializer(group, data={"henchmen": [{"id": self.alpha.id}]}, partial=True)
         serializer.is_valid(raise_exception=True)
 
         serializer.save()
 
-        self.assertEqual(self._members(), [("Alpha", 0, False), ("Fallen", 3, True)])
+        self.assertEqual(self._members(), [("Alpha", False), ("Fallen", True)])
 
     def test_a_dead_member_sent_back_with_its_id_is_left_alone(self):
         # BUG-92: the dead id used to miss the living ids the serializer matched against, so the entry
         # was created as a second (dead) member. Dead members are records: this path doesn't edit them.
-        fallen = Henchman.objects.create(group=self.group, name="Fallen", kills=3, dead=True)
+        fallen = Henchman.objects.create(group=self.group, name="Fallen", dead=True)
         for entry in (
             {"id": fallen.id, "name": "Fallen", "dead": True},
             {"id": fallen.id, "name": "Risen", "dead": False},
@@ -92,7 +94,7 @@ class HenchmenMemberSyncCharacterisationTests(RosterTestCase):
                 fetched = self.client.get(unit_url(HENCHMEN, self.warband.id, self.group.id))
 
                 self.assertEqual(patched.status_code, 200)
-                self.assertEqual(self._members(), [("Alpha", 0, False), ("Fallen", 3, True)])
+                self.assertEqual(self._members(), [("Alpha", False), ("Fallen", True)])
                 self.assertEqual(trade_rows(self.warband), [])
                 # the PATCH response lists living members, like GET (it used to include the dead: PERF-23)
                 self.assertEqual([m["name"] for m in patched.json()["henchmen"]], ["Alpha"])
@@ -101,7 +103,7 @@ class HenchmenMemberSyncCharacterisationTests(RosterTestCase):
     def test_a_member_sync_runs_a_fixed_number_of_queries(self):
         # PERF-28: every matched member used to be its own UPDATE
         def rename_everyone(suffix: str) -> int:
-            entries = [{"id": m.id, "name": f"{m.name} {suffix}", "kills": 1} for m in self.group.henchmen.all()]
+            entries = [{"id": m.id, "name": f"{m.name} {suffix}"} for m in self.group.henchmen.all()]
             with CaptureQueriesContext(connection) as captured:
                 self.assertEqual(self._patch({"henchmen": entries}).status_code, 200)
             return len(captured)
@@ -109,7 +111,7 @@ class HenchmenMemberSyncCharacterisationTests(RosterTestCase):
         two_members = rename_everyone("I")
         Henchman.objects.bulk_create([Henchman(group=self.group, name=f"Extra {n}") for n in range(5)])
         self.assertEqual(rename_everyone("II"), two_members)
-        self.assertEqual({kills for _, kills, _ in self._members()}, {1})
+        self.assertTrue(all(name.endswith(" II") for name, _ in self._members()))
 
     def test_members_can_be_marked_dead_without_the_group_dying(self):
         response = self._patch(
@@ -180,12 +182,12 @@ class HenchmenMemberSyncCharacterisationTests(RosterTestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(Henchman.objects.get(id=self.alpha.id).name, "Alpha Prime")  # updated in place
-        self.assertEqual(self._members(), [("Alpha Prime", 0, False), ("Beta", 0, False)])
+        self.assertEqual(self._members(), [("Alpha Prime", False), ("Beta", False)])
         self.assertEqual((trade_rows(self.warband), log_rows(self.warband)), ([], []))
 
     def test_an_unknown_member_id_is_treated_as_a_new_member(self):
         self._patch({"henchmen": [{"id": 999999, "name": "Ghost", "cost": 5}]})
-        self.assertEqual(self._members(), [("Ghost", 0, False)])
+        self.assertEqual(self._members(), [("Ghost", False)])
         self.assertEqual(trade_rows(self.warband), [("Recruit", "Ghost into Zealots", -5, None)])
 
     def test_a_member_needs_a_name(self):
@@ -209,9 +211,9 @@ class HenchmenMemberSyncCharacterisationTests(RosterTestCase):
                 self.assertEqual(response.json()["fields"], {field: ["Name is needed."]})
         renamed = save({"id": self.alpha.id, "name": " "}, beta)
         self.assertEqual(renamed.json()["fields"], {"update.0.henchmen.0.name": ["Name is needed."]})
-        kept = self._patch({"henchmen": [{"id": self.alpha.id, "kills": 1}, beta]})
+        kept = self._patch({"henchmen": [{"id": self.alpha.id, "missing_reason": "Hurt"}, beta]})
         self.assertEqual(kept.status_code, 200, kept.data)  # a member sent without his name keeps it
-        self.assertEqual(self._members(), [("Alpha", 1, False), ("Beta", 0, False)])
+        self.assertEqual(self._members(), [("Alpha", False), ("Beta", False)])
         self.assertEqual(trade_rows(self.warband), [])
 
     def test_invalid_member_entries_are_rejected_and_change_nothing(self):
@@ -220,8 +222,8 @@ class HenchmenMemberSyncCharacterisationTests(RosterTestCase):
         cases: list[Any] = [
             {"name": None},
             {"name": "x" * 121},
-            {"name": "Gamma", "kills": -1},
-            {"name": "Gamma", "kills": "many"},
+            {"name": "Gamma", "missing_games": -1},
+            {"name": "Gamma", "missing_games": "many"},
             {"name": "Gamma", "dead": None},
             {"id": "abc", "name": "Gamma"},
             "Gamma",
@@ -234,7 +236,7 @@ class HenchmenMemberSyncCharacterisationTests(RosterTestCase):
 
         self.group.refresh_from_db()
         self.assertEqual(self.group.name, "Zealots")
-        self.assertEqual(self._members(), [("Alpha", 0, False), ("Beta", 0, False)])
+        self.assertEqual(self._members(), [("Alpha", False), ("Beta", False)])
         self.assertEqual((trade_rows(self.warband), log_rows(self.warband)), ([], []))
 
 

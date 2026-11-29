@@ -15,7 +15,6 @@ class Hero(RosterUnit, PendingPicks):
         null=True,
         blank=True,
     )
-    kills = models.PositiveIntegerField(default=0)
     is_leader = models.BooleanField(default=False)
     caster = models.CharField(
         max_length=20,

@@ -22,7 +22,7 @@ Neither waits for the battle row while it holds a player's rows, so nothing can 
 battle first (services/locks.py). A step's apply holds the player's rows only.
 """
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 
 from django.utils import timezone
 
@@ -108,14 +108,14 @@ def _upkeep_and_finds(context: FinaliseContext, draft: dict, parts: frozenset[st
 
 def _units(context: FinaliseContext, draft: dict, parts: frozenset[str], information: dict) -> UnitOutcome:
     """The unit results of the steps in `parts`, written in one pass over the rows: both steps' as they always were
-    (the kills, injuries, XP and level-ups of the whole result) when neither has been applied yet, else the one
+    (the injuries, XP and level-ups of the whole result) when neither has been applied yet, else the one
     step's part of each result, with the other's fields blanked so the shared path writes nothing of it
     (services/postbattle/steps.py)."""
     results = draft["unit_results"]
     if XP not in parts:
         return UnitResults(context, information).apply(injury_results(results))
-    if INJURIES not in parts:  # the kills went with the injuries: this pass adds the XP, level-ups and kept stats
-        return UnitResults(replace(context, kills={}), information).apply(xp_results(results))
+    if INJURIES not in parts:  # this pass adds the XP, level-ups and kept stats
+        return UnitResults(context, information).apply(xp_results(results))
     return UnitResults(context, information).apply(results)
 
 

@@ -16,6 +16,7 @@ from apps.warbands.units.serializers import (
     UnitWriteSerializer,
 )
 
+from .taken_out import TakenOutMixin
 from .unit_warnings import UnitWarningsMixin
 
 WRITE_FIELDS = (
@@ -24,7 +25,6 @@ WRITE_FIELDS = (
     "race",
     "price",
     "xp",
-    "kills",
     "level_up",
     "deeds",
     "notes",
@@ -77,9 +77,10 @@ class HeroSummarySerializer(UnitWarningsMixin, UnitSummarySerializer):
         )
 
 
-class HeroDetailSerializer(UnitWarningsMixin, UnitDetailSerializer):
+class HeroDetailSerializer(TakenOutMixin, UnitWarningsMixin, UnitDetailSerializer):
     kind = HERO
     warnings = serializers.SerializerMethodField()
+    taken_out = serializers.SerializerMethodField()
 
     class Meta:
         model = Hero
@@ -93,7 +94,7 @@ class HeroDetailSerializer(UnitWarningsMixin, UnitDetailSerializer):
             "race",
             "price",
             "xp",
-            "kills",
+            "taken_out",
             "level_up",
             *PICK_FIELDS,
             "deeds",

@@ -45,7 +45,7 @@ class PromoteTests(RosterTestCase):
             **STATS,
         )
         self.alpha, self.beta = self.group.henchmen.order_by("id")
-        Henchman.objects.filter(id=self.alpha.id).update(kills=2)
+        self.score(self.alpha, 2)
         for item, cost in ((self.sword, 10), (self.axe, None)):  # the loadout: a sword and an axe each
             self.group.henchmen_group_items.create(item=item, cost=cost)
         self.group.henchmen_group_skills.create(skill=self.skills[0])
@@ -67,7 +67,7 @@ class PromoteTests(RosterTestCase):
         hero = Hero.objects.get(id=body["hero"]["id"])
         expected = {"name": "Alpha", "unit_type": "Warrior", "race_id": self.race.id, "price": 0, "xp": Decimal("7.5")}
         expected |= {"level_up": 1, "deeds": "Held the bridge", "armour_save": 5, "half_rate": True}
-        expected |= {"caster": "Wizard", "large": False, "kills": 0, "is_leader": True, **STATS}
+        expected |= {"caster": "Wizard", "large": False, "is_leader": True, **STATS}
         self.assertEqual({key: getattr(hero, key) for key in expected}, expected)
         self.assertEqual(hero.xp_high_water, Decimal("7.5"))
         self.assertEqual(
@@ -85,7 +85,9 @@ class PromoteTests(RosterTestCase):
         self.assertEqual((self.group.level_up, [entry["code"] for entry in self.group.level_up_history]), (1, ["LGT"]))
         alpha = Henchman.objects.get(id=self.alpha.id)
         self.assertIsNotNone(alpha.dismissed_at)
-        self.assertEqual(alpha.kills, 2)  # his kills stay with the group's records
+        # his take-downs stay with the group's records; the hero starts with none
+        history = self.client.get(unit_url(HENCHMEN, self.warband.id, self.group.id, "kill-history/")).json()
+        self.assertEqual((history["taken_out"], body["hero"]["taken_out"]), (2, 0))
         self.assertEqual(
             list(self.group.henchmen_group_items.values_list("item_id", flat=True)), [self.sword.id, self.axe.id]
         )

@@ -151,7 +151,7 @@ const richGroup = {
   items: [],
   skills: [],
   specials: [],
-  henchmen: [{ id: 31, name: "Marksman", kills: 0, dead: false }],
+  henchmen: [{ id: 31, name: "Marksman", taken_out: 0, dead: false }],
   created_at: "2026-04-03T10:00:00Z",
   updated_at: "2026-04-03T10:00:00Z",
 } as unknown as HenchmenGroup;

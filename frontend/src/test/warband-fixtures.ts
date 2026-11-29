@@ -156,9 +156,9 @@ export const makeVeteranHenchmenGroup = (
   skills: [makeSkill({ id: 202, name: "Resilient" })],
   specials: [makeSpecial({ id: 402, name: "Animosity" })],
   henchmen: [
-    { id: 61, name: "Blade One", kills: 2, dead: false },
-    { id: 62, name: "Blade Two", kills: 0, dead: false },
-    { id: 63, name: "Blade Three", kills: 1, dead: false },
+    { id: 61, name: "Blade One", taken_out: 2, dead: false },
+    { id: 62, name: "Blade Two", taken_out: 0, dead: false },
+    { id: 63, name: "Blade Three", taken_out: 1, dead: false },
   ],
   ...overrides,
 });

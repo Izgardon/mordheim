@@ -469,12 +469,12 @@ describe("An open group's members", () => {
     fakeApi.on("GET /skill-groups/?campaign_id=1", []);
     fakeApi.on("GET /warbands/9/stash/", []);
     fakeApi.on("GET /warbands/9/henchmen-groups/21/kill-history/", {
-      total_kills: 3,
+      taken_out: 3,
       kills: [kill(1, "Snikrit", "Blade One"), kill(2, "Skab", "Blade Three")],
     });
   });
 
-  it("each show their own kills as a number", async () => {
+  it("each show their own out of actions as a number", async () => {
     const user = setupUser();
     renderWithQueryClient(
       <MemoryRouter>
@@ -496,14 +496,14 @@ describe("An open group's members", () => {
       </MemoryRouter>
     );
 
-    expect(screen.getAllByRole("button", { name: /^Kills \d/ })).toHaveLength(2);
-    const blade = screen.getByRole("button", { name: "Kills 2: the breakdown" });
+    expect(screen.getAllByRole("button", { name: /^Out of actions \d/ })).toHaveLength(2);
+    const blade = screen.getByRole("button", { name: "Out of actions 2: the breakdown" });
     expect(blade).toHaveTextContent(/^2$/);
     // William, 25 Nov 2026: Dismiss is the edit form's, not the member rows'
     expect(screen.queryByRole("button", { name: "Dismiss" })).not.toBeInTheDocument();
 
     await user.click(blade);
-    const list = await screen.findByRole("dialog", { name: "Kills of Blade One" });
+    const list = await screen.findByRole("dialog", { name: "Out of actions of Blade One" });
     expect(await within(list).findByText("Snikrit in melee")).toBeInTheDocument();
     expect(within(list).queryByText(/Skab/)).not.toBeInTheDocument();
   });

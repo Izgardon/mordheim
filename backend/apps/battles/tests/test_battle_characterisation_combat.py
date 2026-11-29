@@ -7,6 +7,7 @@ armour saves when they are entered (BUG-123, fixed). Item use is in test_battle_
 from typing import Any
 
 from apps.battles.models import Battle, BattleKill, BattleParticipant
+from apps.battles.services.taken_out import counted_kills
 from apps.warbands.models import Henchman, HenchmenGroup, Hero
 from apps.warbands.utils.armour_save import ARMOUR_SAVE_ERROR
 
@@ -69,8 +70,7 @@ class BattleConfigTests(BattleTestCase):
         self.finish(self.battle_id, [self.warband])
         results = {key: unit_result(key) for key in (self.a, self.n)}
         self.ok(self.finalize(self.player, self.battle_id, draft(results)))
-        self.abbess.refresh_from_db()
-        self.assertEqual(self.abbess.kills, 0)
+        self.assertEqual(counted_kills().filter(killer_hero=self.abbess).count(), 0)
 
     def test_a_patch_changes_only_the_fields_and_units_it_names(self):
         # BUG-44: unit_information_patch merges into what is stored, under the participant's lock

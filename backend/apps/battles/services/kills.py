@@ -3,8 +3,9 @@
 A kill is tapped in the fight (phase "fight", stamped with its round) or added in the killer's own postbattle (phase
 "after"), and written with its `unit_kill_recorded` event, which stays the feed and the undo log. A player can undo
 his own kills and item uses until he finalises: the event and the kill are marked voided and stay. Everything counts
-the live (not voided) kills: the live kill counts in the battle's snapshot, the suggested XP, finalise (the only thing
-that writes the units' `kills`), pivotal moments, the chronicle, the overview and kill history.
+the live (not voided) kills: the live kill counts in the battle's snapshot, the suggested XP, a unit's out-of-action
+count once his player leaves the fight (services/taken_out.py: nothing is stored on the unit), pivotal moments, the
+chronicle, the overview and kill history.
 """
 
 from collections import Counter

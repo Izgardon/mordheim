@@ -5,9 +5,10 @@ from typing import Any, cast
 
 from rest_framework import serializers
 
+from apps.battles.services.taken_out import counted_kills
 from apps.special.shared import is_animal_rule
 from apps.warbands.models import Henchman, HenchmenGroup, RosterUnit, on_roster
-from apps.warbands.prefetches import gap_entries, members_with_gaps
+from apps.warbands.prefetches import gap_entries, members_for_payload
 from apps.warbands.services.ledger import MAX_TRADE_PRICE
 from apps.warbands.services.loadouts import lacking_by_row, loadout_totals
 from apps.warbands.units.companions import group_mount_warnings, mount_kinds, mount_payload
@@ -53,10 +54,16 @@ class HenchmanSerializer(serializers.ModelSerializer):
     """A member, with the loadout rows he lacks (`gaps`: id, row_id, item_id, reason, left; services/loadouts.py)."""
 
     gaps = serializers.SerializerMethodField()
+    taken_out = serializers.SerializerMethodField()
 
     class Meta:
         model = Henchman
-        fields = ("id", "name", "kills", "dead", "missing_games", "missing_reason", "gaps")
+        fields = ("id", "name", "taken_out", "dead", "missing_games", "missing_reason", "gaps")
+
+    def get_taken_out(self, member: Henchman) -> int:
+        """How many he has taken out of action (battles/services/taken_out.py): read with his row, else one query."""
+        found = getattr(member, "taken_out", None)
+        return int(found) if found is not None else counted_kills().filter(killer_henchman=member).count()
 
     def get_gaps(self, member: Henchman) -> list[dict[str, Any]]:
         """Read with his row (`gap_entries`), else in one query."""
@@ -96,7 +103,6 @@ class HenchmanEntrySerializer(serializers.ModelSerializer):
         fields = (
             "id",
             "name",
-            "kills",
             "dead",
             "missing_games",
             "missing_reason",
@@ -148,7 +154,7 @@ class HenchmenMembersMixin(serializers.Serializer):
         """The loaded members (with their gaps), else the living ones read with their gaps in one query."""
         cache: dict[str, Any] = getattr(group, "_prefetched_objects_cache", {})
         if "henchmen" not in cache:
-            cache["henchmen"] = list(members_with_gaps(on_roster(Henchman.objects.filter(group=group))))
+            cache["henchmen"] = list(members_for_payload(on_roster(Henchman.objects.filter(group=group))))
             setattr(group, "_prefetched_objects_cache", cache)  # noqa: B010 - Django's own cache attribute
         return list(cache["henchmen"])
 

@@ -6,6 +6,7 @@ moments and kill history count only live kills.
 """
 
 from apps.battles.models import BattleEvent, BattleKill
+from apps.battles.services.taken_out import counted_kills
 from apps.campaigns.models import PivotalMoment
 from apps.warbands.models import Hero, HeroItem
 
@@ -54,7 +55,7 @@ class BattleUndoTests(BattleTestCase):
         self.finish(self.battle_id, [self.warband])
         self.ok(self.finalize(self.player, self.battle_id, draft({self.a: unit_result(self.a)})))
         self.abbess.refresh_from_db()
-        self.assertEqual(self.abbess.kills, 1)
+        self.assertEqual(counted_kills().filter(killer_hero=self.abbess).count(), 1)
 
     def test_an_undone_item_use_keeps_the_item(self):
         use = {"unit_key": self.a, "item_id": self.potion.id}
@@ -114,7 +115,7 @@ class PostbattleKillTests(BattleTestCase):
         self.assertEqual(data["events"][0]["payload_json"]["source"], "postbattle")
         self.ok(self.finalize(self.player, battle_id, draft({self.a: unit_result(self.a)})))
         self.abbess.refresh_from_db()
-        self.assertEqual(self.abbess.kills, 1)
+        self.assertEqual(counted_kills().filter(killer_hero=self.abbess).count(), 1)
         response = self.kill(self.player, battle_id, self.a, self.r, source="postbattle")  # finalised
         self.assertEqual((response.status_code, response.data["code"]), (400, "not_in_postbattle"))
 
@@ -168,6 +169,6 @@ class NamedKillTests(BattleTestCase):
         self.ok(self.post_as(self.viewer, self.url(battle_id, "results"), {"winners": [self.warband.id]}))
 
         self.abbess.refresh_from_db()
-        self.assertEqual(self.abbess.kills, 3)
+        self.assertEqual(counted_kills().filter(killer_hero=self.abbess).count(), 3)
         history = self.ok(self.get_as(self.player, f"/api/warbands/{self.warband.id}/heroes/{self.abbess.id}/kill-history/")).data  # fmt: skip
         self.assertEqual(sorted(kill["victim"] for kill in history["kills"]), ["A Youngblood", "Ogre", "Rat"])

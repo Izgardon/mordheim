@@ -1,12 +1,14 @@
-"""A unit's kills (next step 9): its kill total and the kills it scored in its campaign's ended battles, newest
-first, from battle_kill, for the "Kills" list on its open card. A henchmen group's are its members' (dead and
-dismissed ones included), each naming the model who scored it. Undone kills, and kills of battles that never ended,
-aren't listed.
+"""A unit's take-downs (William, 29 Nov 2026: "Kills should be called Out of actions in a unit cards kill modal and
+should be recorded as soon as you leave a battle"): how many he has taken out of action and each of them, newest
+first, for his card. They count as soon as his player leaves the fight (battles/services/taken_out.py), of his own
+campaign's battles only. A henchmen group's are its members' (dead and dismissed ones included), each naming the
+model who scored it.
 """
 
 from typing import TYPE_CHECKING, Any
 
-from apps.battles.models import Battle, BattleKill
+from apps.battles.models import BattleKill
+from apps.battles.services.taken_out import counted_kills
 from apps.warbands.models import RosterUnit, Warband
 
 if TYPE_CHECKING:
@@ -31,17 +33,12 @@ def _entry(kill: BattleKill, group: bool) -> dict[str, Any]:
 
 
 def kill_history(kind: "UnitKindSpec", warband: Warband, unit: RosterUnit) -> dict[str, Any]:
-    """`{total_kills, kills}`: the unit's kill counter (finalise writes it) and its kills, newest first (one read)."""
-    killer, total_kills = kind.hooks.kill_tally(kind, unit)
-    kills = (
-        BattleKill.objects.filter(
-            **killer,
-            campaign_id=warband.campaign_id,
-            battle__status=Battle.STATUS_ENDED,
-            voided_at__isnull=True,
-        )
+    """`{taken_out, kills}`: how many he has taken out of action and each take-down, newest first (one read)."""
+    kills = list(
+        counted_kills()
+        .filter(**{kind.killer: unit}, campaign_id=warband.campaign_id)
         .select_related("battle", "victim_warband")
         .order_by("-created_at", "-id")
     )
-    group = "killer_group" in killer
-    return {"total_kills": max(0, int(total_kills or 0)), "kills": [_entry(kill, group) for kill in kills]}
+    group = kind.killer == "killer_group"
+    return {"taken_out": len(kills), "kills": [_entry(kill, group) for kill in kills]}

@@ -24,6 +24,7 @@ from django.utils import timezone
 
 from apps.battles.models import Battle, BattleKill, BattleParticipant
 from apps.battles.services.setup import busy_participations
+from apps.battles.services.taken_out import taken_out_count
 from apps.users.names import display_name
 from apps.warbands.models import Henchman, Hero, Hireling, Warband
 from apps.warbands.services.summary import load_warband_units
@@ -357,11 +358,20 @@ def _unit_name(name_prefix: str) -> Coalesce:
 
 
 def _killer_rows(
-    campaign_id: int, model: type[Model], kind: str, name_prefix: str, unit_type_field: str, warband_path: str
+    campaign_id: int,
+    model: type[Model],
+    kind: str,
+    name_prefix: str,
+    unit_type_field: str,
+    warband_path: str,
+    killer: str,
 ):
-    """One unit kind's units with kills in the campaign, in the shape the union below orders and cuts (IMP-67)."""
+    """One unit kind's units that have taken any out of action in the campaign (battles/services/taken_out.py), in the
+    shape the union below orders and cuts (IMP-67)."""
     return (
-        model._default_manager.filter(**{f"{warband_path}__campaign_id": campaign_id}, kills__gt=0)
+        model._default_manager.filter(**{f"{warband_path}__campaign_id": campaign_id})
+        .annotate(taken_out=taken_out_count(killer))
+        .filter(taken_out__gt=0)
         .annotate(
             unit_id_value=F("id"),
             unit_kind_value=Value(kind, output_field=CharField()),
@@ -369,7 +379,7 @@ def _killer_rows(
             unit_type_value=NullIf(Trim(unit_type_field), _EMPTY),
             warband_id_value=F(f"{warband_path}_id"),
             warband_name_value=F(f"{warband_path}__name"),
-            kills_value=F("kills"),
+            kills_value=F("taken_out"),
             unit_name_sort=Lower(_unit_name(name_prefix)),
             warband_name_sort=Lower(f"{warband_path}__name"),
         )
@@ -377,10 +387,10 @@ def _killer_rows(
     )
 
 
-KILLER_KINDS = (  # model, kind, name prefix, unit type field, path to the warband
-    (Hero, "hero", "Hero ", "unit_type", "warband"),
-    (Hireling, "hireling", "Hired Sword ", "unit_type", "warband"),
-    (Henchman, "henchman", "Henchman ", "group__unit_type", "group__warband"),
+KILLER_KINDS = (  # model, kind, name prefix, unit type field, path to the warband, battle_kill's killer column
+    (Hero, "hero", "Hero ", "unit_type", "warband", "killer_hero"),
+    (Hireling, "hireling", "Hired Sword ", "unit_type", "warband", "killer_hireling"),
+    (Henchman, "henchman", "Henchman ", "group__unit_type", "group__warband", "killer_henchman"),
 )
 
 

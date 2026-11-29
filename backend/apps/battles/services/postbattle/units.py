@@ -1,9 +1,10 @@
 """Each unit's postbattle results applied to the warband's roster, in memory, then written in one UPDATE per kind
 (PERF-36).
 
-Heroes and hired swords gain their kills (the live kill events, decision 5), XP and level-ups (`apply_xp_gain`),
-kept stat changes and injury effects; a unit that dies loses what he carries (pass 2 decision 7) and misses games
-no more, as one killed in edit mode. Henchmen gain their kills and may die; their group gains the XP and the kept
+Heroes and hired swords gain their XP and level-ups (`apply_xp_gain`), kept stat changes and injury effects; a unit
+that dies loses what he carries (pass 2 decision 7) and misses games no more, as one killed in edit mode. Their
+take-downs are never written here: battle_kill counts them as soon as the player leaves the fight
+(battles/services/taken_out.py). Henchmen may die; their group gains the XP and the kept
 stat changes (all members must agree) and dies with its last member, missing games no more. The crown then goes
 to the right living hero (`choose_leader`). A unit dismissed since the battle started is left out with a warning
 (BUG-73).
@@ -59,7 +60,6 @@ class _Result:
     name: str
     raw: dict[str, Any]
     stats_override: dict[str, int | str]
-    kills: int
     xp: int
     injury: InjuryOutcome
     dead: bool
@@ -121,7 +121,6 @@ class UnitResults:
             name=name,
             raw=raw,
             stats_override=self.unit_information.get(unit_key, {}).get("stats_override", {}),
-            kills=self.context.kills.get(unit_key, 0),
             xp=coerce_int(raw.get("xp_earned", 0), field_name="xp_earned", minimum=0, maximum=9999),
             injury=injury,
             dead=bool(raw.get("dead", False)) or injury.dead,
@@ -131,16 +130,13 @@ class UnitResults:
         self.outcome.warnings.append(unit_left_warband(result.unit_key, result.name))
 
     def _apply_to_unit(self, unit: Hero | Hireling, result: _Result, xp: int) -> None:
-        """Kept stats, injury effects, kills, XP and death for a hero or hired sword."""
+        """Kept stats, injury effects, XP and death for a hero or hired sword."""
         fields = (
             kept_stats(unit, result.stats_override, result.name, self.outcome.stat_logs)
             if result.raw["keep_stats"]
             else []
         )
         fields += apply_stat_and_special(unit, result.injury, self.context.battle.campaign_id)
-        if result.kills > 0:
-            unit.kills += result.kills
-            fields.append("kills")
         if apply_xp_gain(unit, xp, self.context.settings):
             fields.extend(XP_FIELDS)
         if result.dead and not unit.dead:
@@ -185,9 +181,6 @@ class UnitResults:
         if result.stats_override and result.raw["keep_stats"]:
             self._keep_group_stats(group, result)
         fields: list[str] = []
-        if result.kills > 0:
-            henchman.kills += result.kills
-            fields.append("kills")
         if result.dead and not henchman.dead:
             henchman.dead = True
             fields.append("dead")
