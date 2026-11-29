@@ -1,15 +1,15 @@
 import { Link } from "react-router-dom";
-import { Check } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import AftermathSteps, {
+  STEP_CHIP,
+  StepTick,
+} from "@/features/battles/components/aftermath/AftermathSteps";
 import { PHASE_ACTION } from "@/features/battles/utils/open-battles";
 import { cn } from "@/lib/utils";
 
 import { upkeepLines } from "./camp-state";
 import type { CampRow, CampState } from "./camp-types";
-
-const chip =
-  "flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap border px-2 text-[13px] font-semibold";
 
 /** Which camp steps are done: what the draft's camp record and the upkeep say. */
 export function campDone(camp: CampState): Record<CampRow, boolean> {
@@ -24,10 +24,6 @@ export function campDone(camp: CampState): Record<CampRow, boolean> {
   };
 }
 
-const Tick = ({ className }: { className?: string }) => (
-  <Check className={cn("h-[13px] w-[13px]", className)} strokeWidth={2.5} aria-label="Done" />
-);
-
 /**
  * The web's post-game bar (design E), in the top bar over your warband page (William, 28 Nov
  * 2026): the battle and its result, the Aftermath's three steps linking to the Aftermath, each
@@ -39,9 +35,9 @@ export default function PostgameBar({ camp }: { camp: CampState }) {
   const done = camp.postgame.locks;
   const campTicks = campDone(camp);
   const steps = [
-    { tab: "injuries", label: "Injuries", done: done.injuries },
-    { tab: "xp", label: "Experience", done: done.xp },
-    { tab: "explore", label: "Explore", done: done.explore },
+    { tab: "injuries", label: "Injuries", done: done.injuries, href: camp.aftermathPath },
+    { tab: "xp", label: "Experience", done: done.xp, href: camp.aftermathPath },
+    { tab: "explore", label: "Explore", done: done.explore, href: camp.aftermathPath },
   ];
   const chips: { id: CampRow; label: string; done: boolean }[] = [
     { id: "sell", label: "Sell", done: campTicks.sell },
@@ -60,19 +56,7 @@ export default function PostgameBar({ camp }: { camp: CampState }) {
         aria-label="Post-game steps"
         className="flex min-w-0 flex-auto items-center gap-2.5 overflow-x-auto [scrollbar-width:none]"
       >
-        <ol aria-label="Aftermath" className="m-0 flex list-none gap-1 p-0">
-          {steps.map((step) => (
-            <li key={step.tab}>
-              <Link
-                to={camp.aftermathPath}
-                className={cn(chip, "border-border text-text2 hover:text-ink")}
-              >
-                {step.done ? <Tick className="text-accent-text" /> : null}
-                {step.label}
-              </Link>
-            </li>
-          ))}
-        </ol>
+        <AftermathSteps steps={steps} />
         <span aria-hidden="true" className="h-6 w-px shrink-0 bg-border" />
         <ol aria-label="Camp" className="m-0 flex list-none gap-1 p-0">
           {chips.map((entry) => {
@@ -88,7 +72,7 @@ export default function PostgameBar({ camp }: { camp: CampState }) {
                       ?.scrollIntoView({ block: "center" });
                   }}
                   className={cn(
-                    chip,
+                    STEP_CHIP,
                     on
                       ? "border-accent-line bg-accent-soft text-accent-hi"
                       : entry.done
@@ -96,7 +80,7 @@ export default function PostgameBar({ camp }: { camp: CampState }) {
                         : "border-border text-muted-foreground"
                   )}
                 >
-                  {entry.done ? <Tick /> : null}
+                  {entry.done ? <StepTick /> : null}
                   {entry.label}
                 </button>
               </li>
