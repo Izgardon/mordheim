@@ -10,6 +10,7 @@ import { rollDie } from "@/lib/dice";
 import { postbattleRules } from "@/test/battle-fixtures";
 import { setupUser } from "@/test/user-event";
 
+import { AftermathReadOnly } from "./aftermath-read-only";
 import InjuriesTab from "./InjuriesTab";
 
 vi.mock("@/lib/dice", async (importOriginal) => ({
@@ -97,6 +98,35 @@ const changed = (onChange: ReturnType<typeof vi.fn>) =>
 describe("InjuriesTab", () => {
   beforeEach(() => {
     vi.mocked(rollDie).mockReset();
+  });
+
+  // William, 29 Nov 2026: "uneditable after clicking next ... just view only"
+  it("shows a locked-in step's rolls with no dice and no Undo", () => {
+    render(
+      <AftermathReadOnly.Provider value>
+        <InjuriesTab
+          draft={
+            {
+              unit_results: {
+                "hero:1": { ...hero, serious_injury_rolls: [robbed] },
+                "hero:2": { ...hero, unit_name: "Ulla" },
+              },
+              mount_survival: {},
+            } as never
+          }
+          roster={undefined}
+          rules={rules}
+          suggestion={undefined}
+          isMobile={false}
+          onChange={vi.fn()}
+        />
+      </AftermathReadOnly.Provider>
+    );
+    expect(within(card("Dieter Brandt")).getByText("Robbed")).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Roll/ })).toBeNull();
+    expect(within(card("Ulla")).getByText("Not rolled")).toBeVisible();
+    expect(screen.queryByRole("textbox")).toBeNull();
   });
 
   it("gives a rolled result its book line and no line about mounts nobody lost", () => {

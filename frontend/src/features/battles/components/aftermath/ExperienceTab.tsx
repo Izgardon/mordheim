@@ -14,6 +14,7 @@ import {
   xpBlock,
   type XpRow,
 } from "./aftermath-xp";
+import { useAftermathReadOnly } from "./aftermath-read-only";
 import XpAdvanceLine from "./XpAdvanceLine";
 
 const BOX = { had: "bg-strong", earned: "bg-primary", empty: "bg-transparent" } as const;
@@ -29,9 +30,14 @@ function XpCard({
   onEarned: (earned: number) => void;
   onAdvances: (advances: XpRow["advances"]) => void;
 }) {
+  const readOnly = useAftermathReadOnly();
   const block = xpBlock(row);
   const fmt = (xp: number) => (Number.isInteger(xp) ? String(xp) : xp.toFixed(1));
-  const stepper = (
+  const stepper = readOnly ? (
+    <span className="min-w-[60px] text-center font-mono text-sm text-text2">
+      {fmt(row.from)} → <span className="font-bold text-accent-hi">{fmt(row.to)}</span>
+    </span>
+  ) : (
     <div className={cn("flex shrink-0 items-center", isMobile ? "gap-1" : "gap-2")}>
       <IconButton
         aria-label={`One less experience for ${row.name}`}
@@ -74,7 +80,7 @@ function XpCard({
   );
   const at = block.at;
   const advance =
-    block.canAdvance && at !== null ? (
+    block.canAdvance && at !== null && !readOnly ? (
       <DiceEntry
         // the next advance starts with empty boxes
         key={row.advances.length}
@@ -93,7 +99,7 @@ function XpCard({
       className={cn(
         "flex flex-col bg-surface",
         isMobile ? "gap-[9px] p-3" : "gap-3 px-[18px] py-3.5",
-        block.canAdvance ? "border border-accent-line" : "border border-border"
+        block.canAdvance && !readOnly ? "border border-accent-line" : "border border-border"
       )}
     >
       <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2.5">

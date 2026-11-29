@@ -17,6 +17,7 @@ import { placesFound, type FoundPlace } from "@/features/exploration/utils/place
 import type { WarbandResource } from "@/features/warbands/types/warband-types";
 import { cn } from "@/lib/utils";
 
+import { useAftermathReadOnly } from "./aftermath-read-only";
 import ExploreDie from "./ExploreDie";
 import ExplorePlaceCard from "./ExplorePlaceCard";
 
@@ -46,6 +47,7 @@ export default function ExploreTab({
   onReadAndRoll: (found: FoundPlace) => void;
 }) {
   const { exploration, amount, rolled } = explore;
+  const readOnly = useAftermathReadOnly();
   if (!exploration) return null;
   const chosen = getSelectedExplorationDiceValues(exploration);
   const found = rolled ? placesFound(chart, chosen) : [];
@@ -79,6 +81,8 @@ export default function ExploreTab({
               />
             ))}
           </div>
+        ) : readOnly ? (
+          <span className="text-sm text-muted-foreground">Not rolled</span>
         ) : (
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex items-center gap-2">
@@ -127,36 +131,44 @@ export default function ExploreTab({
               </span>
             ) : null}
           </div>
-          <label
-            className={cn(
-              "flex gap-2 text-[13px] font-semibold text-muted-foreground",
-              isMobile ? "flex-col gap-1 text-xs font-bold" : "ml-auto items-center"
-            )}
-          >
-            {isMobile ? "Add them to" : "Add to"}
-            <select
-              value={exploration.resourceId ?? ""}
-              onChange={(event) =>
-                explore.setExploration(
-                  setLocalExplorationResource(
-                    exploration,
-                    event.target.value ? Number(event.target.value) : null
-                  )
-                )
-              }
+          {readOnly ? (
+            <span className={cn("text-[13px] text-text2", !isMobile && "ml-auto")}>
+              Added to{" "}
+              {resources.find((resource) => resource.id === exploration.resourceId)?.name ??
+                "the warband"}
+            </span>
+          ) : (
+            <label
               className={cn(
-                "border border-strong bg-page px-2.5 text-ink",
-                isMobile ? "min-h-11 text-[15px]" : "min-h-10 text-sm"
+                "flex gap-2 text-[13px] font-semibold text-muted-foreground",
+                isMobile ? "flex-col gap-1 text-xs font-bold" : "ml-auto items-center"
               )}
             >
-              {resources.length === 0 ? <option value="">No resources yet</option> : null}
-              {resources.map((resource) => (
-                <option key={resource.id} value={resource.id}>
-                  {resource.name}
-                </option>
-              ))}
-            </select>
-          </label>
+              {isMobile ? "Add them to" : "Add to"}
+              <select
+                value={exploration.resourceId ?? ""}
+                onChange={(event) =>
+                  explore.setExploration(
+                    setLocalExplorationResource(
+                      exploration,
+                      event.target.value ? Number(event.target.value) : null
+                    )
+                  )
+                }
+                className={cn(
+                  "border border-strong bg-page px-2.5 text-ink",
+                  isMobile ? "min-h-11 text-[15px]" : "min-h-10 text-sm"
+                )}
+              >
+                {resources.length === 0 ? <option value="">No resources yet</option> : null}
+                {resources.map((resource) => (
+                  <option key={resource.id} value={resource.id}>
+                    {resource.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
         </div>
         {pays ? null : (
           // this chart pays no wyrdstone: what the total gives is its own, in its own words

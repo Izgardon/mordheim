@@ -143,7 +143,7 @@ class AftermathStepTests(BattleTestCase):
         self.ok(self.press_next("xp", xp=3))
         self.assertEqual(self.participant(self.battle_id, self.player).status, "finished_battle")
 
-        data = self.ok(self.press_next("explore", upkeep=upkeep, **self.explored())).data
+        data = self.ok(self.press_next("explore", xp=3, upkeep=upkeep, **self.explored())).data
 
         mine = self.participant(self.battle_id, self.player)
         self.assertEqual((mine.status, mine.skipped_postbattle), ("confirmed_postbattle", False))
@@ -189,26 +189,26 @@ class AftermathStepTests(BattleTestCase):
         self.warband.refresh_from_db()
         self.assertEqual((self.warband.gold, self.rewards()), (self.gold + 20, [20]))
 
-    def test_the_injuries_and_xp_stay_editable_and_warn_that_they_only_change_the_record(self):
+    def test_an_applied_step_is_view_only_and_says_where_to_change_it(self):
+        # William, 29 Nov 2026: "Aftermath 3 tabs should be uneditable after clicking next"
         self.ok(self.press_next("injuries"))
+        answer = self.save(dead=True)
+        self.assertEqual((answer.status_code, answer.data["code"]), (400, "aftermath_locked"))
+        self.assertEqual(answer.data["detail"], "Your injuries are locked in. Change a unit on their card.")
+
         self.ok(self.press_next("xp", xp=3))
-
-        answer = self.ok(self.save(xp=5, dead=True))
-
-        codes = [warning["code"] for warning in answer.data["warnings"]]
-        self.assertEqual(codes.count("aftermath_already_applied"), 2)  # the injuries', and the experience's
-        messages = [
-            warning["message"] for warning in answer.data["warnings"] if warning["code"] == "aftermath_already_applied"
-        ]
-        self.assertTrue(all("only changes the battle's record" in message for message in messages), messages)
-        self.assertTrue(any("Change a unit on their card" in message for message in messages), messages)
+        answer = self.save(xp=5)
+        self.assertEqual(answer.data["detail"], "Your experience is locked in. Change a unit on their card.")
+        self.assertEqual(self.press_next("xp", xp=5).status_code, 400)  # nor through Next again
         self.hero.refresh_from_db()
-        self.assertEqual((self.hero.xp, self.hero.dead), (Decimal(3), False))  # the record changed, not the warband
+        stored = self.participant(self.battle_id, self.player).postbattle_json["unit_results"][self.h]
+        self.assertEqual((self.hero.xp, self.hero.dead, stored["xp_earned"], stored["dead"]), (Decimal(3), False, 3, False))  # fmt: skip
+        self.ok(self.save(xp=3))  # the same draft saves
 
     # finishing at once
 
     def test_ready_applies_only_what_is_left_of_the_aftermath_and_charges_the_upkeep(self):
-        for step, fields in (("injuries", {}), ("xp", {"xp": 3}), ("explore", self.explored())):
+        for step, fields in (("injuries", {}), ("xp", {"xp": 3}), ("explore", {"xp": 3, **self.explored()})):
             self.ok(self.press_next(step, **fields))
 
         answer = self.finalize(self.player, self.battle_id, draft({self.h: unit_result(self.h, xp=3, name="Ott")}))

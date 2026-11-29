@@ -13,6 +13,7 @@ import {
   withMutationRoll,
   withoutMutationRoll,
 } from "./aftermath-mutation";
+import { useAftermathReadOnly } from "./aftermath-read-only";
 import RollCard from "./RollCard";
 
 /** A result the unit has already: the table rolls again (a warning, never a block). */
@@ -42,6 +43,7 @@ export default function MutationRollCard({
   const result = mutationResult(rules, mutation);
   const already = result ? hasMutation(roster, row.unitKey, result.special) : false;
   const take = (faces: number[]) => onChange(withMutationRoll(draft, row.unitKey, faces, rules));
+  const readOnly = useAftermathReadOnly();
 
   return (
     <RollCard
@@ -70,16 +72,18 @@ export default function MutationRollCard({
       {already ? (
         <div className="flex basis-full flex-wrap items-center gap-x-3 gap-y-1.5">
           <span className="text-[13px] font-semibold text-danger">{HAS_IT}</span>
-          <DiceEntry
-            dice="D66"
-            size="sm"
-            onFaces={take}
-            button={(roll) => (
-              <Button size="sm" variant="secondary" className="h-9" onClick={roll}>
-                Roll again
-              </Button>
-            )}
-          />
+          {readOnly ? null : (
+            <DiceEntry
+              dice="D66"
+              size="sm"
+              onFaces={take}
+              button={(roll) => (
+                <Button size="sm" variant="secondary" className="h-9" onClick={roll}>
+                  Roll again
+                </Button>
+              )}
+            />
+          )}
         </div>
       ) : null}
     </RollCard>

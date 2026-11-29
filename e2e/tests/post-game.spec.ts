@@ -28,9 +28,11 @@ test("the owner's third step finishes his post-game and pays the upkeep camp sai
     campaignUrl(seed, `/battles/${seed.battles.postbattle}/postbattle`),
   );
   await expect(page.getByText("After battle")).toBeVisible();
-  await page.getByRole("button", { name: /^Next: Experience$/ }).click();
-  await page.getByRole("button", { name: /^Next: Explore$/ }).click();
-  await page.getByRole("button", { name: /^Finish$/ }).click();
+  // each Next asks before it locks the step in (William, 29 Nov 2026)
+  for (const next of [/^Next: Experience$/, /^Next: Explore$/, /^Finish$/]) {
+    await page.getByRole("button", { name: next }).click();
+    await page.getByRole("button", { name: "Lock in" }).click();
+  }
 
   await expect(
     page.getByRole("region", { name: "After the battle" }),

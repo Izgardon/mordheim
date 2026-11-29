@@ -67,15 +67,13 @@ def _keep_exploration(participant: BattleParticipant, draft: dict, chart: Chart)
 
 
 def save_draft(battle: Battle, participant: BattleParticipant, raw_draft: object) -> list[Warning]:
-    """Save the player's draft: it logs nothing (Ready logs each unit's injury once, decision 7, BUG-47), answers
-    the unusual values it will log (decision 9) and warns about a change to a step already applied. A change to what
-    has left the aftermath is refused with where to make it instead (ValueError, steps.py)."""
+    """Save the player's draft: it answers the unusual values it will log (decision 9). A change to a step already
+    applied is refused with where to make it instead (William, 29 Nov 2026: "view only"; ValueError, steps.py)."""
     chart = chart_for_campaign(battle.campaign_id)  # a draft save holds no settings: it reads the picked chart
     draft = validate_postbattle(battle, participant, raw_draft, chart)
     if (locked := aftermath.locked_change(participant, draft)) is not None:
         raise AftermathLocked(locked)
     warnings = _keep_exploration(participant, draft, chart)
-    warnings += aftermath.change_warnings(participant, draft)
     warnings += unusual_value_warnings(draft, chart)
     aftermath.keep(draft, participant)
     participant.postbattle_json = draft
@@ -184,7 +182,7 @@ def apply_aftermath_step(battle: Battle, participant: BattleParticipant, raw_dra
     )
     if (locked := aftermath.locked_change(participant, draft)) is not None:
         raise AftermathLocked(locked)
-    warnings = aftermath.change_warnings(participant, draft)
+    warnings: list[Warning] = []
     received: dict = {}
     if first_time:
         context = _read_and_check(battle, participant, draft, chart)
@@ -220,15 +218,16 @@ def save_camp(participant: BattleParticipant, raw_draft: object) -> None:
 
 
 def apply_player_postbattle(battle: Battle, participant: BattleParticipant, raw_draft: object) -> list[Warning]:
-    """Ready: apply what is left of the player's postbattle and mark it finished, holding only his rows (ValueError
+    """Finish the player's postbattle at once (`finalize-postbattle/`): apply what is left of it and mark it finished, holding only his rows (ValueError
     for a draft that can't be applied, raised inside the transaction so nothing it wrote is kept: BUG-124). The
     aftermath steps he already applied are not applied again. Returns the warnings."""
     chart = _chart(battle)
     draft = normalize_postbattle(raw_draft, chart.max_dice)
-    aftermath.keep_locked(participant, draft)  # Ready finishes the aftermath; it never changes what it handed over
+    aftermath.keep_locked(participant, draft)  # finishing never changes what the aftermath handed over
+    if (locked := aftermath.locked_change(participant, draft)) is not None:
+        raise AftermathLocked(locked)
     context = _read_and_check(battle, participant, draft, chart)
     warnings = _keep_exploration(participant, draft, chart)
-    warnings += aftermath.change_warnings(participant, draft)
     left = aftermath.remaining(participant)
     applied, received = _apply(context, draft, left, final=True)
     warnings += applied

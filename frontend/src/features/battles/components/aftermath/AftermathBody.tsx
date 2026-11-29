@@ -1,8 +1,6 @@
 import { useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
-import { Button } from "@/components/ui/button";
 import type { PostgameBattle } from "@/features/battles/hooks/usePostgameBattle";
 import { usePostgameDraft, type PostgameDraft } from "@/features/battles/hooks/usePostgameDraft";
 import type { BattleParticipant, BattleState } from "@/features/battles/types/battle-types";
@@ -19,6 +17,9 @@ import { receivedLine } from "./aftermath-locks";
 import { STEP_PARAM, stepChips, stepFromParam } from "./aftermath-tabs";
 import AftermathHeader, { AFTERMATH_TABS, type AftermathTab } from "./AftermathHeader";
 import AftermathMenu from "./AftermathMenu";
+import AftermathNav from "./AftermathNav";
+import { AftermathReadOnly } from "./aftermath-read-only";
+import { upkeepGold } from "./lock-prompt";
 import AftermathSkeleton from "./AftermathSkeleton";
 import { buildStatChangeRows, withKeptStats } from "./aftermath-stats";
 import { buildXpRows } from "./aftermath-xp";
@@ -41,19 +42,14 @@ type AftermathBodyProps = {
 };
 
 /**
- * Over a step already applied: what it gave the warband, and where to change it now (William,
- * 18 Nov 2026). The injuries and experience are still editable here and change the battle's
- * record; the gold and items found are read-only, and the exploration dice may still be corrected.
+ * Over a step already applied, which is view only (William, 29 Nov 2026): where to change what it
+ * gave the warband now.
  */
 function settled(tab: AftermathTab, locks: PostgameDraft["locks"]) {
-  if (tab === "injuries" && locks.injuries) {
-    return "These injuries are in your warband. A change here only corrects the battle's record: change a unit on their card.";
-  }
-  if (tab === "xp" && locks.xp) {
-    return "This experience and these advances are in your warband. A change here only corrects the battle's record: change a unit on their card.";
-  }
+  if (tab === "injuries" && locks.injuries) return "Locked in. Change a unit on their card.";
+  if (tab === "xp" && locks.xp) return "Locked in. Change a unit on their card.";
   if (tab === "explore" && locks.explore) {
-    return `${receivedLine(locks.received)} already went to your warband. Sell or move an item from the stash, and change gold in the warband's ledger; the dice can still be corrected.`;
+    return `${receivedLine(locks.received)} went to your warband. Sell or move an item from the stash, and change gold in the warband's ledger.`;
   }
   return null;
 }
@@ -169,37 +165,27 @@ export default function AftermathBody({
     );
   const back = () => (index > 0 ? step(AFTERMATH_TABS[index - 1].id) : undefined);
   const next = AFTERMATH_TABS[index + 1];
+  const go = () => (next ? step(next.id) : navigate(warbandPath));
+  const readOnly = postgame.locks.applied.includes(tab);
+  const hirelingIds = (postgame.sheet?.hirelings ?? []).map((unit) => unit.id);
   // Next applies the step it leaves, there and then (William, 18 Nov 2026); it stays put if that
   // fails, so the error is read where the numbers are. The last one finishes his post-game, with
   // its upkeep (William, 29 Nov 2026), and After the battle waits on the warband page.
-  const onward = async () => {
-    if (!(await postgame.applyStep(tab))) return;
-    if (next) step(next.id);
-    else navigate(warbandPath);
-  };
-  const applying = postgame.applyingStep !== null;
   const nav = (
-    <div
-      className={cn("flex items-center gap-2", isMobile ? "" : "mt-2.5 border-t border-line pt-5")}
-    >
-      {index > 0 ? (
-        <Button variant="secondary" className="min-h-12" onClick={back}>
-          Back
-        </Button>
-      ) : (
-        <Button asChild variant="secondary" className="min-h-12">
-          <Link to={warbandPath}>{isMobile ? "Back" : "Back to warband"}</Link>
-        </Button>
-      )}
-      <Button
-        className={cn("min-h-12 text-[15px]", isMobile ? "flex-1" : "ml-auto")}
-        disabled={applying || drafting.isSavingDraft}
-        onClick={() => void onward()}
-      >
-        {applying ? "Applying…" : next ? `Next: ${isMobile ? next.short : next.label}` : "Finish"}
-        {isMobile || applying ? null : <ArrowRight aria-hidden="true" />}
-      </Button>
-    </div>
+    <AftermathNav
+      tab={tab}
+      locked={readOnly}
+      busy={postgame.applyingStep !== null || drafting.isSavingDraft}
+      applying={postgame.applyingStep !== null}
+      upkeepGold={upkeepGold(draft, hirelingIds)}
+      isMobile={isMobile}
+      warbandPath={warbandPath}
+      onBack={back}
+      onGo={go}
+      onApply={async () => {
+        if (await postgame.applyStep(tab)) go();
+      }}
+    />
   );
 
   return (
@@ -228,7 +214,7 @@ export default function AftermathBody({
             <p className="m-0 text-sm text-danger">{drafting.draftError}</p>
           ) : null}
           {note ? <SettledNote>{note}</SettledNote> : null}
-          {content}
+          <AftermathReadOnly.Provider value={readOnly}>{content}</AftermathReadOnly.Provider>
           {isMobile ? null : nav}
         </div>
         {isMobile ? null : <AftermathAside state={battleState} me={me} draft={draft} />}

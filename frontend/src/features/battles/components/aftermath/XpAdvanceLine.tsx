@@ -4,6 +4,7 @@ import type { BattlePostbattleAdvance } from "@/features/battles/types/battle-ty
 import { TALENT_AGAIN_NOTE } from "@/features/warbands/utils/levelup-utils";
 import { cn } from "@/lib/utils";
 
+import { useAftermathReadOnly } from "./aftermath-read-only";
 import {
   advanceLabel,
   awaitsFollowUp,
@@ -33,6 +34,7 @@ export default function XpAdvanceLine({
   repeat: boolean;
   onAdvances: (advances: XpRow["advances"]) => void;
 }) {
+  const readOnly = useAftermathReadOnly();
   const done = row.advances[index];
   const put = (advance: BattlePostbattleAdvance) =>
     onAdvances(withAdvanceAt(row.advances, index, advance));
@@ -47,7 +49,9 @@ export default function XpAdvanceLine({
         <span className="font-mono text-muted-foreground">
           2D6 {done.rolls.slice(0, 2).join(" · ")}
         </span>
-        {done.rolls.length > 2 || awaitsFollowUp(done) ? (
+        {readOnly && done.rolls.length > 2 ? (
+          <span className="font-mono text-muted-foreground">D6 {done.rolls[2]}</span>
+        ) : !readOnly && (done.rolls.length > 2 || awaitsFollowUp(done)) ? (
           <DiceEntry
             dice="D6"
             size="sm"
@@ -63,7 +67,7 @@ export default function XpAdvanceLine({
         <span className={cn("font-bold", repeat ? "text-muted-foreground" : "text-head")}>
           {done.label}
         </span>
-        {choosable
+        {choosable && !readOnly
           ? (["WS", "BS"] as const).map((stat) => (
               <button
                 key={stat}
@@ -81,15 +85,17 @@ export default function XpAdvanceLine({
               </button>
             ))
           : null}
-        <button
-          type="button"
-          className="text-xs font-semibold text-muted-foreground hover:text-ink"
-          onClick={() => onAdvances(row.advances.filter((_, at) => at !== index))}
-        >
-          Undo
-        </button>
+        {readOnly ? null : (
+          <button
+            type="button"
+            className="text-xs font-semibold text-muted-foreground hover:text-ink"
+            onClick={() => onAdvances(row.advances.filter((_, at) => at !== index))}
+          >
+            Undo
+          </button>
+        )}
       </div>
-      {repeat ? (
+      {repeat && !readOnly ? (
         <div className="flex flex-wrap items-center gap-2.5">
           <p role="alert" className="m-0 text-[13px] font-semibold text-danger">
             {TALENT_AGAIN_NOTE}

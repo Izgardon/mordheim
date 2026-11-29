@@ -24,13 +24,9 @@ What each step hands over:
 Upkeep and the missing games this battle counts stay at Ready: they are the camp's, and upkeep reads who was missing
 for *this* battle, so counting the games down before it would charge a hired sword who missed it.
 
-What may change afterwards (William: "maybe we can lock the item and gold section, the number of wyrdstone received
-but still allow the other things to be edited and dice numbers to change for exploration purposes"):
-
-- the gold and items found are **locked** once handed over: a draft that changes them is refused, because a change
-  now is a sale, a stash move or a ledger row, never a rollback through the aftermath;
-- everything else stays editable and warns: the unit results and the exploration dice change the battle's *record*,
-  not the warband, because what reached a unit is changed on the unit.
+Nothing a step handed over changes afterwards (William, 29 Nov 2026: "Aftermath 3 tabs should be uneditable after
+clicking next, maybe with confirmations, just view only"): a draft that changes an applied step's part is refused, in
+the server's words, with where to make the change instead (the unit's own card, the stash, the ledger).
 """
 
 from typing import Any
@@ -38,17 +34,18 @@ from typing import Any
 from django.utils import timezone
 
 from ...models import BattleParticipant
-from ..warnings import Warning
 
 INJURIES, XP, EXPLORE = "injuries", "xp", "explore"
 STEPS: tuple[str, ...] = (INJURIES, XP, EXPLORE)
 
 LOCKED = "aftermath_locked"
-ALREADY_APPLIED = "aftermath_already_applied"
 FINDS_LOCKED = (
     "The gold and items found are already in your warband. Sell or move an item from the stash, and change gold"
     " in the warband's ledger."
 )
+INJURIES_LOCKED = "Your injuries are locked in. Change a unit on their card."
+XP_LOCKED = "Your experience is locked in. Change a unit on their card."
+EXPLORATION_LOCKED = "Your exploration is locked in."
 
 # What each step writes, and so what the one before it may no longer change in the warband.
 INJURY_FIELDS = ("serious_injury_rolls", "dead", "special_ids", "out_of_action", "missing_games")
@@ -174,8 +171,15 @@ def keep_locked(participant: BattleParticipant, draft: dict) -> None:
 def locked_change(participant: BattleParticipant, draft: dict) -> str | None:
     """Why this draft can't be saved: what it changes has already left the aftermath. None when it may go ahead."""
     stored = participant.postbattle_json if isinstance(participant.postbattle_json, dict) else {}
-    if EXPLORE in applied(participant) and _finds_changed(stored, draft):
+    done = applied(participant)
+    if INJURIES in done and _unit_results_changed(stored, draft, INJURY_FIELDS):
+        return INJURIES_LOCKED
+    if XP in done and _unit_results_changed(stored, draft, XP_FIELDS):
+        return XP_LOCKED
+    if EXPLORE in done and _finds_changed(stored, draft):
         return FINDS_LOCKED
+    if EXPLORE in done and _exploration_changed(stored, draft):
+        return EXPLORATION_LOCKED
     return None
 
 
@@ -187,23 +191,6 @@ def _unit_results_changed(stored: dict, draft: dict, fields: tuple[str, ...]) ->
     )
 
 
-def change_warnings(participant: BattleParticipant, draft: dict) -> list[Warning]:
-    """What a change to an applied step warns: it goes ahead, and changes the battle's record only (a guide, not a
-    gatekeeper); the warband itself is changed on the unit."""
-    stored = participant.postbattle_json if isinstance(participant.postbattle_json, dict) else {}
-    done = applied(participant)
-    warnings: list[Warning] = []
-    if INJURIES in done and _unit_results_changed(stored, draft, INJURY_FIELDS):
-        warnings.append(_already("The injuries are already in your warband", "Change a unit on their card."))
-    if XP in done and _unit_results_changed(stored, draft, XP_FIELDS):
-        warnings.append(_already("The experience is already in your warband", "Change a unit on their card."))
-    if EXPLORE in done and _exploration_changed(stored, draft):
-        shards = block(participant).get("received", {}).get("shards")
-        found = f"The {shards} found stay as they are." if shards else "What was found stays as it is."
-        warnings.append(_already("Your exploration is already confirmed", found))
-    return warnings
-
-
 def _exploration_changed(stored: dict, draft: dict) -> bool:
     """The roll as the player entered it: the dice and the amount he typed over the chart's (the shards, places and
     re-roll history the server keeps are not his to send)."""
@@ -212,7 +199,3 @@ def _exploration_changed(stored: dict, draft: dict) -> bool:
         now.get("dice_values") or [],
         now.get("amount_override"),
     )
-
-
-def _already(what: str, where: str) -> Warning:
-    return {"code": ALREADY_APPLIED, "message": f"{what}: this only changes the battle's record. {where}"}

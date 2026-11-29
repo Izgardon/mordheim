@@ -23,6 +23,7 @@ import {
   withoutLastRoll,
 } from "./aftermath-injuries";
 import { mutationRows } from "./aftermath-mutation";
+import { useAftermathReadOnly } from "./aftermath-read-only";
 import MutationRollCard from "./MutationRollCard";
 import RollCard from "./RollCard";
 
@@ -52,6 +53,7 @@ const good = (row: PostbattleRenderableRow) => {
  */
 export default function InjuriesTab(props: InjuriesTabProps) {
   const { draft, rules, onChange } = props;
+  const readOnly = useAftermathReadOnly();
   const rows = injuryRows(draft, props.roster);
   const mounts = Object.entries(props.suggestion?.mount_survival?.entries ?? {});
 
@@ -97,7 +99,13 @@ export default function InjuriesTab(props: InjuriesTabProps) {
             {text ? (
               <p className="m-0 basis-full text-[13px] leading-relaxed text-text2">{text}</p>
             ) : null}
-            {offer ? (
+            {offer && readOnly ? (
+              <p className="m-0 basis-full text-[13px] font-semibold text-ink">
+                {row.missingGames
+                  ? `Misses ${row.missingGames.games} game${row.missingGames.games === 1 ? "" : "s"}`
+                  : "Misses no games"}
+              </p>
+            ) : offer ? (
               <div className="flex basis-full flex-wrap items-center gap-x-3 gap-y-1.5 border border-accent-line bg-panel px-3 py-2">
                 <CheckboxField
                   labelClassName="min-h-10 flex-1 gap-2.5 text-[13px]"
@@ -107,7 +115,6 @@ export default function InjuriesTab(props: InjuriesTabProps) {
                   }
                 >
                   Misses {missDice ? `${missDice} games` : `${games} game${games === 1 ? "" : "s"}`}
-                  , set at Ready
                 </CheckboxField>
                 {missDice ? (
                   <DiceEntry

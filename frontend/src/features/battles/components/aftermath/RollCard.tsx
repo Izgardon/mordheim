@@ -5,6 +5,8 @@ import DiceEntry from "@/components/ui/dice-entry";
 import type { Dice } from "@/lib/dice";
 import { cn } from "@/lib/utils";
 
+import { useAftermathReadOnly } from "./aftermath-read-only";
+
 type Rolled = { faces: number[]; result: string; good: boolean; onUndo: () => void };
 
 /** Dice faces as square boxes (the Aftermath's rolls). */
@@ -52,6 +54,7 @@ export default function RollCard({
   onFaces: (faces: number[]) => void;
   children?: ReactNode;
 }) {
+  const readOnly = useAftermathReadOnly();
   return (
     <article
       className={cn(
@@ -88,15 +91,19 @@ export default function RollCard({
           >
             {rolled.result}
           </span>
-          <Button
-            size="sm"
-            variant="secondary"
-            className="h-9 text-xs text-muted-foreground"
-            onClick={rolled.onUndo}
-          >
-            Undo
-          </Button>
+          {readOnly ? null : (
+            <Button
+              size="sm"
+              variant="secondary"
+              className="h-9 text-xs text-muted-foreground"
+              onClick={rolled.onUndo}
+            >
+              Undo
+            </Button>
+          )}
         </div>
+      ) : readOnly ? (
+        <span className="text-[13px] text-muted-foreground">Not rolled</span>
       ) : (
         <DiceEntry
           dice={dice}
