@@ -9,99 +9,78 @@ import { getErrorMessage } from "@/lib/get-error-message";
 import { useRequestKey } from "@/lib/request-key";
 
 import { isWarbandQuery, useWarbandCacheUpdate } from "../../api/warband-cache";
-import { useWarbandHireTemplate } from "../../api/warband-template-queries";
-import { typedType } from "../../hooks/units/useRecruit";
 import { unitApi, type UnitBatch } from "../../units/unit-api";
-import { isCreatureGroup } from "../../utils/companions";
-import HireTally from "../recruit/HireTally";
 import MemberNames, { useMemberNames } from "../recruit/MemberNames";
-import { useRecruitName } from "../recruit/RecruitNameField";
-import { memberPrefill, overCount, overGroup } from "../recruit/hire-draft";
-import { newUnitId, useOpenInEdit } from "../roster/useRosterCards";
-import CampNewGroup from "./CampNewGroup";
-import { NEW, RecruitInto, VeteranXp } from "./CampRecruitParts";
+import { useOpenInEdit } from "../roster/useRosterCards";
+import {
+  GroupMembers,
+  livingMembers,
+  RecruitInto,
+  VeteranXp,
+  veteranGroups,
+} from "./CampRecruitParts";
 import type { OpenCamp } from "./camp-types";
 
+type Props = { camp: OpenCamp; open: boolean; onClose: () => void };
+
 /**
- * The recruit helper (design E): recruits for a new group (name and type) or an existing one,
- * each named (a creature from the list's "Giant Rat 1" to start, still editable),
- * their experience shared out of the veterans' pool (a group's members share one XP, so a new
- * group's recruits take the same XP each and an existing group's join at its XP), at a cost per
- * model. Going over the pool or the group's size warns; it doesn't stop you.
+ * Camp's Veterans: recruits who join one of the warband's henchmen groups (William, 29 Nov 2026:
+ * "should not be able to create new groups here, should only be able to add to groups"). Each
+ * opening starts afresh, so nothing typed before comes back as a name.
  */
-export default function VeteransDialog({
-  camp,
-  open,
-  onClose,
-}: {
-  camp: OpenCamp;
-  open: boolean;
-  onClose: () => void;
-}) {
+export default function VeteransDialog(props: Props) {
+  const [round, setRound] = useState(0);
+  const [wasOpen, setWasOpen] = useState(props.open);
+  if (props.open !== wasOpen) {
+    setWasOpen(props.open);
+    if (props.open) setRound(round + 1);
+  }
+  return <VeteransSheet key={round} {...props} />;
+}
+
+/**
+ * The group's living members as names, then the recruits Add new brings, each blank and named
+ * before Recruit ("it should be clear and intentional"). Each joins at the group's XP, out of the
+ * veterans' pool, at a cost per model; going over the pool or the group's size warns, never stops.
+ */
+function VeteransSheet({ camp, open, onClose }: Props) {
   const updateCache = useWarbandCacheUpdate();
   const queryClient = useQueryClient();
   const openInEdit = useOpenInEdit();
-  const groups = camp.groups.filter((group) => !isCreatureGroup(group));
-  const [into, setInto] = useState<string>(NEW);
-  const name = useRecruitName();
-  const [type, setType] = useState("");
-  const [xpEach, setXpEach] = useState(0);
-  const [count, setCount] = useState(2);
+  const groups = veteranGroups(camp.groups);
+  const [into, setInto] = useState<number | null>(null);
+  const [count, setCount] = useState(0);
   const [cost, setCost] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const requestKey = useRequestKey();
-  // a new group from the warband's template (the templates plan, phase 2): its henchmen to recruit as
-  const [as, setAs] = useState("");
-  const answer = useWarbandHireTemplate(camp.campaignId, camp.warbandId).data;
-  const fighters = (answer?.template?.fighters ?? []).filter((entry) => entry.kind === "henchman");
-  const fighter = into === NEW ? fighters.find((entry) => entry.key === as) : undefined;
   const record = camp.draft.camp ?? {};
   const vet = record.veterans ?? { dice: [0, 0], spent: 0 };
   const total = vet.dice[0] + vet.dice[1];
-  const group = groups.find((entry) => String(entry.id) === into);
-  const living = group ? group.henchmen.filter((member) => !member.dead) : [];
-  const each = group ? Number(group.xp ?? 0) : xpEach;
-  const recruits = useMemberNames(count, fighter ? memberPrefill(fighter) : undefined);
+  const group = groups.find((entry) => entry.id === into);
+  const living = group ? livingMembers(group) : [];
+  const each = Number(group?.xp ?? 0);
+  const recruits = useMemberNames(count);
   const left = total - vet.spent - each * count;
-  const price =
-    cost ?? String(group ? (group.hire_cost ?? group.price ?? 0) : (fighter?.cost ?? 25));
-  const warnings = fighter
-    ? [overCount(fighter, count), overGroup(fighter, count)].filter(Boolean)
-    : [];
+  const price = cost ?? String(group?.hire_cost ?? group?.price ?? 0);
 
   const recruit = async () => {
-    const named = group ? true : name.ready();
-    if (!recruits.ready(named) || !named) return;
+    if (!group || !recruits.ready()) return;
     setSaving(true);
     const names = recruits.names.map((recruitName) => recruitName.trim());
     const gc = Number(price) || 0;
     try {
-      const batch: UnitBatch<"henchmen_group"> = group
-        ? {
-            update: [
-              {
-                id: group.id,
-                updated_at: group.updated_at,
-                henchmen: [
-                  ...living.map(({ id }) => ({ id })),
-                  ...names.map((recruitName) => ({ name: recruitName, cost: gc })),
-                ] as never,
-              },
-            ],
-          }
-        : {
-            create: [
-              {
-                // from the template, the server fills his type, race, profile and rules
-                ...(fighter
-                  ? { name: name.name.trim(), fighter_key: fighter.key }
-                  : { name: name.name.trim(), ...typedType(type), race: null }),
-                price: gc,
-                xp: xpEach,
-                henchmen: names.map((recruitName) => ({ name: recruitName })),
-              } as never,
-            ],
-          };
+      const batch: UnitBatch<"henchmen_group"> = {
+        update: [
+          {
+            id: group.id,
+            updated_at: group.updated_at,
+            henchmen: [
+              ...living.map(({ id }) => ({ id })),
+              ...names.map((recruitName) => ({ name: recruitName, cost: gc })),
+            ] as never,
+          },
+        ],
+      };
       // keyed, so a retry after a lost answer hires the veterans once
       const result = await unitApi("henchmen_group").batch(
         camp.warbandId,
@@ -111,7 +90,6 @@ export default function VeteransDialog({
       requestKey.done();
       updateCache(camp.warbandId, { henchmenGroups: result.units, summary: result.summary });
       void queryClient.invalidateQueries({ predicate: isWarbandQuery(camp.warbandId, "template") });
-      const groupName = group ? group.name : name.name.trim();
       await camp.save({
         ...camp.draft,
         camp: {
@@ -119,12 +97,12 @@ export default function VeteransDialog({
           veterans: { ...vet, spent: vet.spent + each * names.length },
           recruited: [
             ...(record.recruited ?? []),
-            { group: groupName, count: names.length, xp: each },
+            { group: group.name, count: names.length, xp: each },
           ],
         },
       });
       onClose();
-      openInEdit("henchmen_group", group?.id ?? newUnitId(camp.groups, result.units));
+      openInEdit("henchmen_group", group.id);
     } catch (error) {
       toast.error("Couldn't recruit.", { description: getErrorMessage(error) });
     } finally {
@@ -146,7 +124,7 @@ export default function VeteransDialog({
           </Button>
           <Button
             className="min-h-12"
-            disabled={saving || !count || (into === NEW && fighters.length > 0 && !as)}
+            disabled={saving || !group || !count}
             onClick={() => void recruit()}
           >
             Recruit
@@ -154,83 +132,56 @@ export default function VeteransDialog({
         </div>
       }
     >
-      <RecruitInto
-        groups={groups}
-        into={into}
-        onInto={(id) => {
-          setInto(id);
-          setCost(null);
-        }}
-      />
-      {group ? null : (
-        <CampNewGroup
-          typeName={answer?.template?.name ?? ""}
-          fighters={fighters}
-          lists={answer?.template?.lists ?? []}
-          as={as}
-          onAs={(key) => {
-            setAs(key);
+      {groups.length ? (
+        <RecruitInto
+          groups={groups}
+          into={into}
+          onInto={(id) => {
+            setInto(id);
             setCost(null);
           }}
-          name={name}
-          type={type}
-          onType={setType}
         />
+      ) : (
+        <p className="m-0 text-sm text-muted-foreground">No henchmen group to join.</p>
       )}
-      <VeteranXp left={left} total={total} each={each} fixed={Boolean(group)} onEach={setXpEach} />
-      <MemberNames
-        field={recruits}
-        label="Recruit"
-        onRemove={(index) => {
-          recruits.removeAt(index);
-          setCount(count - 1);
-        }}
-      />
-      {group && living.length + count > (group.max_size ?? 5) ? (
-        <p className="m-0 text-xs text-danger">
-          That takes the group over its size of {group.max_size ?? 5}.
-        </p>
-      ) : null}
-      {warnings.map((warning) => (
-        <p key={warning} className="m-0 text-xs text-danger">
-          {warning}
-        </p>
-      ))}
-      <div className="flex flex-wrap items-center gap-2.5">
-        <button
-          type="button"
-          onClick={() => setCount(count + 1)}
-          className="min-h-9 border border-dashed border-strong px-3 text-[13px] font-bold text-accent-text"
-        >
-          Add another
-        </button>
-        {fighter ? null : (
-          <label className="ml-auto flex items-center gap-2 text-xs font-bold text-muted-foreground">
-            Each costs
-            <NumberInput
-              compact
-              inputSize="sm"
-              className="w-[70px] font-mono"
-              value={price}
-              onChange={(e) => setCost(e.target.value)}
-            />
-            gc
-          </label>
-        )}
-      </div>
-      {fighter ? (
-        <HireTally
-          name={fighter.plural || fighter.name}
-          members={count}
-          cost={price}
-          onCost={setCost}
-          picks={[]}
-          lines={[]}
-          prices={{}}
-          onPrice={() => undefined}
-          freeItems={fighter.free_items}
-          gold={camp.gold}
-        />
+      {group ? (
+        <>
+          <GroupMembers group={group} />
+          <MemberNames
+            field={recruits}
+            label="Recruit"
+            onRemove={(index) => {
+              recruits.removeAt(index);
+              setCount(count - 1);
+            }}
+          />
+          {living.length + count > (group.max_size ?? 5) ? (
+            <p className="m-0 text-xs text-danger">
+              That takes the group over its size of {group.max_size ?? 5}.
+            </p>
+          ) : null}
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setCount(count + 1)}
+              className="min-h-9 border border-dashed border-strong px-3 text-[13px] font-bold text-accent-text"
+            >
+              Add new
+            </button>
+            <label className="ml-auto flex items-center gap-2 text-xs font-bold text-muted-foreground">
+              Each costs
+              <NumberInput
+                compact
+                inputSize="sm"
+                className="w-[70px] font-mono"
+                value={price}
+                onChange={(e) => setCost(e.target.value)}
+              />
+              gc
+            </label>
+          </div>
+          <VeteranXp left={left} total={total} each={each} />
+        </>
       ) : null}
     </ModalSheet>
   );

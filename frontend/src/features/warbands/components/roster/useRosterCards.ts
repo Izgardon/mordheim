@@ -27,10 +27,6 @@ export function useOpenInEdit() {
   };
 }
 
-/** The id of the unit in `after` that `before` didn't have (a batch answers every unit of a kind). */
-export const newUnitId = (before: { id: number }[], after: { id: number }[]) =>
-  after.find((unit) => !before.some((known) => known.id === unit.id))?.id;
-
 /** Scrolls to the card, waiting (up to about two seconds) for it to render: a hire's card only
  * arrives with the sheet read again after it. */
 const scrollTo = (key: string, framesLeft = 120) =>

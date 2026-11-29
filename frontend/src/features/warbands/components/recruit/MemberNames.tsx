@@ -92,6 +92,7 @@ export default function MemberNames({
                 field.refs.current[index] = input;
               }}
               id={inputId}
+              autoComplete="off"
               inputSize="sm"
               className={NUMBER_INPUT_HEIGHT.sm}
               value={name}
