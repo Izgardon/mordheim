@@ -16,19 +16,24 @@ from ..serializers import battle_snapshot
 from .broadcast import ALL, bump_state_version, publish
 from .closing import close_postbattle
 from .invites import decline_invitation
+from .lifecycle import end_battle
 from .locks import locked
-from .timing import is_overdue
+from .timing import is_decided, is_overdue, needs_settling
 
 EXPIRY_BATCH = 5  # overdue battles settled by one list read; the rest wait for the next
 
 
 def expire_locked_battle(battle: Battle) -> list[dict]:
-    """Settle an overdue battle the caller has locked; returns the events (none when it isn't overdue)."""
+    """Settle an overdue or decided battle the caller has locked; returns the events (none when it is neither)."""
+    if is_decided(battle):  # its winner was decided before a decided winner ended a battle (timing.py)
+        events: list[dict] = []
+        end_battle(battle, None, events, mode="decided")
+        return events
     if not is_overdue(battle):
         return []
     if battle.status == Battle.STATUS_POSTBATTLE:
         return close_postbattle(battle, actor_user=None, mode="expired")
-    events: list[dict] = []
+    events = []
     unanswered = locked(BattleParticipant.objects.select_related("user"))
     for entry in unanswered.filter(battle_id=battle.id, status=BattleParticipant.STATUS_INVITED).order_by("id"):
         if battle.status != Battle.STATUS_INVITING:  # cancelled by the last decline
@@ -49,7 +54,7 @@ def expire_overdue(battles: Iterable[Battle]) -> bool:
     """Settle up to EXPIRY_BATCH of these (already loaded) battles that are overdue, each in its own transaction,
     skipping one another request has locked. Returns whether any changed (the caller reads its list again)."""
     changed = False
-    for battle_id in [battle.id for battle in battles if is_overdue(battle)][:EXPIRY_BATCH]:
+    for battle_id in [battle.id for battle in battles if needs_settling(battle)][:EXPIRY_BATCH]:
         with transaction.atomic():
             battle = locked(Battle.objects.filter(id=battle_id), skip_locked=True).first()
             if battle is None:

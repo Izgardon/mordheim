@@ -217,7 +217,7 @@ class BattleJoinTests(BattleTestCase):
             ("participant_joined_battle", {"participant_user_id": self.viewer.id, "participant_status": "in_battle"}),
         )
 
-        Battle.objects.filter(id=battle_id).update(status=Battle.STATUS_POSTBATTLE)
+        Battle.objects.filter(id=battle_id).update(status=Battle.STATUS_POSTBATTLE, results_pending=True)
         self.ok(self.post_as(self.viewer, self.url(battle_id, "join")))
         self.assertEqual(self.statuses(battle_id), ["joined_prebattle", "finished_battle"])
 

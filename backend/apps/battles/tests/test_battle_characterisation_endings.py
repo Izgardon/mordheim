@@ -254,7 +254,10 @@ class BattleCancelTests(BattleTestCase):
             (Battle.STATUS_CANCELED, "Battle is already canceled"),
         ):
             with self.subTest(status=battle_status):
-                Battle.objects.filter(id=battle_id).update(status=battle_status)
+                pending = (
+                    battle_status == Battle.STATUS_POSTBATTLE
+                )  # pending: a decided one ends (test_battle_decided_postbattle.py)
+                Battle.objects.filter(id=battle_id).update(status=battle_status, results_pending=pending)
                 response = self.post_as(self.viewer, self.url(battle_id, "cancel"))
                 self.assertEqual((response.status_code, response.data), (400, status_changed(detail, battle_status)))
 

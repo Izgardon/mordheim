@@ -25,6 +25,19 @@ def postbattle_deadline(now: datetime | None = None) -> datetime:
     return (now or timezone.now()) + POSTBATTLE_WINDOW
 
 
+def is_decided(battle: Battle) -> bool:
+    """In postbattle with its winner already decided and nobody fighting: how the rules before 29 Nov 2026 left a
+    battle whose results were confirmed, waiting for every aftermath. A decided winner now ends it (William, 29 Nov
+    2026: "the battle should really end when every player has left the battle and a winner has been decided"), so it
+    is settled as soon as anything reads or writes it (services/expiry.py); no backfill."""
+    return battle.status == Battle.STATUS_POSTBATTLE and not battle.results_pending
+
+
+def needs_settling(battle: Battle, now: datetime | None = None) -> bool:
+    """Past its deadline, or decided but not ended: what a list read or a write settles first."""
+    return is_decided(battle) or is_overdue(battle, now)
+
+
 def is_overdue(battle: Battle, now: datetime | None = None) -> bool:
     """An invitation or a postbattle past its deadline. Reading a battle only reports this; nothing is written."""
     return (

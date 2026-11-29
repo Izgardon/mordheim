@@ -104,6 +104,7 @@ class RemovalBattleTests(RemovalTestCase):
             Battle.STATUS_POSTBATTLE,
             {self.player: finished, self.rival: finished},
             winner_warband_ids_json=[self.warband.id],
+            results_pending=True,
         )
 
         self.remove(self.owner, self.player)

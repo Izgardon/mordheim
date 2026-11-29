@@ -31,7 +31,7 @@ from ..services.broadcast import Changed, bump_state_version
 from ..services.errors import BattleError, Refused
 from ..services.expiry import settle_during_write
 from ..services.locks import lock_battles, locked
-from ..services.timing import is_overdue, record_activity
+from ..services.timing import needs_settling, record_activity
 from ..services.warnings import Warning
 from .responses import broadcast_response, response_with_snapshot, with_capabilities
 from .rules import Rule
@@ -131,13 +131,13 @@ class BattleScopedView(APIView):
             raise CampaignArchived()
         self.manages = manages_battles(battle)
         if not self.in_battle:
-            if lock == LOCK_BATTLE and is_overdue(battle):
+            if lock == LOCK_BATTLE and needs_settling(battle):
                 settle_during_write(battle)
             return Scope(request, battle, None)
         rows = participant_rows(battle, request.user)
         if lock:
             rows = locked(rows)  # not the user or warband rows it joins (PERF-37)
-            if is_overdue(battle):
+            if needs_settling(battle):
                 if lock == LOCK_PLAYER:  # the battle first, as every write locks it
                     battle = locked(scoped_battles(request.user, campaign_id)).get(id=battle_id)
                 settle_during_write(battle)

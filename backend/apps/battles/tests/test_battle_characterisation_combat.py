@@ -293,7 +293,7 @@ class BattleKillAndOoaTests(BattleTestCase):
         BattleParticipant.objects.filter(battle_id=self.battle_id, user=self.player).update(status="finished_battle")
         response = self.kill(self.player, self.battle_id, self.a, self.r)
         self.assertEqual((response.status_code, response.data), (400, {"detail": "You are not currently in battle"}))
-        Battle.objects.filter(id=self.battle_id).update(status=Battle.STATUS_POSTBATTLE)
+        Battle.objects.filter(id=self.battle_id).update(status=Battle.STATUS_POSTBATTLE, results_pending=True)
         response = self.kill(self.player, self.battle_id, self.a, self.r)  # BUG-19: what a phone that slept sees
         self.assertEqual(
             (response.status_code, response.data), (400, status_changed("Battle is not active", "postbattle"))
