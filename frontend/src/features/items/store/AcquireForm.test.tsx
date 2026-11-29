@@ -1,7 +1,7 @@
 /**
  * Getting an item: a price's dice and a rare item's search take the dice rolled at the table, and
  * a rare item's search (above its price, William 22 Nov 2026) lets it into the basket when found,
- * or with No search ticked; one that fails can be made again by another hero.
+ * or with No search ticked. A search locks once made, until Undo or another hero is picked.
  */
 import { screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -165,22 +165,48 @@ describe("AcquireForm", () => {
   });
 
   // William, 22 Nov 2026: "after a hero fails a trading action i should then be able to click on
-  // another hero and try again"
-  it("lets another hero search after one fails", async () => {
+  // another hero and try again"; 29 Nov 2026: "changing searcher should automatically allow
+  // rolling again"
+  it("locks a failed search until another hero is picked, who searches again", async () => {
     rolls(1, 1, 5, 4);
     const user = setupUser();
     show(price({ rarity: 9 }));
     await user.click(button("Search"));
     expect(await screen.findByRole("status")).toHaveTextContent("Aldric: +1 = 3 Not found");
 
-    // the next whose action is unspent is picked, and any other can be
-    expect(who().getByRole("button", { name: "Casimir" })).toHaveAttribute("aria-pressed", "true");
-    expect(who().getByRole("button", { name: /Bertolt/ })).toBeEnabled();
-    await user.click(button("Search again"));
+    // locked: its dice shown, Aldric still picked, nothing to roll
+    expect(button("Searched")).toBeDisabled();
+    expect(screen.getByLabelText("First D6 rolled")).toHaveValue("1");
+    expect(who().getByRole("button", { name: "Aldric" })).toHaveAttribute("aria-pressed", "true");
+    expect(button("Raise the bonus")).toBeDisabled();
+
+    await user.click(who().getByRole("button", { name: "Casimir" }));
+    expect(screen.getByLabelText("First D6 rolled")).toHaveValue("");
+    await user.click(button("Search"));
 
     expect(fakeApi.countOf(SEARCH)).toBe(2);
     expect(fakeApi.bodyOf(SEARCH)).toMatchObject({ hero_id: 7, roll: 9, success: true });
     expect(await screen.findByRole("button", { name: "Searched" })).toBeDisabled();
+  });
+
+  // William, 29 Nov 2026: "i think just rare-item rolls" lock until Undo, as a level-up does
+  it("locks a typed search too, and Undo opens it for the same hero", async () => {
+    const user = setupUser();
+    show(price({ rarity: 9 }), { firstKey: "heroes:5" });
+    await user.type(screen.getByLabelText("First D6 rolled"), "6");
+    await user.keyboard("6");
+    expect(await screen.findByRole("button", { name: "Searched" })).toBeDisabled();
+    expect(screen.getByLabelText("Second D6 rolled")).toHaveAttribute("readonly");
+    expect(button(/Add to basket/)).toBeEnabled();
+
+    await user.click(button("Undo"));
+
+    expect(button("Search")).toBeEnabled();
+    expect(screen.getByLabelText("First D6 rolled")).toHaveValue("");
+    expect(who().getByRole("button", { name: "Aldric" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("status")).not.toHaveTextContent("Found");
+    expect(button(/Add to basket/)).toBeDisabled();
+    expect(fakeApi.countOf(SEARCH)).toBe(1);
   });
 
   it("locks once found: the button reads Searched and the other searchers grey out", async () => {

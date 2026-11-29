@@ -1,19 +1,19 @@
 import { useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Dices, Lock, Minus, Plus } from "lucide-react";
+import { Dices, Lock } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { CheckboxField } from "@/components/ui/checkbox";
 import { Chip } from "@/components/ui/chip";
 import DiceEntry, { boxName } from "@/components/ui/dice-entry";
-import { IconButton } from "@/components/ui/icon-button";
 import { getErrorMessage } from "@/lib/get-error-message";
 import { cn } from "@/lib/utils";
 
 import { saveRarityRoll } from "../api/purchase";
 import type { Item } from "../types/item-types";
 import { firstSearcher, NO_HERO, type Searcher, type SearchingHero } from "./rare-searchers";
+import SearchBonus from "./SearchBonus";
 
 /** A search made in the store: who searched (no hero: null), the 2D6, the bonus and the outcome. */
 export type StoreSearch = {
@@ -46,7 +46,8 @@ type RareSearchProps = {
    * is a checkbox ... that says No Search"), under the search's row.
    */
   noSearch: { checked: boolean; onChange: (checked: boolean) => void };
-  onSearch: (search: StoreSearch) => void;
+  /** The search saved, or null: Undo, or another searcher picked (the search opens again). */
+  onSearch: (search: StoreSearch | null) => void;
 };
 
 /**
@@ -56,22 +57,21 @@ type RareSearchProps = {
  * warning, and No hero), the bonus (from the variant's, −3 to +10), then Search with a box for
  * each die beside it, which the roll fills or the dice rolled at the table are typed into, and the
  * total against what the item needs; No search under that row. The search is saved at once (the
- * hero spends their trading action and the roll is logged), then Search locks as Searched and the
- * other searchers grey out once it is found. A search that fails leaves it open for another hero
- * (William, 22 Nov 2026: "after a hero fails a trading action i should then be able to click on
- * another hero and try again"), picking the next whose trading action is unspent.
+ * hero spends their trading action and the roll is logged), then it locks as Searched with its
+ * dice and Undo, as a level-up does (William, 29 Nov 2026: "i think just rare-item rolls, although
+ * changing searcher should automatically allow rolling again"): Undo, or picking another searcher
+ * after one that failed, opens it for a new roll. Found, the other searchers grey out until Undo.
  */
 export default function RareSearch(props: RareSearchProps) {
   const queryClient = useQueryClient();
   const { search, searchers } = props;
-  const [tried, setTried] = useState<(number | null)[]>(search ? [search.heroId] : []);
   const [picked, setPicked] = useState<Searcher | null>(() =>
-    search ? { id: search.heroId, who: search.who } : firstSearcher(props, [])
+    search ? { id: search.heroId, who: search.who } : firstSearcher(props)
   );
   const [bonus, setBonus] = useState(search?.bonus ?? props.startBonus);
   const [saving, setSaving] = useState(false);
   const found = Boolean(search?.found);
-  const shut = found || saving || props.disabled;
+  const shut = Boolean(search) || saving || props.disabled;
   const cannotRoll = !picked || shut || props.noSearch.checked;
 
   const take = async (dice: number[]) => {
@@ -96,16 +96,17 @@ export default function RareSearch(props: RareSearchProps) {
         total: roll + bonus,
         found,
       });
-      if (!found) {
-        const next = [...tried, picked.id];
-        setTried(next);
-        setPicked(firstSearcher(props, next));
-      }
     } catch (error) {
       toast.error("Couldn't save the search.", { description: getErrorMessage(error) });
     } finally {
       setSaving(false);
     }
+  };
+  // another searcher opens the search for a new roll
+  const pick = (searcher: Searcher) => {
+    if (picked?.id === searcher.id) return;
+    setPicked(searcher);
+    if (search) props.onSearch(null);
   };
 
   const chip = (searcher: Searcher, label: ReactNode, title?: string) => {
@@ -115,28 +116,27 @@ export default function RareSearch(props: RareSearchProps) {
         key={searcher.id ?? "none"}
         pressed={mine}
         title={title}
-        disabled={found ? !mine : shut}
-        onClick={() => (found ? undefined : setPicked(searcher))}
+        disabled={found ? !mine : saving || props.disabled}
+        onClick={() => (found ? undefined : pick(searcher))}
         className={props.isMobile ? "min-h-10" : undefined}
       >
         {label}
       </Chip>
     );
   };
-  const step = props.isMobile ? "h-10 w-10" : "h-8 w-8";
   const box = props.isMobile ? "h-12 w-12 text-xl" : "h-10 w-10 text-lg";
   const searchButton = (roll: () => void) => (
     <Button
-      onClick={found ? undefined : roll}
+      onClick={search ? undefined : roll}
       disabled={cannotRoll}
-      variant={found ? "secondary" : "primary"}
+      variant={search ? "secondary" : "primary"}
       className={cn(
         props.isMobile ? "h-12 px-5" : "h-10",
-        found && "border-border bg-raised text-muted-foreground disabled:opacity-100"
+        search && "border-border bg-raised text-muted-foreground disabled:opacity-100"
       )}
     >
-      {found ? <Lock aria-hidden="true" /> : <Dices aria-hidden="true" />}
-      {found ? "Searched" : search ? "Search again" : "Search"}
+      {search ? <Lock aria-hidden="true" /> : <Dices aria-hidden="true" />}
+      {search ? "Searched" : "Search"}
     </Button>
   );
 
@@ -160,35 +160,9 @@ export default function RareSearch(props: RareSearchProps) {
           {chip(NO_HERO, NO_HERO.who)}
         </div>
       </div>
-      <div
-        role="group"
-        aria-label="Search bonus"
-        data-no-sheet-drag=""
-        className="flex items-center gap-1.5"
-      >
-        <span className={LABEL}>Bonus</span>
-        <IconButton
-          aria-label="Lower the bonus"
-          className={step}
-          disabled={shut || bonus <= -3}
-          onClick={() => setBonus(bonus - 1)}
-        >
-          <Minus aria-hidden="true" />
-        </IconButton>
-        <span className="min-w-[30px] text-center font-mono text-sm font-bold text-head">
-          {bonus > 0 ? `+${bonus}` : bonus}
-        </span>
-        <IconButton
-          aria-label="Raise the bonus"
-          className={step}
-          disabled={shut || bonus >= 10}
-          onClick={() => setBonus(bonus + 1)}
-        >
-          <Plus aria-hidden="true" />
-        </IconButton>
-      </div>
+      <SearchBonus bonus={bonus} shut={shut} isMobile={props.isMobile} onBonus={setBonus} />
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        {search?.found ? (
+        {search ? (
           <div className="flex items-center gap-2">
             {searchButton(() => undefined)}
             <span className="flex gap-1.5">
@@ -205,10 +179,21 @@ export default function RareSearch(props: RareSearchProps) {
                 />
               ))}
             </span>
+            {props.disabled ? null : (
+              <button
+                type="button"
+                className={cn(
+                  "text-xs font-semibold text-muted-foreground hover:text-ink",
+                  props.isMobile && "min-h-10 px-1"
+                )}
+                onClick={() => props.onSearch(null)}
+              >
+                Undo
+              </button>
+            )}
           </div>
         ) : (
           <DiceEntry
-            key={tried.length}
             dice="2D6"
             size={props.isMobile ? "lg" : "md"}
             className="flex-nowrap"
