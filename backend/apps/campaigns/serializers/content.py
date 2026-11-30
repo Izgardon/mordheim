@@ -23,7 +23,7 @@ class CampaignHouseRuleSerializer(serializers.ModelSerializer):
 
 
 class CampaignHouseRuleCreateSerializer(serializers.ModelSerializer):
-    """A rule's category is one of models.content.HOUSE_RULE_CATEGORIES (left out: Other)."""
+    """A rule's category is one of models.content.HOUSE_RULE_CATEGORIES (left out: Campaign)."""
 
     class Meta:
         model = CampaignHouseRule

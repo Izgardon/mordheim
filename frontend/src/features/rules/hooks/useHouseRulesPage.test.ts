@@ -8,7 +8,7 @@ const rule = (id: number, effect_key: string | null): HouseRule => ({
   id,
   campaign_id: 1,
   title: `Rule ${id}`,
-  category: "other",
+  category: "campaign",
   description: "",
   effect_key,
   created_at: "2026-10-19T10:00:00Z",

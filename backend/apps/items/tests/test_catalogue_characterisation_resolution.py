@@ -119,7 +119,7 @@ class PickerResolutionTests(ResolutionTestCase):
 class HouseRuleCloneResolutionTests(ResolutionTestCase):
     def setUp(self) -> None:
         super().setUp()
-        self.armour = Item.objects.create(name="Heavy Armour", type="Armour", subtype="Armour", save_value="5+")
+        self.armour = Item.objects.create(name="Heavy Armour", type="Armour", subtype="Body Armour", save_value="5+")
         ItemAvailability.objects.create(item=self.armour, cost=50)
         self.client.force_authenticate(user=self.campaign_owner)
         rule = {"title": "Half price armour", "effect_key": "half_price_armour"}

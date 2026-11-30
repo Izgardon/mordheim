@@ -218,14 +218,14 @@ class HouseRuleReseedTests(SeederTestCase):
 
     def setUp(self) -> None:
         super().setUp()
-        self.armour = book_item("Heavy Armour", 50, type="Armour", subtype="Armour", save_value="5+")
+        self.armour = book_item("Heavy Armour", 50, type="Armour", subtype="Body Armour", save_value="5+")
         CampaignHouseRule.objects.create(campaign=self.campaign, title="Half price", effect_key=HALF_PRICE_ARMOUR_EFFECT_KEY)  # fmt: skip
         sync_half_price_armour_for_campaign(self.campaign.id)
         self.clone = Item.objects.get(campaign=self.campaign, replaces=self.armour)
 
     def test_a_reseeded_armour_price_reaches_the_half_price_clone(self):
         # BUG-51 (seed_items re-syncs every campaign's rule) after BUG-17 (the reseed stops crashing on the clone)
-        seed_items([import_row("Heavy Armour", 60, type="Armour", subtype="Armour")])
+        seed_items([import_row("Heavy Armour", 60, type="Armour", subtype="Body Armour")])
 
         self.assertEqual((costs(self.armour), costs(self.clone)), ([60], [30]))
 
@@ -237,7 +237,7 @@ class HouseRuleReseedTests(SeederTestCase):
         hero = Hero.objects.create(warband=self.warband, name="Abbess", unit_type="Matriarch")
         hero.hero_items.create(item=self.clone, cost=25)
 
-        output = seed_items([import_row("Heavy Armour", 60, type="Armour", subtype="Armour")])
+        output = seed_items([import_row("Heavy Armour", 60, type="Armour", subtype="Body Armour")])
 
         clones = Item.objects.filter(replaces=self.armour).order_by("campaign_id")
         self.assertEqual([(clone.campaign_id, costs(clone)) for clone in clones], [(self.campaign.id, [30]), (other.id, [30])])  # fmt: skip

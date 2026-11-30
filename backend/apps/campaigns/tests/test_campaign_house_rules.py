@@ -109,23 +109,20 @@ class HouseRuleItemTests(CampaignTestCase):
         self.assertEqual((removed.status_code, unclone, restored.status_code), (200, False, 200))
         self.assertEqual(list(self.clone_of(light).availabilities.values_list("cost", flat=True)), [10])
 
-    def test_half_price_armour_halves_every_armour_but_shields(self):
-        # William, 30 Nov 2026: the rule looked for an "Armour" subtype the items rebuild no longer has (Body Armour,
-        # Helmet, Cloak, Barding), so in a real campaign it halved nothing
-        pieces = {
-            sub: base_armour(f"A {sub}", 35, subtype=sub) for sub in ("Body Armour", "Helmet", "Cloak", "Barding")
-        }
-        shield = base_armour("Shield", 5, subtype="Shield")
+    def test_half_price_armour_halves_the_body_armour_alone(self):
+        # William, 30 Nov 2026: the rule looked for an "Armour" subtype the items rebuild no longer has, so it halved
+        # nothing; then "should only really affect body armour, not helmets or shields"
+        body = base_armour("Heavy Armour", 35)
+        for subtype in ("Helmet", "Cloak", "Barding", "Shield"):
+            base_armour(f"A {subtype}", 35, subtype=subtype)
         gone = base_armour("Old Armour", 40)
         Item.objects.filter(id=gone.id).update(archived_at=timezone.now())
 
         self.add_rule()
 
-        for subtype, piece in pieces.items():
-            with self.subTest(subtype=subtype):
-                self.assertEqual(list(self.clone_of(piece).availabilities.values_list("cost", flat=True)), [18])
+        self.assertEqual(list(self.clone_of(body).availabilities.values_list("cost", flat=True)), [18])
         cloned = Item.objects.filter(campaign=self.campaign, generated_effect_key=HALF)
-        self.assertFalse(cloned.filter(replaces__in=[shield, gone]).exists())
+        self.assertEqual(list(cloned.values_list("replaces", flat=True)), [body.id])
 
     def test_toggling_half_price_armour_keeps_what_was_paid(self):
         # CAMP-TEST-16: the remap halved the stored cost, reset it on revert, and made it None for a source with
@@ -264,15 +261,15 @@ class HouseRuleCategoryTests(CampaignTestCase):
 
     def test_a_rule_keeps_its_category_and_an_edit_changes_it(self):
         made = self.post_as(self.owner, self.url("rules/"), {"title": "No running", "category": "battle"})
-        edited = self.patch_as(self.owner, self.url(f"rules/{made.data['id']}/"), {"category": "warband"})
+        edited = self.patch_as(self.owner, self.url(f"rules/{made.data['id']}/"), {"category": "items"})
         listed = self.get_as(self.player, self.url("rules/")).json()
 
         self.assertEqual((made.status_code, made.data["category"]), (201, "battle"))
-        self.assertEqual((edited.status_code, listed[0]["category"]), (200, "warband"))
+        self.assertEqual((edited.status_code, listed[0]["category"]), (200, "items"))
 
-    def test_a_rule_left_without_one_is_other_and_an_unknown_one_is_refused(self):
+    def test_a_rule_left_without_one_is_a_campaign_rule_and_an_unknown_one_is_refused(self):
         plain = self.post_as(self.owner, self.url("rules/"), {"title": "No running"})
-        refused = self.post_as(self.owner, self.url("rules/"), {"title": "Odd", "category": "weather"})
+        refused = self.post_as(self.owner, self.url("rules/"), {"title": "Odd", "category": "magic"})
 
-        self.assertEqual(plain.data["category"], "other")
+        self.assertEqual(plain.data["category"], "campaign")
         self.assertEqual((refused.status_code, list(refused.json())), (400, ["category"]))

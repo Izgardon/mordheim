@@ -44,9 +44,9 @@ class HouseRuleCloneTests(CatalogueTestCase):
     def test_a_custom_heavy_armour_and_the_half_price_clone_live_side_by_side(self):
         # a custom entry of a book armour's name (written before PR C's name rule) stays, the rule still clones the
         # book armour, and the API refuses another one, naming the book armour and the clone
-        custom = make_entry(ITEMS, "Heavy Armour", campaign=self.campaign, type="Armour", subtype="Armour")
+        custom = make_entry(ITEMS, "Heavy Armour", campaign=self.campaign, type="Armour", subtype="Body Armour")
         rule = self.post_as(self.owner, self.url("rules/"), {"title": "Half price", "effect_key": HALF_PRICE_ARMOUR_EFFECT_KEY})  # fmt: skip
-        refused = self.create_as(self.player, ITEMS, "heavy armour ", type="Armour", subtype="Armour")
+        refused = self.create_as(self.player, ITEMS, "heavy armour ", type="Armour", subtype="Body Armour")
 
         self.assertEqual(rule.status_code, 201, rule.data)
         rows = Item.objects.filter(campaign=self.campaign, name="Heavy Armour", type="Armour")

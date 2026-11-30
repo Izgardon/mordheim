@@ -216,7 +216,9 @@ class CatalogueTestCase(CampaignTestCase):
         ItemAvailabilityWarband.objects.create(
             availability=cls.book_sword.availabilities.get(), warband_type=cls.mercenaries
         )
-        cls.heavy_armour = make_entry(ITEMS, "Heavy Armour", type="Armour", subtype="Armour", save_value="5+", cost=50)
+        cls.heavy_armour = make_entry(
+            ITEMS, "Heavy Armour", type="Armour", subtype="Body Armour", save_value="5+", cost=50
+        )
         cls.infiltration = [Skill.objects.create(name=f"Infiltration ({kind})") for kind in INFILTRATION_TYPES]
         Skill.objects.create(name="Sprint")
         cls.combat = SkillGroup.objects.create(name="Combat")  # a book skill group

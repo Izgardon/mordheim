@@ -152,7 +152,7 @@ class HouseRuleRaceTests(CampaignTransactionTestCase):
     """The same effect rule posted twice at once (BUG-52, CAMP-TEST-18): both used to make a rule and a clone set."""
 
     def test_two_posts_of_one_effect_make_one_rule_and_one_clone_set(self):
-        armour = Item.objects.create(name="Light Armour", type="Armour", subtype="Armour")
+        armour = Item.objects.create(name="Light Armour", type="Armour", subtype="Body Armour")
         ItemAvailability.objects.create(item=armour, cost=20, rarity=8)
         rendezvous = Rendezvous()
         patcher = mock.patch.object(

@@ -80,7 +80,7 @@ class CampaignApiTests(APITestCase):
         self,
         name,
         *,
-        subtype="Armour",
+        subtype="Body Armour",
         cost=50,
         rarity=8,
         flavour="",
@@ -407,7 +407,7 @@ class CampaignApiTests(APITestCase):
         # the catalogue's own wording, too long to take the bonus after it (it broke the rule's save, 30 Nov 2026)
         kite_save = "5+ on foot, 6+ mounted (or +2 on foot, +1 mounted with armour)"
         kite = self._create_base_item("Kite Shield", subtype="Shield", cost=10, rarity=2, save_value=kite_save)
-        self._create_base_item("Heavy Armour", subtype="Armour", cost=50, rarity=8, save_value="5+")
+        self._create_base_item("Heavy Armour", subtype="Body Armour", cost=50, rarity=8, save_value="5+")
 
         response = self._create_improved_shields_rule(owner, campaign["id"])
 

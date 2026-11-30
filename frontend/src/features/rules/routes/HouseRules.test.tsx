@@ -57,7 +57,7 @@ beforeEach(() => {
   fakeApi.on("GET /auth/me/", RAIDER);
   fakeApi.on("GET /notifications/", []);
   fakeApi.on(`GET ${RULES}`, [
-    rule(1, "Miscasts", "magic"),
+    rule(1, "Miscasts", "battle"),
     rule(2, "Half Price Armour", "items", "half_price_armour"),
     rule(3, "Long winter", "campaign"),
   ]);
@@ -78,8 +78,8 @@ describe("The House rules page", () => {
     const armour = screen.getByRole("button", { name: /^Half Price Armour/ });
     const miscasts = screen.getByRole("button", { name: /^Miscasts/ });
     expect(armour).toHaveTextContent("Items · Half price armour");
-    expect(miscasts).toHaveTextContent("Magic");
-    // Campaign, then Items, then Magic
+    expect(miscasts).toHaveTextContent("Battle");
+    // Campaign, then Items, then Battle
     expect(winter.compareDocumentPosition(armour) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(
       armour.compareDocumentPosition(miscasts) & Node.DOCUMENT_POSITION_FOLLOWING
@@ -92,7 +92,7 @@ describe("The House rules page", () => {
     renderApp(PAGE);
 
     await screen.findByRole("button", { name: /^Long winter/ });
-    await pickOption(user, screen.getByRole("combobox", { name: "Category" }), /^Magic/);
+    await pickOption(user, screen.getByRole("combobox", { name: "Category" }), /^Battle/);
 
     expect(await screen.findByRole("button", { name: /^Miscasts/ })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /^Long winter/ })).toBeNull();
@@ -134,7 +134,7 @@ describe("The House rules page", () => {
       common("cap", "Trinket Item Cap", "items"),
     ]);
     fakeApi.on(`POST ${RULES}`, (body: unknown) => ({
-      ...rule(9, "", "other"),
+      ...rule(9, "", "campaign"),
       ...(body as object),
     }));
     renderApp(PAGE);

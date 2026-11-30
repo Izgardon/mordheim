@@ -38,7 +38,7 @@ COMMON_RULES: tuple[CommonRule, ...] = (
         "half-price-armour",
         "Half Price Armour",
         "items",
-        "All items listed under Armour are half price with the exception of Shields and Bucklers.",
+        "Body armour is half price. Helmets, shields, bucklers, cloaks and barding are not.",
         HALF_PRICE_ARMOUR_EFFECT_KEY,
     ),
     CommonRule(
@@ -72,7 +72,7 @@ COMMON_RULES: tuple[CommonRule, ...] = (
     CommonRule(
         "ranged-weapon-limitations",
         "50% Ranged Limit",
-        "warband",
+        "items",
         "Only half of the models in your warband, including hired swords, can be armed with missile weapons with a "
         'range of more than 8".',
     ),
@@ -85,7 +85,7 @@ COMMON_RULES: tuple[CommonRule, ...] = (
     CommonRule(
         "miscasts",
         "Miscasts",
-        "magic",
+        "battle",
         "Magic is very dangerous! The roll of a double one when casting a spell will result in a miscast – "
         "roll on the miscasts table. You may never re-roll a miscast with any skills or items, however you may use "
         "the Rabbit's Foot to re-roll a single dice when rolling on the miscast table.",
