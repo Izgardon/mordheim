@@ -45,7 +45,7 @@ export default function ResultsBanner({
   const names = (ids: number[]) =>
     warbands.filter((entry) => ids.includes(entry.warband.id)).map((entry) => entry.warband.name);
   const text = results.canConfirm
-    ? "Everyone has finished fighting. Confirm who won: the battle ends once the results are confirmed and every aftermath is done."
+    ? "Everyone has finished fighting. Confirm who won: the battle ends once the results are confirmed."
     : `Waiting for ${confirmer?.user.label ?? "the last player to finish"} to confirm the results.`;
   const open = (next: boolean) => {
     if (next) setWinners(startingWinners(state));

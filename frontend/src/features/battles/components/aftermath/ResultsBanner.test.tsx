@@ -31,6 +31,20 @@ describe("ResultsBanner", () => {
     expect(screen.getByRole("button", { name: "Confirm results" })).toBeInTheDocument();
   });
 
+  it("says confirming ends the battle, never waiting on an aftermath", () => {
+    // William, 29 Nov 2026: "a player shouldnt have to wait on another player to do their aftermath".
+    const state = battleState({ status: "postbattle", results_pending: true });
+
+    render(<ResultsBanner state={state} results={results} />);
+
+    expect(
+      screen.getByText(
+        "Everyone has finished fighting. Confirm who won: the battle ends once the results are confirmed."
+      )
+    ).toBeVisible();
+    expect(screen.queryByText(/every aftermath/)).toBeNull();
+  });
+
   it("names whoever is holding the results up for everyone else", () => {
     const state = battleState({
       status: "postbattle",
