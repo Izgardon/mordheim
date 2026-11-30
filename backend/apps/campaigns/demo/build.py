@@ -68,9 +68,15 @@ def demo_user(email: str, name: str, password: str = PASSWORD) -> Any:
 
 
 def found_campaign(api: Api, demo: Demo) -> None:
-    """The captain's campaign (Up to 1c, encampments and locations on), joined by the other three and started."""
+    """The captain's campaign (Up to 1c, encampments, locations and the map on), joined by the other three and started."""
     owner = demo.users["cap"]
-    body = {"name": CAMPAIGN_NAME, "preset": "1c", "enable_encampments": True, "enable_locations": True}
+    body = {
+        "name": CAMPAIGN_NAME,
+        "preset": "1c",
+        "enable_encampments": True,
+        "enable_locations": True,
+        "enable_map": True,
+    }
     campaign = api.post(owner, "campaigns/", body)
     demo.campaign_id = campaign["id"]
     for player, user in demo.users.items():

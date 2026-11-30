@@ -42,7 +42,7 @@ from .warband_rule_seeding import found_warband_rules, read_warband_rules, write
 
 PRESET_SOURCES = Path(django_settings.BASE_DIR) / "catalogue_import" / "sources" / "campaign-presets"
 RULE_SOURCES = Path(django_settings.BASE_DIR) / "catalogue_import" / "sources" / "campaign-rules"
-FLAGS = ("enable_locations", "enable_encampments", "enable_campaign_points", "enable_blood_pacts")
+FLAGS = ("enable_locations", "enable_encampments", "enable_map", "enable_campaign_points", "enable_blood_pacts")
 DEATH_ROLLS = {key for key, _label in HERO_DEATH_ROLL_CHOICES}
 KEYS = frozenset(
     {

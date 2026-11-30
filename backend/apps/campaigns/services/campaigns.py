@@ -20,6 +20,7 @@ from ..constants import OWNER
 from ..in_play import DEFAULT_PRESET, preset_ids, set_settings
 from ..models import Campaign, CampaignMembership, CampaignSettings
 from . import codes
+from .map_layout import ensure_map
 
 JOIN_CODE_ALPHABET = string.ascii_uppercase + string.digits
 
@@ -45,6 +46,7 @@ CREATE_DEFAULTS: dict[str, Any] = {  # what a campaign starts on when neither it
     "starting_gold": 500,
     "enable_encampments": False,
     "enable_locations": False,
+    "enable_map": False,
 }
 
 
@@ -85,6 +87,8 @@ def create_campaign(owner: Any, validated: dict[str, Any]) -> Campaign:
         preset_charts.copy_charts(campaign, preset)
         preset_locations.copy_locations(campaign, preset)  # after the charts, which its locations point to
         preset_encampments.copy_encampments(campaign, preset)
+        if values.get("enable_map"):  # the default map, the campaign's to edit from here
+            ensure_map(campaign)
         apply_skill_wordings(campaign.pk, preset)  # its own wording of book skills (the Annual's Mighty Blow)
         CampaignMembership.objects.create(campaign=campaign, user=owner, role_id=codes.role_ref(OWNER))
     return campaign

@@ -150,6 +150,8 @@ class CampaignSettings(models.Model):
     hired_sword_level_thresholds = models.JSONField(default=get_default_henchmen_level_thresholds)
     enable_encampments = models.BooleanField(default=False)
     enable_locations = models.BooleanField(default=False)
+    # the campaign map's page (William, 30 Nov 2026): its districts, the roads between them and who holds each
+    enable_map = models.BooleanField(default=False)
     hero_death_roll = models.CharField(
         max_length=10,
         choices=HERO_DEATH_ROLL_CHOICES,

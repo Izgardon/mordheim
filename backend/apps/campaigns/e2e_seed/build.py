@@ -55,7 +55,13 @@ class Built:
 def found_campaign(api: Api, demo: Demo) -> None:
     """The owner's campaign with the fixed join code, joined by the other five and started."""
     owner = demo.users["owner"]
-    body = {"name": CAMPAIGN_NAME, "preset": "1c", "enable_encampments": True, "enable_locations": True}
+    body = {
+        "name": CAMPAIGN_NAME,
+        "preset": "1c",
+        "enable_encampments": True,
+        "enable_locations": True,
+        "enable_map": True,
+    }
     campaign = api.post(owner, "campaigns/", body)
     demo.campaign_id = campaign["id"]
     taken = Campaign.objects.filter(join_code=JOIN_CODE).exclude(id=demo.campaign_id)

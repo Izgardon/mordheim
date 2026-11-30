@@ -32,6 +32,17 @@ from .locations import (
     CampaignLocationGroupsView,
     CampaignLocationsView,
 )
+from .maps import (
+    CampaignMapView,
+    DistrictGiveUpView,
+    DistrictTakeView,
+    MapConnectionDetailView,
+    MapConnectionsView,
+    MapDistrictDetailView,
+    MapDistrictsView,
+    MapImageView,
+    MapResetView,
+)
 from .members import (
     CampaignLeaveView,
     CampaignMemberPermissionsView,
@@ -71,6 +82,15 @@ __all__ = [
     "EncampmentGiveUpView",
     "EncampmentRazeView",
     "EncampmentTakeView",
+    "CampaignMapView",
+    "DistrictGiveUpView",
+    "DistrictTakeView",
+    "MapConnectionDetailView",
+    "MapConnectionsView",
+    "MapDistrictDetailView",
+    "MapDistrictsView",
+    "MapImageView",
+    "MapResetView",
     "CampaignHouseRuleDetailView",
     "CampaignHouseRulesView",
     "CampaignJoinCodeView",

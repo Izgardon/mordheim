@@ -27,6 +27,9 @@ from apps.campaigns.models import (
     CampaignHouseRule,
     CampaignLocation,
     CampaignLocationGroup,
+    CampaignMap,
+    CampaignMapConnection,
+    CampaignMapDistrict,
     CampaignMessage,
     CampaignRule,
 )
@@ -66,6 +69,20 @@ MATRIX: list[tuple[str, str, dict[str, Any] | None, tuple[int, int, int, int]]] 
     ("POST", "encampments/{camp}/take/", {"warband_id": "{rival_warband}"}, (403, 200, 200, 200)),
     ("POST", "encampments/{camp}/raze/", {}, (403, 200, 200, 200)),  # the rival's: his player or a manager
     ("POST", "encampments/{camp}/give-up/", {}, (403, 200, 200, 200)),
+    ("GET", "map/", None, OK_ALL),
+    ("PATCH", "map/", {"background": "plain"}, (403, 200, 200, 200)),
+    ("GET", "map/image/", None, (404, 404, 404, 404)),  # none uploaded
+    ("DELETE", "map/image/", None, (403, 200, 200, 200)),
+    ("POST", "map/reset/", {}, (403, 204, 204, 204)),
+    ("POST", "map/districts/", {"name": "Sewers", "x": 5, "y": 5}, (403, 201, 201, 201)),
+    ("PATCH", "map/districts/{district}/", {"name": "Ward 2"}, (403, 200, 200, 200)),
+    ("DELETE", "map/districts/{district}/", None, (403, 204, 204, 204)),
+    ("POST", "map/connections/", {"a": "{district}", "b": "{other_district}"}, (403, 201, 201, 201)),
+    ("DELETE", "map/connections/{road}/", None, (403, 204, 204, 204)),
+    # a district as an encampment: his own warband takes it; another's, or giving up the rival's, manage_map
+    ("POST", "map/districts/{district}/take/", {"warband_id": "{warband}"}, (200, 200, 200, 200)),
+    ("POST", "map/districts/{district}/take/", {"warband_id": "{rival_warband}"}, (403, 200, 200, 200)),
+    ("POST", "map/districts/{district}/give-up/", {}, (403, 200, 200, 200)),
     ("GET", "scenarios/", None, OK_ALL),
     ("POST", "scenarios/", {"scenario_id": "{scenario}"}, (403, 201, 201, 201)),
     ("PATCH", "scenarios/{scenario_row}/", {"weight": "1.5"}, (403, 200, 200, 200)),
@@ -130,6 +147,7 @@ REPRESENTATIVE: dict[str, tuple[str, str, dict[str, Any] | None]] = {
     "manage_warbands": ("PATCH", "/api/warbands/{rival_warband}/", {"name": "Rats"}),
     "manage_encampments": ("PATCH", "encampments/{camp}/", {"name": "Camp 2"}),
     "manage_locations": ("POST", "location-groups/", {"name": "Docks"}),
+    "manage_map": ("PATCH", "map/districts/{district}/", {"name": "Ward 2"}),
     "manage_scenarios": ("PATCH", "scenarios/{scenario_row}/", {"weight": 2}),
     "manage_battles": ("POST", "active-battles/{battle}/cancel/", {}),
 }
@@ -156,7 +174,12 @@ class CampaignAccessFixture(CampaignTestCase):
         client.force_authenticate(user=cls.granted)
         assert client.post("/api/campaigns/join/", {"join_code": campaign.join_code}, format="json").status_code == 201
         campaign.settings.enable_encampments = campaign.settings.enable_locations = True
+        campaign.settings.enable_map = True
         campaign.settings.save()
+        CampaignMap.objects.create(campaign=campaign)
+        district = CampaignMapDistrict.objects.create(campaign=campaign, name="Old Ward", holder=cls.rival_warband)
+        other_district = CampaignMapDistrict.objects.create(campaign=campaign, name="New Ward")
+        third = CampaignMapDistrict.objects.create(campaign=campaign, name="Far Ward")
         battle = Battle.objects.create(
             campaign=campaign, created_by_user=cls.player, scenario="Ford", status=Battle.STATUS_INVITING
         )
@@ -195,6 +218,9 @@ class CampaignAccessFixture(CampaignTestCase):
             "item": Item.objects.create(campaign=campaign, name="Lucky Charm", type="Miscellaneous").id,
             "book_item": Item.objects.create(name="Rope", type="Miscellaneous").id,
             "scenario": other.id,
+            "district": district.id,
+            "other_district": other_district.id,
+            "road": CampaignMapConnection.objects.create(campaign=campaign, first=district, second=third).id,
             "scenario_row": CampaignScenario.objects.create(campaign=campaign, scenario=scenario).id,
         }
 
@@ -243,7 +269,8 @@ class AccessMatrixTests(CampaignAccessFixture):
 
     def test_switched_off_pages_are_404_for_every_member(self):
         self.enable_features(encampments=False, locations=False)
-        pages = ("encampments/", "encampment-groups/", "locations/", "location-groups/")
+        self.campaign.settings.__class__.objects.filter(campaign=self.campaign).update(enable_map=False)
+        pages = ("encampments/", "encampment-groups/", "locations/", "location-groups/", "map/")
         rows = [row for row in MATRIX if row[1].startswith(pages)]
         for method, template, body, _expected in rows:
             for actor in MEMBERS:

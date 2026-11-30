@@ -58,6 +58,13 @@ ENCAMPMENTS = (
     ),
 )
 TAKEN = (("cap", "The Eagle's Roost"), ("snikch", "The Gnawing Hole"))
+# the districts of the campaign map each warband holds after the first night
+DISTRICTS = (
+    ("cap", "Middle Bridge"),
+    ("snikch", "The Pit"),
+    ("ilsabet", "The Cemetery"),
+    ("ulric", "Temple of Sigmar"),
+)
 CHAT = (
     ("cap", "Muster at the Merchants' Quarter at dusk. Bring rope."),
     ("snikch", "Yes-yes. Bring gold too. Skritt likes gold."),
@@ -88,10 +95,15 @@ def setting_the_scene(api: Api, demo: Demo) -> None:
 
 
 def take_encampments(api: Api, demo: Demo) -> None:
-    """The players' warbands take the encampments they found on the first night."""
+    """The players' warbands take the encampments they found on the first night, and a district of the map each."""
     for player, name in TAKEN:
         body = {"warband_id": demo.warbands[player]}
         api.post(demo.users[player], f"campaigns/{demo.campaign_id}/encampments/{demo.encampments[name]}/take/", body)
+    base = f"campaigns/{demo.campaign_id}/map/"
+    districts = {row["name"]: row["id"] for row in api.get(demo.users["cap"], base)["districts"]}
+    for player, name in DISTRICTS:
+        body = {"warband_id": demo.warbands[player]}
+        api.post(demo.users[player], f"{base}districts/{districts[name]}/take/", body)
 
 
 def chat(api: Api, demo: Demo, lines: tuple[tuple[str, str], ...]) -> None:

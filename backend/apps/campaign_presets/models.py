@@ -51,6 +51,7 @@ class CampaignPreset(models.Model):
     )
     enable_locations = models.BooleanField(null=True, blank=True)
     enable_encampments = models.BooleanField(null=True, blank=True)
+    enable_map = models.BooleanField(null=True, blank=True)
     enable_campaign_points = models.BooleanField(null=True, blank=True)
     enable_blood_pacts = models.BooleanField(null=True, blank=True)
     max_heroes = models.PositiveSmallIntegerField(null=True, blank=True)
@@ -303,6 +304,7 @@ DICTATED: tuple[Dictated, ...] = (
     Dictated("exploration_chart_id", "Exploration chart"),
     Dictated("enable_locations", "Trade locations"),
     Dictated("enable_encampments", "Encampments"),
+    Dictated("enable_map", "Campaign map"),
     Dictated("enable_campaign_points", "Plots and CP"),
     Dictated("enable_blood_pacts", "Blood pacts"),
     Dictated("max_heroes", "Most heroes"),

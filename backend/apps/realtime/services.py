@@ -162,6 +162,14 @@ def send_encampments_changed(campaign_id: int, socket_id: str | None = None) -> 
     return _trigger(get_campaign_events_channel_name(campaign_id), "encampments.changed", {}, socket_id)
 
 
+def send_map_changed(campaign_id: int, socket_id: str | None = None) -> bool:
+    """`map.changed` on the campaign's events channel, after commit: a district moved, added, edited, removed, taken
+    or given up, a road made or taken off, or the picture changed, so every member's open map reads it again. It
+    names nothing, because the map is read whole and each district's capabilities are its reader's own (as
+    `encampments.changed`). The writer's own socket is skipped: it has the answer."""
+    return _trigger(get_campaign_events_channel_name(campaign_id), "map.changed", {}, socket_id)
+
+
 def send_bounty_changed(campaign_id: int, bounty: dict, socket_id: str | None = None) -> bool:
     """`bounty.changed` on the campaign's events channel, after commit: a bounty posted, claimed, answered, paid or
     withdrawn, as its payload (it has nothing of any reader's own), so every member's list updates in place. The
