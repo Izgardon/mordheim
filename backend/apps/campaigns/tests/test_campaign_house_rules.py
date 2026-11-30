@@ -11,6 +11,7 @@ from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
 from apps.campaigns.effects import EFFECT_KEYS
+from apps.campaigns.models import CampaignType
 from apps.campaigns.models.content import HOUSE_RULE_CATEGORIES
 from apps.campaigns.services import house_rules
 from apps.items.models import Item, ItemAvailability
@@ -123,6 +124,18 @@ class HouseRuleItemTests(CampaignTestCase):
         self.assertEqual(list(self.clone_of(body).availabilities.values_list("cost", flat=True)), [18])
         cloned = Item.objects.filter(campaign=self.campaign, generated_effect_key=HALF)
         self.assertEqual(list(cloned.values_list("replaces", flat=True)), [body.id])
+
+    def test_a_clone_keeps_the_setting_of_another_books_price_row(self):
+        # William, 27 Nov 2026: a row another book prints counts only where its setting is in play; the clone dropped
+        # the setting, so a halved row of another book counted everywhere
+        body = base_armour("Heavy Armour", 50)
+        other_book = CampaignType.objects.create(slug="another-book", name="Another book")
+        ItemAvailability.objects.create(item=body, cost=40, campaign_type=other_book)
+
+        self.add_rule()
+
+        rows = self.clone_of(body).availabilities.order_by("cost").values_list("cost", "campaign_type")
+        self.assertEqual(list(rows), [(20, other_book.id), (25, None)])
 
     def test_toggling_half_price_armour_keeps_what_was_paid(self):
         # CAMP-TEST-16: the remap halved the stored cost, reset it on revert, and made it None for a source with
