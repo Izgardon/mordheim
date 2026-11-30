@@ -19,6 +19,8 @@ export type CampaignSummary = {
   hired_sword_level_thresholds?: number[];
   enable_encampments?: boolean;
   enable_locations?: boolean;
+  /** The campaign map: its districts, the roads between them and who holds each. */
+  enable_map?: boolean;
   /** The name of every warband's default resource ("Wyrdstone" unless renamed). */
   default_resource_name?: string;
   /**
@@ -81,6 +83,7 @@ export type CampaignCreatePayload = {
   hero_death_roll?: CampaignHeroDeathRoll;
   enable_encampments?: boolean;
   enable_locations?: boolean;
+  enable_map?: boolean;
 };
 
 export type CampaignUpdatePayload = {
@@ -95,6 +98,7 @@ export type CampaignUpdatePayload = {
   hero_death_roll?: CampaignHeroDeathRoll;
   enable_encampments?: boolean;
   enable_locations?: boolean;
+  enable_map?: boolean;
   hero_level_thresholds?: number[];
   henchmen_level_thresholds?: number[];
   hired_sword_level_thresholds?: number[];

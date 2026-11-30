@@ -21,6 +21,8 @@ describe("the reads kept on the phone", () => {
     ["a scenario", c.scenarioEntry(1, 4)],
     ["its locations", c.locations(1)],
     ["its encampments", c.encampments(1)],
+    ["its map", c.map(1)],
+    ["its map's picture", c.mapImage(1, "abc123")],
     ["its exploration chart", c.explorationChart(1)],
     ["its warband lists", c.warbandTemplates(1)],
     ["a warband list", c.warbandTemplate(1, 7)],

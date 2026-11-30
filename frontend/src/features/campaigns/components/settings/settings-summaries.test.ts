@@ -29,6 +29,7 @@ describe("the closed sections' summaries", () => {
   it("says which features are on", () => {
     const off = campaignSummary({
       enable_encampments: false,
+      enable_map: false,
       enable_locations: false,
       enable_campaign_points: false,
       enable_blood_pacts: false,
@@ -41,6 +42,7 @@ describe("the closed sections' summaries", () => {
       featuresSummary({
         ...off,
         enable_encampments: true,
+        enable_map: true,
         enable_locations: true,
         enable_campaign_points: true,
         enable_blood_pacts: true,

@@ -49,6 +49,11 @@ PERMISSIONS: tuple[PermissionCode, ...] = (
     ),
     PermissionCode("manage_locations", "Manage locations", "Add, edit and remove the campaign's locations."),
     PermissionCode(
+        "manage_map",
+        "Manage the map",
+        "Edit the campaign map (its picture, districts and roads), and take or give up any district for any warband.",
+    ),
+    PermissionCode(
         "manage_scenarios",
         "Manage scenarios",
         "Add, remove and weight the campaign's scenarios.",

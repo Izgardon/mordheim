@@ -15,6 +15,8 @@ type WarbandHeaderProps = {
   showLocations: boolean;
   /** The ⋯ menu's Encampments: the phone's way to that page (the rail has it on the web). */
   showEncampment: boolean;
+  /** The ⋯ menu's Campaign map, the same way. */
+  showMap?: boolean;
   onOpen: (panel: WarbandPanel) => void;
   menu: MoreMenuEntry[];
   /** Before the buttons: a workshop's share code with Copy. */
@@ -31,12 +33,15 @@ const PANEL_BUTTONS: { panel: WarbandPanel; label: string; icon: GameIconName }[
 export default function WarbandHeader(props: WarbandHeaderProps) {
   const navigate = useNavigate();
   const { id } = useParams();
-  const menu = props.showEncampment
-    ? [
-        ...props.menu,
-        { label: "Encampments", onSelect: () => navigate(`/campaigns/${id}/encampments`) },
-      ]
-    : props.menu;
+  const menu = [
+    ...props.menu,
+    ...(props.showEncampment
+      ? [{ label: "Encampments", onSelect: () => navigate(`/campaigns/${id}/encampments`) }]
+      : []),
+    ...(props.showMap
+      ? [{ label: "Campaign map", onSelect: () => navigate(`/campaigns/${id}/map`) }]
+      : []),
+  ];
   const isMobile = useMediaQuery("(max-width: 960px)");
   const buttons = PANEL_BUTTONS.filter(
     (button) => button.panel !== "locations" || props.showLocations

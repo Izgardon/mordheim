@@ -147,6 +147,20 @@ def holds_or_manages(access: CampaignAccess, obj: Any = None) -> bool:
     return holder is not None and holder.user_id == access.user_id
 
 
+def takes_district_for(access: CampaignAccess, obj: Any = None) -> bool:
+    """The warband (`obj`) taking a map district is his, or he holds manage_map (William, 30 Nov 2026: as an
+    encampment, anyone takes one whoever holds it; the view has checked the map is on)."""
+    return access.has("manage_map") or (obj is not None and obj.user_id == access.user_id)
+
+
+def holds_district_or_manages(access: CampaignAccess, obj: Any = None) -> bool:
+    """The district (`obj`) is held by a warband of his, or he holds manage_map: who gives it up."""
+    if access.has("manage_map"):
+        return True
+    holder = getattr(obj, "holder", None) if obj is not None else None
+    return holder is not None and holder.user_id == access.user_id
+
+
 ROLE_RULES: Mapping[str, Rule] = {
     "edit_settings": owner,  # PATCH with any settings field
     "start": staff,  # PATCH with in_progress alone (decision 2, BUG-13)
@@ -169,6 +183,7 @@ CODE_RULES: Mapping[str, Rule] = {
     **{code: has(code) for code in PERMISSION_CODES},
     "manage_encampments": with_feature("enable_encampments", "manage_encampments"),
     "manage_locations": with_feature("enable_locations", "manage_locations"),
+    "manage_map": with_feature("enable_map", "manage_map"),
 }
 
 
@@ -194,6 +209,8 @@ CAMPAIGN_RULES: Mapping[str, Rule] = {
     **CATALOGUE_PLACE_RULES,
     "take_encampment": takes_for,  # for a warband (object rule)
     "change_holding": holds_or_manages,  # raze it or give it up (object rule)
+    "take_district": takes_district_for,  # a map district, for a warband (object rule)
+    "give_up_district": holds_district_or_manages,  # a map district (object rule)
 }
 CAPABILITIES: tuple[str, ...] = (
     *ROLE_RULES,

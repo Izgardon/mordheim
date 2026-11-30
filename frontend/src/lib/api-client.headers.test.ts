@@ -108,3 +108,22 @@ describe("the X-Pusher-Socket-Id header", () => {
     expect(lastRequest().headers).not.toHaveProperty("x-pusher-socket-id");
   });
 });
+
+describe("apiRequest with a file", () => {
+  it("sends a file as the body with its own type, and reads an image answer as a Blob", async () => {
+    fakeFetch.on("PUT /campaigns/1/map/image/", json(200, { background: "image" }));
+    fakeFetch.on(
+      "GET /campaigns/1/map/image/",
+      new Response("webp", { status: 200, headers: { "Content-Type": "image/webp" } })
+    );
+    const picture = new Blob(["webp"], { type: "image/webp" });
+
+    const saved = await apiRequest("/campaigns/1/map/image/", { method: "PUT", file: picture });
+    const read = await apiRequest<Blob>("/campaigns/1/map/image/", { responseType: "blob" });
+
+    expect(fakeFetch.requests()[0].headers["content-type"]).toBe("image/webp");
+    expect(saved).toEqual({ background: "image" });
+    expect(read.size).toBe(4);
+    expect(read.type).toBe("image/webp");
+  });
+});

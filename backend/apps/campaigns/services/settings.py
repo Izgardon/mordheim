@@ -16,6 +16,7 @@ from ..in_play import set_settings
 from ..models import DEFAULT_RESOURCE_NAME, Campaign, CampaignSettings
 from . import starting_gold
 from .default_resource import rename_default_resources
+from .map_layout import ensure_map
 
 SETTINGS_FIELDS = (
     "max_heroes",
@@ -24,6 +25,7 @@ SETTINGS_FIELDS = (
     "hero_death_roll",
     "enable_encampments",
     "enable_locations",
+    "enable_map",
     "hero_level_thresholds",
     "henchmen_level_thresholds",
     "hired_sword_level_thresholds",
@@ -93,6 +95,8 @@ def update_campaign(campaign: Campaign, validated: dict[str, Any]) -> list[dict[
         settings.save(update_fields=list(settings_updates))
         if old_gold is not None and validated.get(starting_gold.ADJUST_FLAG):
             starting_gold.adjust_warbands(campaign, old_gold, settings_updates["starting_gold"])
+        if settings_updates.get("enable_map"):  # on: a campaign without a map is given the default one
+            ensure_map(campaign)
         if settings_updates.get("enable_campaign_points"):  # on: the campaign is given its preset's plots
             give_plots(campaign.id, campaign.preset_id)
         if "exploration_chart_id" in settings_updates and settings_updates["exploration_chart_id"] != old_chart:

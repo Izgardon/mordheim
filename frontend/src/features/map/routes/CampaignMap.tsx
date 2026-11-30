@@ -1,0 +1,46 @@
+import { useOutletContext } from "react-router-dom";
+
+import { campaignCapabilities } from "@/features/campaigns/capabilities";
+import type { CampaignLayoutContext } from "@/features/campaigns/routes/CampaignLayout";
+import { useMediaQuery } from "@/lib/use-media-query";
+import { cn } from "@/lib/utils";
+
+import MapExplorer from "../components/MapExplorer";
+
+/**
+ * The campaign map (`/campaigns/:id/map`; William, 30 Nov 2026): the city's districts on its
+ * picture, the roads between them and who holds each. Every member reads it and takes districts
+ * for his warband; those with `manage_map` edit it.
+ */
+export default function CampaignMap() {
+  const { campaign } = useOutletContext<CampaignLayoutContext>();
+  const isMobile = useMediaQuery("(max-width: 960px)");
+  if (!campaign)
+    return <p className="text-sm text-muted-foreground">No record of this campaign.</p>;
+
+  return (
+    <div className={cn("flex flex-col", isMobile ? "gap-3 pb-4" : "gap-5 pb-8")}>
+      {isMobile ? null : (
+        <header className="flex flex-col gap-1.5">
+          <span className="text-xs font-semibold uppercase tracking-[0.08em] text-faint">
+            Campaign
+          </span>
+          <h1 className="m-0 font-display text-[40px] font-semibold leading-tight text-head">
+            Campaign map
+          </h1>
+        </header>
+      )}
+      {campaign.enable_map ? (
+        <MapExplorer
+          campaignId={campaign.id}
+          canManage={campaignCapabilities(campaign).manage_map}
+          isMobile={isMobile}
+        />
+      ) : (
+        <p className="m-0 border border-border bg-surface px-4 py-5 text-sm text-text2">
+          The map is switched off for this campaign.
+        </p>
+      )}
+    </div>
+  );
+}

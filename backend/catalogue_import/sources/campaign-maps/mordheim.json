@@ -1,0 +1,465 @@
+{
+  "name": "The city of Mordheim",
+  "background": "mordheim",
+  "districts": [
+    {
+      "name": "Sigmar Haven",
+      "x": 60.2,
+      "y": 8.3,
+      "rules": []
+    },
+    {
+      "name": "River Gate",
+      "x": 53.1,
+      "y": 16.0,
+      "rules": []
+    },
+    {
+      "name": "Statue of Count Gotthard",
+      "x": 38.8,
+      "y": 21.4,
+      "rules": []
+    },
+    {
+      "name": "Raven Barracks",
+      "x": 23.6,
+      "y": 20.5,
+      "rules": []
+    },
+    {
+      "name": "Quayside",
+      "x": 50.6,
+      "y": 29.9,
+      "rules": []
+    },
+    {
+      "name": "The Great Library",
+      "x": 69.2,
+      "y": 24.1,
+      "rules": []
+    },
+    {
+      "name": "Little Moot",
+      "x": 80.4,
+      "y": 27.2,
+      "rules": []
+    },
+    {
+      "name": "Rich Quarter",
+      "x": 30.3,
+      "y": 33.5,
+      "rules": []
+    },
+    {
+      "name": "Fence Alley",
+      "x": 61.0,
+      "y": 35.8,
+      "rules": []
+    },
+    {
+      "name": "West Gate",
+      "x": 11.2,
+      "y": 35.8,
+      "rules": []
+    },
+    {
+      "name": "Memorial Gardens",
+      "x": 21.1,
+      "y": 40.8,
+      "rules": []
+    },
+    {
+      "name": "Middle Bridge",
+      "x": 39.3,
+      "y": 48.0,
+      "rules": [
+        {
+          "title": "Advantage",
+          "text": "The warband that controls the bridge has installed a toll here. They gain 2D6 gc at the end of any game if another warband passes through this location to reach the battle."
+        },
+        {
+          "title": "Abundance of Wyrdstone",
+          "text": "The winner of a battle here gains 1D3 additional wyrdstone shards."
+        },
+        {
+          "title": "Hard Fought",
+          "text": "A warband must control this district in order to gain its advantages."
+        }
+      ]
+    },
+    {
+      "name": "Merchants' Quarter",
+      "x": 50.0,
+      "y": 44.4,
+      "rules": []
+    },
+    {
+      "name": "Market Square",
+      "x": 63.5,
+      "y": 48.4,
+      "rules": []
+    },
+    {
+      "name": "City Hall",
+      "x": 72.2,
+      "y": 47.0,
+      "rules": []
+    },
+    {
+      "name": "Temple of Sigmar",
+      "x": 80.4,
+      "y": 43.5,
+      "rules": []
+    },
+    {
+      "name": "Count Steinhardt's Palace",
+      "x": 29.2,
+      "y": 50.2,
+      "rules": []
+    },
+    {
+      "name": "Noble District",
+      "x": 11.2,
+      "y": 52.0,
+      "rules": []
+    },
+    {
+      "name": "Artisan Quarter",
+      "x": 18.0,
+      "y": 55.1,
+      "rules": []
+    },
+    {
+      "name": "Amphitheatre",
+      "x": 51.2,
+      "y": 61.5,
+      "rules": []
+    },
+    {
+      "name": "East Gate",
+      "x": 82.7,
+      "y": 61.5,
+      "rules": []
+    },
+    {
+      "name": "Sage's Hall",
+      "x": 76.5,
+      "y": 62.4,
+      "rules": []
+    },
+    {
+      "name": "Brigandsburg",
+      "x": 94.5,
+      "y": 66.0,
+      "rules": []
+    },
+    {
+      "name": "Executioner's Square",
+      "x": 26.7,
+      "y": 65.0,
+      "rules": []
+    },
+    {
+      "name": "The Gaol",
+      "x": 14.0,
+      "y": 66.8,
+      "rules": []
+    },
+    {
+      "name": "The Pit",
+      "x": 63.0,
+      "y": 66.4,
+      "rules": []
+    },
+    {
+      "name": "The Rock",
+      "x": 40.5,
+      "y": 72.7,
+      "rules": []
+    },
+    {
+      "name": "Clock Tower",
+      "x": 70.8,
+      "y": 78.5,
+      "rules": []
+    },
+    {
+      "name": "The Cemetery",
+      "x": 21.1,
+      "y": 80.8,
+      "rules": []
+    },
+    {
+      "name": "Temple of Morr",
+      "x": 27.2,
+      "y": 83.5,
+      "rules": []
+    },
+    {
+      "name": "Poor Quarter",
+      "x": 59.0,
+      "y": 82.6,
+      "rules": []
+    },
+    {
+      "name": "South Gate",
+      "x": 47.8,
+      "y": 85.8,
+      "rules": []
+    }
+  ],
+  "connections": [
+    [
+      "River Gate",
+      "Statue of Count Gotthard"
+    ],
+    [
+      "River Gate",
+      "The Great Library"
+    ],
+    [
+      "River Gate",
+      "Quayside"
+    ],
+    [
+      "Raven Barracks",
+      "Statue of Count Gotthard"
+    ],
+    [
+      "Raven Barracks",
+      "West Gate"
+    ],
+    [
+      "Raven Barracks",
+      "Memorial Gardens"
+    ],
+    [
+      "Raven Barracks",
+      "Rich Quarter"
+    ],
+    [
+      "Statue of Count Gotthard",
+      "Rich Quarter"
+    ],
+    [
+      "Statue of Count Gotthard",
+      "Middle Bridge"
+    ],
+    [
+      "Quayside",
+      "The Great Library"
+    ],
+    [
+      "Quayside",
+      "Fence Alley"
+    ],
+    [
+      "The Great Library",
+      "Little Moot"
+    ],
+    [
+      "The Great Library",
+      "City Hall"
+    ],
+    [
+      "The Great Library",
+      "Temple of Sigmar"
+    ],
+    [
+      "Little Moot",
+      "Temple of Sigmar"
+    ],
+    [
+      "West Gate",
+      "Memorial Gardens"
+    ],
+    [
+      "West Gate",
+      "Noble District"
+    ],
+    [
+      "West Gate",
+      "Artisan Quarter"
+    ],
+    [
+      "Rich Quarter",
+      "Memorial Gardens"
+    ],
+    [
+      "Rich Quarter",
+      "Middle Bridge"
+    ],
+    [
+      "Rich Quarter",
+      "Count Steinhardt's Palace"
+    ],
+    [
+      "Memorial Gardens",
+      "Count Steinhardt's Palace"
+    ],
+    [
+      "Middle Bridge",
+      "Count Steinhardt's Palace"
+    ],
+    [
+      "Middle Bridge",
+      "Merchants' Quarter"
+    ],
+    [
+      "Middle Bridge",
+      "Amphitheatre"
+    ],
+    [
+      "Middle Bridge",
+      "The Rock"
+    ],
+    [
+      "Middle Bridge",
+      "Executioner's Square"
+    ],
+    [
+      "Merchants' Quarter",
+      "Fence Alley"
+    ],
+    [
+      "Merchants' Quarter",
+      "Market Square"
+    ],
+    [
+      "Merchants' Quarter",
+      "Amphitheatre"
+    ],
+    [
+      "Fence Alley",
+      "Market Square"
+    ],
+    [
+      "Market Square",
+      "City Hall"
+    ],
+    [
+      "Market Square",
+      "Amphitheatre"
+    ],
+    [
+      "Market Square",
+      "The Pit"
+    ],
+    [
+      "City Hall",
+      "Temple of Sigmar"
+    ],
+    [
+      "City Hall",
+      "The Pit"
+    ],
+    [
+      "City Hall",
+      "East Gate"
+    ],
+    [
+      "Temple of Sigmar",
+      "East Gate"
+    ],
+    [
+      "Count Steinhardt's Palace",
+      "Artisan Quarter"
+    ],
+    [
+      "Count Steinhardt's Palace",
+      "Executioner's Square"
+    ],
+    [
+      "Artisan Quarter",
+      "Noble District"
+    ],
+    [
+      "Artisan Quarter",
+      "The Gaol"
+    ],
+    [
+      "Artisan Quarter",
+      "Executioner's Square"
+    ],
+    [
+      "Noble District",
+      "The Gaol"
+    ],
+    [
+      "Executioner's Square",
+      "The Cemetery"
+    ],
+    [
+      "Executioner's Square",
+      "Temple of Morr"
+    ],
+    [
+      "The Gaol",
+      "The Cemetery"
+    ],
+    [
+      "The Cemetery",
+      "Temple of Morr"
+    ],
+    [
+      "Temple of Morr",
+      "South Gate"
+    ],
+    [
+      "The Rock",
+      "Amphitheatre"
+    ],
+    [
+      "The Rock",
+      "South Gate"
+    ],
+    [
+      "Amphitheatre",
+      "South Gate"
+    ],
+    [
+      "Amphitheatre",
+      "The Pit"
+    ],
+    [
+      "Amphitheatre",
+      "Poor Quarter"
+    ],
+    [
+      "South Gate",
+      "Poor Quarter"
+    ],
+    [
+      "The Pit",
+      "Clock Tower"
+    ],
+    [
+      "The Pit",
+      "Poor Quarter"
+    ],
+    [
+      "The Pit",
+      "Sage's Hall"
+    ],
+    [
+      "Poor Quarter",
+      "Clock Tower"
+    ],
+    [
+      "Clock Tower",
+      "Sage's Hall"
+    ],
+    [
+      "Sage's Hall",
+      "East Gate"
+    ],
+    [
+      "Sigmar Haven",
+      "River Gate"
+    ],
+    [
+      "East Gate",
+      "Brigandsburg"
+    ]
+  ]
+}

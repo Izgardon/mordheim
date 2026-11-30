@@ -5,6 +5,7 @@ export {
   useCampaignChatMessages,
   useCampaignBountyChanges,
   useCampaignEncampmentChanges,
+  useCampaignMapChanges,
   useCampaignCatalogueChanges,
   useCampaignChatRemovals,
   useCampaignUpdates,

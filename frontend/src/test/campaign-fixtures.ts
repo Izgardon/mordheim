@@ -67,6 +67,11 @@ export const PERMISSION_CATALOGUE: CampaignPermission[] = [
     "Add, edit and remove the campaign's encampments, and take, raze or give up any of them for any warband.",
   ],
   ["manage_locations", "Manage locations", "Add, edit and remove the campaign's locations."],
+  [
+    "manage_map",
+    "Manage the map",
+    "Edit the campaign map (its picture, districts and roads), and take or give up any district for any warband.",
+  ],
   ["manage_scenarios", "Manage scenarios", "Add, remove and weight the campaign's scenarios."],
   [
     "manage_battles",
@@ -86,7 +91,12 @@ export const ALL_PERMISSION_CODES = PERMISSION_CATALOGUE.map((entry) => entry.co
 export function capabilitiesFor(
   campaign: Pick<
     CampaignSummary,
-    "role" | "permissions" | "enable_encampments" | "enable_locations" | "archived_at"
+    | "role"
+    | "permissions"
+    | "enable_encampments"
+    | "enable_locations"
+    | "enable_map"
+    | "archived_at"
   >
 ): Record<CampaignCapability, boolean> {
   const isOwner = campaign.role === "owner";
@@ -116,6 +126,7 @@ export function capabilitiesFor(
     manage_warbands: holds("manage_warbands"),
     manage_encampments: Boolean(campaign.enable_encampments) && holds("manage_encampments"),
     manage_locations: Boolean(campaign.enable_locations) && holds("manage_locations"),
+    manage_map: Boolean(campaign.enable_map) && holds("manage_map"),
     manage_scenarios: holds("manage_scenarios"),
     manage_battles: holds("manage_battles"),
   };
@@ -153,6 +164,7 @@ export function campaignSummary(overrides: Partial<CampaignSummary> = {}): Campa
     hired_sword_level_thresholds: [2, 5, 9, 14],
     enable_encampments: false,
     enable_locations: false,
+    enable_map: false,
     setting_ids: [1],
     player_count: PEOPLE.length,
     role: "owner",

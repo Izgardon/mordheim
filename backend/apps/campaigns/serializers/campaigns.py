@@ -61,6 +61,7 @@ class CampaignSerializer(serializers.ModelSerializer):
     )
     enable_encampments = serializers.BooleanField(source="settings.enable_encampments", read_only=True)
     enable_locations = serializers.BooleanField(source="settings.enable_locations", read_only=True)
+    enable_map = serializers.BooleanField(source="settings.enable_map", read_only=True)
     default_resource_name = serializers.CharField(source="settings.default_resource_name", read_only=True)
     wyrdstone_prices = wyrdstone_prices_field(source="settings.wyrdstone_prices", read_only=True)
     enable_campaign_points = serializers.BooleanField(source="settings.enable_campaign_points", read_only=True)
@@ -92,6 +93,7 @@ class CampaignSerializer(serializers.ModelSerializer):
             "hired_sword_level_thresholds",
             "enable_encampments",
             "enable_locations",
+            "enable_map",
             "default_resource_name",
             "wyrdstone_prices",
             "enable_campaign_points",
@@ -146,6 +148,7 @@ class CampaignCreateSerializer(serializers.Serializer):
     # left out, the preset's value stands (and 500 gc, 6 heroes and the pages off where it says nothing either)
     enable_encampments = serializers.BooleanField(required=False)
     enable_locations = serializers.BooleanField(required=False)
+    enable_map = serializers.BooleanField(required=False)
     max_players = serializers.IntegerField(default=8)
     max_heroes = serializers.IntegerField(required=False, min_value=0, max_value=SMALLINT_MAX)
     max_hired_swords = serializers.IntegerField(default=3, min_value=0, max_value=SMALLINT_MAX)
@@ -167,6 +170,7 @@ class CampaignUpdateSerializer(serializers.Serializer):
     hero_death_roll = serializers.ChoiceField(choices=["d66", "d100"], required=False)
     enable_encampments = serializers.BooleanField(required=False)
     enable_locations = serializers.BooleanField(required=False)
+    enable_map = serializers.BooleanField(required=False)
     hero_level_thresholds = serializers.ListField(
         child=serializers.IntegerField(min_value=1),
         required=False,
