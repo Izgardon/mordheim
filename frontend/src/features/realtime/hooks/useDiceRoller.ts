@@ -5,6 +5,7 @@ import { warbandLogsQuery } from "@/features/warbands/api/economy-queries";
 import { markLedgerStale } from "@/features/warbands/api/warband-cache";
 import { createWarbandLog } from "@/features/warbands/api/warbands-api";
 import { rollDie as rollDieOf, type Dice } from "@/lib/dice";
+import { showRoll } from "@/lib/dice-3d";
 import { useAppStore } from "@/stores/app-store";
 
 export const DICE = ["D3", "D6", "D8", "D10", "D12", "D20", "D66", "D100"] as const;
@@ -42,8 +43,10 @@ export function useDiceRoller(campaignId: number, enabled: boolean, initialReaso
     const total = faces.reduce((sum, face) => sum + face, 0) + modifier;
     setLast({ faces, total, dice: `${count}${die}` });
     setError("");
-    if (!warband) return;
     const why = reason.trim();
+    // the dice land on these faces on screen, rolled here or typed in from the table
+    showRoll({ dice: notation, values: faces, reason: why });
+    if (!warband) return;
     void createWarbandLog(warband.id, {
       feature: "dice_roll",
       entry_type: "dice_roll",

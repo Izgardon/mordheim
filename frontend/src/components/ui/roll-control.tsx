@@ -4,6 +4,7 @@ import { Dices, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import DiceEntry, { boxName } from "@/components/ui/dice-entry";
 import { diceSides, rollDie, type Dice } from "@/lib/dice";
+import { showRoll } from "@/lib/dice-3d";
 import { cn } from "@/lib/utils";
 
 type RollControlProps = {
@@ -86,7 +87,11 @@ export default function RollControl({
         size={size}
         variant={locked || quiet ? "secondary" : "primary"}
         disabled={locked || disabled || halfTyped}
-        onClick={() => onResult(sides.map((die) => rollDie(die)))}
+        onClick={() => {
+          const rolled = sides.map((die) => rollDie(die));
+          showRoll({ dice, values: rolled });
+          onResult(rolled);
+        }}
         className={cn(
           locked && "disabled:opacity-100 border-border bg-raised text-muted-foreground"
         )}

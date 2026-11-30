@@ -8,6 +8,7 @@
 import { screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { showRoll } from "@/lib/dice-3d";
 import { fakeApi } from "@/test/fake-api";
 import { setupUser } from "@/test/user-event";
 import { renderWithQueryClient } from "@/test/query-test-utils";
@@ -23,6 +24,7 @@ vi.mock("@/stores/app-store", () => ({ useAppStore: () => ({ warband: null }) })
 
 beforeEach(() => {
   fakeApi.reset();
+  vi.mocked(showRoll).mockClear();
 });
 
 const renderPanel = () =>
@@ -68,6 +70,8 @@ describe("DicePanel", () => {
     await user.type(screen.getByRole("textbox", { name: "Second D6 rolled" }), "5");
 
     expect(await screen.findByText("9")).toBeInTheDocument();
+    // the typed roll lands on screen too, as rolled dice do
+    expect(showRoll).toHaveBeenLastCalledWith({ dice: "2D6", values: [4, 5], reason: "" });
   });
 
   it("shows a roll's faces once, in the boxes, with the total beside them", async () => {
@@ -87,6 +91,9 @@ describe("DicePanel", () => {
     expect(screen.getByRole("textbox", { name: "Second D6 rolled" })).toHaveValue("4");
     expect(await screen.findByText("8")).toBeInTheDocument();
     expect(screen.queryByText("4")).toBeNull();
+    // thrown once (the roller's), never again by its boxes
+    expect(showRoll).toHaveBeenCalledTimes(1);
+    expect(showRoll).toHaveBeenCalledWith({ dice: "2D6", values: [4, 4], reason: "" });
     vi.restoreAllMocks();
   });
 });

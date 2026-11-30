@@ -80,6 +80,7 @@ export default function DiceRoller({ roller }: { roller: DiceRollerState }) {
           key={roller.typeable}
           dice={roller.typeable}
           onFaces={roller.fromBoxes}
+          throwDice={false}
           size="lg"
           className="[&>button]:w-full"
           boxesClassName="w-full border border-accent-line bg-surface p-3.5"

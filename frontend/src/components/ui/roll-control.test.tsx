@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { rollDie } from "@/lib/dice";
+import { showRoll } from "@/lib/dice-3d";
 import { setupUser } from "@/test/user-event";
 
 import RollControl from "./roll-control";
@@ -49,6 +50,7 @@ describe("RollControl, a location's roll", () => {
 
     expect(screen.getByLabelText("D6 rolled")).toHaveValue("5");
     expect(button("Rolled")).toBeDisabled();
+    expect(showRoll).toHaveBeenLastCalledWith({ dice: "D6", values: [5] });
   });
 
   it("waits for every die before the button rolls", async () => {
