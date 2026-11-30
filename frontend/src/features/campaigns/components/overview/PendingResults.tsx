@@ -8,14 +8,12 @@ import {
   declineReportedBattleResult,
   withdrawReportedBattleResult,
 } from "@/features/battles/api/battles-api";
-import { invalidateOpenBattles } from "@/features/battles/hooks/useOpenCampaignBattles";
 import {
-  invalidatePendingResults,
+  refreshAfterReportedAnswer,
   usePendingReportedResults,
 } from "@/features/battles/hooks/usePendingReportedResults";
 import type { PendingReportedResult } from "@/features/battles/types/battle-types";
 import { getErrorMessage } from "@/lib/get-error-message";
-import { queryKeys } from "@/lib/query-keys";
 import { useAppStore } from "@/stores/app-store";
 
 type ResultAction = "approve" | "decline" | "withdraw";
@@ -59,14 +57,10 @@ export default function PendingResults({ campaignId }: { campaignId: number }) {
     setBusy(result.battle_id);
     setFailure(null);
     try {
-      await SEND[action](campaignId, result.battle_id);
+      const answer = await SEND[action](campaignId, result.battle_id);
       removeBattleResultRequestNotification(`battle-result-${result.battle_id}`);
       setConfirming(null);
-      void invalidateOpenBattles(queryClient, campaignId);
-      void queryClient.invalidateQueries({
-        queryKey: queryKeys.campaign.battleHistory(campaignId),
-      });
-      await invalidatePendingResults(queryClient, campaignId);
+      await refreshAfterReportedAnswer(queryClient, campaignId, answer);
     } catch (error) {
       setFailure({ battleId: result.battle_id, message: getErrorMessage(error) });
     } finally {

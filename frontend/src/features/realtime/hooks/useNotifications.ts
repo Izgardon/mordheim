@@ -5,7 +5,7 @@ import { toast } from "sonner";
 
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { invalidateOpenBattles } from "@/features/battles/hooks/useOpenCampaignBattles";
-import { invalidatePendingResults } from "@/features/battles/hooks/usePendingReportedResults";
+import { refreshAfterReportedAnswer } from "@/features/battles/hooks/usePendingReportedResults";
 import {
   approveReportedBattleResult,
   declineBattleInvite,
@@ -116,20 +116,24 @@ export function useNotifications() {
 
   const acceptBattleResultRequestNotification = useCallback(
     async (notification: BattleResultRequestNotification) => {
-      await approveReportedBattleResult(notification.campaignId, notification.battleId);
+      const answer = await approveReportedBattleResult(
+        notification.campaignId,
+        notification.battleId
+      );
       removeBattleResultRequestNotification(notification.id);
-      void invalidateOpenBattles(queryClient, notification.campaignId);
-      void invalidatePendingResults(queryClient, notification.campaignId);
+      void refreshAfterReportedAnswer(queryClient, notification.campaignId, answer);
     },
     [queryClient, removeBattleResultRequestNotification]
   );
 
   const declineBattleResultRequestNotification = useCallback(
     async (notification: BattleResultRequestNotification) => {
-      await declineReportedBattleResult(notification.campaignId, notification.battleId);
+      const answer = await declineReportedBattleResult(
+        notification.campaignId,
+        notification.battleId
+      );
       removeBattleResultRequestNotification(notification.id);
-      void invalidateOpenBattles(queryClient, notification.campaignId);
-      void invalidatePendingResults(queryClient, notification.campaignId);
+      void refreshAfterReportedAnswer(queryClient, notification.campaignId, answer);
     },
     [queryClient, removeBattleResultRequestNotification]
   );
