@@ -70,6 +70,11 @@ export const queryKeys = {
     activeBattles: (campaignId: number) => ["campaign", campaignId, "battles", "active"] as const,
     /** Its encampment rules, groups and encampments, and the warbands you may take one for. */
     encampments: (campaignId: number) => ["campaign", campaignId, "encampments"] as const,
+    /** The campaign map: its picture, districts, roads and the warbands you may take one for. */
+    map: (campaignId: number) => ["campaign", campaignId, "map"] as const,
+    /** The map's uploaded picture (a Blob), by its hash: a new picture is a new key. */
+    mapImage: (campaignId: number, hash: string) =>
+      ["campaign", campaignId, "map-image", hash] as const,
     /** The campaign's location groups with their locations (the page, the warband's panel, Search everything). */
     locations: (campaignId: number) => ["campaign", campaignId, "locations"] as const,
     /** The resources its warbands hold, by name (a fee's resource picker; the server's list). */

@@ -54,12 +54,19 @@ describe("the campaign's Account page", () => {
 
 describe("My warband's links", () => {
   it("open the Locations page from Locations (William, 7 Nov 2026: 'clicking locations in nav takes you there')", () => {
-    const links = warbandLinks({ enable_encampments: true, enable_locations: true });
+    const links = warbandLinks({
+      enable_encampments: true,
+      enable_map: true,
+      enable_locations: true,
+    });
     expect(links.map((link) => [link.label, link.path])).toEqual([
       ["Warband", "warband"],
       ["Encampments", "encampments"],
+      ["Campaign map", "map"],
       ["Trade locations", "locations"],
     ]);
+    expect(mobileNavActiveId("/campaigns/1/map")).toBe("warband");
+    expect(campaignSectionTitle("/campaigns/1/map")).toBe("Campaign map");
     expect(mobileNavActiveId("/campaigns/1/locations")).toBe("warband");
     expect(campaignSectionTitle("/campaigns/1/locations")).toBe("Trade locations");
     expect(warbandLinks({ enable_encampments: false, enable_locations: false })).toHaveLength(1);

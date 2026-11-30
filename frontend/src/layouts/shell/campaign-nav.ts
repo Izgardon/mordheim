@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { BookOpenText, LayoutGrid, Map, Tent } from "lucide-react";
+import { BookOpenText, LayoutGrid, Map, MapPinned, Tent } from "lucide-react";
 import type { IconType } from "react-icons";
 import {
   GiBrutalHelm,
@@ -18,7 +18,10 @@ import {
 
 import type { CampaignSummary } from "@/features/campaigns/types/campaign-types";
 
-type CampaignNavFlags = Pick<CampaignSummary, "enable_locations" | "enable_encampments">;
+type CampaignNavFlags = Pick<
+  CampaignSummary,
+  "enable_locations" | "enable_encampments" | "enable_map"
+>;
 
 export type NavLink = {
   label: string;
@@ -71,9 +74,9 @@ export const SCENARIOS_LINK: NavLink = {
 const SEARCH_PATH = "search";
 
 /**
- * "My warband": the warband, the Encampments page and the campaign's Trade locations page (William,
- * 7 Nov 2026: "clicking locations in nav takes you there"; named Trade locations on 23 Nov), the
- * last two when the campaign has them switched on.
+ * "My warband": the warband, the Encampments page, the campaign map (William, 30 Nov 2026) and
+ * the campaign's Trade locations page (William, 7 Nov 2026: "clicking locations in nav takes you
+ * there"; named Trade locations on 23 Nov), the last three when the campaign has them switched on.
  */
 export function warbandLinks(campaign: CampaignNavFlags): NavLink[] {
   return [
@@ -81,6 +84,7 @@ export function warbandLinks(campaign: CampaignNavFlags): NavLink[] {
     ...(campaign.enable_encampments
       ? [{ label: "Encampments", path: "encampments", icon: Tent }]
       : []),
+    ...(campaign.enable_map ? [{ label: "Campaign map", path: "map", icon: MapPinned }] : []),
     ...(campaign.enable_locations
       ? [{ label: "Trade locations", path: "locations", icon: Map }]
       : []),
@@ -91,6 +95,7 @@ const SECTION_TITLES: Record<string, string> = {
   warband: "Warband",
   warbands: "Warband",
   encampments: "Encampments",
+  map: "Campaign map",
   locations: "Trade locations",
   scenarios: "Scenarios",
   settings: "Settings",
@@ -133,7 +138,8 @@ export function mobileNavActiveId(pathname: string): MobileNavId {
   // A battle and the Battles page (where Battle leads with none to rejoin).
   if (current === "battles") return "battle";
   if (current === "settings" || current === "account") return "settings";
-  if (["warband", "warbands", "encampments", "locations"].includes(current)) return "warband";
+  if (["warband", "warbands", "encampments", "map", "locations"].includes(current))
+    return "warband";
   if (current === SEARCH_PATH) return "reference";
   if (REFERENCE_SECTIONS.some(({ links }) => links.some((link) => link.path === current)))
     return "reference";

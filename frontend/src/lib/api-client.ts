@@ -24,6 +24,10 @@ type ApiRequestOptions = {
   headers?: Record<string, string>;
   /** Cancels the request (TanStack Query passes one to every query function). */
   signal?: AbortSignal;
+  /** Sent as the body as it is, its type the Content-Type (an image upload), in place of `body`. */
+  file?: Blob;
+  /** "blob": a successful answer is read as a Blob (an image), not parsed as JSON. */
+  responseType?: "json" | "blob";
 };
 
 export const SERVER_UNAVAILABLE_MESSAGE = "Can't reach the server right now. Please try again.";
@@ -140,13 +144,24 @@ export async function refreshSession() {
   return outcome.kind === "refreshed";
 }
 
-/** Sends the request and reads the body, turning a timeout or abort into ApiError status 0. */
-async function sendRequest(url: string, init: RequestInit, callerSignal?: AbortSignal) {
+/**
+ * Sends the request and reads the body (a successful one as a Blob when asked), turning a timeout
+ * or abort into ApiError status 0.
+ */
+async function sendRequest(
+  url: string,
+  init: RequestInit,
+  callerSignal?: AbortSignal,
+  asBlob = false
+) {
   const request = createRequestSignal(callerSignal);
   try {
     const response = await fetch(url, { ...init, signal: request.signal });
+    if (asBlob && response.ok) {
+      return { response, text: "", blob: await response.blob() };
+    }
     const text = await response.text();
-    return { response, text };
+    return { response, text, blob: null };
   } catch (error) {
     if (request.signal.aborted) {
       const message = request.hasTimedOut() ? REQUEST_TIMEOUT_MESSAGE : REQUEST_ABORTED_MESSAGE;
@@ -193,9 +208,9 @@ async function apiRequestInternal<T>(
   options: ApiRequestOptions,
   hasRetried = false
 ): Promise<T> {
-  const { method = "GET", body, token, headers: customHeaders, signal } = options;
+  const { method = "GET", body, token, headers: customHeaders, signal, file } = options;
   const headers: Record<string, string> = {
-    "Content-Type": "application/json",
+    "Content-Type": file ? file.type || "application/octet-stream" : "application/json",
     ...customHeaders,
   };
 
@@ -204,17 +219,18 @@ async function apiRequestInternal<T>(
     headers.Authorization = `Bearer ${resolvedToken}`;
   }
 
-  const { response, text } = await sendRequest(
+  const { response, text, blob } = await sendRequest(
     `${API_BASE_URL}${path}`,
     {
       method,
       headers,
-      body: body ? JSON.stringify(body) : undefined,
+      body: file ?? (body ? JSON.stringify(body) : undefined),
     },
-    signal
+    signal,
+    options.responseType === "blob"
   );
 
-  const data = parseBody(text);
+  const data = blob ?? parseBody(text);
 
   if (!response.ok) {
     const refreshToken = session.refreshToken();

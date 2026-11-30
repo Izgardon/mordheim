@@ -134,6 +134,9 @@ describe("log formatters, by feature", () => {
         "encampment:lost",
         "encampment:razed",
         "encampment:given_up",
+        "map:taken",
+        "map:lost",
+        "map:given_up",
         "personnel:serious_injury",
         "personnel:stats_kept",
         "personnel:new_hireling",
@@ -184,6 +187,12 @@ describe("log formatters, by feature", () => {
     const line = { encampment: "Tavern", message: "Took Tavern from Rats" };
     expect(textOf(log("encampment", "taken", line))).toBe("Took Tavern from Rats");
     expect(textOf(log("encampment", "razed", { encampment: "Tavern" }))).toBe("Tavern");
+  });
+
+  it("say who took, lost or gave up a map district, in the server's words", () => {
+    const line = { district: "Middle Bridge", message: "Lost Middle Bridge to Monks" };
+    expect(textOf(log("map", "lost", line))).toBe("Lost Middle Bridge to Monks");
+    expect(textOf(log("map", "given_up", { district: "The Pit" }))).toBe("The Pit");
   });
 
   it("say which heroes visited a location", () => {

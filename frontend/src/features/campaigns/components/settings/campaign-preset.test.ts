@@ -53,7 +53,7 @@ describe("the campaign preset helpers", () => {
   });
 
   it("warns, in the server's words, for a page the player has departed from", () => {
-    const pages = { enable_encampments: false, enable_locations: false };
+    const pages = { enable_encampments: false, enable_map: false, enable_locations: false };
     expect(pageDepartures(preset(), pages)).toEqual([
       "Mutiny in Marienburg sets Trade locations: on.",
     ]);

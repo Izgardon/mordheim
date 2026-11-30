@@ -13,16 +13,17 @@ export function setsLine(sets: CampaignPresetSet[]) {
   return sets.map((entry) => `${entry.label} ${entry.text}`).join(" · ");
 }
 
-/** A page the creation dialog's chips switch. */
-export type PresetPageField = "enable_encampments" | "enable_locations";
+/** The pages the creation dialog's chips switch. */
+const PAGE_FIELDS = ["enable_encampments", "enable_map", "enable_locations"] as const;
+export type PresetPageField = (typeof PAGE_FIELDS)[number];
+const isPage = (field: string): field is PresetPageField =>
+  (PAGE_FIELDS as readonly string[]).includes(field);
 
 /** The pages a preset switches on or off, for the creation dialog's chips (left out: it says nothing). */
 export function presetPages(preset: CampaignPreset | undefined) {
   const pages: Partial<Record<PresetPageField, boolean>> = {};
   for (const entry of preset?.sets ?? []) {
-    if (entry.field === "enable_encampments" || entry.field === "enable_locations") {
-      pages[entry.field] = Boolean(entry.value);
-    }
+    if (isPage(entry.field)) pages[entry.field] = Boolean(entry.value);
   }
   return pages;
 }
@@ -36,10 +37,6 @@ export function pageDepartures(
   pages: Record<PresetPageField, boolean>
 ) {
   return (preset?.sets ?? [])
-    .filter(
-      (entry) =>
-        (entry.field === "enable_encampments" || entry.field === "enable_locations") &&
-        Boolean(entry.value) !== pages[entry.field]
-    )
+    .filter((entry) => isPage(entry.field) && Boolean(entry.value) !== pages[entry.field])
     .map((entry) => entry.departure);
 }

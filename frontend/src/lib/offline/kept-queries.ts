@@ -31,6 +31,9 @@ const IN_CAMPAIGN: readonly (readonly Segment[])[] = [
   ["scenario-catalogue", ANY_ID],
   ["locations"],
   ["encampments"],
+  ["map"],
+  // the map's uploaded picture, kept as the Blob it was read as (IndexedDB stores it whole)
+  ["map-image", "*"],
   ["exploration"],
   ["warband-templates"],
   ["warband-templates", ANY_ID],

@@ -39,6 +39,7 @@ const CampaignRules = lazy(() => import("../../features/rules/routes/CampaignRul
 const SearchEverything = lazy(() => import("../../features/search/routes/SearchEverything"));
 const CampaignSettings = lazy(() => import("../../features/campaigns/routes/CampaignSettings"));
 const Encampments = lazy(() => import("../../features/campaigns/routes/Encampments"));
+const CampaignMap = lazy(() => import("../../features/map/routes/CampaignMap"));
 const Locations = lazy(() => import("../../features/campaigns/routes/Locations"));
 const Scenarios = lazy(() => import("../../features/scenarios/routes/Scenarios"));
 const WorkshopLayout = lazy(() => import("../../features/workshop/routes/WorkshopLayout"));
@@ -173,6 +174,7 @@ export const routes: RouteObject[] = [
                   // Where the locations are edited; the warband page's panel only reads them.
                   { path: "locations", element: <Locations /> },
                   { path: "encampments", element: <Encampments /> },
+                  { path: "map", element: <CampaignMap /> },
                   { path: "scenarios", element: <Scenarios /> },
                   { path: "settings", element: <CampaignSettings /> },
                   // Account inside the campaign's shell, so the rail or bottom nav stays.

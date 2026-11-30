@@ -41,6 +41,8 @@ export const CAMPAIGN_CAPABILITIES = [
   "manage_warbands",
   "manage_encampments",
   "manage_locations",
+  // edit the campaign map, and take or give up any district for any warband (William, 30 Nov 2026)
+  "manage_map",
   // add, remove and weight the campaign's scenarios (William, 24 Nov 2026)
   "manage_scenarios",
   "manage_battles",

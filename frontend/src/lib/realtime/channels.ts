@@ -163,6 +163,18 @@ export function useCampaignEncampmentChanges(campaignId: number | null, handler:
 }
 
 /**
+ * `map.changed` on the campaign's events channel: a district moved, written, taken or given up, a
+ * road made or taken off, or the picture changed. It names nothing, as `encampments.changed`.
+ */
+export function useCampaignMapChanges(campaignId: number | null, handler: () => void) {
+  useChannel<unknown>(
+    campaignId ? `private-campaign-${campaignId}-events` : null,
+    "map.changed",
+    () => handler()
+  );
+}
+
+/**
  * `bounty.changed` on the campaign's events channel: a bounty posted, claimed, answered, paid or
  * withdrawn, as the bounty now stands (nothing of any reader's own in it).
  */

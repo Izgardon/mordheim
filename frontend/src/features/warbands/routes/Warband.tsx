@@ -129,6 +129,7 @@ export default function Warband() {
           stashCount={stashCount}
           showLocations={!workshop && Boolean(campaign?.enable_locations)}
           showEncampment={!workshop && isMobile && Boolean(campaign?.enable_encampments)}
+          showMap={!workshop && isMobile && Boolean(campaign?.enable_map)}
           onOpen={(next) => (next === "store" ? openStore({}) : setPanel(next))}
           menu={[
             ...(capabilities.trade
