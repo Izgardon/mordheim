@@ -95,7 +95,8 @@ export default function BattleFeed({ lines, onUndo, className }: BattleFeedProps
               <button
                 type="button"
                 onClick={() => onUndo(line.id)}
-                className="shrink-0 text-[11px] font-bold text-accent-text underline underline-offset-2"
+                // taps reach the line's own edges and 8 px either side, never the next line's Undo
+                className="relative shrink-0 text-[11px] font-bold text-accent-text underline underline-offset-2 after:absolute after:-inset-x-2 after:-inset-y-[5px] after:content-['']"
               >
                 Undo
               </button>
