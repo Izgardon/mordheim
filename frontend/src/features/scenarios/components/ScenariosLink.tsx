@@ -11,7 +11,7 @@ export default function ScenariosLink({ campaignId }: { campaignId: number }) {
       >
         <BookOpenText aria-hidden="true" className="h-4 w-4 shrink-0 text-accent-text" />
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="whitespace-nowrap text-[10px] font-bold uppercase tracking-[0.08em] text-accent-text">
+          <span className="whitespace-nowrap text-[10px] font-bold uppercase tracking-[0.08em] text-accent-text max-[359px]:whitespace-normal">
             Scenarios
           </span>
         </span>
