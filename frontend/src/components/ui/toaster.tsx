@@ -28,9 +28,15 @@ const toastClassNames = {
   description: "!text-[13px] !text-text2",
   closeButton:
     "!rounded-none !border-border !bg-panel !text-text2 hover:!bg-raised hover:!text-head",
-  actionButton: "!rounded-none !bg-primary !font-bold !text-on-accent",
-  cancelButton: "!rounded-none !bg-raised !text-ink",
+  // sonner's 24 px buttons are a toast's Undo at the table: tall enough to tap on a phone
+  actionButton: "!h-9 !rounded-none !bg-primary !px-3 !font-bold !text-on-accent",
+  cancelButton: "!h-9 !rounded-none !bg-raised !px-3 !text-ink",
 };
+
+// The installed iPhone app draws the page under the status bar (black-translucent), so a toast at
+// the top keeps sonner's gap (16 px on a phone, 24 on a tablet) below the notch, not the screen's edge.
+const BELOW_THE_NOTCH = { top: "calc(env(safe-area-inset-top, 0px) + 16px)" };
+const BELOW_THE_BAR = { top: "calc(env(safe-area-inset-top, 0px) + 24px)" };
 
 /** Mounted once at the app root; call `toast(...)` from "sonner" anywhere. Follows the theme. */
 export function AppToaster() {
@@ -41,6 +47,8 @@ export function AppToaster() {
       position="top-center"
       richColors
       closeButton
+      offset={BELOW_THE_BAR}
+      mobileOffset={BELOW_THE_NOTCH}
       style={toasterStyle}
       toastOptions={{ classNames: toastClassNames }}
     />
