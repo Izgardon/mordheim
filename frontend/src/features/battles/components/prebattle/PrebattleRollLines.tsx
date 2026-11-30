@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import DiceEntry from "@/components/ui/dice-entry";
 import type { PrebattleRolls } from "@/features/battles/hooks/usePrebattleRolls";
 import { rollReading, type PrebattleRollLine } from "@/features/battles/utils/prebattle-rolls";
@@ -45,14 +46,11 @@ export default function PrebattleRollLines({
                 onChange={(typed) =>
                   typed.some((face) => face === null) ? rolls.setRoll(key, null) : undefined
                 }
+                // a button to tap at the table, as the aftermath's rolls are, not a 16 px word
                 button={(roll) => (
-                  <button
-                    type="button"
-                    className="text-xs font-bold text-accent-text hover:underline"
-                    onClick={roll}
-                  >
+                  <Button size="sm" variant="secondary" className="h-9" onClick={roll}>
                     {faces ? "Roll again" : `Roll ${line.dice}`}
-                  </button>
+                  </Button>
                 )}
               />
               {faces && faces.length > 1 ? (
