@@ -72,7 +72,7 @@ export default function EditPickList({
             <button
               type="button"
               aria-label={`One ${noun} fewer to choose`}
-              className="flex h-7 w-7 items-center justify-center text-muted-foreground hover:text-ink"
+              className="flex h-8 w-8 items-center justify-center text-muted-foreground hover:text-ink"
               onClick={() => onPendingChange(pending - 1)}
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
