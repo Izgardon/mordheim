@@ -2,6 +2,7 @@ import { Dices } from "lucide-react";
 
 import { IconButton } from "@/components/ui/icon-button";
 import { rollDie } from "@/lib/dice";
+import { showRoll } from "@/lib/dice-3d";
 import { cn } from "@/lib/utils";
 
 import { useAftermathReadOnly } from "./aftermath-read-only";
@@ -70,7 +71,11 @@ export default function ExploreDie({
       <IconButton
         aria-label={`Roll ${name.toLowerCase()} again`}
         className={isMobile ? "h-9 w-[52px]" : "h-8 w-14"}
-        onClick={() => onFace(rollDie(6))}
+        onClick={() => {
+          const face = rollDie(6);
+          showRoll({ dice: "D6", values: [face] });
+          onFace(face);
+        }}
       >
         <Dices aria-hidden="true" />
       </IconButton>

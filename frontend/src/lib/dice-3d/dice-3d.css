@@ -1,0 +1,195 @@
+/*
+ * Dice on the screen (lib/dice-3d): the session's one overlay, above every dialog and sheet
+ * (z-index 70 is the app's highest), taking no pointer so the page stays usable under it. Its
+ * colours are the theme's tokens, so it follows dark and light.
+ */
+.d3d-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 16px;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.3s ease,
+    visibility 0s linear 0.3s;
+}
+
+.d3d-overlay[data-state="throw"],
+.d3d-overlay[data-state="read"] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.15s ease;
+}
+
+.d3d-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 12, 9, 0.5);
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--color-page) 78%, transparent),
+    color-mix(in srgb, var(--color-page) 38%, transparent)
+  );
+}
+
+.d3d-table {
+  position: relative;
+  width: min(100%, 560px);
+  height: min(44vh, 320px);
+}
+
+.d3d-tray,
+.d3d-css {
+  position: absolute;
+  inset: 0;
+}
+
+.d3d-overlay:not([data-renderer="webgl"]) .d3d-tray,
+.d3d-overlay:not([data-renderer="css"]) .d3d-css {
+  display: none;
+}
+
+.d3d-readout {
+  position: relative;
+  display: flex;
+  min-width: 140px;
+  max-width: min(100%, 420px);
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 24px 12px;
+  border: 1px solid var(--color-accent-line);
+  background: var(--color-panel);
+  box-shadow: 0 8px 28px var(--color-shadow);
+  text-align: center;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+.d3d-overlay[data-state="read"] .d3d-readout,
+.d3d-overlay[data-state="fade"] .d3d-readout {
+  opacity: 1;
+  transform: none;
+}
+
+.d3d-total {
+  font-family: var(--font-heading);
+  font-size: 64px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--color-accent-hi);
+}
+
+.d3d-detail {
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-head);
+}
+
+.d3d-who:empty,
+.d3d-detail:empty {
+  display: none;
+}
+
+.d3d-who {
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--color-text2);
+}
+
+/* The CSS dice: cubes and tokens in a row, tumbling to their face. */
+.d3d-css {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  perspective: 700px;
+  --d3d-size: 64px;
+  --d3d-half: 32px;
+}
+
+.d3d-cube,
+.d3d-token {
+  position: relative;
+  width: var(--d3d-size);
+  height: var(--d3d-size);
+  transform-style: preserve-3d;
+  transform: rotateX(0deg) rotateY(0deg);
+  scale: 1.5;
+  translate: 0 -40px;
+}
+
+.d3d-token {
+  transform: rotateY(0deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid var(--d3d-edge);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--d3d-body), var(--d3d-edge));
+  color: var(--d3d-label);
+  font-family: var(--font-heading);
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.d3d-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--d3d-edge);
+  border-radius: 10px;
+  background: radial-gradient(circle at 30% 25%, var(--d3d-body), var(--d3d-edge) 130%);
+  color: var(--d3d-label);
+  font-family: var(--font-heading);
+  font-size: 30px;
+  font-weight: 700;
+  backface-visibility: hidden;
+}
+
+.d3d-css[data-landed] .d3d-cube,
+.d3d-css[data-landed] .d3d-token {
+  transform: var(--d3d-to);
+  scale: 1;
+  translate: 0 0;
+  transition:
+    transform 1.1s cubic-bezier(0.15, 0.6, 0.25, 1) var(--d3d-delay),
+    scale 0.7s cubic-bezier(0.5, 0, 0.6, 1.4) var(--d3d-delay),
+    translate 0.7s cubic-bezier(0.5, 0, 0.6, 1.4) var(--d3d-delay);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .d3d-overlay,
+  .d3d-readout,
+  .d3d-css[data-landed] .d3d-cube,
+  .d3d-css[data-landed] .d3d-token {
+    transition: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .d3d-css {
+    --d3d-size: 52px;
+    --d3d-half: 26px;
+    gap: 16px;
+  }
+
+  .d3d-total {
+    font-size: 52px;
+  }
+}

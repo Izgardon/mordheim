@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { rollDie, type Dice } from "@/lib/dice";
+import { showRoll } from "@/lib/dice-3d";
 import { setupUser } from "@/test/user-event";
 
 import DiceEntry, { boxName, boxText } from "./dice-entry";
@@ -85,6 +86,20 @@ describe("DiceEntry", () => {
     expect(rollDie).toHaveBeenCalledWith(6);
     expect(onFaces).toHaveBeenCalledWith([3, 5]);
     expect([box("First D6 rolled").value, box("Second D6 rolled").value]).toEqual(["3", "5"]);
+    // and throws them on screen, landing on those faces
+    expect(showRoll).toHaveBeenCalledWith({ dice: "2D6", values: [3, 5] });
+  });
+
+  it("throws nothing where the caller throws the dice itself, nor for a typed roll", async () => {
+    vi.mocked(showRoll).mockClear();
+    vi.mocked(rollDie).mockReturnValueOnce(4);
+    const user = setupUser();
+    const { unmount } = render(<DiceEntry dice="D6" onFaces={vi.fn()} throwDice={false} />);
+    await user.click(screen.getByRole("button", { name: "Roll D6" }));
+    unmount();
+    render(<DiceEntry dice="D6" onFaces={vi.fn()} />);
+    await user.type(box("D6 rolled"), "4");
+    expect(showRoll).not.toHaveBeenCalled();
   });
 
   it("gives typed faces once the last box is in, moving on from a full box", async () => {

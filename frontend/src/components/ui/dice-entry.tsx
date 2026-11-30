@@ -2,6 +2,7 @@ import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { diceSides, rollDie, type Dice } from "@/lib/dice";
+import { showRoll } from "@/lib/dice-3d";
 import { cn } from "@/lib/utils";
 
 const ORDINALS = [
@@ -102,6 +103,8 @@ type DiceEntryProps = {
   /** Shown in the boxes' row after the last box (the dice roller's total), and that row's class. */
   beside?: ReactNode;
   boxesClassName?: string;
+  /** Throw the rolled dice on screen (lib/dice-3d); off where the caller throws them itself. */
+  throwDice?: boolean;
 };
 
 /**
@@ -121,6 +124,7 @@ export default function DiceEntry({
   className,
   beside,
   boxesClassName,
+  throwDice = true,
 }: DiceEntryProps) {
   const sides = diceSides(dice);
   const boxes = useRef<(HTMLInputElement | null)[]>([]);
@@ -134,6 +138,7 @@ export default function DiceEntry({
   const roll = () => {
     const faces = sides.map((die) => rollDie(die));
     setState({ ...entry, texts: faces.map(String), given: true });
+    if (throwDice) showRoll({ dice, values: faces });
     onChange?.(faces);
     onFaces(faces);
   };

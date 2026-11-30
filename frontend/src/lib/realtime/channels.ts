@@ -181,6 +181,57 @@ export function useCampaignBountyChanges(
   );
 }
 
+/**
+ * `dice.rolled` on the campaign's events channel: another member's roll of the table's dice roller,
+ * as its log line holds it, with the server's names for the warband and its player.
+ */
+export type DiceRolled = {
+  warband_id: number;
+  warband: string;
+  player: string;
+  dice: string;
+  rolls: number[];
+  total: number;
+  reason: string;
+  dice_color: string | null;
+};
+
+const text = (value: unknown) => (typeof value === "string" ? value : "");
+
+/** The roll an event carries, or null for one that doesn't read as a roll. */
+export function diceRolledOf(data: unknown): DiceRolled | null {
+  if (!data || typeof data !== "object") return null;
+  const roll = data as Record<string, unknown>;
+  const rolls = roll.rolls;
+  if (typeof roll.warband_id !== "number" || typeof roll.dice !== "string") return null;
+  if (!Array.isArray(rolls) || !rolls.every((face) => Number.isInteger(face))) return null;
+  if (!Number.isInteger(roll.total)) return null;
+  return {
+    warband_id: roll.warband_id,
+    warband: text(roll.warband),
+    player: text(roll.player),
+    dice: roll.dice,
+    rolls: rolls as number[],
+    total: roll.total as number,
+    reason: text(roll.reason),
+    dice_color: text(roll.dice_color) || null,
+  };
+}
+
+export function useCampaignDiceRolls(
+  campaignId: number | null,
+  handler: (roll: DiceRolled) => void
+) {
+  useChannel<unknown>(
+    campaignId ? `private-campaign-${campaignId}-events` : null,
+    "dice.rolled",
+    (data) => {
+      const roll = diceRolledOf(data);
+      if (roll) handler(roll);
+    }
+  );
+}
+
 export function useTradeEvents(
   tradeRequestId: string | null,
   handler: (message: TradeEventMessage) => void
