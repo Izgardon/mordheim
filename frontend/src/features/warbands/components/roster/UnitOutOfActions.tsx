@@ -5,7 +5,7 @@ import { queryKeys } from "@/lib/query-keys";
 
 import { unitApi } from "../../units/unit-api";
 import BadgePopover from "./BadgePopover";
-import { isGroup, takenOutLine, unitKey, type RosterUnit } from "./unit-view";
+import { isGroup, unitKey, type RosterUnit } from "./unit-view";
 
 /** How many a hero or hired sword has taken out of action, as the server counts them. */
 function takenOut(entry: RosterUnit) {
@@ -13,9 +13,9 @@ function takenOut(entry: RosterUnit) {
 }
 
 /**
- * The line, then the names of those he killed (William, 29 Nov 2026: "on the popup only list names
- * of people they have killed, have an initial simple line of 'this char has taken X units out of
- * action' followed by their kill list"); the kills are read when shown.
+ * How many he has taken out of action, then his kills under their own title (William, 30 Nov 2026:
+ * "it can still be a Kills card just with an out of actions count 'Units taken out of action: X'
+ * and then a titled kill list"); the kills are read when shown.
  */
 function KillList({
   campaignId,
@@ -43,10 +43,13 @@ function KillList({
   );
   return (
     <div className="flex flex-col gap-2">
-      <p className="m-0 text-[13px] text-ink">{takenOutLine(name, count)}</p>
+      <p className="m-0 text-[13px] text-ink">Units taken out of action: {count}</p>
+      <h4 className="m-0 mt-1 text-[11px] font-bold uppercase tracking-[0.12em] text-faint">
+        Kills
+      </h4>
       {history.isError ? (
         <span className="text-[13px] text-danger">Couldn't read the kills.</span>
-      ) : killed.length ? (
+      ) : history.isPending ? null : killed.length ? (
         <ol
           aria-label={`Killed by ${name}`}
           className="m-0 flex max-h-72 list-none flex-col overflow-y-auto overscroll-contain p-0"
@@ -60,16 +63,17 @@ function KillList({
             </li>
           ))}
         </ol>
-      ) : null}
+      ) : (
+        <span className="text-[13px] text-faint">None</span>
+      )}
     </div>
   );
 }
 
 /**
- * How many he has taken out of action, on an open card (William: "just display a number that is
- * clickable for a breakdown"; 29 Nov 2026: "Kills should be called Out of actions in a unit cards
- * kill modal"): "Out of actions 3", which opens the list in a popover on the web, a sheet on a
- * phone. A henchmen group's are on each member's line.
+ * His Kills, on an open card (William: "just display a number that is clickable for a breakdown"):
+ * the badge counts those he has taken out of action and opens the Kills card, a popover on the web
+ * and a sheet on a phone. A henchmen group's are on each member's line.
  */
 export default function UnitOutOfActions({
   campaignId,
@@ -91,9 +95,9 @@ export default function UnitOutOfActions({
   if (!count) return null;
   return (
     <BadgePopover
-      kicker="Out of actions"
+      kicker="Kills"
       name={name}
-      label={`Out of actions ${count}: the breakdown`}
+      label={`Kills: ${count} taken out of action`}
       align={align}
       badge={
         <>

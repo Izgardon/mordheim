@@ -174,14 +174,6 @@ const BEASTS = new Set(["mount", "creature", "pet"]);
 export const itemBoxKind = (item: Item): BoxTileKind =>
   BEASTS.has(itemKind(item)) ? "beast" : "item";
 
-/**
- * The line opening a unit's Out of actions (William, 29 Nov 2026: "have an initial simple line of
- * 'this char has taken X units out of action' followed by their kill list").
- */
-export function takenOutLine(name: string, count: number) {
-  return `${name} has taken ${count} ${count === 1 ? "unit" : "units"} out of action`;
-}
-
 /** The open card's rows of boxes: items, skills, specials (his injuries among them) and spells. */
 export function boxRows(entry: RosterUnit) {
   const { unit } = entry;

@@ -1,7 +1,6 @@
 /**
- * A unit's Out of actions (William, 29 Nov 2026: "on the popup only list names of people they
- * have killed, have an initial simple line of 'this char has taken X units out of action' followed
- * by their kill list").
+ * A unit's Kills card (William, 30 Nov 2026: "it can still be a Kills card just with an out of
+ * actions count 'Units taken out of action: X' and then a titled kill list").
  */
 import { screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -27,14 +26,14 @@ const abbess = (takenOut: number): RosterUnit => ({
 const open = async (entry: RosterUnit) => {
   const user = setupUser();
   renderWithQueryClient(<UnitOutOfActions campaignId={1} warbandId={9} entry={entry} />);
-  await user.click(screen.getByRole("button", { name: /^Out of actions \d/ }));
-  return screen.findByRole("dialog", { name: "Out of actions of Abbess" });
+  await user.click(screen.getByRole("button", { name: /^Kills: \d/ }));
+  return screen.findByRole("dialog", { name: "Kills of Abbess" });
 };
 
 describe("UnitOutOfActions", () => {
   beforeEach(() => fakeApi.reset());
 
-  it("opens on the line, then the names of those killed and nothing else", async () => {
+  it("opens on the count, then the titled list of those killed", async () => {
     fakeApi.on("GET /warbands/9/heroes/4/kill-history/", {
       taken_out: 3,
       killed: [
@@ -44,7 +43,8 @@ describe("UnitOutOfActions", () => {
     });
     const dialog = await open(abbess(3));
 
-    expect(within(dialog).getByText("Abbess has taken 3 units out of action")).toBeInTheDocument();
+    expect(within(dialog).getByText("Units taken out of action: 3")).toBeInTheDocument();
+    expect(within(dialog).getByRole("heading", { name: "Kills" })).toBeInTheDocument();
     const list = await within(dialog).findByRole("list", { name: "Killed by Abbess" });
     expect(
       within(list)
@@ -53,17 +53,18 @@ describe("UnitOutOfActions", () => {
     ).toEqual(["Rat", "A Youngblood"]);
   });
 
-  it("is just the line when none of them died", async () => {
+  it("says None under Kills when none of them died", async () => {
     fakeApi.on("GET /warbands/9/heroes/4/kill-history/", { taken_out: 1, killed: [] });
     const dialog = await open(abbess(1));
 
-    expect(within(dialog).getByText("Abbess has taken 1 unit out of action")).toBeInTheDocument();
+    expect(within(dialog).getByText("Units taken out of action: 1")).toBeInTheDocument();
+    expect(await within(dialog).findByText("None")).toBeInTheDocument();
     expect(within(dialog).queryByRole("list")).toBeNull();
   });
 
   it("shows no badge until he has taken one out of action", () => {
     renderWithQueryClient(<UnitOutOfActions campaignId={1} warbandId={9} entry={abbess(0)} />);
 
-    expect(screen.queryByRole("button", { name: /^Out of actions/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Kills/ })).toBeNull();
   });
 });

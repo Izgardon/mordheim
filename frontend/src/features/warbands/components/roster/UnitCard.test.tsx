@@ -255,7 +255,7 @@ describe("A card's top row", () => {
   it("shows no out of actions while closed, and keeps the mount and Missing", () => {
     renderCard(mounted);
 
-    expect(screen.queryByRole("button", { name: /^Out of actions/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Kills/ })).toBeNull();
     for (const badge of [
       screen.getByRole("button", { name: "On foot" }),
       screen.getByText(/^Missing/),
@@ -294,7 +294,7 @@ describe("A card's top row", () => {
 
   it("puts a hero's out of actions opposite his trading action when open", () => {
     renderCard(mounted, true);
-    const kills = screen.getByRole("button", { name: /^Out of actions 3/ });
+    const kills = screen.getByRole("button", { name: /^Kills: 3/ });
     const row = screen.getByRole("switch", { name: /Trading action/ }).closest("div.flex");
 
     expect(kills).toHaveClass("min-h-[30px]", "px-2.5", "text-xs", "font-bold");
@@ -309,14 +309,14 @@ describe("A card's top row", () => {
     );
 
     expect(screen.queryByRole("switch")).toBeNull();
-    expect(screen.queryByRole("button", { name: /^Out of actions 3/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Kills: 3/ })).toBeNull();
   });
 
   it("leaves a hired sword's out of actions in the head, beside his buttons", () => {
     renderCard({ kind: "hireling", unit: hired({ name: "Grukk", taken_out: 2 }) }, true);
 
     expect(
-      screen.getByRole("button", { name: /^Out of actions 2/ }).closest("div.flex-wrap")
+      screen.getByRole("button", { name: /^Kills: 2/ }).closest("div.flex-wrap")
     ).toContainElement(screen.getByRole("button", { name: "Close Grukk" }));
   });
 });

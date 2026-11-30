@@ -3,24 +3,7 @@ import { describe, expect, it } from "vitest";
 import { campaignSummary } from "@/test/campaign-fixtures";
 import { makeHero } from "@/test/warband-fixtures";
 
-import {
-  boxRows,
-  formatXp,
-  statValues,
-  takenOutLine,
-  unitTypeLine,
-  xpTable,
-  type RosterUnit,
-} from "./unit-view";
-
-// William, 29 Nov 2026: "have an initial simple line of 'this char has taken X units out of
-// action' followed by their kill list"
-describe("takenOutLine", () => {
-  it("counts them in a sentence, one unit or several", () => {
-    expect(takenOutLine("Abbess", 1)).toBe("Abbess has taken 1 unit out of action");
-    expect(takenOutLine("Abbess", 3)).toBe("Abbess has taken 3 units out of action");
-  });
-});
+import { boxRows, formatXp, statValues, unitTypeLine, xpTable, type RosterUnit } from "./unit-view";
 
 describe("unitTypeLine", () => {
   const hireling = (fields: Record<string, unknown>) =>

@@ -462,7 +462,7 @@ describe("An open group's members", () => {
     });
   });
 
-  it("each show their own out of actions as a number", async () => {
+  it("each show their own kills card with the out of actions count", async () => {
     const user = setupUser();
     renderWithQueryClient(
       <MemoryRouter>
@@ -484,15 +484,15 @@ describe("An open group's members", () => {
       </MemoryRouter>
     );
 
-    expect(screen.getAllByRole("button", { name: /^Out of actions \d/ })).toHaveLength(2);
-    const blade = screen.getByRole("button", { name: "Out of actions 2: the breakdown" });
+    expect(screen.getAllByRole("button", { name: /^Kills: \d/ })).toHaveLength(2);
+    const blade = screen.getByRole("button", { name: "Kills: 2 taken out of action" });
     expect(blade).toHaveTextContent(/^2$/);
     // William, 25 Nov 2026: Dismiss is the edit form's, not the member rows'
     expect(screen.queryByRole("button", { name: "Dismiss" })).not.toBeInTheDocument();
 
     await user.click(blade);
-    const list = await screen.findByRole("dialog", { name: "Out of actions of Blade One" });
-    expect(within(list).getByText("Blade One has taken 2 units out of action")).toBeInTheDocument();
+    const list = await screen.findByRole("dialog", { name: "Kills of Blade One" });
+    expect(within(list).getByText("Units taken out of action: 2")).toBeInTheDocument();
     expect(await within(list).findByText("Snikrit")).toBeInTheDocument();
     expect(within(list).queryByText(/Skab/)).not.toBeInTheDocument();
   });

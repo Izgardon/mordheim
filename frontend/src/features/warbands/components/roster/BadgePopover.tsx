@@ -10,7 +10,7 @@ import { BADGE } from "./badge-style";
 
 /**
  * A badge on an open card that opens what it counts: a popover on the web, a sheet on a phone
- * (his Out of actions, his Advances).
+ * (his Kills, his Advances).
  */
 export default function BadgePopover({
   kicker,
@@ -20,11 +20,11 @@ export default function BadgePopover({
   badge,
   children,
 }: {
-  /** What the list is: "Out of actions", "Advances". */
+  /** What the list is: "Kills", "Advances". */
   kicker: string;
   /** Whose it is: the sheet's title. */
   name: string;
-  /** The badge's own name for a screen reader: "Out of actions 3: the breakdown". */
+  /** The badge's own name for a screen reader: "Kills: 3 taken out of action". */
   label: string;
   /** The side of the badge its web popover lines up with: its left edge on a card's left. */
   align?: "start" | "end";
