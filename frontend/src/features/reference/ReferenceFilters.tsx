@@ -77,9 +77,10 @@ export function ReferenceSearch({
   return (
     <FilterField label="Search" isMobile={isMobile}>
       {isMobile && actions ? (
-        <div className="flex items-center gap-2 [&>button]:min-h-11 [&>button]:shrink-0 [&>label]:flex-1">
+        // the buttons drop under the box, at the right, when beside it they'd leave it under 10rem
+        <div className="flex flex-wrap items-center gap-2 [&>label]:flex-[1_1_10rem]">
           {box}
-          {actions}
+          <div className="ml-auto flex shrink-0 gap-2 [&>button]:min-h-11">{actions}</div>
         </div>
       ) : (
         box
