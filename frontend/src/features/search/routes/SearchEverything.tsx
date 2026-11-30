@@ -74,7 +74,7 @@ function ResultGroup({
         <button
           type="button"
           onClick={() => setAll(!all)}
-          className="self-start text-[13px] font-semibold text-accent-text hover:text-accent-hi"
+          className="-my-2.5 min-h-10 self-start text-[13px] font-semibold text-accent-text hover:text-accent-hi"
         >
           {all ? "Show fewer" : `Show all ${group.hits.length}`}
         </button>
