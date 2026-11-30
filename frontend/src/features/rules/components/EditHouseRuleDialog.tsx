@@ -18,6 +18,7 @@ import { getErrorMessage } from "@/lib/get-error-message";
 // api
 import { deleteHouseRule, updateHouseRule } from "../api/rules-api";
 import { takeHouseRuleWarnings } from "../utils/house-rule-warnings";
+import HouseRuleCategoryField from "./HouseRuleCategoryField";
 
 // types
 import type { HouseRule, HouseRulePayload } from "../types/rule-types";
@@ -47,6 +48,7 @@ export default function EditHouseRuleDialog({
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [form, setForm] = useState<HouseRulePayload>({
     title: rule.title ?? "",
+    category: rule.category,
     description: rule.description ?? "",
   });
 
@@ -60,7 +62,11 @@ export default function EditHouseRuleDialog({
 
   useEffect(() => {
     if (resolvedOpen) {
-      setForm({ title: rule.title ?? "", description: rule.description ?? "" });
+      setForm({
+        title: rule.title ?? "",
+        category: rule.category,
+        description: rule.description ?? "",
+      });
       setFormError("");
     }
   }, [resolvedOpen, rule]);
@@ -88,6 +94,7 @@ export default function EditHouseRuleDialog({
     try {
       const updated = await updateHouseRule(campaignId, rule.id, {
         title: form.title.trim(),
+        category: form.category,
         description: form.description.trim(),
         effect_key: rule.effect_key,
       });
@@ -143,6 +150,11 @@ export default function EditHouseRuleDialog({
               onChange={(event) => setForm((prev) => ({ ...prev, title: event.target.value }))}
             />
           </div>
+          <HouseRuleCategoryField
+            id={`house-rule-${rule.id}-category`}
+            value={form.category}
+            onChange={(category) => setForm((prev) => ({ ...prev, category }))}
+          />
           <div className="space-y-2">
             <label className="text-[11px] font-bold uppercase tracking-[0.12em] text-faint">
               Description

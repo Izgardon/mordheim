@@ -17,6 +17,7 @@ import { getErrorMessage } from "@/lib/get-error-message";
 import { createHouseRule } from "../api/rules-api";
 import { useCommonRules } from "../api/rule-queries";
 import { takeHouseRuleWarnings } from "../utils/house-rule-warnings";
+import { HOUSE_RULE_CATEGORIES } from "../house-rule-categories";
 
 import type { CommonRule, HouseRule } from "../types/rule-types";
 
@@ -90,6 +91,7 @@ export default function CommonRulesSheet({
       selectedRules.map((rule) =>
         createHouseRule(campaignId, {
           title: rule.title,
+          category: rule.category,
           description: rule.description,
           effect_key: rule.effect_key,
         })
@@ -140,47 +142,58 @@ export default function CommonRulesSheet({
               {getErrorMessage(commonRulesQuery.error, "Couldn't load the common rules.")}
             </p>
           ) : null}
-          <div className="space-y-3">
-            {commonRules.map((rule) => {
-              const isAlreadyApplied = existingTitles.has(normalizeRuleTitle(rule.title));
-              const isChecked = selectedIds.includes(rule.id);
+          {HOUSE_RULE_CATEGORIES.map((category) => {
+            const rules = commonRules.filter((rule) => rule.category === category.id);
+            if (!rules.length) return null;
+            return (
+              <section key={category.id} aria-label={category.label} className="space-y-2">
+                <h4 className="m-0 text-[11px] font-bold uppercase tracking-[0.12em] text-faint">
+                  {category.label}
+                </h4>
+                <div className="space-y-3">
+                  {rules.map((rule) => {
+                    const isAlreadyApplied = existingTitles.has(normalizeRuleTitle(rule.title));
+                    const isChecked = selectedIds.includes(rule.id);
 
-              return (
-                <label
-                  key={rule.id}
-                  className={[
-                    "flex items-start gap-3 border border-border bg-surface p-4",
-                    isAlreadyApplied ? "opacity-70" : "cursor-pointer",
-                  ].join(" ")}
-                >
-                  <Checkbox
-                    checked={isAlreadyApplied || isChecked}
-                    disabled={isAlreadyApplied || isSaving}
-                    onChange={(event) => handleToggle(rule.id, event.target.checked)}
-                    className="mt-0.5"
-                  />
-                  <div className="min-w-0 space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="text-sm font-semibold text-ink">{rule.title}</p>
-                      {isAlreadyApplied ? (
-                        <span className="border border-border px-[7px] py-px text-[11px] font-bold text-muted-foreground">
-                          Applied
-                        </span>
-                      ) : null}
-                      {rule.effect_key ? (
-                        <span className="border border-accent-line bg-accent-soft px-[7px] py-px text-[11px] font-bold text-accent-hi">
-                          Has game effects
-                        </span>
-                      ) : null}
-                    </div>
-                    <p className="text-sm whitespace-pre-line text-muted-foreground">
-                      {rule.description}
-                    </p>
-                  </div>
-                </label>
-              );
-            })}
-          </div>
+                    return (
+                      <label
+                        key={rule.id}
+                        className={[
+                          "flex items-start gap-3 border border-border bg-surface p-4",
+                          isAlreadyApplied ? "opacity-70" : "cursor-pointer",
+                        ].join(" ")}
+                      >
+                        <Checkbox
+                          checked={isAlreadyApplied || isChecked}
+                          disabled={isAlreadyApplied || isSaving}
+                          onChange={(event) => handleToggle(rule.id, event.target.checked)}
+                          className="mt-0.5"
+                        />
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="text-sm font-semibold text-ink">{rule.title}</p>
+                            {isAlreadyApplied ? (
+                              <span className="border border-border px-[7px] py-px text-[11px] font-bold text-muted-foreground">
+                                Applied
+                              </span>
+                            ) : null}
+                            {rule.effect_key ? (
+                              <span className="border border-accent-line bg-accent-soft px-[7px] py-px text-[11px] font-bold text-accent-hi">
+                                Has game effects
+                              </span>
+                            ) : null}
+                          </div>
+                          <p className="text-sm whitespace-pre-line text-muted-foreground">
+                            {rule.description}
+                          </p>
+                        </div>
+                      </label>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })}
           {error ? <p className="text-sm text-danger">{error}</p> : null}
           <p className="text-xs text-muted-foreground">
             More house rule ideas can be found at{" "}

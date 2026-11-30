@@ -12,16 +12,18 @@ HALF_PRICE_ARMOUR_EFFECT_KEY = "half_price_armour"
 IMPROVED_SHIELDS_EFFECT_KEY = "improved_shields"
 
 
-def _prefetched_base_items(subtype):
-    """The base catalogue's armour of this subtype ("Armour" or "Shield") with what a clone copies (IMP-67), locked:
-    a first edit of one waits, then finds the clone (or the sync waits, then finds the version)."""
+SHIELD_SUBTYPE = "Shield"
+
+
+def _prefetched_base_items(*, shields: bool):
+    """The base catalogue's armour with what a clone copies (IMP-67), locked: a first edit of one waits, then finds
+    the clone (or the sync waits, then finds the version). `shields`: its shields and bucklers alone, else every other
+    piece of armour (body armour, helmets, cloaks, barding: the items rebuild's subtypes, where the rule once looked
+    for an "Armour" subtype the catalogue no longer has and so changed nothing). An archived book item stays out."""
+    armour = Item.objects.filter(campaign__isnull=True, type="Armour", archived_at__isnull=True)
+    armour = armour.filter(subtype=SHIELD_SUBTYPE) if shields else armour.exclude(subtype=SHIELD_SUBTYPE)
     return (
-        Item.objects.filter(
-            campaign__isnull=True,
-            type="Armour",
-            subtype=subtype,
-        )
-        .prefetch_related(
+        armour.prefetch_related(
             "rule_links",
             models.Prefetch(
                 "availabilities",
@@ -180,7 +182,7 @@ def sync_half_price_armour_for_campaign(campaign_id):
     return _sync_generated_items_for_campaign(
         campaign_id,
         effect_key=HALF_PRICE_ARMOUR_EFFECT_KEY,
-        source_items=_prefetched_base_items("Armour"),
+        source_items=_prefetched_base_items(shields=False),
         clone_sync_fn=clone_sync_fn,
     )
 
@@ -189,14 +191,30 @@ def revert_half_price_armour_for_campaign(campaign_id):
     _revert_generated_items_for_campaign(campaign_id, HALF_PRICE_ARMOUR_EFFECT_KEY)
 
 
+IMPROVED_SHIELDS_RULE = "Improved Shields"
+IMPROVED_SHIELDS_TEXT = "House rule: this gives +1 to the armour save in close combat."
+IN_COMBAT = "+1 in close combat"
+
+
 def _format_improved_shield_save(save_value):
+    """The save an improved shield prints: "6+" reads "6+ (5+ in close combat)", one with no save of its own (a
+    buckler) "+1 in close combat", and any other wording keeps its words with the bonus after them, or alone where
+    both won't fit the field (the Kite Shield's; its Improved Shields rule still says so)."""
     cleaned = str(save_value or "").strip()
+    if not cleaned:
+        return IN_COMBAT
     match = re.fullmatch(r"(\d+)\+", cleaned)
-    if not match:
-        return cleaned
-    current_value = int(match.group(1))
-    improved_value = max(1, current_value - 1)
-    return f"{cleaned} ({improved_value}+ CC)"
+    if match:
+        return f"{cleaned} ({max(1, int(match.group(1)) - 1)}+ in close combat)"
+    worded = f"{cleaned}; {IN_COMBAT}"
+    return worded if len(worded) <= Item._meta.get_field("save_value").max_length else cleaned
+
+
+def _add_improved_shields_rule(source, clone):
+    """The rule on every improved shield, after its book item's own (prefetched), so the store, his card and the
+    battle say what it does."""
+    position = max((link.position for link in source.rule_links.all()), default=-1) + 1
+    ItemRuleLink.objects.create(item=clone, position=position, name=IMPROVED_SHIELDS_RULE, text=IMPROVED_SHIELDS_TEXT)
 
 
 def sync_improved_shields_for_campaign(campaign_id):
@@ -210,12 +228,13 @@ def sync_improved_shields_for_campaign(campaign_id):
         )
         clone.save()
         _sync_rule_links(source, clone)
+        _add_improved_shields_rule(source, clone)
         _sync_availabilities(source, clone, _same_price)
 
     return _sync_generated_items_for_campaign(
         campaign_id,
         effect_key=IMPROVED_SHIELDS_EFFECT_KEY,
-        source_items=_prefetched_base_items("Shield"),
+        source_items=_prefetched_base_items(shields=True),
         clone_sync_fn=clone_sync_fn,
     )
 

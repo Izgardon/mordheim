@@ -2,6 +2,8 @@ export type HouseRule = {
   id: number;
   campaign_id: number;
   title: string;
+  /** One of `HOUSE_RULE_CATEGORIES` (house-rule-categories.ts). */
+  category: string;
   description: string;
   effect_key: string | null;
   created_at: string;
@@ -25,6 +27,7 @@ export type HouseRuleAnswer = HouseRule & { warnings?: HouseRuleWarning[] };
 export type CommonRule = {
   id: string;
   title: string;
+  category: string;
   description: string;
   effect_key: string | null;
 };
@@ -121,6 +124,8 @@ export const CHART_DICE = ["D3", "D6", "2D6", "3D6", "D66", "D100"] as const;
 
 export type HouseRulePayload = {
   title: string;
+  /** Blank until the form's Category is picked. */
+  category: string;
   description: string;
   effect_key?: string | null;
 };

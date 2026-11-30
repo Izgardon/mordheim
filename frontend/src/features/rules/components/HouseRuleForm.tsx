@@ -4,6 +4,7 @@ import { Button } from "@components/button";
 import { Input } from "@components/input";
 
 import CommonRulesSheet from "./CommonRulesSheet";
+import HouseRuleCategoryField from "./HouseRuleCategoryField";
 
 import type { HouseRule, HouseRulePayload } from "../types/rule-types";
 
@@ -56,6 +57,11 @@ export default function HouseRuleForm({
             onChange={(event) => onFieldChange("title", event.target.value)}
           />
         </div>
+        <HouseRuleCategoryField
+          id="new-house-rule-category"
+          value={form.category}
+          onChange={(value) => onFieldChange("category", value)}
+        />
         <div className="space-y-2">
           <label className="text-[11px] font-bold uppercase tracking-[0.12em] text-faint">
             Description

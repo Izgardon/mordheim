@@ -15,7 +15,7 @@ import { mergeAppliedRules } from "../utils/merge-applied-rules";
 // types
 import type { HouseRule, HouseRulePayload } from "../types/rule-types";
 
-const EMPTY_FORM: HouseRulePayload = { title: "", description: "" };
+const EMPTY_FORM: HouseRulePayload = { title: "", category: "", description: "" };
 const ITEM_EFFECT_KEYS = new Set(["half_price_armour", "improved_shields"]);
 const NO_RULES: HouseRule[] = [];
 
@@ -68,15 +68,21 @@ export function useHouseRulesPage(campaignId: number) {
   const submit = async () => {
     const title = form.title.trim();
     const description = form.description.trim();
-    if (!title || !description) {
-      setFormError(title ? "Description is required." : "Title is required.");
+    if (!title || !form.category || !description) {
+      setFormError(
+        !title
+          ? "Title is required."
+          : !form.category
+            ? "Pick a category."
+            : "Description is required."
+      );
       return;
     }
     setFormError("");
     setIsSubmitting(true);
     try {
       const created = takeHouseRuleWarnings(
-        await createHouseRule(campaignId, { title, description })
+        await createHouseRule(campaignId, { title, category: form.category, description })
       );
       await writeRules((rules) => [created, ...rules]);
       closeForm();

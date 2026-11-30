@@ -37,9 +37,24 @@ class CampaignMessage(models.Model):
         return f"{self.campaign_id}:{self.user_id}:{self.created_at}"
 
 
+# What a house rule is about (William, 30 Nov 2026: "categories such as Campaign, Items, Battle and any other good
+# categories you can think of"), in the order the House rules page lists them. A rule made before categories reads as
+# Other until it is edited.
+HOUSE_RULE_CATEGORIES = (
+    ("campaign", "Campaign"),
+    ("warband", "Warband"),
+    ("items", "Items"),
+    ("battle", "Battle"),
+    ("magic", "Magic"),
+    ("aftermath", "Aftermath"),
+    ("other", "Other"),
+)
+
+
 class CampaignHouseRule(models.Model):
     campaign = models.ForeignKey(Campaign, related_name="house_rules", on_delete=models.CASCADE)
     title = models.CharField(max_length=160)
+    category = models.CharField(max_length=16, choices=HOUSE_RULE_CATEGORIES, default="other")
     description = models.TextField(blank=True)
     effect_key = models.CharField(max_length=80, blank=True, null=True, db_index=True)
     created_at = models.DateTimeField(auto_now_add=True)

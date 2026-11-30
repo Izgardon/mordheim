@@ -81,7 +81,8 @@ def setting_the_scene(api: Api, demo: Demo) -> None:
     for name, gained_by, fortified, text in camps:
         body = {"group_id": group_id, "name": name, "gained_by": gained_by, "fortified": fortified, "text": text}
         demo.encampments[name] = api.post(owner, f"{base}encampments/", body)["id"]
-    rule = {"title": "Wyrdstone fever", "description": "A double 1 on the exploration dice: one hero misses a game."}
+    fever = "A double 1 on the exploration dice: one hero misses a game."
+    rule = {"title": "Wyrdstone fever", "category": "aftermath", "description": fever}
     api.post(owner, f"{base}rules/", rule)
     chat(api, demo, CHAT[:2])
 

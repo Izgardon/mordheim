@@ -21,6 +21,7 @@ from apps.items.models import (
     ItemRule,
     ItemRuleLink,
 )
+from apps.items.services import IMPROVED_SHIELDS_TEXT
 from apps.warbands.models import (
     Henchman,
     HenchmenGroup,
@@ -403,6 +404,9 @@ class CampaignApiTests(APITestCase):
         shield = self._create_base_item("Shield", subtype="Shield", cost=5, rarity=2, save_value="6+")
         pavise = self._create_base_item("Pavise", subtype="Shield", cost=25, rarity=8, save_value="6+")
         buckler = self._create_base_item("Buckler", subtype="Shield", cost=5, rarity=2, save_value="")
+        # the catalogue's own wording, too long to take the bonus after it (it broke the rule's save, 30 Nov 2026)
+        kite_save = "5+ on foot, 6+ mounted (or +2 on foot, +1 mounted with armour)"
+        kite = self._create_base_item("Kite Shield", subtype="Shield", cost=10, rarity=2, save_value=kite_save)
         self._create_base_item("Heavy Armour", subtype="Armour", cost=50, rarity=8, save_value="5+")
 
         response = self._create_improved_shields_rule(owner, campaign["id"])
@@ -412,18 +416,22 @@ class CampaignApiTests(APITestCase):
             campaign_id=campaign["id"],
             generated_effect_key="improved_shields",
         ).select_related("replaces")
-        self.assertEqual(clones.count(), 3)
+        self.assertEqual(clones.count(), 4)
+        self.assertEqual(clones.get(replaces=kite).save_value, kite_save)
 
         shield_clone = clones.get(replaces=shield)
-        self.assertEqual(shield_clone.save_value, "6+ (5+ CC)")
+        self.assertEqual(shield_clone.save_value, "6+ (5+ in close combat)")
+        rule = shield_clone.rule_links.get()
+        self.assertEqual((rule.name, rule.text), ("Improved Shields", IMPROVED_SHIELDS_TEXT))
         self.assertEqual(shield_clone.availabilities.get().cost, 5)
 
         pavise_clone = clones.get(replaces=pavise)
-        self.assertEqual(pavise_clone.save_value, "6+ (5+ CC)")
+        self.assertEqual(pavise_clone.save_value, "6+ (5+ in close combat)")
         self.assertEqual(pavise_clone.availabilities.get().cost, 25)
 
+        # a buckler printed no save, and the rule's text left it saying nothing of its +1
         buckler_clone = clones.get(replaces=buckler)
-        self.assertEqual(buckler_clone.save_value, "")
+        self.assertEqual(buckler_clone.save_value, "+1 in close combat")
 
     def test_create_improved_shields_rule_remaps_owned_items_to_shield_clones(self):
         owner = self._create_user("owner@example.com", "Owner")
@@ -446,7 +454,7 @@ class CampaignApiTests(APITestCase):
             generated_effect_key="improved_shields",
             replaces=shield,
         )
-        self.assertEqual(clone.save_value, "6+ (5+ CC)")
+        self.assertEqual(clone.save_value, "6+ (5+ in close combat)")
         self.assertEqual(WarbandItem.objects.get(warband=warband).item_id, clone.id)
         self.assertEqual(WarbandItem.objects.get(warband=warband).cost, 5)
         self.assertEqual(HeroItem.objects.get(hero=hero).item_id, clone.id)

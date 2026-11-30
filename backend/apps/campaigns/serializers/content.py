@@ -19,13 +19,15 @@ class CampaignHouseRuleSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = CampaignHouseRule
-        fields = ("id", "campaign_id", "title", "description", "effect_key", "created_at", "updated_at")
+        fields = ("id", "campaign_id", "title", "category", "description", "effect_key", "created_at", "updated_at")
 
 
 class CampaignHouseRuleCreateSerializer(serializers.ModelSerializer):
+    """A rule's category is one of models.content.HOUSE_RULE_CATEGORIES (left out: Other)."""
+
     class Meta:
         model = CampaignHouseRule
-        fields = ("title", "description", "effect_key")
+        fields = ("title", "category", "description", "effect_key")
 
     def validate_effect_key(self, value):
         """One of the known effects, or nothing (a rule that is only text; IMP-69)."""

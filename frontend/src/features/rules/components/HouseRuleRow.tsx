@@ -4,11 +4,14 @@ import { ruleLabel } from "@/features/catalogue/utils/entry-status";
 import { ReferenceRow } from "@/features/reference/ReferenceList";
 import RulesPanel from "@/features/warbands/components/roster/RulesPanel";
 
+import { categoryLabel } from "../house-rule-categories";
 import type { HouseRule } from "../types/rule-types";
 
-/** "Changes the game" for a rule with an effect, else plain "House rule". */
+/** Its category, with the effect a rule that changes the game has: "Items · Half price armour". */
 const kindOf = (rule: HouseRule) =>
-  rule.effect_key ? `House rule · ${ruleLabel(rule.effect_key)}` : "House rule";
+  rule.effect_key
+    ? `${categoryLabel(rule.category)} · ${ruleLabel(rule.effect_key)}`
+    : categoryLabel(rule.category);
 
 /**
  * A house rule as a row that opens to its text in the warband page's rules panel: the House rules
