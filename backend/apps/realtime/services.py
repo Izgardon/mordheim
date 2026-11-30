@@ -167,3 +167,11 @@ def send_bounty_changed(campaign_id: int, bounty: dict, socket_id: str | None = 
     withdrawn, as its payload (it has nothing of any reader's own), so every member's list updates in place. The
     writer's own socket is skipped: it has the answer."""
     return _trigger(get_campaign_events_channel_name(campaign_id), "bounty.changed", bounty, socket_id)
+
+
+def send_dice_rolled(campaign_id: int, roll: dict, socket_id: str | None = None) -> bool:
+    """`dice.rolled` on the campaign's events channel, after commit: a roll of the table's dice roller as its log line
+    holds it (the warband, its player and dice colour, the dice, each value, the total and what for), so every other
+    member's screen can throw the same dice (lib/dice-3d). It carries the roll itself and asks nobody to read
+    anything again. The roller's own socket is skipped: it has thrown them already."""
+    return _trigger(get_campaign_events_channel_name(campaign_id), "dice.rolled", roll, socket_id)

@@ -7,6 +7,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 
 from apps.logs.utils import log_warband_event
+from apps.realtime.services import sender_socket_id
 from apps.warbands.models import WarbandResource
 from apps.warbands.serializers import (
     WarbandLogCreateSerializer,
@@ -20,6 +21,7 @@ from apps.warbands.serializers import (
     WarbandTradeEditSerializer,
     WarbandTradeSerializer,
 )
+from apps.warbands.services.dice_rolls import announce_roll
 from apps.warbands.services.ledger_manual import NotEditable, edit_row, enter_row
 from apps.warbands.services.ledger_reads import action_filter, log_features, log_rows, treasury_top_rows
 from apps.warbands.services.pagination import newest_first, paginate, requested_page
@@ -40,7 +42,8 @@ FIXED_RESOURCE = {"detail": "The campaign keeps this resource for every warband.
 
 class WarbandLogListView(WarbandScopedView):
     """GET logs/[?feature=][&limit=&cursor=]: the whole log, or cursor pages (services/pagination.py) whose first
-    page also lists the log's features."""
+    page also lists the log's features. POST logs/ takes the entries the client writes (a dice roll), and a roll is
+    also told to the campaign's other members (`dice.rolled`, services/dice_rolls.py)."""
 
     def get(self, request: Request, warband_id: int) -> Response:
         logs = log_rows(self.warband, request.query_params.get("feature"))
@@ -59,6 +62,8 @@ class WarbandLogListView(WarbandScopedView):
         serializer.is_valid(raise_exception=True)
         entry = serializer.validated_data
         log_entry = log_warband_event(self.warband.id, entry["feature"], entry["entry_type"], entry["payload"])
+        if entry["feature"] == "dice_roll":
+            announce_roll(self.warband, request.user, entry["payload"], sender_socket_id(request))
         return Response(WarbandLogSerializer(log_entry).data, status=status.HTTP_201_CREATED)
 
 
