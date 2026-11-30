@@ -28,8 +28,8 @@ export default function CampaignRulesLink({
       >
         <ScrollText aria-hidden="true" className="h-4 w-4 shrink-0 text-accent-text" />
         <span className="flex min-w-0 flex-1 flex-col">
-          {/* one line, no counts under it (William, 25 Nov 2026) */}
-          <span className="whitespace-nowrap text-[10px] font-bold uppercase tracking-[0.08em] text-accent-text">
+          {/* one line, no counts under it (William, 25 Nov 2026); two under 360 px, not over the arrow */}
+          <span className="whitespace-nowrap text-[10px] font-bold uppercase tracking-[0.08em] text-accent-text max-[359px]:whitespace-normal">
             Campaign rules
           </span>
         </span>

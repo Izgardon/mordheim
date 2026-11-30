@@ -78,7 +78,7 @@ export default function AfterBattle({ camp }: { camp: OpenCamp }) {
           ) : null}
           <Link
             to={camp.aftermathPath}
-            className="self-start text-[13px] font-semibold text-accent-text hover:text-accent-hi"
+            className="-my-2.5 flex min-h-10 items-center self-start text-[13px] font-semibold text-accent-text hover:text-accent-hi"
           >
             View the aftermath
           </Link>

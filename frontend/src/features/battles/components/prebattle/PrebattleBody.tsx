@@ -229,7 +229,8 @@ export default function PrebattleBody({ page, isMobile, onOpenNotes }: Prebattle
       </div>
 
       {isMobile ? (
-        <footer className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+4.5rem)] z-10 border-t border-line bg-rail px-3 py-2.5">
+        // sits on the battle tools bar, 3.75rem tall (BottomBar), with no gap the list shows through
+        <footer className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+3.75rem)] z-10 border-t border-line bg-rail px-3 py-2.5">
           {actions}
         </footer>
       ) : null}

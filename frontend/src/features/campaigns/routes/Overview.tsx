@@ -130,7 +130,7 @@ export default function Overview() {
     <dl
       className={cn(
         "m-0 border-y border-line",
-        // a phone's four sit apart as wide as their labels, so a long one (Wyrdstone) never runs on
+        // a phone's four sit as wide as their labels (Wyrdstone never runs on); icons go under 360 px
         isMobile
           ? "flex justify-between gap-x-3"
           : "grid [grid-template-columns:repeat(auto-fit,minmax(130px,1fr))]"
@@ -143,7 +143,7 @@ export default function Overview() {
             key={stat.k}
             className={cn("flex min-w-0 flex-col gap-0.5", isMobile ? "py-2.5" : "py-3.5 pr-4")}
           >
-            <dt className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-faint max-[960px]:text-[10px] max-[960px]:tracking-[0.1em]">
+            <dt className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-faint max-[960px]:text-[10px] max-[960px]:tracking-[0.1em] max-[359px]:[&>svg]:hidden">
               <GameIcon name={stat.icon} className="h-3.5 w-3.5 shrink-0 text-accent-text" />
               <span className="truncate">{isMobile ? stat.short : stat.k}</span>
             </dt>

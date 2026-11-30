@@ -18,7 +18,7 @@ import {
   type XpRow,
 } from "./aftermath-xp";
 
-const PILL = "min-h-7 border px-2 text-xs font-bold";
+const PILL = "min-h-9 min-w-10 border px-2 text-xs font-bold";
 
 /**
  * One advance already rolled in the Experience step: the XP it came at, the 2D6 that gave it, and,
@@ -130,13 +130,15 @@ export default function XpAdvanceLine({
             ))
           : null}
         {readOnly ? null : (
-          <button
-            type="button"
-            className="text-xs font-semibold text-muted-foreground hover:text-ink"
+          // the Injuries step's Undo, a button to tap at the table rather than a 16 px word
+          <Button
+            size="sm"
+            variant="secondary"
+            className="h-9 text-xs text-muted-foreground"
             onClick={() => onAdvances(row.advances.filter((_, at) => at !== index))}
           >
             Undo
-          </button>
+          </Button>
         )}
       </div>
       {talent && row.group && done.id === "LGT" && !repeat ? (

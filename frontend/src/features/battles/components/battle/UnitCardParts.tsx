@@ -106,12 +106,15 @@ export function WoundsControl({
   max: number;
   disabled?: boolean;
   onChange: (delta: number) => void;
-  /** A henchman's tile: smaller steps either side of the count ("W 1/1"), across the tile. */
+  /** A henchman's tile: narrower steps either side of the count ("W 1/1"), across the tile. */
   compact?: boolean;
 }) {
   const step = cn(
     "flex items-center justify-center border border-border bg-transparent text-text2 disabled:opacity-40",
-    compact ? "h-8 w-7" : "h-10 w-9"
+    // a tile's steps stay 28 px wide to fit three tiles across a phone, and take taps 4 px either side
+    compact
+      ? "relative h-10 w-7 after:absolute after:inset-y-0 after:-inset-x-1 after:content-['']"
+      : "h-10 w-9"
   );
   return (
     <div

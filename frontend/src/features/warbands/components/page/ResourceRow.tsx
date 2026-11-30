@@ -47,7 +47,7 @@ export default function ResourceRow({
         {canEdit ? (
           <IconButton
             aria-label={`One ${name} less`}
-            className="h-8 w-8"
+            className="h-8 w-8 max-[960px]:h-10 max-[960px]:w-10"
             onClick={() => onChange(-1)}
           >
             <Minus aria-hidden="true" />
@@ -60,14 +60,18 @@ export default function ResourceRow({
           <>
             <IconButton
               aria-label={`One ${name} more`}
-              className="h-8 w-8"
+              className="h-8 w-8 max-[960px]:h-10 max-[960px]:w-10"
               onClick={() => onChange(1)}
             >
               <Plus aria-hidden="true" />
             </IconButton>
             <DropdownMenu.Root>
               <DropdownMenu.Trigger asChild>
-                <IconButton aria-label={`${name} actions`} look="plain" className="h-8 w-8">
+                <IconButton
+                  aria-label={`${name} actions`}
+                  look="plain"
+                  className="h-8 w-8 max-[960px]:h-10 max-[960px]:w-10"
+                >
                   <EllipsisVertical aria-hidden="true" />
                 </IconButton>
               </DropdownMenu.Trigger>

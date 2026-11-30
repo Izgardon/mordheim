@@ -106,7 +106,7 @@ export default function EditUnitFields({
               <Chip
                 key={value}
                 pressed={caster === value}
-                className="min-h-7 px-2 text-xs"
+                className="min-h-7 px-2 text-xs max-[960px]:min-h-9 max-[960px]:px-3"
                 onClick={() => set("caster", value)}
               >
                 {label}
