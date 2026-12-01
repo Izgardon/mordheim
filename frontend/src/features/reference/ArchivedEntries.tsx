@@ -7,6 +7,7 @@ import { useCatalogueRestore } from "@/features/catalogue/hooks/useNameTakenMatc
 import type { CatalogueEntryLike } from "@/features/catalogue/types/catalogue-entry";
 import { useCatalogue } from "@/lib/catalogue-queries";
 import { getRefusalMessage } from "@/lib/get-error-message";
+import { formatDate } from "@/lib/dates";
 
 /** What the reference layout needs to list a page's archived entries. */
 export type ArchivedOptions = {
@@ -18,8 +19,7 @@ export type ArchivedOptions = {
   noun: string;
 };
 
-const archivedOn = (iso: string | null | undefined) =>
-  iso ? new Date(iso).toLocaleDateString(undefined, { dateStyle: "medium" }) : "";
+const archivedOn = formatDate;
 
 /** One archived row's Restore: back in the campaign's lists, store and pickers. */
 function RestoreButton({

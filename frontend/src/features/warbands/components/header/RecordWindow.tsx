@@ -7,7 +7,7 @@ import { getErrorMessage } from "@/lib/get-error-message";
 import { cn } from "@/lib/utils";
 
 import { warbandRecordQuery } from "../../api/warband-queries";
-import { formatTradeDate } from "../../utils/warband-utils";
+import { formatDate } from "@/lib/dates";
 import { RESULT_LABEL, RESULT_TONE, opponentsLine } from "./header-windows";
 
 type RecordWindowProps = {
@@ -49,7 +49,7 @@ export default function RecordWindow(props: RecordWindowProps) {
               >
                 <span className="flex min-w-0 flex-col">
                   <span className="text-sm font-semibold text-ink">
-                    {battleNumberLabel(battle.number) || formatTradeDate(battle.date)}
+                    {battleNumberLabel(battle.number) || formatDate(battle.date)}
                     {battle.scenario ? ` · ${battle.scenario}` : ""}
                   </span>
                   <span className="truncate text-xs text-muted-foreground">

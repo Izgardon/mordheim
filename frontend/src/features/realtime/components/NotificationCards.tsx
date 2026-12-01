@@ -11,6 +11,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import { cn } from "@/lib/utils";
 import AcceptClearsNote from "@/features/battles/components/shared/AcceptClearsNote";
 import UnfinishedBattleBanner from "@/features/battles/components/shared/UnfinishedBattleBanner";
+import { formatDate, formatDateTime } from "@/lib/dates";
 
 type NotificationCardAction = {
   label: string;
@@ -85,17 +86,6 @@ type CardProps<T> = {
   onNavigate?: () => void;
 };
 
-const formatTimestamp = (value: string) => {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    return "";
-  }
-  return date.toLocaleString(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
-};
-
 function BattleDetails({
   notification,
 }: {
@@ -107,7 +97,7 @@ function BattleDetails({
         <p className="text-xs text-muted-foreground">{notification.scenario}</p>
       ) : null}
       {notification.battleDate ? (
-        <p className="text-xs text-muted-foreground">{notification.battleDate}</p>
+        <p className="text-xs text-muted-foreground">{formatDate(notification.battleDate)}</p>
       ) : null}
       {notification.createdByLabel ? (
         <p className="text-xs text-muted-foreground">From: {notification.createdByLabel}</p>
@@ -177,7 +167,7 @@ export function TradeRequestCard({
   onDecline,
 }: CardProps<TradeNotification>) {
   const isExpired = new Date(notification.expiresAt).getTime() <= Date.now();
-  const expiresLabel = formatTimestamp(notification.expiresAt);
+  const expiresLabel = formatDateTime(notification.expiresAt);
   return (
     <NotificationCard
       title={`Trade request from ${notification.fromUser.label}`}

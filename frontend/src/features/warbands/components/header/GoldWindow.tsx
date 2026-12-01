@@ -5,7 +5,9 @@ import { ModalSheet } from "@/components/ui/modal-sheet";
 import { getErrorMessage } from "@/lib/get-error-message";
 
 import { warbandTreasuryQuery } from "../../api/economy-queries";
-import { formatTradeDate, ledgerTotal } from "../../utils/warband-utils";
+import { formatDate } from "@/lib/dates";
+
+import { ledgerTotal } from "../../utils/warband-utils";
 import { RECENT_TRADES } from "./header-windows";
 
 type GoldWindowProps = {
@@ -58,9 +60,7 @@ export default function GoldWindow(props: GoldWindowProps) {
               </span>
               <span className="flex min-w-0 flex-col">
                 <span className="text-sm text-ink">{row.description}</span>
-                <span className="text-xs text-muted-foreground">
-                  {formatTradeDate(row.created_at)}
-                </span>
+                <span className="text-xs text-muted-foreground">{formatDate(row.created_at)}</span>
               </span>
               <span className="font-mono text-sm font-bold text-head">{ledgerTotal(row)} gc</span>
             </li>

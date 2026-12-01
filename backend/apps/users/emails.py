@@ -136,7 +136,7 @@ def feedback_html(*, user, report_type, message, campaign_id=None, campaign_name
     the message. The template escapes every value."""
     rows = [
         ("Type", report_type),
-        ("Sent", timezone.now().strftime("%d %b %Y, %H:%M UTC")),
+        ("Sent", timezone.now().strftime("%d/%m/%y %H:%M UTC")),  # one date format (William, 1 Dec 2026)
         ("User", f"{(getattr(user, 'first_name', '') or '').strip() or '(blank)'} (id {user.pk})"),
         ("Email", getattr(user, "email", "")),
     ]

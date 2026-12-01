@@ -24,7 +24,9 @@ import {
   HAND_ENTERED_ACTIONS,
   useTreasuryEntryForm,
 } from "../../hooks/warband/useTreasuryEntryForm";
-import { formatTradeDate, ledgerTotal } from "../../utils/warband-utils";
+import { formatDate } from "@/lib/dates";
+
+import { ledgerTotal } from "../../utils/warband-utils";
 
 type TreasuryTabProps = { campaignId: number; warbandId: number; canEdit: boolean };
 
@@ -170,7 +172,7 @@ export default function TreasuryTab({ campaignId, warbandId, canEdit }: Treasury
                     <span className="text-sm text-ink">{row.description}</span>
                   )}
                   <span className="text-xs text-muted-foreground">
-                    {formatTradeDate(row.created_at)}
+                    {formatDate(row.created_at)}
                     {row.created_by ? ` · ${row.created_by.name}` : ""}
                     {row.notes ? ` · ${row.notes}` : ""}
                   </span>

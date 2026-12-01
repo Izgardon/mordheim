@@ -6,6 +6,7 @@ import { ModalSheet } from "@/components/ui/modal-sheet";
 import type { BattleParticipant } from "@/features/battles/types/battle-types";
 import { deadlineLabel, idleDuration, idleLabel } from "@/features/battles/utils/battle-timing";
 import { cn } from "@/lib/utils";
+import { formatDate } from "@/lib/dates";
 
 import { useActiveBattlesSection } from "../../hooks/settings/useActiveBattlesSection";
 import { useActiveBattleTools, type ActiveBattleTools } from "../../hooks/useActiveBattleTools";
@@ -51,13 +52,6 @@ function statusLine(entry: CampaignActiveBattle) {
     .filter(Boolean)
     .join(" · ");
 }
-
-const createdOn = (value: string) => {
-  const parsed = new Date(value);
-  return Number.isNaN(parsed.valueOf())
-    ? ""
-    : parsed.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
-};
 
 type BattleAction = { label: string; danger: boolean; run: () => void };
 
@@ -111,7 +105,7 @@ function BattleCard({ entry, tools }: { entry: CampaignActiveBattle; tools: Acti
       <p className="m-0 text-[13px] text-text2">
         {statusLine(entry)}
         {creator ? ` · started by ${creator.user.label}` : ""}
-        {battle.created_at ? ` · ${createdOn(battle.created_at)}` : ""}
+        {battle.created_at ? ` · ${formatDate(battle.created_at)}` : ""}
       </p>
       <ul className="m-0 flex list-none flex-col gap-1 p-0 text-[13px]">
         {entry.participants.map((participant) => (

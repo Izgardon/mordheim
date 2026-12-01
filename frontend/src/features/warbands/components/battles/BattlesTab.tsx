@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 
 import { warbandBattlesQuery } from "../../api/warband-queries";
 import type { WarbandRecordBattle } from "../../types/warband-types";
-import { formatTradeDate } from "../../utils/warband-utils";
+import { formatDate } from "@/lib/dates";
 import { RESULT_LABEL, RESULT_TONE, opponentsLine } from "../header/header-windows";
 import BattleNotes from "./BattleNotes";
 
@@ -25,7 +25,7 @@ function BattleLine({ battle }: { battle: WarbandRecordBattle }) {
         <span className="truncate text-xs text-muted-foreground">
           {[
             battle.opponents.length ? `Against ${opponentsLine(battle)}` : "",
-            formatTradeDate(battle.date),
+            formatDate(battle.date),
           ]
             .filter(Boolean)
             .join(" · ")}

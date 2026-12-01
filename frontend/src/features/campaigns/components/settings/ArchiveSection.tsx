@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
+import { formatDate } from "@/lib/dates";
 
 import type { CampaignCapabilities } from "../../capabilities";
 import { isArchived } from "../../capabilities";
@@ -18,8 +19,7 @@ const ARCHIVE_EFFECTS = [
   "The campaign becomes read-only for everyone: no settings, warbands, battles, trades or chat.",
 ];
 
-const archivedOn = (iso: string | null | undefined) =>
-  iso ? new Date(iso).toLocaleDateString(undefined, { dateStyle: "medium" }) : "";
+const archivedOn = formatDate;
 
 /**
  * Delete an archived campaign for good (CAMP-TWEAK-04): it says everything that goes, and waits

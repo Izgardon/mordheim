@@ -15,6 +15,7 @@ import {
 import type { PendingReportedResult } from "@/features/battles/types/battle-types";
 import { getErrorMessage } from "@/lib/get-error-message";
 import { useAppStore } from "@/stores/app-store";
+import { formatDate } from "@/lib/dates";
 
 type ResultAction = "approve" | "decline" | "withdraw";
 
@@ -88,7 +89,7 @@ export default function PendingResults({ campaignId }: { campaignId: number }) {
               {result.scenario || `Battle #${result.battle_id}`}
             </span>
             <span className="text-xs text-muted-foreground">
-              {[result.battle_date, `reported by ${result.created_by_user_label}`]
+              {[formatDate(result.battle_date), `reported by ${result.created_by_user_label}`]
                 .filter(Boolean)
                 .join(" · ")}
               {" · winners: "}

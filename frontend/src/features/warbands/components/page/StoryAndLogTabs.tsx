@@ -9,7 +9,9 @@ import { warbandLogsQuery } from "../../api/economy-queries";
 import { LOG_FORMATTERS } from "../../data/log-formatters";
 import { formatLogMessage } from "../../data/log-translations";
 import { useBackstory } from "../../hooks/warband/useBackstory";
-import { formatTradeDate, logFeatureLabel } from "../../utils/warband-utils";
+import { formatDate } from "@/lib/dates";
+
+import { logFeatureLabel } from "../../utils/warband-utils";
 import type { Warband, WarbandLog } from "../../types/warband-types";
 
 /** The warband's story: read, or edited in place by those who may. */
@@ -101,9 +103,7 @@ export function LogTab({ campaignId, warbandId }: { campaignId: number; warbandI
             ) : (
               <span className="text-sm text-ink">{describe(entry)}</span>
             )}
-            <span className="text-xs text-muted-foreground">
-              {formatTradeDate(entry.created_at)}
-            </span>
+            <span className="text-xs text-muted-foreground">{formatDate(entry.created_at)}</span>
           </li>
         ))}
       </ul>
