@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
+import { X } from "lucide-react";
 
 import { Button } from "@components/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -11,6 +13,7 @@ import {
   DialogKicker,
   DialogTitle,
 } from "@components/dialog";
+import { IconButton } from "@/components/ui/icon-button";
 
 import { getErrorMessage } from "@/lib/get-error-message";
 
@@ -126,10 +129,18 @@ export default function CommonRulesSheet({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[720px]">
-        <DialogHeader>
-          <DialogKicker>House rules</DialogKicker>
-          <DialogTitle>Common rules</DialogTitle>
-        </DialogHeader>
+        {/* the close cross the other sheets have (William, 1 Dec 2026: "Yes") */}
+        <div className="flex items-start justify-between gap-3">
+          <DialogHeader>
+            <DialogKicker>House rules</DialogKicker>
+            <DialogTitle>Common rules</DialogTitle>
+          </DialogHeader>
+          <DialogClose asChild>
+            <IconButton aria-label="Close" className="shrink-0">
+              <X aria-hidden="true" />
+            </IconButton>
+          </DialogClose>
+        </div>
         <div className="space-y-4">
           <DialogDescription className="sr-only">
             Commonly used campaign house rules

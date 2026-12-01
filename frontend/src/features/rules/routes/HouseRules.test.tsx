@@ -157,4 +157,18 @@ describe("The House rules page", () => {
       category: "battle",
     });
   });
+
+  // William, 1 Dec 2026: the close cross the other sheets have ("Yes")
+  it("closes the Common rules sheet with its cross", async () => {
+    const user = setupUser();
+    fakeApi.on(`GET /campaigns/${CAMPAIGN_ID}/`, campaignFor("owner"));
+    fakeApi.on(`GET ${RULES}common/`, [common("rout", "Rout Test Changes", "battle")]);
+    renderApp(PAGE);
+
+    await user.click(await screen.findByRole("button", { name: "Add new" }));
+    await user.click(screen.getByRole("button", { name: "Common Rules" }));
+    const dialog = await screen.findByRole("dialog", { name: "Common rules" });
+    await user.click(within(dialog).getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Common rules" })).toBeNull());
+  });
 });
