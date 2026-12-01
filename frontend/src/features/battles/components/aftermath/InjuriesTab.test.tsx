@@ -136,6 +136,21 @@ describe("InjuriesTab", () => {
     expect(screen.queryByText(/No mount was lost/)).toBeNull();
   });
 
+  // William, 1 Dec 2026: "Add the line"
+  it("tells the player a result the app leaves to him is his to apply, and no other", () => {
+    show(draft);
+    expect(within(card("Dieter Brandt")).getByText("Apply this on his card.")).toBeVisible();
+    cleanup();
+    show(
+      draftOf({
+        serious_injury_rolls: [
+          { ...robbed, result_code: "41", result_label: "Full Recovery", effect: { kind: "none" } },
+        ],
+      })
+    );
+    expect(screen.queryByText("Apply this on his card.")).toBeNull();
+  });
+
   it("takes a D66 typed in, tens then units, as the same draft Roll gives for those faces", async () => {
     const user = setupUser();
     const typed = show(draftOf());

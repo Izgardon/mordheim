@@ -76,6 +76,9 @@ export default function InjuriesTab(props: InjuriesTabProps) {
         const offer = misses && row.unitKind !== "henchman" && !row.dead;
         const games = row.missingGames?.games ?? misses?.games ?? 1;
         const text = injuryText(rules, roll);
+        // the app applies nothing of these, so the card says whose it is (William, 1 Dec 2026, of
+        // Robbed and the other "apply by hand" results: "Add the line")
+        const byHand = roll?.effect?.kind === "manual" && !misses && !row.dead;
         return (
           <RollCard
             key={row.unitKey}
@@ -98,6 +101,11 @@ export default function InjuriesTab(props: InjuriesTabProps) {
           >
             {text ? (
               <p className="m-0 basis-full text-[13px] leading-relaxed text-text2">{text}</p>
+            ) : null}
+            {byHand ? (
+              <p className="m-0 basis-full text-[13px] font-semibold text-ink">
+                Apply this on his card.
+              </p>
             ) : null}
             {offer && readOnly ? (
               <p className="m-0 basis-full text-[13px] font-semibold text-ink">
