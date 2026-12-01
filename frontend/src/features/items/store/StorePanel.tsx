@@ -42,7 +42,9 @@ type StorePanelProps = {
  * was clicked above the basket, and the basket with Buy all. Opened
  * from a unit, the header says "Buying for <name>" and that unit's button comes first. The basket
  * is the warband's one (Wargear's Get this item shares it), kept for the session until bought.
- * Whoever may add to the catalogue (Wargear's Add item) gets Add item in the list.
+ * Whoever may add to the catalogue (Wargear's Add item) gets Add item in the list. On a warband
+ * the reader can't buy for (another player's), it is only read: no "Buying for", no gold left and
+ * no Add item (William, 1 Dec 2026: "Yes").
  */
 export default function StorePanel(props: StorePanelProps) {
   const isMobile = useMediaQuery("(max-width: 960px)");
@@ -61,7 +63,7 @@ export default function StorePanel(props: StorePanelProps) {
     spent: hero.trading_action === false,
   }));
   const details = useShownItem(props.open);
-  const canAddItem = useCampaignCapabilities(props.campaignId).edit_catalogue;
+  const canAddItem = useCampaignCapabilities(props.campaignId).edit_catalogue && props.canBuy;
   // the weapon materials the server offers this warband, read once the store opens: the warband
   // page mounts it closed, and a cold page shouldn't pay for who-can/ (the e2e request budget)
   const { materials } = useWhoCan(props.campaignId, props.open ? warband.id : null);
@@ -107,26 +109,30 @@ export default function StorePanel(props: StorePanelProps) {
       // doesn't jump up and down as the player types (William, 22 Nov 2026)
       className="max-[960px]:h-[calc(100dvh-env(safe-area-inset-top,0px))]"
       kicker={
-        opening.forUnit
-          ? `Buying for ${opening.forUnit.name}`
-          : isMobile
-            ? "Buying"
-            : `Buying for ${warband.name}`
+        !props.canBuy
+          ? undefined
+          : opening.forUnit
+            ? `Buying for ${opening.forUnit.name}`
+            : isMobile
+              ? "Buying"
+              : `Buying for ${warband.name}`
       }
       title="Store"
       actions={
-        <span className="font-display text-[22px] font-semibold text-head">
-          {/* a workshop's running cost with the basket (it has no budget), else the gold left */}
-          {purse.kind === "cost" ? (
-            <>
-              <span className="font-sans text-xs font-semibold text-faint">Cost </span>
-              {purse.cost + basket.total}
-            </>
-          ) : (
-            left
-          )}{" "}
-          <span className="font-sans text-xs font-semibold text-faint">gc</span>
-        </span>
+        props.canBuy ? (
+          <span className="font-display text-[22px] font-semibold text-head">
+            {/* a workshop's running cost with the basket (it has no budget), else the gold left */}
+            {purse.kind === "cost" ? (
+              <>
+                <span className="font-sans text-xs font-semibold text-faint">Cost </span>
+                {purse.cost + basket.total}
+              </>
+            ) : (
+              left
+            )}{" "}
+            <span className="font-sans text-xs font-semibold text-faint">gc</span>
+          </span>
+        ) : undefined
       }
       dock={
         details.shown ? (

@@ -652,7 +652,7 @@ describe("StorePanel, Upgrades for a hero from the template", () => {
 
 // William, 7 Nov 2026: "Store has button to add a new item that opens the the create item modal"
 describe("StorePanel, Add item", () => {
-  function renderWith(campaign: ReturnType<typeof campaignSummary>) {
+  function renderWith(campaign: ReturnType<typeof campaignSummary>, canBuy = true) {
     const queryClient = createTestQueryClient();
     queryClient.setQueryData(queryKeys.campaign.detail(CAMPAIGN), campaign);
     queryClient.setQueryData(catalogueListKey(CAMPAIGN, "items"), [lance]);
@@ -666,12 +666,21 @@ describe("StorePanel, Add item", () => {
         warband={{ id: WARBAND, name: "Clan Eshin", gold: 100 }}
         heroes={[]}
         henchmenGroups={[]}
-        canBuy
+        canBuy={canBuy}
         opening={{}}
       />,
       { queryClient }
     );
   }
+
+  // William, 1 Dec 2026: another player's warband's store says nothing of buying ("Yes")
+  it("is only read on a warband the reader can't buy for: no Buying for, gold or Add item", () => {
+    renderWith(campaignSummary({ id: CAMPAIGN }), false);
+    expect(screen.getByRole("dialog", { name: "Store" })).toBeInTheDocument();
+    expect(screen.queryByText(/Buying/)).toBeNull();
+    expect(screen.queryByText("100")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Add item" })).toBeNull();
+  });
 
   it("is only for whoever may add to the catalogue, as Wargear's Add item", () => {
     renderWith(campaignSummary({ id: CAMPAIGN, role: "player", permissions: [] }));
