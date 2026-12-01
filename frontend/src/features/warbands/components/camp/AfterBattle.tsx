@@ -13,6 +13,7 @@ import type { OpenCamp } from "./camp-types";
 import CampRows from "./CampRows";
 import ExplorationResult from "./ExplorationResult";
 import SellDialog from "./SellDialog";
+import StillToDo from "./StillToDo";
 import VeteransDialog from "./VeteransDialog";
 
 const label = "text-[10px] font-bold uppercase tracking-[0.12em] text-faint";
@@ -20,8 +21,8 @@ const label = "text-[10px] font-bold uppercase tracking-[0.12em] text-faint";
 /**
  * After the battle, once the Aftermath's three steps are done (William, 29 Nov 2026: "we need to
  * make the section collapsible ... step 3 is visible as well as that has the exploration result
- * that they might need to refer back to"): the exploration result, then camp's rows as a
- * checklist. It stays until his next battle starts (the server's `viewer.after_battle`) or he
+ * that they might need to refer back to"): the injuries still to do, the exploration result,
+ * then camp's rows as a checklist. It stays until his next battle starts (the server's `viewer.after_battle`) or he
  * dismisses it; open, closed or dismissed is remembered per battle in this browser.
  */
 export default function AfterBattle({ camp }: { camp: OpenCamp }) {
@@ -66,6 +67,7 @@ export default function AfterBattle({ camp }: { camp: OpenCamp }) {
       </div>
       {open ? (
         <div className="flex flex-col gap-3 border-t border-line p-3">
+          <StillToDo campaignId={camp.campaignId} warbandId={camp.warbandId} battleId={battleId} />
           {camp.postgame.locks.explore ? (
             <div className="flex flex-col gap-2">
               <span className={label}>Explore</span>

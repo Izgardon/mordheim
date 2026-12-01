@@ -202,6 +202,8 @@ export const queryKeys = {
     /** One of them, opened on the Battles tab with its notes. */
     warbandBattle: (campaignId: number, warbandId: number, battleId: number) =>
       ["campaign", campaignId, "warband", warbandId, "battles", battleId] as const,
+    warbandStillToDo: (campaignId: number, warbandId: number, battleId: number) =>
+      ["campaign", campaignId, "warband", warbandId, "battles", battleId, "still-to-do"] as const,
     warbandTreasury: (campaignId: number, warbandId: number) =>
       ["campaign", campaignId, "warband", warbandId, "treasury"] as const,
     /** The warband's log entries, as the Logs tab lists them. */

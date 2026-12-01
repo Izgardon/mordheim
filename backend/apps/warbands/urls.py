@@ -27,6 +27,7 @@ from .views import (
     WarbandRuleFromTemplateView,
     WarbandRuleListCreateView,
     WarbandSheetView,
+    WarbandStillToDoView,
     WarbandSummaryView,
     WarbandTradeDetailView,
     WarbandTradeListCreateView,
@@ -80,6 +81,11 @@ urlpatterns = [
         "warbands/<int:warband_id>/battles/<int:battle_id>/",
         WarbandBattleView.as_view(),
         name="warbands-battle",
+    ),
+    path(
+        "warbands/<int:warband_id>/battles/<int:battle_id>/still-to-do/",
+        WarbandStillToDoView.as_view(),
+        name="warbands-battle-still-to-do",
     ),
     path("warbands/<int:warband_id>/template/", WarbandTemplateForWarbandView.as_view(), name="warbands-template"),
     path(

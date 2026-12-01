@@ -49,6 +49,8 @@ const IN_CAMPAIGN: readonly (readonly Segment[])[] = [
   // Its Battles tab: the ended battles and one opened with its notes, only ever the reader's own.
   ["warband", ANY_ID, "battles"],
   ["warband", ANY_ID, "battles", ANY_ID],
+  // After the battle's Still to do (William, 1 Dec 2026)
+  ["warband", ANY_ID, "battles", ANY_ID, "still-to-do"],
   ["battle", ANY_ID, "state"],
   ["battle", ANY_ID, "rosters"],
 ];

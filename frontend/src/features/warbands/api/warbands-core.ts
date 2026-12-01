@@ -5,6 +5,7 @@ import type {
   Warband,
   WarbandCreatePayload,
   WarbandUpdatePayload,
+  StillToDo,
   WarbandBattleNotes,
   WarbandBattles,
   WarbandRecordBattle,
@@ -36,6 +37,20 @@ export function getWarbandBattles(warbandId: number) {
 /** One of them with its unit notes and your own battle notes (whoever may edit the warband). */
 export function getWarbandBattle(warbandId: number, battleId: number) {
   return apiRequest<WarbandBattleNotes>(`/warbands/${warbandId}/battles/${battleId}/`);
+}
+
+/** A post battle's Still to do (After the battle). */
+export function getStillToDo(warbandId: number, battleId: number) {
+  return apiRequest<StillToDo>(`/warbands/${warbandId}/battles/${battleId}/still-to-do/`);
+}
+
+/** Tick or untick one of its rows; the list as it stands after. */
+export function tickStillToDo(warbandId: number, battleId: number, key: string, done: boolean) {
+  return apiRequest<StillToDo>(`/warbands/${warbandId}/battles/${battleId}/still-to-do/`, {
+    method: "POST",
+    body: { key, done },
+    headers: socketIdHeaders(),
+  });
 }
 
 export function getWarbandSheet(warbandId: number) {

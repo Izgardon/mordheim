@@ -149,6 +149,13 @@ export type WarbandBattles = { battles: WarbandRecordBattle[]; can_read_notes: b
  * `GET warbands/<id>/battles/<battle>/`: one of them with the notes written on its units (each named as the battle
  * named him) and its player's own battle notes, null for anyone else.
  */
+/** After the battle's Still to do: each serious injury result the app leaves to the player. */
+export type StillToDo = {
+  rows: { key: string; unit: string; result: string; left: string; done: boolean }[];
+  /** Whether the reader may tick them (whoever may edit the warband). */
+  can_tick: boolean;
+};
+
 export type WarbandBattleNotes = WarbandRecordBattle & {
   battle_notes: string | null;
   unit_notes: { key: string; name: string; notes: string }[];

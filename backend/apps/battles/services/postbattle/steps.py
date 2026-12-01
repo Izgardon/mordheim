@@ -120,6 +120,7 @@ def record(
         "received": {**(before.get("received") or {}), **(received or {})},
         "logged": before.get("logged") or {},  # which log line is which locked-in roll (lock_logs.py)
         "killed": before.get("killed") or [],  # his units rolled Dead, whose take-downs are kills (dead_kills.py)
+        "to_do_done": before.get("to_do_done") or [],  # the Still to do rows ticked Done (still_to_do.py)
     }
 
 

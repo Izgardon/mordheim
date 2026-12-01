@@ -2,6 +2,7 @@ import { queryOptions } from "@tanstack/react-query";
 
 import { queryKeys } from "@/lib/query-keys";
 import {
+  getStillToDo,
   getWarband,
   getWarbandBattle,
   getWarbandBattles,
@@ -50,6 +51,13 @@ export const warbandBattleQuery = (campaignId: number, warbandId: number, battle
   queryOptions({
     queryKey: queryKeys.campaign.warbandBattle(campaignId, warbandId, battleId),
     queryFn: () => getWarbandBattle(warbandId, battleId),
+  });
+
+/** A post battle's Still to do (After the battle's checklist of what the app leaves to him). */
+export const stillToDoQuery = (campaignId: number, warbandId: number, battleId: number) =>
+  queryOptions({
+    queryKey: queryKeys.campaign.warbandStillToDo(campaignId, warbandId, battleId),
+    queryFn: () => getStillToDo(warbandId, battleId),
   });
 
 /** The page's warband: the warband body with the summary's gold, rating and lists over it. */
