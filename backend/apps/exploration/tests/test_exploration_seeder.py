@@ -83,16 +83,14 @@ class ExplorationSeederTests(TestCase):
         self.assertIn("'Albion' isn't seeded", self.result.skipped[0])
         self.assertEqual(self.result.charts, 1)
 
-    def test_the_sources_name_karak_eight_peaks_alone_among_settings_we_dont_hold(self):
-        # the real sources against the real settings: every chart's setting is seeded but Karak Eight Peaks', which
-        # William took out (catalogue_import/overrides.json, 11 Nov 2026)
+    def test_every_charts_setting_in_the_sources_is_seeded(self):
+        # the real sources against the real settings: Karak Eight Peaks' chart went with its setting (William, 11 Nov
+        # 2026, "skip and remove the setting from options"; 1 Dec 2026, of the chart it left behind: "Forget karak")
         call_command("seed_settings", stdout=StringIO())
         out = StringIO()
         call_command("seed_exploration_charts", stdout=out)
-        self.assertEqual(len(self.skips(out)), 1)
-        self.assertIn("the setting 'Karak Eight Peaks' isn't seeded; the chart is skipped.", self.skips(out)[0])
-        self.assertFalse(ExplorationChart.objects.filter(slug="karak-eight-peaks").exists())
-        self.assertIn("skipped: 1", out.getvalue())
+        self.assertEqual(self.skips(out), [])
+        self.assertIn("skipped: 0", out.getvalue())
 
     def test_albions_chart_seeds_with_its_places_and_its_empty_income(self):
         # its dice total gives a named Supply Source, not shards: the empty income is the statement, and the whole
