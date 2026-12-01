@@ -217,13 +217,18 @@ DialogHeader.displayName = "DialogHeader";
 const STICKY_FOOTER =
   "sticky bottom-0 z-10 -mx-4 border-t border-line bg-panel px-4 pt-3.5 min-[960px]:-mx-8 min-[960px]:px-8 min-[960px]:pt-4";
 
+/**
+ * A dialog's buttons. On a phone they share the width, each a thumb-sized 48 px, as the bottom
+ * sheets' own footers are (William, 1 Dec 2026, of Lock in, Discard changes? and the other
+ * confirms: "Sure").
+ */
 const DialogFooter = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => {
   const isMobile = useMediaQuery("(max-width: 960px)");
   return (
     <div
       className={cn(
         isMobile
-          ? "flex flex-row flex-wrap justify-end gap-2 [&>*]:h-10 [&>*]:px-4 [&>*]:text-sm [&>*]:max-w-[50%] [&>*]:whitespace-nowrap"
+          ? "flex flex-row flex-wrap gap-2 [&>*]:min-h-12 [&>*]:min-w-0 [&>*]:flex-1 [&>*]:px-3 [&>*]:text-[15px]"
           : "flex flex-row justify-end gap-2",
         STICKY_FOOTER,
         className

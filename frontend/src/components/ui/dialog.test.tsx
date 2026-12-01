@@ -59,6 +59,14 @@ describe("a dialog on a phone", () => {
     expect(dialog.style.maxHeight).toBe("");
   });
 
+  // William, 1 Dec 2026, of the phone's confirms: "Sure"
+  it("gives its buttons the width between them, each 48 px tall", () => {
+    const footer = open("Lock in your injuries?");
+    expect(footer.className).toContain("[&>*]:flex-1");
+    expect(footer.className).toContain("[&>*]:min-h-12");
+    expect(footer.className).not.toContain("[&>*]:max-w-[50%]");
+  });
+
   it("sits on the keyboard while it is up, as tall as what it leaves", () => {
     const viewport = fakeVisualViewport(800);
     render(
