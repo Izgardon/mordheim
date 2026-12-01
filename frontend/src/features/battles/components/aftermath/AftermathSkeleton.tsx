@@ -58,7 +58,7 @@ export default function AftermathSkeleton() {
   const isMobile = useMediaQuery("(max-width: 960px)");
   if (isMobile) {
     return (
-      <SkeletonPage label="Loading the aftermath" className="flex flex-col gap-3 pb-24">
+      <SkeletonPage label="Loading the post battle" className="flex flex-col gap-3 pb-24">
         <div className="-mx-3 bg-rail">
           <div className="flex items-center gap-3 py-3 pl-4 pr-3">
             <Bone className="h-5 w-5" />
@@ -80,7 +80,7 @@ export default function AftermathSkeleton() {
     );
   }
   return (
-    <SkeletonPage label="Loading the aftermath" className="flex flex-col gap-7">
+    <SkeletonPage label="Loading the post battle" className="flex flex-col gap-7">
       <div className="page-band flex flex-col gap-3.5 border-b border-line bg-bar pt-[18px]">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="flex flex-col gap-2.5 py-0.5">

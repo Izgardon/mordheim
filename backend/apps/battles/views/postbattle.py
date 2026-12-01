@@ -84,7 +84,7 @@ class CampaignBattlePostbattleStepView(BattleWriteView):
     def post(self, request, campaign_id, battle_id, **kwargs):
         step = request.data.get("step")
         if step not in STEPS:
-            return Response({"detail": "Unknown aftermath step", "code": "unknown_step"}, status=400)
+            return Response({"detail": "Unknown post battle step", "code": "unknown_step"}, status=400)
         try:
             return self.answered(request, self.apply_step(request, campaign_id, battle_id, step))
         except ValueError as exc:  # raised inside the transaction, so nothing it wrote is kept (BUG-124)

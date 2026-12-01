@@ -13,9 +13,9 @@ const LEFT = new Set(["declined", "canceled_prebattle", "reported_result_decline
 function standing(participant: BattleParticipant) {
   switch (participant.status) {
     case "confirmed_postbattle":
-      return { text: "Aftermath done", tone: "text-good" };
+      return { text: "Post battle done", tone: "text-good" };
     case "finished_battle":
-      return { text: "In the aftermath", tone: "text-accent-text" };
+      return { text: "In the post battle", tone: "text-accent-text" };
     case "in_battle":
       return { text: "Still fighting", tone: "text-muted-foreground" };
     default:

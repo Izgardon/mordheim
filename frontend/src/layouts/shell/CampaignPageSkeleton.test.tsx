@@ -7,7 +7,7 @@ describe("CampaignPageSkeleton", () => {
   it.each([
     ["/campaigns/3", "Loading the overview"],
     ["/campaigns/3/battles", "Loading the battles"],
-    ["/campaigns/3/battles/8/postbattle", "Loading the aftermath"],
+    ["/campaigns/3/battles/8/postbattle", "Loading the post battle"],
     ["/campaigns/3/battles/8/active", "Loading the battle"],
     ["/campaigns/3/battles/8/prebattle", "Loading the battle"],
     ["/campaigns/3/warband", "Loading the warband"],

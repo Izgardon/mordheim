@@ -82,7 +82,7 @@ export default function AfterBattle({ camp }: { camp: OpenCamp }) {
             to={camp.aftermathPath}
             className="-my-2.5 flex min-h-10 items-center self-start text-[13px] font-semibold text-accent-text hover:text-accent-hi"
           >
-            View the aftermath
+            View the post battle
           </Link>
           <div className="flex flex-col border border-border bg-surface">
             <span className={cn(label, "px-2.5 pb-1 pt-2")}>Camp</span>

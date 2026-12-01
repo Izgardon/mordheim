@@ -19,7 +19,7 @@ export default function AuthCard() {
     <>
       <AuthHeading kicker="City of the Damned" title="Mordheim Chronicler">
         <p className="m-0 text-[15px] leading-relaxed text-text2">
-          The record of your Mordheim campaign: every warband, battle and Aftermath, kept in one
+          The record of your Mordheim campaign: every warband, battle and post battle, kept in one
           place for the whole table.
         </p>
       </AuthHeading>

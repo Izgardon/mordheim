@@ -40,6 +40,6 @@ test("the owner's third step finishes his post-game and pays the upkeep camp sai
   await expect(warbandStat(page, "Gold")).toHaveText(
     `${before - Number(due![1])} gc`,
   );
-  await expect(page.getByText("To the aftermath")).toHaveCount(0);
+  await expect(page.getByText("To the post battle")).toHaveCount(0);
   expect(problems).toEqual([]);
 });

@@ -43,7 +43,7 @@ export default function AftermathMenu({
       setSkipOpen(false);
       done(next);
     } catch (error) {
-      setSkipError(getErrorMessage(error, "Unable to skip the aftermath"));
+      setSkipError(getErrorMessage(error, "Unable to skip the post battle"));
     } finally {
       setSkipping(false);
     }
@@ -56,7 +56,7 @@ export default function AftermathMenu({
     <>
       <MoreMenu
         label="More post-battle actions"
-        entries={[{ label: "Skip aftermath", onSelect: () => setSkipOpen(true) }]}
+        entries={[{ label: "Skip post battle", onSelect: () => setSkipOpen(true) }]}
       />
       <ConfirmDialog
         open={skipOpen}
@@ -64,9 +64,9 @@ export default function AftermathMenu({
           setSkipOpen(open);
           setSkipError("");
         }}
-        title="Skip aftermath"
-        description={`Skip the rest of your aftermath? Nothing else from this page is applied: no experience, injuries, finds or shards.${kept} You are ready for the next battle.`}
-        confirmText={skipping ? "Skipping…" : "Skip aftermath"}
+        title="Skip post battle"
+        description={`Skip the rest of your post battle? Nothing else from this page is applied: no experience, injuries, finds or shards.${kept} You are ready for the next battle.`}
+        confirmText={skipping ? "Skipping…" : "Skip post battle"}
         isConfirming={skipping}
         error={skipError}
         onConfirm={() => void skip()}

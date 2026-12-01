@@ -57,7 +57,7 @@ describe("The Aftermath's menu", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "More post-battle actions" }));
 
-    expect(screen.getByRole("menuitem", { name: "Skip aftermath" })).toBeInTheDocument();
+    expect(screen.getByRole("menuitem", { name: "Skip post battle" })).toBeInTheDocument();
     expect(screen.queryByRole("menuitem", { name: /close/i })).toBeNull();
   });
 
@@ -65,9 +65,9 @@ describe("The Aftermath's menu", () => {
     const battle = show();
 
     await userEvent.click(screen.getByRole("button", { name: "More post-battle actions" }));
-    await userEvent.click(screen.getByRole("menuitem", { name: "Skip aftermath" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Skip post battle" }));
     expect(screen.getByText(/Nothing else from this page is applied/)).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Skip aftermath" }));
+    await userEvent.click(screen.getByRole("button", { name: "Skip post battle" }));
 
     await waitFor(() => expect(fakeApi.calls()).toContain(SKIP));
     expect(battle.applyBattleResponse).toHaveBeenCalled();
@@ -77,7 +77,7 @@ describe("The Aftermath's menu", () => {
     show(["injuries"]);
 
     await userEvent.click(screen.getByRole("button", { name: "More post-battle actions" }));
-    await userEvent.click(screen.getByRole("menuitem", { name: "Skip aftermath" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Skip post battle" }));
 
     expect(screen.getByText(/already confirmed stay in your warband/)).toBeInTheDocument();
   });

@@ -11,7 +11,7 @@ describe("lockPrompt", () => {
       body: "You can't change them here after.",
     });
     expect(lockPrompt("explore", 0).body).toBe(
-      "This finishes your aftermath; you can't change it here after."
+      "This finishes your post battle; you can't change it here after."
     );
     expect(lockPrompt("explore", 35).body).toContain("Upkeep is paid now: 35 gc.");
   });

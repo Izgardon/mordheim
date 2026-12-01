@@ -203,7 +203,7 @@ export default function AftermathBody({
   return (
     <div className={cn("flex flex-col", isMobile ? "gap-3 pb-24" : "gap-7")}>
       <AftermathHeader
-        kicker={`${me.warband.name} · Aftermath`}
+        kicker={`${me.warband.name} · Post battle`}
         title={numberedOr(battleState.battle.number, "After battle", "After the battle")}
         subtitle={subtitle}
         saving={drafting.isSavingDraft}

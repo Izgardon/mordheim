@@ -13,7 +13,7 @@ import CampaignNotice from "./CampaignNotice";
 /** The bar's kicker over the battle's name: where you stand in it. */
 const BAR_KICKER: Record<OpenBattlePhase, string> = {
   fight: "In battle",
-  postgame: "Aftermath",
+  postgame: "Post battle",
   prebattle: "Before the battle",
   invitation: "Invited to a battle",
 };

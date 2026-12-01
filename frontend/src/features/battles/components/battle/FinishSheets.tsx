@@ -69,7 +69,7 @@ export function FinishSheet({ finishing }: { finishing: FinishMineState }) {
         ))}
       </div>
       <p className="m-0 text-xs text-muted-foreground">
-        Your Aftermath opens now; the others can keep fighting.
+        Your post battle opens now; the others can keep fighting.
       </p>
       {finishing.error ? <p className="m-0 text-sm text-danger">{finishing.error}</p> : null}
     </ModalSheet>

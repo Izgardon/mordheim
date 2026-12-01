@@ -11,7 +11,7 @@ const show = (isMobile: boolean, onTab = vi.fn()) => {
   render(
     <MemoryRouter>
       <AftermathHeader
-        kicker="Monks · Aftermath"
+        kicker="Monks · Post battle"
         title="After the battle"
         subtitle="Won"
         saving={false}
@@ -33,7 +33,7 @@ describe("AftermathHeader", () => {
     it(`greys the steps not open yet and goes nowhere on them (${isMobile ? "phone" : "web"})`, async () => {
       const user = setupUser();
       const onTab = show(isMobile);
-      const tabs = within(screen.getByRole("tablist", { name: "Aftermath" }));
+      const tabs = within(screen.getByRole("tablist", { name: "Post battle" }));
       const experience = tabs.getByRole("tab", { name: /(XP|Experience)$/ });
       expect(experience).toHaveAttribute("aria-disabled", "true");
       await user.click(experience);

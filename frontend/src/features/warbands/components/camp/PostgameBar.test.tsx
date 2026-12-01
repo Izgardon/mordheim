@@ -63,7 +63,7 @@ describe("PostgameBar", () => {
     const bar = screen.getByRole("region", { name: "After the battle" });
     expect(within(bar).getByText("Powder Bridge, Battle 1")).toBeInTheDocument();
     expect(within(bar).getByText("Lost against Blood eaters")).toBeInTheDocument();
-    expect(within(bar).getByRole("link", { name: "To the aftermath" })).toHaveAttribute(
+    expect(within(bar).getByRole("link", { name: "To the post battle" })).toHaveAttribute(
       "href",
       "/campaigns/1/battles/2/postbattle"
     );
@@ -72,7 +72,7 @@ describe("PostgameBar", () => {
   // William, 29 Nov 2026: each chip opens its own tab, and one not open yet goes nowhere
   it("opens each step's own tab, once the step before it is done", () => {
     show(camp(["injuries"]));
-    const steps = within(screen.getByRole("list", { name: "Aftermath" }));
+    const steps = within(screen.getByRole("list", { name: "Post battle" }));
     expect(steps.getByRole("link", { name: /Injuries/ })).toHaveAttribute(
       "href",
       "/campaigns/1/battles/2/postbattle?step=injuries"

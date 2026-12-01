@@ -25,7 +25,7 @@ export function lockPrompt(step: AftermathStep, upkeepGold: number, robbed: Robb
   const upkeep = upkeepGold > 0 ? ` Upkeep is paid now: ${upkeepGold} gc.` : "";
   return {
     title: "Lock in your exploration?",
-    body: `This finishes your aftermath; you can't change it here after.${upkeep}`,
+    body: `This finishes your post battle; you can't change it here after.${upkeep}`,
   };
 }
 

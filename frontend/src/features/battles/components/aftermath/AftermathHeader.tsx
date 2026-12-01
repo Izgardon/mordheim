@@ -60,7 +60,7 @@ export default function AftermathHeader(props: AftermathHeaderProps) {
     <div
       ref={props.tabsRef}
       role="tablist"
-      aria-label="Aftermath"
+      aria-label="Post battle"
       className="grid grid-cols-3 border-b border-line bg-rail"
     >
       {AFTERMATH_TABS.map((entry, index) => {

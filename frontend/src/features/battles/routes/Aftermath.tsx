@@ -45,7 +45,7 @@ export default function Aftermath() {
   if (!done && participant.status !== "finished_battle") {
     return (
       <p className="text-sm text-text2">
-        Your aftermath opens once you finish your fight.{" "}
+        Your post battle opens once you finish your fight.{" "}
         <Link to={`/campaigns/${campaignId}`} className="font-semibold text-accent-text">
           Back to the campaign
         </Link>

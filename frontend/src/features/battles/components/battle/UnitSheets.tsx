@@ -133,7 +133,7 @@ export function EditStatsSheet({
         }
       />
       <p className="m-0 text-xs text-muted-foreground">
-        A henchmen group changes for every member. Keep a change for good in the Aftermath.
+        A henchmen group changes for every member. Keep a change for good in the post battle.
       </p>
       {error ? <p className="m-0 text-sm text-danger">{error}</p> : null}
     </ModalSheet>

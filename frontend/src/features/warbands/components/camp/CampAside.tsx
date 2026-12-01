@@ -51,7 +51,7 @@ export default function CampAside({ camp }: { camp: OpenCamp }) {
           to={camp.aftermathPath}
           className="flex min-h-11 items-center gap-2 border border-border px-2.5 text-[13px] font-semibold text-text2"
         >
-          <ol aria-label="Aftermath" className="m-0 flex flex-1 list-none gap-2.5 p-0">
+          <ol aria-label="Post battle" className="m-0 flex flex-1 list-none gap-2.5 p-0">
             {steps.map((step) => (
               <li key={step.label} className="flex items-center gap-1">
                 {step.done ? (

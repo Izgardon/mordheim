@@ -50,7 +50,7 @@ export default function AftermathSteps({
 }) {
   return (
     <ol
-      aria-label="Aftermath"
+      aria-label="Post battle"
       role={onPick ? "tablist" : undefined}
       className="m-0 flex list-none gap-1 p-0"
     >
