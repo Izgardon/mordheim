@@ -96,7 +96,7 @@ export function LogTab({ campaignId, warbandId }: { campaignId: number; warbandI
           <li key={entry.id} className="flex flex-col gap-0.5 border-b border-line py-2.5">
             {entry.undone_at ? (
               <span className="text-sm text-muted-foreground">
-                <s className="line-through">{describe(entry)}</s> (undone)
+                <s className="line-through [&_*]:line-through">{describe(entry)}</s> (undone)
               </span>
             ) : (
               <span className="text-sm text-ink">{describe(entry)}</span>

@@ -4,11 +4,18 @@ import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AppToaster } from "@/components/ui/toaster";
-import type { BattleInviteNotification } from "@/features/battles/types/battle-types";
-import { declineBattleInvite } from "@/features/battles/api/battles-api";
+import type {
+  BattleInviteNotification,
+  BattleResultRequestNotification,
+} from "@/features/battles/types/battle-types";
+import {
+  approveReportedBattleResult,
+  declineBattleInvite,
+} from "@/features/battles/api/battles-api";
+import { queryKeys } from "@/lib/query-keys";
 import { clearAllNotifications } from "@/features/notifications/api/notifications-api";
 import { AppStoreProvider, useAppStore } from "@/stores/app-store";
-import { createQueryWrapper } from "@/test/query-test-utils";
+import { createQueryWrapper, createTestQueryClient } from "@/test/query-test-utils";
 import { clearAllMessage, useNotifications } from "./useNotifications";
 
 const { auth } = vi.hoisted(() => ({ auth: { user: { id: 1, email: "raider@example.com" } } }));
@@ -17,7 +24,10 @@ vi.mock("@/features/auth/hooks/use-auth", () => ({ useAuth: () => auth }));
 vi.mock("@/features/notifications/api/notifications-api", () => ({
   clearAllNotifications: vi.fn(),
 }));
-vi.mock("@/features/battles/api/battles-api", () => ({ declineBattleInvite: vi.fn() }));
+vi.mock("@/features/battles/api/battles-api", () => ({
+  declineBattleInvite: vi.fn(),
+  approveReportedBattleResult: vi.fn(),
+}));
 
 const invite: BattleInviteNotification = {
   id: "battle-41",
@@ -32,7 +42,8 @@ const invite: BattleInviteNotification = {
   createdAt: "2026-10-17T10:00:00Z",
 };
 
-const QueryWrapper = createQueryWrapper();
+const queryClient = createTestQueryClient();
+const QueryWrapper = createQueryWrapper(queryClient);
 const wrapper = ({ children }: PropsWithChildren) => (
   <QueryWrapper>
     <AppStoreProvider>
@@ -82,6 +93,42 @@ describe("useNotifications", () => {
     expect(declineBattleInvite).toHaveBeenCalledWith(7, 41);
     expect(result.current.battleInviteNotifications).toEqual([]);
     expect(result.current.store.currentBattleSession).toBeNull();
+  });
+
+  it("reads the warbands of an approved reported result again: the server skips this browser", async () => {
+    const request: BattleResultRequestNotification = {
+      id: "battle-result-9",
+      notificationDbId: 13,
+      battleId: 9,
+      campaignId: 7,
+      title: "Rolling Fog",
+      scenario: "Rolling Fog",
+      battleDate: "2026-11-30",
+      winnerWarbandIds: [6],
+      winnerWarbandNames: ["QA Rats"],
+      createdByUserId: 2,
+      createdByLabel: "Snikch",
+      createdAt: "2026-11-30T10:00:00Z",
+    };
+    vi.mocked(approveReportedBattleResult).mockResolvedValue({
+      participants: [{ warband: { id: 6 } }, { warband: { id: 8 } }],
+    } as never);
+    for (const id of [6, 8]) {
+      queryClient.setQueryData(queryKeys.campaign.warbandSheet(7, id), { id });
+    }
+    queryClient.setQueryData(queryKeys.campaign.players(7), []);
+    const { result } = renderNotifications();
+    act(() => result.current.store.addBattleResultRequestNotification(request));
+
+    await act(() => result.current.acceptBattleResultRequestNotification(request));
+
+    for (const key of [
+      queryKeys.campaign.warbandSheet(7, 6),
+      queryKeys.campaign.warbandSheet(7, 8),
+      queryKeys.campaign.players(7),
+    ]) {
+      expect(queryClient.getQueryState(key)?.isInvalidated).toBe(true);
+    }
   });
 
   it("tells the user when clearing notifications fails on the server", async () => {

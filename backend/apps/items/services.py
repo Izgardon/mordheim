@@ -91,7 +91,7 @@ def _same_price(availability):
     return availability.cost
 
 
-ROW_FIELDS = ("label", "dice", "dice_multiplier", "cost_note", "rarity", "for_everyone", "note")
+ROW_FIELDS = ("campaign_type_id", "label", "dice", "dice_multiplier", "cost_note", "rarity", "for_everyone", "note")
 
 
 def _sync_availabilities(source, clone, cost_fn):
