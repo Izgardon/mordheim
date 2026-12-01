@@ -22,10 +22,15 @@ const rollDie = (die: Die) =>
  * rolled here or typed in from the table, goes into your warband's log as a dice roll, with
  * `reason` ("What for") to begin with.
  */
-export function useDiceRoller(campaignId: number, enabled: boolean, initialReason = "") {
+export function useDiceRoller(
+  campaignId: number,
+  enabled: boolean,
+  initialReason = "",
+  initialCount = 2
+) {
   const { warband } = useAppStore();
   const queryClient = useQueryClient();
-  const [count, setCount] = useState(2);
+  const [count, setCount] = useState(initialCount);
   const [die, setDie] = useState<Die>("D6");
   const [modifier, setModifier] = useState(0);
   const [reason, setReason] = useState(initialReason);
