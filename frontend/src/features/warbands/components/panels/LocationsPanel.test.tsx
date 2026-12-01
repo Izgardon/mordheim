@@ -1,7 +1,7 @@
 /**
  * The warband page's Locations panel reads the tree and never edits it (William, 7 Nov 2026), and
- * sends your heroes with Visit (William, 23 Nov 2026): the first hero whose trading action is
- * unspent is picked at first, a pick outside the location's range warns and still goes.
+ * sends your heroes with Visit (William, 23 Nov 2026): nobody is picked at first and Visit
+ * confirms (William, 1 Dec 2026), a pick outside the location's range warns and still goes.
  */
 import { MemoryRouter } from "react-router-dom";
 import { screen, waitFor, within } from "@testing-library/react";
@@ -82,7 +82,7 @@ describe("LocationsPanel", () => {
     );
   });
 
-  it("picks the first hero with his trading action and sends him", async () => {
+  it("picks nobody at first, and sends the hero picked once Visit is confirmed", async () => {
     const user = setupUser();
     fakeApi.on("POST /warbands/9/location-visits/", {
       heroes: [{ id: 2, trading_action: false }],
@@ -93,16 +93,17 @@ describe("LocationsPanel", () => {
 
     await openAltar(user);
     const picker = screen.getByRole("group", { name: "Heroes who go" });
-    expect(within(picker).getByRole("button", { name: /Bruno/ })).toHaveAttribute(
-      "aria-pressed",
-      "true"
-    );
+    const bruno = within(picker).getByRole("button", { name: /Bruno/ });
+    expect(bruno).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("button", { name: "Visit" })).toBeDisabled();
     // spent reads as a style, not a word (William, 23 Nov 2026)
     const aldric = within(picker).getByRole("button", { name: /Aldric/ });
     expect(aldric).not.toHaveTextContent("spent");
     expect(aldric).toHaveClass("line-through", "border-dashed");
     expect(aldric).toHaveAccessibleDescription("Trading action spent");
+    await user.click(bruno);
     await user.click(screen.getByRole("button", { name: "Visit" }));
+    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Visit" }));
 
     await waitFor(() =>
       expect(fakeApi.bodyOf("POST /warbands/9/location-visits/")).toEqual({
@@ -118,13 +119,12 @@ describe("LocationsPanel", () => {
     renderPanel(true);
 
     await openAltar(user);
-    await user.click(
-      within(screen.getByRole("group", { name: "Heroes who go" })).getByRole("button", {
-        name: /Aldric/,
-      })
-    );
+    const picker = within(screen.getByRole("group", { name: "Heroes who go" }));
+    await user.click(picker.getByRole("button", { name: /Aldric/ }));
+    await user.click(picker.getByRole("button", { name: /Bruno/ }));
     expect(screen.getByText("Altar of the Horned Rat is for 1 hero.")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Visit" }));
+    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Visit" }));
 
     await waitFor(() =>
       expect(fakeApi.bodyOf("POST /warbands/9/location-visits/")).toEqual({

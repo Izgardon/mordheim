@@ -1,22 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { firstPick, outsideRange } from "./hero-picks";
-
-describe("firstPick", () => {
-  it("picks the first hero whose trading action is unspent", () => {
-    const heroes = [
-      { id: 1, trading_action: false },
-      { id: 2, trading_action: true },
-      { id: 3, trading_action: true },
-    ];
-    expect(firstPick(heroes)).toEqual([2]);
-  });
-
-  it("falls back to the first hero, and to nobody without heroes", () => {
-    expect(firstPick([{ id: 4, trading_action: false }])).toEqual([4]);
-    expect(firstPick([])).toEqual([]);
-  });
-});
+import { outsideRange } from "./hero-picks";
 
 describe("outsideRange", () => {
   it("reads a fixed range", () => {

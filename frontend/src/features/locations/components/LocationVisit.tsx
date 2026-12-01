@@ -2,18 +2,20 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import type { WarbandHero } from "@/features/warbands/types/warband-types";
 import { getErrorMessage } from "@/lib/get-error-message";
 import { cn } from "@/lib/utils";
 
 import { useLocationVisit } from "../api/location-queries";
-import { firstPick, outsideRange } from "../hero-picks";
+import { outsideRange } from "../hero-picks";
 import type { CampaignLocation } from "../types";
 
 /**
- * Visit: pick the heroes who go (the first whose trading action is unspent, at first) and send
- * them. A pick outside the location's range warns and still goes; so does a hero whose trading
- * action is spent where the location takes it.
+ * Visit: pick the heroes who go, nobody at first and Visit greyed until one is, then confirm
+ * before they are sent (William, 1 Dec 2026: "make it default to nobody picked and button
+ * greyed"), since a visit may spend their trading action. A pick outside the location's range
+ * warns and still goes; so does a hero whose trading action is spent where the location takes it.
  */
 export default function LocationVisit({
   location,
@@ -25,31 +27,23 @@ export default function LocationVisit({
   heroes: WarbandHero[];
 }) {
   const visit = useLocationVisit(warbandId);
-  const [picked, setPicked] = useState<number[]>(() => firstPick(heroes));
+  const [picked, setPicked] = useState<number[]>([]);
+  const [asking, setAsking] = useState(false);
   const [error, setError] = useState("");
   const toggle = (id: number) =>
     setPicked((now) => (now.includes(id) ? now.filter((entry) => entry !== id) : [...now, id]));
-  const outside = outsideRange(location, picked.length, heroes.length);
+  const outside = picked.length > 0 && outsideRange(location, picked.length, heroes.length);
+  const going = heroes.filter((hero) => picked.includes(hero.id));
+  const names = going.map((hero) => hero.name);
+  const who =
+    names.length < 2 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
   const send = () => {
     setError("");
+    setAsking(false);
     visit.mutate(
+      { locationId: location.id, heroIds: going.map((hero) => hero.id) },
       {
-        locationId: location.id,
-        heroIds: heroes.filter((h) => picked.includes(h.id)).map((h) => h.id),
-      },
-      {
-        // the next pick is the first hero whose trading action is still unspent
-        onSuccess: (answer) => {
-          const now = new Map(answer.heroes.map((hero) => [hero.id, hero.trading_action]));
-          setPicked(
-            firstPick(
-              heroes.map((hero) => ({
-                ...hero,
-                trading_action: now.get(hero.id) ?? hero.trading_action,
-              }))
-            )
-          );
-        },
+        onSuccess: () => setPicked([]),
         onError: (failure) => setError(getErrorMessage(failure, "Couldn't send the heroes.")),
       }
     );
@@ -92,10 +86,24 @@ export default function LocationVisit({
         size="sm"
         className="self-start"
         disabled={!picked.length || visit.isPending}
-        onClick={send}
+        onClick={() => setAsking(true)}
       >
         {visit.isPending ? "Sending…" : "Visit"}
       </Button>
+      <ConfirmDialog
+        open={asking}
+        onOpenChange={setAsking}
+        title={`Visit ${location.name}?`}
+        description={
+          location.takes_trading_action
+            ? `${who} ${going.length === 1 ? "spends his" : "spend their"} trading action.`
+            : `${who} ${going.length === 1 ? "goes" : "go"} to ${location.name}.`
+        }
+        confirmText="Visit"
+        cancelText="Not yet"
+        confirmVariant="primary"
+        onConfirm={send}
+      />
     </section>
   );
 }
