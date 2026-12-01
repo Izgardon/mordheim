@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { ApiError } from "./api-client";
 import { fieldErrorsOf, formRefusal, nameMatchesOf } from "./field-errors";
 
-const DUPLICATE = "Infiltration is already in the catalogue. Edit one instead.";
+const DUPLICATE = "That name is already taken.";
 const MATCH = {
   kind: "skills",
   id: 1,

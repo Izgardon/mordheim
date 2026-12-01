@@ -57,7 +57,7 @@ class CreateNameTests(CatalogueTestCase):
         self.assertEqual({match["name"] for match in matches}, {"Lifestealer"})
         self.assertEqual({match["id"] for match in matches}, {spell.id for spell in self.lifestealer})
         detail = self.create_as(self.player, SPELLS, "Lifestealer").json()["detail"]
-        self.assertEqual(detail, "Lifestealer is already in the catalogue: Necromancy, Necromancy (Restless Dead). Edit one instead.")  # fmt: skip
+        self.assertEqual(detail, "That name is already taken.")  # William, 1 Dec 2026
         [skill] = self.refused(self.create_as(self.player, SKILLS, "  infiltration (DARK ELF) "))
         self.assertEqual((skill["id"], skill["type"]), (self.infiltration[0].id, None))
 

@@ -106,10 +106,10 @@ class WorkshopCatalogueTests(WorkshopTestCase):
         self.assertEqual((taken.status_code, taken.data["code"]), (400, "name_taken"))
         match = taken.data["matches"][0]
         self.assertEqual((match["source"], match["editable"], match["restorable"]), ("book", False, False))
-        self.assertTrue(taken.data["detail"].endswith("Pick another name."))
+        self.assertEqual(taken.data["detail"], "That name is already taken.")
         in_campaign = self.post_as(self.owner, ITEMS.list_url(), ITEMS.body("Axe", self.campaign))
         self.assertTrue(in_campaign.data["matches"][0]["editable"])
-        self.assertTrue(in_campaign.data["detail"].endswith("Edit it instead."))
+        self.assertEqual(in_campaign.data["detail"], "That name is already taken.")
 
     def test_the_campaign_only_kinds_are_never_written_there(self) -> None:
         scenario = {"campaign_id": self.workshop_id, "name": "Ambush"}

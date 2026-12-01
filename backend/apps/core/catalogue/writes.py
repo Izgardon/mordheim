@@ -35,7 +35,7 @@ def catalogue_write(
 
     def taken() -> NoReturn:
         written = name or ""
-        names.refuse(kind, written, names.matches(kind, campaign_id, written, allowed))
+        names.refuse(names.matches(kind, campaign_id, written, allowed))
 
     with refusing_duplicates(taken):
         yield

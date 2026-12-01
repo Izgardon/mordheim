@@ -7,8 +7,8 @@ instead"; an edit may keep its own name, or take back the name of the book entry
 way (the 400 `duplicate_entry` of PR A is retired: every duplicate it caught is a taken name).
 
 Each match says what the form may offer on it: `editable` ("Edit this instead") and `restorable` (Restore, for an
-archived one). In a workshop (William, 26 Nov 2026) a book entry is never editable and nothing is restored, so a name
-taken only there answers "Pick another name."
+archived one). In a workshop (William, 26 Nov 2026) a book entry is never editable and nothing is restored. The words
+are only "That name is already taken." (William, 1 Dec 2026).
 """
 
 from collections.abc import Iterable
@@ -58,24 +58,19 @@ def _match(key: str, row: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def refuse(kind: "CatalogueKindSpec", name: str, found: list[dict[str, Any]]) -> NoReturn:
-    """400 `name_taken` naming every match."""
-    labels = [match["type"] or match["source"] for match in found[:2]]
-    more = f" and {len(found) - 2} more" if len(found) > 2 else ""
-    listed = f": {', '.join(labels)}{more}" if labels else ""
-    if found and not any(match["editable"] or match["restorable"] for match in found):
-        detail = f"{name.strip()} is already in the catalogue{listed}. Pick another name."
-    else:
-        detail = (
-            f"{name.strip()} is already in the catalogue{listed}. Edit {'it' if len(found) < 2 else 'one'} instead."
-        )
-    raise ApiError(detail, code="name_taken", fields={"name": [detail]}, matches=found)
+NAME_TAKEN = "That name is already taken."
+
+
+def refuse(found: list[dict[str, Any]]) -> NoReturn:
+    """400 `name_taken` with every match, which the form offers to edit or restore; its words only say so (William,
+    1 Dec 2026: "Just say the name is already taken")."""
+    raise ApiError(NAME_TAKEN, code="name_taken", fields={"name": [NAME_TAKEN]}, matches=found)
 
 
 def check_create(kind: "CatalogueKindSpec", campaign_id: int, name: str) -> None:
     found = matches(kind, campaign_id, name)
     if found:
-        refuse(kind, name, found)
+        refuse(found)
 
 
 def check_edit(kind: "CatalogueKindSpec", entry: Any, campaign_id: int, name: str | None) -> None:
@@ -88,4 +83,4 @@ def check_edit(kind: "CatalogueKindSpec", entry: Any, campaign_id: int, name: st
         return
     found = matches(kind, campaign_id, name, allowed=[entry.pk, *([book.pk] if book is not None else [])])
     if found:
-        refuse(kind, name, found)
+        refuse(found)
