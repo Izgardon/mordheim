@@ -44,7 +44,7 @@ class BookSubtypesTests(SimpleTestCase):
         by_name = {entry["name"]: entry for entry in self.items}
         self.assertEqual(by_name["Gladewood Bow"]["subtype"], "Ranged")
         self.assertEqual(by_name["Daemon Dust"]["subtype"], "Poisons and Drugs")
-        self.assertEqual(by_name["Treasure Cart"]["subtype"], "Vehicles")
+        self.assertEqual(by_name["Treasure Cart"]["subtype"], "Vehicles and Property")  # the six (1 Dec 2026)
 
     def test_the_overrides_hold_the_merges(self) -> None:
         overrides = json.loads((OUT.parent / "overrides.json").read_text(encoding="utf-8"))

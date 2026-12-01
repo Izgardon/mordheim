@@ -238,18 +238,26 @@ class BookLookups:
 
     def special_skills(self, items: list[Any], owner: str, setting_id: int | None = None) -> bool:
         """A hired sword's special skills, made sure of in the book and held by his own group ("Hired Sword -
-        <name>", for everyone: only his skill access names it, and in his setting, `setting_id`, so it is in play
-        where he is: William, 27 Nov 2026); whether he has any."""
+        <name>", in his setting, `setting_id`, so it is in play where he is: William, 27 Nov 2026); whether he has
+        any. The group is learned by him alone: open to no warband, its note "<name> only" (William, 1 Dec 2026: it
+        read "For everyone" on the Skills page), and only his skill access names it."""
         named = [(name, description) for name, description in map(name_and_description, items) if name]
         own: dict[str, Any] = {"campaign": None, "name": self.own_type_of(owner)}
         if not named:  # none left (the Runesmith's runes became a lore): his group leaves the Skills page
             SkillGroup.objects.filter(**own, archived_at__isnull=True).update(archived_at=timezone.now())
             return False
         group, _created = SkillGroup.objects.get_or_create(**own)
-        if group.archived_at is not None or group.campaign_type_id != setting_id:
-            group.archived_at = None
-            group.campaign_type_id = setting_id
-            group.save(update_fields=["archived_at", "campaign_type"])
+        terms = {
+            "archived_at": None,
+            "campaign_type_id": setting_id,
+            "for_everyone": False,
+            "learn_note": f"{owner} only",
+        }
+        changed = [field for field, value in terms.items() if getattr(group, field) != value]
+        if changed:
+            for field in changed:
+                setattr(group, field, terms[field])
+            group.save(update_fields=[field.removesuffix("_id") for field in changed])
         # a skill no other group holds is his own: it takes his wording (the Runesmith's Rune Use and its table)
         others = set(SkillGroupSkill.objects.exclude(group=group).values_list("skill_id", flat=True))
         skills = []

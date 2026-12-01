@@ -4,7 +4,6 @@ import { useOutletContext, useParams } from "react-router-dom";
 import { useSettingsById } from "@/features/campaigns/api/settings-queries";
 import { campaignCapabilities, canEditEntry } from "@/features/campaigns/capabilities";
 import type { CampaignLayoutContext } from "@/features/campaigns/routes/CampaignLayout";
-import { whoLine } from "@/features/items/utils/item-prices";
 import { ALL_SETTINGS, inPlayOnly } from "@/features/reference/in-play";
 import { useOwnWords } from "@/features/reference/own-words";
 import ReferencePage from "@/features/reference/ReferencePage";
@@ -28,7 +27,7 @@ import {
   type SkillGroupRow,
 } from "../skill-group-rows";
 import { useSkillGroups } from "../skill-groups";
-import { learningNotes } from "../skill-learning";
+import { whoLearns } from "../skill-learning";
 import type { Skill, SkillGroup } from "../types/skill-types";
 
 const counted = (count: number, noun: string) => `${count} ${noun}${count === 1 ? "" : "s"}`;
@@ -37,10 +36,6 @@ const counted = (count: number, noun: string) => `${count} ${noun}${count === 1 
 const groupParam = (row: SkillGroupRow) => (row.group ? String(row.group.id) : "none");
 const rowKeyOf = (param: string) =>
   !param ? null : param === "none" ? NO_GROUP_KEY : `group-${param}`;
-
-/** Who learns from a group, Large units only and its note: "For Amazons · Vampire only". */
-const whoLearns = (group: SkillGroup | null) =>
-  group ? [whoLine(group), ...learningNotes(group)].join(" · ") : "";
 
 /**
  * Skills (William, 5 Nov 2026: "grouped in their skill group just like the spells page"): a row

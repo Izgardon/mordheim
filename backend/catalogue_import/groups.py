@@ -109,7 +109,7 @@ GROUP_DEFS = [
         "Evil",
         "side",
         by_evidence=True,
-        hire_pattern=r"any evil warband|evilly aligned|evil or chaotically aligned",
+        hire_pattern=r"any evil warband|evilly aligned|evil or chaotically aligned|not of good alignment",
     ),
 ]
 
@@ -248,9 +248,20 @@ def build_groups(
     return groups, questions, settled
 
 
-def collapse(slugs: list[str], groups: list[dict[str, Any]]) -> list[dict[str, str]]:
-    """A list that is exactly a group's members (two or more) becomes that group; otherwise the types."""
+def sides_named(sentence: str) -> list[str]:
+    """The sides a hiring sentence names ("evilly aligned warbands", "any good warband"), by their `hire_pattern`."""
+    text = clean_inline(sentence)
+    return [gdef.slug for gdef in GROUP_DEFS if gdef.kind == "side" and gdef.hire_pattern and re.search(gdef.hire_pattern, text, re.I)]  # fmt: skip
+
+
+def collapse(slugs: list[str], groups: list[dict[str, Any]], sides: list[str] | None = None) -> list[dict[str, str]]:
+    """A list that is exactly a group's members (two or more) becomes that group; otherwise the types. A list within
+    a side its hiring sentence names (`sides`) is that side, so a type William puts on the side later is hired too
+    (William, 1 Dec 2026: "finish the sides")."""
     wanted = set(slugs)
+    for group in groups:
+        if group["slug"] in (sides or []) and len(wanted) > 1 and wanted <= set(group["members"]):
+            return [{"group": group["slug"]}]
     for group in groups:
         if len(group["members"]) > 1 and set(group["members"]) == wanted:
             return [{"group": group["slug"]}]

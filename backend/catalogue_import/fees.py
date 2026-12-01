@@ -130,3 +130,12 @@ def in_his_rules(read: ReadFee, note: str) -> ReadFee:
     in his rules (`special`), its gold kept, the sentence in full as its note. The app shows it and automates none of
     it."""
     return ReadFee({**read.fee, "kind": "special", "note": note}, plain=False, unread=False)
+
+
+SEE_RULES = "See rules"
+
+
+def upkeep_in_his_rules() -> ReadFee:
+    """An upkeep his rules govern where his page prints none (overrides.json `upkeep_see_rules`: William, 1 Dec 2026,
+    of The Foole, the Headless Horseman and "Busty" Gwen): `special`, worded "See rules"."""
+    return ReadFee(fee("special", note=SEE_RULES), plain=False, unread=False)

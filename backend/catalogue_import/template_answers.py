@@ -700,6 +700,42 @@ RULES_ADDED: dict[tuple[str, str], list[str]] = {
     ("forest-goblins-lus", "gigantic-spider"): [ANIMAL],
 }
 
+# A fighter put right where his page has him wrong (William, 1 Dec 2026, answering the data check of 30 Nov 2026):
+# page, fighter key -> the fields set on him. `is_leader`, `max_count` and `race` (None: no race) replace his own,
+# `stats` replaces the stats it names, and `large` makes him Large with our Large rule. A page or fighter we no longer
+# have stops the build.
+_NO_RACE = (
+    'William, 1 Dec 2026: "Boats shouldnt have a race remove that. And yes best to remove their races if over as '
+    "clearly incorrect\": his stats are above his race's maximum"
+)
+_LARGE = 'William, 1 Dec 2026: "Yes to first 2 points, leave vehicles": as Large as the Trolls and golems elsewhere'
+FIGHTER_FIXES: dict[tuple[str, str], dict[str, Any]] = {
+    # his own rule and the warband rule Merchant say "A Merchant is always the warband's leader"
+    ("merchant-caravans", "merchant"): {"is_leader": True, "why": "William, 1 Dec 2026: mark the Merchant leader"},
+    ("court-of-the-profane-pleasures", "slaaneshi-whipmaster"): {
+        "is_leader": True,
+        "why": 'William, 1 Dec 2026: "mark the first hero as leader and leave it at that"',
+    },
+    ("the-restless-dead", "liche"): {"is_leader": True, "why": "William, 1 Dec 2026: the Liche is the leader"},
+    # the PDF prints W4, "as printed"; every other Cursed Dwarf hero is W1 and the Dwarf maximum W3
+    ("cursed-dwarves", "cursed-dwarf-priest"): {"stats": {"wounds": 1}, "why": "William, 1 Dec 2026: W4 is W1"},
+    # the PDF prints no maximum: six heroes less the Khan and the Magi
+    ("hobgoblins", "loot-boy"): {"max_count": 4, "why": "William, 1 Dec 2026: the Loot Boy is 0-4"},
+    ("drowned-dead", "jolly-boat"): {"race": None, "why": _NO_RACE},
+    ("call-of-the-night-haint", "mourngul"): {"race": None, "why": _NO_RACE},
+    ("call-of-the-night-haint", "poltergeists"): {"race": None, "why": _NO_RACE},
+    ("masters-of-horror", "flesh-construct"): {"race": None, "why": _NO_RACE},
+    ("necrarchs", "banshee"): {"race": None, "why": _NO_RACE},
+    ("necrarchs", "wight"): {"race": None, "why": _NO_RACE},
+    ("the-fallen", "revenant"): {"race": None, "why": _NO_RACE},
+    ("strigoi", "charnel-guard"): {"race": None, "why": _NO_RACE},
+    ("goblin-raiders", "big-boss"): {"race": None, "why": _NO_RACE},
+    ("wood-elves-the-asrai-way-farers", "wood-spirit"): {"race": None, "large": True, "why": f"{_NO_RACE}; {_LARGE}"},
+    ("goblin-raiders", "stone-troll"): {"large": True, "why": _LARGE},
+    ("night-goblins-kaz", "troll"): {"large": True, "why": _LARGE},
+    ("necromancer", "undead-golem"): {"large": True, "why": _LARGE},
+}
+
 # The Pit Fighters (William, question 28): two warband notes give the styles; four plain lists at usual prices
 PIT_FIGHTERS = "pit-fighters"
 STYLE_NOTES = (

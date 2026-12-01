@@ -71,8 +71,8 @@ class SkillGroup(CatalogueEntry):
     name = models.CharField(max_length=160)
     for_everyone = models.BooleanField(default=True)
     # Anyone may learn from it, so no unit's skill access names it and its skills never warn (William, 20 Nov 2026:
-    # Animal and Cavalry). `for_everyone` is about *warbands* and is true of a hired sword's private list too, so it
-    # cannot stand for this: it would open all 28 of those lists to every hero.
+    # Animal and Cavalry). `for_everyone` is about *warbands*, so it cannot stand for this: a group for every warband
+    # is still learned only by the units whose skill access names it.
     open_to_all = models.BooleanField(default=False)
     large_only = models.BooleanField(default=False)
     learn_note = models.CharField(max_length=200, blank=True, default="")

@@ -635,7 +635,6 @@
       "dice": null,
       "types": [
         "clockworkers",
-        "house-guard",
         "silent-brotherhood",
         "skaven-of-clan-pristekk",
         "the-brood-of-ghurash"
@@ -1145,6 +1144,7 @@
       "what": "Page 7 is a scan with no text layer: it holds a picture and its caption only (opened as an image)."
     },
     {"page": 1, "what": "Lost and Found p1-3 brings the setting ten items we lacked - Krakensilver Weapon, Clockwork Lenses, Clockwork Prosthesis, Quarter Map, Lurking Fear, Moonshine, Stardust, Gaveleers, Shredders and Splinters - plus the Beast of Burden, a clockwork mount in the bestiary with the page's profile. Each is declared here for the setting's five warband types, since the price chart is the setting's shop and no warband list sells most of them. The Krakensilver Weapon is \"4 x Price\" on the chart, so its row carries no figure."},
+    {"page": 4, "what": "The chart's Pike row leaves the House Guard out: their own entry prices the one pike (10 gc, Rare 8, strike first with +1 Initiative, no reach) and is their row. William, 1 Dec 2026: \"The correct pike is the one without reach, it should just give initiative or something, remove the other one entirely from the app\"; the reaching pike, Pike (Tileans), was already dropped (11 Nov 2026), so no other pike item is left."},
     {"page": 4, "what": "Lost and Found p4-5 is the setting's price chart, read in place of the rulebook's. Every line but seven matches our own price and rarity, so only those seven take a row for the setting's types: Pike 12 gc Rare 9, Blunderbuss 30 gc Rare 10, Handgun 35 gc Rare 9, Hunting Rifle 200 gc Rare 12, Pistol 15 gc Rare 9, Barding 30 gc Rare 8 (ours is 80 gc) and Superior Blackpowder 30 gc Rare 12. The chart's Plate armour is 70 gc Rare 9 where the House Guard's own entry, already imported as the setting's item, is 70 gc Rare 7: ours is unchanged. Its River Boat is our Rowboat and its Superior Black powder our Superior Blackpowder. See the decisions."}
   ]
 }

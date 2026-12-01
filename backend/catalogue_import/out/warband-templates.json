@@ -7851,7 +7851,7 @@
           },
           {
             "item": {
-              "name": "Body Armour",
+              "name": "Skaven Body Armour",
               "variant": ""
             },
             "shown_as": "",
@@ -19289,7 +19289,7 @@
         "kind": "henchman",
         "name": "Mourngul",
         "plural": "Mournguls",
-        "race": "Spirit",
+        "race": null,
         "cost": 210,
         "starting_xp": 0,
         "min_count": 0,
@@ -19451,7 +19451,7 @@
         "kind": "henchman",
         "name": "Poltergeist",
         "plural": "Poltergeists",
-        "race": "Spirit",
+        "race": null,
         "cost": 15,
         "starting_xp": 0,
         "min_count": 0,
@@ -23550,7 +23550,7 @@
         "spell_types": [],
         "gains_xp": true,
         "promotable": true,
-        "is_leader": false,
+        "is_leader": true,
         "caster": "No",
         "large": false,
         "variant_changes": {},
@@ -25263,7 +25263,7 @@
           "ballistic_skill": 4,
           "strength": 3,
           "toughness": 3,
-          "wounds": 4,
+          "wounds": 1,
           "initiative": 2,
           "attacks": 1,
           "leadership": 9
@@ -29343,7 +29343,7 @@
         "kind": "henchman",
         "name": "Jolly Boat",
         "plural": "Jolly Boats",
-        "race": "Undead",
+        "race": null,
         "cost": 120,
         "starting_xp": 0,
         "min_count": 0,
@@ -41070,7 +41070,7 @@
         "kind": "hero",
         "name": "Big Boss",
         "plural": "Big Bosses",
-        "race": "Goblin",
+        "race": null,
         "cost": 50,
         "starting_xp": 17,
         "min_count": 1,
@@ -41384,7 +41384,7 @@
         "promotable": false,
         "is_leader": false,
         "caster": "No",
-        "large": false,
+        "large": true,
         "variant_changes": {},
         "fixed_kit": "None. A Troll may carry a big club, but may never be given weapons or armour.",
         "lists": [],
@@ -41415,6 +41415,10 @@
             "name": "Dispel",
             "type": "Warband - Goblin Raiders",
             "description": "When a spell targets the Stone Troll, or a template over it falls on it, roll a D6: on a 4 or more the spell or prayer is negated and affects nobody."
+          },
+          {
+            "name": "Large",
+            "type": "Trait"
           }
         ],
         "skills": []
@@ -46812,7 +46816,7 @@
         "cost": 35,
         "starting_xp": 0,
         "min_count": 0,
-        "max_count": null,
+        "max_count": 4,
         "group_min": null,
         "group_max": null,
         "stats": {
@@ -62348,7 +62352,7 @@
         "kind": "henchman",
         "name": "Flesh Construct",
         "plural": "Flesh Constructs",
-        "race": "Undead",
+        "race": null,
         "cost": 80,
         "starting_xp": 0,
         "min_count": 0,
@@ -64934,7 +64938,7 @@
         "spell_types": [],
         "gains_xp": true,
         "promotable": true,
-        "is_leader": false,
+        "is_leader": true,
         "caster": "No",
         "large": false,
         "variant_changes": {},
@@ -68605,7 +68609,7 @@
         "kind": "henchman",
         "name": "Banshee",
         "plural": "Banshees",
-        "race": "Spirit",
+        "race": null,
         "cost": 45,
         "starting_xp": 0,
         "min_count": 0,
@@ -68734,7 +68738,7 @@
         "kind": "henchman",
         "name": "Wight",
         "plural": "Wights",
-        "race": "Undead",
+        "race": null,
         "cost": 50,
         "starting_xp": 0,
         "min_count": 0,
@@ -70567,7 +70571,7 @@
         "promotable": false,
         "is_leader": false,
         "caster": "No",
-        "large": false,
+        "large": true,
         "variant_changes": {},
         "fixed_kit": "",
         "lists": [
@@ -70594,6 +70598,10 @@
             "name": "Upkeep",
             "type": "Warband - Necromancer",
             "description": "The Undead Golem costs 15 gold crowns of upkeep to maintain. He gains experience, but never takes the That Lad's Got Talent re-roll."
+          },
+          {
+            "name": "Large",
+            "type": "Trait"
           }
         ],
         "skills": []
@@ -72579,7 +72587,7 @@
         "promotable": false,
         "is_leader": false,
         "caster": "No",
-        "large": false,
+        "large": true,
         "variant_changes": {},
         "fixed_kit": "None. A Troll often carries a big club, but can never be given weapons or armour.",
         "lists": [],
@@ -72611,6 +72619,10 @@
             "name": "Vomit Attack",
             "type": "Warband - Night Goblins (Karak Azgal)",
             "description": "In place of his normal attacks, a Troll may be sick over one opponent in hand-to-hand combat: one attack that hits automatically at Strength 5 and allows no armour save."
+          },
+          {
+            "name": "Large",
+            "type": "Trait"
           }
         ],
         "skills": []
@@ -96281,12 +96293,16 @@
               "name": "Censer",
               "variant": ""
             },
-            "shown_as": "Plague Censor",
+            "shown_as": "Plague Censer",
             "cost": 100,
             "cost_note": "",
             "first_free": false,
             "brace_cost": null,
-            "who": {},
+            "who": {
+              "fighters": [
+                "plague-champion"
+              ]
+            },
             "warband_max": null,
             "note": "",
             "variant": ""
@@ -96513,32 +96529,6 @@
             "variant": ""
           }
         ]
-      },
-      {
-        "key": "special-equipment",
-        "name": "Special equipment",
-        "note": "",
-        "lines": [
-          {
-            "item": {
-              "name": "Censer",
-              "variant": ""
-            },
-            "shown_as": "Plague Censer",
-            "cost": 75,
-            "cost_note": "",
-            "first_free": false,
-            "brace_cost": null,
-            "who": {
-              "fighters": [
-                "plague-champion"
-              ]
-            },
-            "warband_max": null,
-            "note": "",
-            "variant": ""
-          }
-        ]
       }
     ],
     "fighters": [
@@ -96581,8 +96571,7 @@
         "variant_changes": {},
         "fixed_kit": "",
         "lists": [
-          "clan-pestilens-hero-equipment-list",
-          "special-equipment"
+          "clan-pestilens-hero-equipment-list"
         ],
         "specials": [
           {
@@ -96631,8 +96620,7 @@
         "variant_changes": {},
         "fixed_kit": "",
         "lists": [
-          "clan-pestilens-hero-equipment-list",
-          "special-equipment"
+          "clan-pestilens-hero-equipment-list"
         ],
         "specials": [],
         "skills": []
@@ -96674,8 +96662,7 @@
         "variant_changes": {},
         "fixed_kit": "",
         "lists": [
-          "clan-pestilens-hero-equipment-list",
-          "special-equipment"
+          "clan-pestilens-hero-equipment-list"
         ],
         "specials": [],
         "skills": []
@@ -96713,8 +96700,7 @@
         "variant_changes": {},
         "fixed_kit": "",
         "lists": [
-          "clan-pestilens-henchmen-equipment-list",
-          "special-equipment"
+          "clan-pestilens-henchmen-equipment-list"
         ],
         "specials": [],
         "skills": []
@@ -96752,8 +96738,7 @@
         "variant_changes": {},
         "fixed_kit": "",
         "lists": [
-          "clan-pestilens-henchmen-equipment-list",
-          "special-equipment"
+          "clan-pestilens-henchmen-equipment-list"
         ],
         "specials": [],
         "skills": []
@@ -96791,8 +96776,7 @@
         "variant_changes": {},
         "fixed_kit": "",
         "lists": [
-          "clan-pestilens-henchmen-equipment-list",
-          "special-equipment"
+          "clan-pestilens-henchmen-equipment-list"
         ],
         "specials": [
           {
@@ -103905,7 +103889,7 @@
         "kind": "hero",
         "name": "Charnel Guard",
         "plural": "Charnel Guard",
-        "race": "Ghoul",
+        "race": null,
         "cost": 50,
         "starting_xp": 8,
         "min_count": 0,
@@ -107125,7 +107109,7 @@
         "kind": "hero",
         "name": "Revenant",
         "plural": "Revenants",
-        "race": "Undead",
+        "race": null,
         "cost": 110,
         "starting_xp": 20,
         "min_count": 1,
@@ -109033,7 +109017,7 @@
         ],
         "gains_xp": true,
         "promotable": true,
-        "is_leader": false,
+        "is_leader": true,
         "caster": "Wizard",
         "large": false,
         "variant_changes": {},
@@ -121761,7 +121745,7 @@
         "kind": "henchman",
         "name": "Wood Spirit",
         "plural": "Wood Spirits",
-        "race": "Spirit",
+        "race": null,
         "cost": 190,
         "starting_xp": 0,
         "min_count": 0,
@@ -121785,7 +121769,7 @@
         "promotable": false,
         "is_leader": false,
         "caster": "No",
-        "large": false,
+        "large": true,
         "variant_changes": {},
         "fixed_kit": "",
         "lists": [],
@@ -121816,6 +121800,10 @@
             "name": "Elemental",
             "type": "Warband - Wood Elves, The Asrai Way-farers",
             "description": "A Wood Spirit gains experience at half rate and may never become a hero."
+          },
+          {
+            "name": "Large",
+            "type": "Trait"
           }
         ],
         "skills": []

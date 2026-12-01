@@ -1,5 +1,5 @@
 {
-  "_readme": "William's decisions from import-report.md. warband_aliases: a source warband name -> type slugs ([] leaves it out); MiM restrictions use them too; one that keeps the mapping the build would make reads as settled in the report. extra_warband_types: warbands neither Broheim nor mordheimer lists (its setting and source, and its grade and Broheim PDF where it has them). drop_warband_types: a Broheim warband left out -> why (one William split into two, whose types are extra_warband_types entries); the seeder archives the type it drops. warband_type_names: a type's name as Broheim spells it -> as we show it (a typo or a capital \"Of\"; the slug stays the source's). persona_item_names: a name a dramatis persona's kit prints -> our item it means, for one that is ours under another word (Heinrich 'Altdorf' Schmidt's Whip is our Steel Whip; the Khemri equipment page prints no whip of its own, 11 Nov 2026). persona_names: a dramatis persona's name as mordheimer gives it -> ours (one casing: title case, small words lower case after the first; William, 5 Nov 2026). group_members: add/remove type slugs per group slug, and keep_in/keep_out the types William keeps in or out of a group (held there); each settles its types' group questions. setting_grades: setting slug -> grade. keep_hidden_items: mordheimer items it hides that should be imported anyway. drop_items: mordheimer items left out. item_names: a mordheimer item's name -> the name we show it under (name), the tags added with it (tags), the tags dropped (drop_tags), the kind and subtype it takes (type, subtype: the Magic Carpet is an Animal, a Mount, since the bestiary holds it), the range, strength or save it takes where mordheimer's is wrong (the Nehekharan Javelins' 8\", 12\" in their warband's own PDF) and why. item_warbands: item name -> the only type slugs that may buy it, and why. item_warbands_add: item name -> type slugs added to its mordheimer list, and why. item_exclusions: item name -> the only type slugs an item for everyone shuts out, and why. item_defaults_kept: item name -> why the default its contradictions took stands. item_own_rules: our item's name -> the rules William settles for it (rules: name, summary, text, or a shared rule's slug as rule), in place of its own. rules_unwritten: an item whose rules no book of ours prints -> why; each of its price rows says \"Rules not written yet: check the book.\" (William, 27 Nov 2026). item_notes: item name -> a soft note added to each of its price rows. item_row_notes: item name -> the buying note and cost note on each of its price rows, in place of the source's. item_row_prices: item name -> the price rows William settles (cost, dice, dice_multiplier), each found by its label (none: \"\") and, where it names one, the warband type its lines name. item_rule_wordings: a shared item rule's slug -> the wording William settles for it (summary, text), the items whose own wording it now covers (covers: their own is dropped) and those that keep only what is theirs (items: name -> summary, text). whole_names: names matched as a whole on the same-name list, not split at the slash. setting_assignments: kind (skills, hired_swords, dramatis_personae) -> our row's name as the report shows it (\"Sniper (Hochland Bandits)\") -> setting slug (one mordheimer gives several settings is then settled). skill_lists: a skill list's name -> who learns the skills of it mordheimer lacks (for_everyone, or warbands as {type} or {group} slugs), large_only (a Large unit's skill) and a note shown when learning. drop_skills: our skill rows left out (label -> why). extra_skills: skill rows our table lacks. skill_descriptions: a skill row's description put right (label -> text). fees_in_rules: a hired sword's or dramatis persona's name -> why its hire fee is in its rules: kind special, its gold kept, its hiring sentence in full as the note. hire_warbands_add: a hired sword's or dramatis persona's name -> type slugs added to its mordheimer hire list, and why (a list that then matches a group is stored as that group, so it follows the group). Skill groups (phase 1a): our skill rows merge by name into one skill each, linked into the group of every list that had it, and each list is a group; a list's skill_lists decision is its group's (who learns from it, large_only, note). skill_splits: a row (by label) whose rule differs stays its own skill under name, in its group alone, and why. skill_list_folds: a list (by name) whose rows are another list's (into), so they sit in that group and it is no group of its own, and why. skill_wordings: a merged skill's name -> the wording it takes (text, or the row label it is from) and why; any other merged skill keeps its longest. skill_group_learners: a group's name -> who learns from it (for_everyone, or warbands as {type} or {group} slugs), settling a group the report flags (its default is the warbands that may learn every skill in it). new_skill_groups: groups our lists lack -> the warband type that alone learns from it (type, or types), our skills it holds (skills) and new ones (new_skills; {name, rule} names one apart from the skill whose rules it takes) with rules from mordheimer, or from the source file in sources/ it names. seed_items_back: an item of our old seed (apps/items/data/standard-items.json) -> the setting and source it comes back with, and why: its price rows and properties as they were, single use kept. extra_items: items no source has: name, type, subtype, setting, source, link_url, flavour, cost (with dice and dice_multiplier for a dice price: 10+4D6 is cost 10, dice 4) and rarity, a statblock for an animal sold as an item, the warband types that buy it (none: everyone), the price row's note, its rules (a shared rule by slug, or its own) and why. warband_items: an item a warband's special equipment brings in (warband_items.py) -> the snapshot page (testwarbands-2026-10-31), the entry when it is named otherwise, the warband type that buys it, its type and subtype: one price row for that type at the book's price and rarity. mim_merges: a Mutiny in Marienburg stub that duplicates a complete item of ours -> the item it joins (item), the tags carried with it (tags) and why; the stub is left out and the book's price becomes a price row of that item labelled \"Mutiny in Marienburg\" in that setting, which counts only where Mutiny in Marienburg is in play (William, 15 and 27 Nov 2026), unless carry_price is false. single_use_items: the items a battle uses up (William, 26 Nov 2026; the last 17 added 27 Nov 2026, the items audit's question 4: A), each marked single_use on every variant; a name that is no item stops the build. item_splits: a book item split into items of its own (William, 26 Nov 2026: Club, Mace or Hammer) -> the new items with their tags (items: name -> tags; everything else is the original's), the one every warband list that sold it now sells (default) and the templates that sell another (templates: slug -> item and why); the original is dropped, so the seeder archives it, and its lines keep their price, who and limits (item_splits.py). An item, template or choice that matches nothing stops the build. item_saves: an item's name -> what equipping it does to the wearer's armour save (bonus: the steps it moves it, read from the save it prints with no save as 7+, so a 6+ item is 1 and a 4+ item 3; slot: body, shield, mount or extra, where only one body item counts at a time), and the subtype it shows under. William, 18 Nov 2026: \"Armour items should be viewed as +1 (light), +2 (heavy) etc but if a piece of armoud is equipped already then ignore subsequent. taking it away should just minus that value up to 6+. Helmets do nothing. Things like shields and mounting a mount when equipped should plus their value and take away when unequipped, no checks needed on these its up to user to be normal.\" A save a condition qualifies takes no bonus, with `why` instead: one number can't hold the condition, so the item's rules text does the work. A mount's bonus is its kind's, not data (apps/bestiary/animal_items.py). item_subtypes: a subtype one source spells its own way -> the subtype we show it under, so one kind sits under one subtype (William, 25 Nov 2026: Missile is Ranged, Drug/Poison is Poisons and Drugs, Vehicle/Watercraft is Vehicles).",
+  "_readme": "William's decisions from import-report.md. warband_aliases: a source warband name -> type slugs ([] leaves it out); MiM restrictions use them too; one that keeps the mapping the build would make reads as settled in the report. extra_warband_types: warbands neither Broheim nor mordheimer lists (its setting and source, and its grade and Broheim PDF where it has them). drop_warband_types: a Broheim warband left out -> why (one William split into two, whose types are extra_warband_types entries); the seeder archives the type it drops. warband_type_names: a type's name as Broheim spells it -> as we show it (a typo or a capital \"Of\"; the slug stays the source's). persona_item_names: a name a dramatis persona's kit prints -> our item it means, for one that is ours under another word (Heinrich 'Altdorf' Schmidt's Whip is our Steel Whip; the Khemri equipment page prints no whip of its own, 11 Nov 2026). persona_names: a dramatis persona's name as mordheimer gives it -> ours (one casing: title case, small words lower case after the first; William, 5 Nov 2026). group_members: add/remove type slugs per group slug, and keep_in/keep_out the types William keeps in or out of a group (held there); each settles its types' group questions. setting_grades: setting slug -> grade. keep_hidden_items: mordheimer items it hides that should be imported anyway. drop_items: mordheimer items left out. item_names: a mordheimer item's name -> the name we show it under (name), the tags added with it (tags), the tags dropped (drop_tags), the kind and subtype it takes (type, subtype: the Magic Carpet is an Animal, a Mount, since the bestiary holds it), the range, strength or save it takes where mordheimer's is wrong (the Nehekharan Javelins' 8\", 12\" in their warband's own PDF) and why. item_warbands: item name -> the only type slugs that may buy it, and why. item_warbands_add: item name -> type slugs added to its mordheimer list, and why. item_exclusions: item name -> the only type slugs an item for everyone shuts out, and why. item_defaults_kept: item name -> why the default its contradictions took stands. item_own_rules: our item's name -> the rules William settles for it (rules: name, summary, text, or a shared rule's slug as rule), in place of its own. rules_unwritten: an item whose rules no book of ours prints -> why; each of its price rows says \"Rules not written yet: check the book.\" (William, 27 Nov 2026). item_notes: item name -> a soft note added to each of its price rows. item_row_notes: item name -> the buying note and cost note on each of its price rows, in place of the source's. item_row_prices: item name -> the price rows William settles (cost, dice, dice_multiplier), each found by its label (none: \"\") and, where it names one, the warband type its lines name. item_rule_wordings: a shared item rule's slug -> the wording William settles for it (summary, text), the items whose own wording it now covers (covers: their own is dropped) and those that keep only what is theirs (items: name -> summary, text). whole_names: names matched as a whole on the same-name list, not split at the slash. setting_assignments: kind (skills, hired_swords, dramatis_personae) -> our row's name as the report shows it (\"Sniper (Hochland Bandits)\") -> setting slug (one mordheimer gives several settings is then settled). skill_lists: a skill list's name -> who learns the skills of it mordheimer lacks (for_everyone, or warbands as {type} or {group} slugs), large_only (a Large unit's skill) and a note shown when learning. drop_skills: our skill rows left out (label -> why). extra_skills: skill rows our table lacks. skill_descriptions: a skill row's description put right (label -> text). fees_in_rules: a hired sword's or dramatis persona's name -> why its hire fee is in its rules: kind special, its gold kept, its hiring sentence in full as the note. hire_warbands_add: a hired sword's or dramatis persona's name -> type slugs added to its mordheimer hire list, and why (a list that then matches a group is stored as that group, so it follows the group). Skill groups (phase 1a): our skill rows merge by name into one skill each, linked into the group of every list that had it, and each list is a group; a list's skill_lists decision is its group's (who learns from it, large_only, note). skill_splits: a row (by label) whose rule differs stays its own skill under name, in its group alone, and why. skill_list_folds: a list (by name) whose rows are another list's (into), so they sit in that group and it is no group of its own, and why. skill_wordings: a merged skill's name -> the wording it takes (text, or the row label it is from) and why; any other merged skill keeps its longest. skill_group_learners: a group's name -> who learns from it (for_everyone, or warbands as {type} or {group} slugs), settling a group the report flags (its default is the warbands that may learn every skill in it). new_skill_groups: groups our lists lack -> the warband type that alone learns from it (type, or types), our skills it holds (skills) and new ones (new_skills; {name, rule} names one apart from the skill whose rules it takes) with rules from mordheimer, or from the source file in sources/ it names. seed_items_back: an item of our old seed (apps/items/data/standard-items.json) -> the setting and source it comes back with, and why: its price rows and properties as they were, single use kept. extra_items: items no source has: name, type, subtype, setting, source, link_url, flavour, cost (with dice and dice_multiplier for a dice price: 10+4D6 is cost 10, dice 4) and rarity, a statblock for an animal sold as an item, the warband types that buy it (none: everyone), the price row's note, its rules (a shared rule by slug, or its own) and why. warband_items: an item a warband's special equipment brings in (warband_items.py) -> the snapshot page (testwarbands-2026-10-31), the entry when it is named otherwise, the warband type that buys it, its type and subtype: one price row for that type at the book's price and rarity. mim_merges: a Mutiny in Marienburg stub that duplicates a complete item of ours -> the item it joins (item), the tags carried with it (tags) and why; the stub is left out and the book's price becomes a price row of that item labelled \"Mutiny in Marienburg\" in that setting, which counts only where Mutiny in Marienburg is in play (William, 15 and 27 Nov 2026), unless carry_price is false. single_use_items: the items a battle uses up (William, 26 Nov 2026; the last 17 added 27 Nov 2026, the items audit's question 4: A), each marked single_use on every variant; a name that is no item stops the build. item_splits: a book item split into items of its own (William, 26 Nov 2026: Club, Mace or Hammer) -> the new items with their tags (items: name -> tags; everything else is the original's), the one every warband list that sold it now sells (default) and the templates that sell another (templates: slug -> item and why); the original is dropped, so the seeder archives it, and its lines keep their price, who and limits (item_splits.py). An item, template or choice that matches nothing stops the build. item_saves: an item's name -> what equipping it does to the wearer's armour save (bonus: the steps it moves it, read from the save it prints with no save as 7+, so a 6+ item is 1 and a 4+ item 3; slot: body, shield, mount or extra, where only one body item counts at a time), and the subtype it shows under. William, 18 Nov 2026: \"Armour items should be viewed as +1 (light), +2 (heavy) etc but if a piece of armoud is equipped already then ignore subsequent. taking it away should just minus that value up to 6+. Helmets do nothing. Things like shields and mounting a mount when equipped should plus their value and take away when unequipped, no checks needed on these its up to user to be normal.\" A save a condition qualifies takes no bonus, with `why` instead: one number can't hold the condition, so the item's rules text does the work. A mount's bonus is its kind's, not data (apps/bestiary/animal_items.py). item_subtypes: a subtype one source spells its own way -> the subtype we show it under, so one kind sits under one subtype (William, 25 Nov 2026: Missile is Ranged, Drug/Poison is Poisons and Drugs, Vehicle/Watercraft is Vehicles). item_saves may also give an item its `type` and the `save` text it shows (William, 1 Dec 2026: the Sea Dragon Cloaks and the Wolfcloak are Armour, Cloak). item_stats: an item's name -> the range or strength its own rules print where its stat line is blank, and why. miscellaneous_subtypes: each of the six subtypes every Miscellaneous item sits under -> its items by name (William, 1 Dec 2026); a Miscellaneous item named nowhere stops the build. upkeep_see_rules: a hired sword's or dramatis persona's name -> why his upkeep is in his rules: kind special, worded \"See rules\". group_members' `_why` says why the sides added on 1 Dec 2026 were added.",
   "warband_aliases": {
     "Stromfels Reavers": [
       "shallows-beasts"
@@ -81,6 +81,7 @@
     "William Sch\u00e4ke\u00adstange, Master Bard": "William Sch\u00e4kestange, Master Bard"
   },
   "group_members": {
+    "_why": "William, 1 Dec 2026: \"finish the sides, do very clear ones, make a list of unclear\". The sides added that day follow how the sided types already stand: every Undead and Vampire warband, and the Masters of Horror (who hire as an Undead warband), is Evil, as the Undead and the Tomb Guardians are; every Skaven warband and the Underworld Alliance are Evil, as the Skaven are; the Dark Elf Corsairs are Evil, as the Dark Elves and the Druchii are; the Karak Azgal Night Goblins and the Lustria Forest Goblins are Evil, as the other Night Goblins and Forest Goblins are; the Court of the Profane Pleasures (a Slaaneshi cult) and the Cursed Cavalcade (\"the dark gods\") are Chaos and Evil, as the Cult of the Possessed is; every Dwarf warband but the Cursed Dwarves is Good, as the Dwarf Treasure Hunters and Rangers are; the High Elves, Sea Ghosts and Lothern Sea Patrol are Good, as the Shadow Warriors are; the Halflings and Militant Mootlanders are Good, as the Mootlanders are; the Lustria Lizardmen are Good, as the Town Cryer ones are; the Grail Companions and Knights-Errant are Good, as the Bretonnian Knights are; the Vampire Hunters of Sylvania are Good, and they and the Order of the Mare are Mercenaries, as their own rules hire (\"as a Mercenary warband\"). The unclear ones are left for William",
     "add": {
       "humans": [
         "pit-fighters"
@@ -92,16 +93,67 @@
         "tileans",
         "trantios",
         "imperial-outriders",
-        "lustrian-reavers"
+        "lustrian-reavers",
+        "order-of-the-mare",
+        "vampire-hunters-of-sylvania"
       ],
       "sigmarite": [
         "protectorate-of-sigmar"
       ],
       "good": [
-        "imperial-outriders"
+        "imperial-outriders",
+        "dwarf-troll-slayers",
+        "dwarf-grudgebearers",
+        "dwarf-guildsmen",
+        "dwarf-slayers",
+        "slayer-pirates",
+        "guild-of-disgraced-engineers",
+        "high-elves",
+        "sea-ghosts",
+        "lothern-sea-patrol",
+        "halflings",
+        "militiant-mootlanders",
+        "lizardmen-lus",
+        "bretonnian-grail-companions",
+        "bretonnian-knights-errant",
+        "vampire-hunters-of-sylvania"
       ],
       "evil": [
-        "beastmen-raiders"
+        "beastmen-raiders",
+        "drowned-dead",
+        "necromancer",
+        "nehekhara-tomb-guards",
+        "necrarchs",
+        "the-fallen",
+        "ghost-pirates",
+        "necrarchs-the-soul-stealers",
+        "channel-rats",
+        "survivors-of-strigos",
+        "strigoi",
+        "lahmian",
+        "blood-dragons",
+        "call-of-the-night-haint",
+        "masters-of-horror",
+        "skaven-of-clan-skryre-ath",
+        "assassin-squad-knives-from-the-dark",
+        "skaven-of-clan-mors",
+        "skaven-of-clan-skryre-kaz",
+        "skaven-of-clan-pestilens-lus",
+        "skaven-of-clan-moulder",
+        "skaven-of-clan-pestilens-mou",
+        "metal-mongers",
+        "skaven-of-clan-skryre-rel",
+        "skaven-of-clan-pristekk",
+        "underworld-alliance",
+        "dark-elf-corsairs",
+        "night-goblins-kaz",
+        "forest-goblins-lus",
+        "court-of-profane-pleasures",
+        "cursed-cavalcade"
+      ],
+      "chaos": [
+        "court-of-profane-pleasures",
+        "cursed-cavalcade"
       ]
     },
     "remove": {},
@@ -479,6 +531,36 @@
     "Venom Ring": "Khemri's trading chart keeps it open to everyone; first-pass answers, 29 Oct 2026"
   },
   "item_own_rules": {
+    "Albion Cloth": {
+      "rules": [
+        {
+          "name": "Fine cloth",
+          "summary": "Leader in it re-rolls the first failed Rout test; may be ruined",
+          "text": "A warband whose leader wears clothes of Albion cloth may re-roll its first failed Rout test. After each battle in which the leader is taken out of action, roll a D6: on a 1-3 the clothes are ruined and must be discarded."
+        }
+      ],
+      "why": "William, 1 Dec 2026: \"albion cloth is the same as fine cloths or something\". Our fine cloth is Cathayan Silk Clothes (the rulebook's), so it takes that item's rules, worded for any warband where the silk's say Mercenary, and keeps its own name and price; Mutiny in Marienburg lists only its price"
+    },
+    "Alcoholic Spirits": {
+      "rules": [
+        {
+          "name": "Spirits",
+          "summary": "One use: +1 Leadership to the warband; Toughness test or -1 Initiative",
+          "text": "Alcoholic spirits are a one-use item a Hero may give to the warband before the start of the game. Every warrior in the warband receives +1 Leadership (up to a maximum of 10) for that game. Every warband member must also test against his Toughness before the start of the game: a failure is -1 Initiative for the duration of the game."
+        }
+      ],
+      "why": "William, 1 Dec 2026: \"same as vodka i think\": Vodka's effect, worded for any Hero rather than a Kislevite one; its own name, price and who may buy it stay. Mutiny in Marienburg lists only its price"
+    },
+    "Stiletto Blade": {
+      "rules": [
+        {
+          "name": "Stiletto",
+          "summary": "+1 Attack per turn at -1 Strength; needs Weapons Training",
+          "text": "A warrior needs the Weapons Training skill to use a stiletto blade. It gives him +1 Attack each turn, at -1 Strength."
+        }
+      ],
+      "why": "William, 1 Dec 2026: \"the others have rules you can find, either through hired swords or in the MiM pages\". The Arabian Merchant's Black Market table (Town Cryer #22, in mordheimer's hired swords): \"Stiletto Blade (need Weapons Training to use) +1 attack per turn at -1 strength\"; its 20 + 3D6 gc, Rare 8 is \"Swords of the Empire\"'s, as our price row already has it"
+    },
     "Longsword": {
       "rules": [
         {
@@ -1123,11 +1205,8 @@
   "rules_unwritten": {
     "War Chain": "William, 27 Nov 2026 (the items audit, question 2: D): Town Cryer #14, which we don't hold",
     "Magic War Paint": "William, 27 Nov 2026 (the items audit, question 2: D): Athel Loren lists its price only",
-    "Stiletto Blade": "William, 27 Nov 2026 (the items audit, question 2: D): Mutiny in Marienburg lists its price only",
     "Cathayan Firesticks/Firepots": "William, 27 Nov 2026 (the items audit, question 2: D): Mutiny in Marienburg lists its price only",
     "Nipponese Skyrocket": "William, 27 Nov 2026 (the items audit, question 2: D): Mutiny in Marienburg lists its price only",
-    "Albion Cloth": "William, 27 Nov 2026 (the items audit, question 2: D): Mutiny in Marienburg lists its price only",
-    "Alcoholic Spirits": "William, 27 Nov 2026 (the items audit, question 2: D): Mutiny in Marienburg lists its price only",
     "Dispel Scroll": "William, 27 Nov 2026 (the items audit, question 2: D): Mordheim Annual 2002 p31, which we don't hold"
   },
   "item_notes": {
@@ -1222,7 +1301,7 @@
       "slot": "body",
       "subtype": "Body Armour"
     },
-    "Body Armour": {
+    "Skaven Body Armour": {
       "bonus": 1,
       "slot": "body",
       "subtype": "Body Armour"
@@ -1293,8 +1372,10 @@
       "why": "a buckler parries a blow; it gives no save"
     },
     "Kite Shield": {
+      "bonus": 2,
+      "slot": "shield",
       "subtype": "Shield",
-      "why": "5+ on foot, 6+ mounted: one number can't hold the condition"
+      "why": "William, 1 Dec 2026: a real save bonus and slot. Its text prints 5+ on foot and 6+ mounted (+2 and +1 over armour); the bonus is the 5+ on foot, two steps from no save as a 6+ Shield is one, and the text keeps the mounted 6+"
     },
     "Horo": {
       "subtype": "Cloak",
@@ -1318,13 +1399,22 @@
       "why": "a 3+ save against electrical damage only"
     },
     "Sea Dragon Cloak": {
-      "why": "5+ in close combat, 4+ against missiles"
+      "type": "Armour",
+      "subtype": "Cloak",
+      "save": "5+ in close combat, 4+ against missiles",
+      "why": "William, 1 Dec 2026: \"can move cloaks into cloaks but still within armour\". 5+ in close combat, 4+ against missiles: one number can't hold the condition, so its save is text"
     },
     "Sea Dragon Cloak (Druchii)": {
-      "why": "+2 against shooting, +1 in close combat"
+      "type": "Armour",
+      "subtype": "Cloak",
+      "save": "+2 against shooting, +1 in close combat",
+      "why": "William, 1 Dec 2026: \"can move cloaks into cloaks but still within armour\". +2 against shooting, +1 in close combat: one number can't hold the condition, so its save is text"
     },
     "Wolfcloak": {
-      "why": "its +1 is against shooting only"
+      "type": "Armour",
+      "subtype": "Cloak",
+      "save": "+1 against shooting",
+      "why": "William, 1 Dec 2026: \"can move cloaks into cloaks but still within armour\". Its +1 is against shooting only, so its save is text"
     },
     "Scrimshaw Bauble": {
       "why": "a special 4+ save against aquatic models only"
@@ -1340,6 +1430,273 @@
     }
   },
   "single_use_items": ["Healing Herbs", "Mandrake Root", "Crimson Shade", "Black Lotus", "Tears of Shallaya", "Skavenbrew", "Slaaneshi's Dream", "Khufa Beans", "Reptile Venom", "Warpstone Shard", "Hellheart", "Black Dust", "Daemon Dust", "Bugman's Ale", "Elven Wine", "Birch Wine", "Vodka", "Sharab", "Alcoholic Spirits", "Blessed Water", "Garlic", "Superior Blackpowder", "Fire Arrows", "Firecrackers", "Flash Powder", "Caltrops", "Torch", "Warpaint", "Dispel Scroll", "Grunweld's Last Resort", "Corpse Liquor", "Silver Bullets/Arrows", "Stickfire Pot", "Vial of Pestilens", "Warpstone Token", "Dark Venom", "Mad Cap Mushrooms", "Lurking Fear", "Moonshine", "Manticore Spoor", "Spider Spittle", "Stardust", "Silver Powder", "Wolfsbane", "Grog", "Victuals", "Hardtack Biscuits"],
+  "item_stats": {
+    "Swivel Gun": {
+      "range": "36\"",
+      "strength": "5",
+      "why": "William, 1 Dec 2026: from its own rules, \"Maximum Range: 36\\\"; Strength: 5; Armour Save -2\" (its Ball Shot, the longest; the other shots' ranges and effects stay in its rules)"
+    },
+    "Warp Blades": {
+      "strength": "As user +1",
+      "why": "William, 1 Dec 2026: from its own rules, \"Their bearer has +1 Strength\""
+    }
+  },
+  "miscellaneous_subtypes": {
+    "_why": "William, 1 Dec 2026: \"We are in charge of the subs so come up with a few that would encapsulate them all as outside of single use they are just fluff\". Six subtypes hold every Miscellaneous item: Poisons and Drugs (drugs, poisons and drinks taken for a battle), Ammunition (special arrows, bullets, shot and powder), Consumables (other things a battle or a use spends: bombs, powders, scrolls, food, torches), Magic and Relics (charms, talismans, magic and holy books, masks and familiars), Gear and Services (tools, maps, clothing, banners, animals carried, prostheses, and the retainers and services bought as items) and Vehicles and Property (vehicles, boats and their parts, beasts of burden, dwellings). They replace the sources' one-offs (Consumable, Trade Good, Charm, Cursed Relic, Boat Part, Vehicle Upgrade, Equipment, Arcane Item, Wondrous Item, Claimed Gnoblars, Dwelling, Vehicles)",
+    "Poisons and Drugs": [
+      "Alcoholic Spirits",
+      "Birch Wine",
+      "Black Dust",
+      "Black Lotus",
+      "Bugman's Ale",
+      "Corpse Liquor",
+      "Crimson Shade",
+      "Daemon Dust",
+      "Dark Venom",
+      "Elven Wine",
+      "Grog",
+      "Healing Herbs",
+      "Khufa Beans",
+      "Lurking Fear",
+      "Mad Cap Mushrooms",
+      "Mandrake Root",
+      "Manticore Spoor",
+      "Moonshine",
+      "Poisoned Weapon",
+      "Reptile Venom",
+      "Sharab",
+      "Skavenbrew",
+      "Slaaneshi's Dream",
+      "Spider Spittle",
+      "Stardust",
+      "Tears of Shallaya",
+      "Vial of Pestilens",
+      "Vodka",
+      "Wolfsbane"
+    ],
+    "Ammunition": [
+      "Arrows of Blood Ivy",
+      "Asp Arrows",
+      "Assassin Bullets",
+      "Blessed Bolts",
+      "Fire Arrows",
+      "Flame Bullets",
+      "Gaveleers",
+      "Hunting Arrows",
+      "Refined Powder",
+      "Shredders",
+      "Silver Bullets/Arrows",
+      "Splinters",
+      "Superior Blackpowder",
+      "Swivel Gun - Ball Shot",
+      "Swivel Gun - Chain Shot",
+      "Swivel Gun - Grape Shot"
+    ],
+    "Consumables": [
+      "Acid Bomb",
+      "Bait Bomb",
+      "Blessed Water",
+      "Caltrops",
+      "Dispel Scroll",
+      "Fire Bomb",
+      "Firecrackers",
+      "Flash Powder",
+      "Fog-enhancing Warpstone Shards",
+      "Garlic",
+      "Hardtack Biscuits",
+      "Hellheart",
+      "Orichalcum token",
+      "Silver Powder",
+      "Smoke Bomb",
+      "Stink Bomb",
+      "Torch",
+      "Victuals",
+      "Warpaint",
+      "Warpstone Shard",
+      "Warpstone Token"
+    ],
+    "Magic and Relics": [
+      "Amulet of the Moon",
+      "Bear-Claw Necklace",
+      "Black Gold Wristbands",
+      "Blessed Stag Hide",
+      "Book of the Dead",
+      "Burnished Circlet",
+      "Cursed Book",
+      "Damned Book",
+      "Effigy of Mork",
+      "Elven Runestones",
+      "Enchanted Acorns",
+      "Evil Jester Mask",
+      "Faceless Mask",
+      "Familiar",
+      "Familiar (Sorcerous Society)",
+      "Finger Pendant",
+      "Firefly Scarab",
+      "Fish Head Mask",
+      "Forest Familiar",
+      "Fortune Ring",
+      "Glyph of Blasting",
+      "Grimoire of Magic",
+      "Hammer of Witches",
+      "Holy (Unholy) Relic",
+      "Holy Tome",
+      "Horn of the Wild Hunt",
+      "Ice Gem",
+      "Jewel Necklace",
+      "Lamp of the Djinn",
+      "Liber Bubonicus",
+      "Liturgicus Infecticus",
+      "Lucky Charm",
+      "Lyre",
+      "Magic Acorn",
+      "Magic Gourd",
+      "Magic Gubbinz",
+      "Magic Tattoo",
+      "Monkey's Paw",
+      "Perpetual Torch",
+      "Plague Doctor Mask",
+      "Quiver of Shattering",
+      "Rabbit's Foot",
+      "Red Toof Tribal Jewellery",
+      "Ring of Strigos",
+      "Rosary",
+      "Scorpion Ring",
+      "Scrimshaw Bauble",
+      "Scroll of the Rat Familiar",
+      "Scuttling Hand",
+      "Shark-tooth Necklace",
+      "Silver Death Mask",
+      "Snake Charmer's flute",
+      "Staff of Light",
+      "Stromfels Heart",
+      "Sun King Mask",
+      "Tarot Cards",
+      "Tome of Magic",
+      "Venom Ring",
+      "Warpstone Amulet",
+      "Whalebone Charm",
+      "Wicker Man",
+      "Will o' Wisp",
+      "Worn Circlet",
+      "Wyrdstone Pendulum"
+    ],
+    "Gear and Services": [
+      "Abacus",
+      "Albion Cloth",
+      "Astrolabe",
+      "Banner",
+      "Banner - 'Friendly' Flag",
+      "Banner - Hourglass",
+      "Banner - Nation's Colors",
+      "Banner - Quarantine Flag",
+      "Banner - Red Flag",
+      "Banner of the Noble House",
+      "Bird of Prey",
+      "Black-marketeer",
+      "Book of Bad Ideas",
+      "Bota Bag",
+      "Bramstetter's Advanced Construct Thesis",
+      "Captain's Hat",
+      "Cathayan Silk Clothes",
+      "Chest",
+      "Clan Pestilens Banner",
+      "Clockwork Lenses",
+      "Clockwork Prosthesis",
+      "Compass",
+      "Conch Shell Horn",
+      "Elven Boots",
+      "Elven Cloak",
+      "Falcon",
+      "Falconry Glove",
+      "Fence",
+      "Forest Cloak",
+      "Gas Mask",
+      "Halfling Cookbook",
+      "Hooded Lantern & Rig",
+      "Hook Hand",
+      "Hunter's Cloak",
+      "Hunting Bird",
+      "Iron Shod Boots",
+      "Iron Strongbox",
+      "Jezzail Support",
+      "Jolly Roger",
+      "Karak Azgal Map",
+      "Lantern",
+      "Large Ladder",
+      "Lock Picks",
+      "Lookout-Gnoblar",
+      "Luck-Gnoblar",
+      "Manacles",
+      "Map of Cathay",
+      "Marienburg Map",
+      "Master Astrologer",
+      "Medicine Chest",
+      "Mordheim Map",
+      "Nehekharan Map",
+      "Net",
+      "Nomad Robes",
+      "Norlander Net",
+      "Parrot",
+      "Peg Leg",
+      "Perfume",
+      "Pneumatic Arm",
+      "Powder Horn",
+      "Powder Keg",
+      "Quarter Map",
+      "Rain Coat",
+      "Robe of Honour",
+      "Rope & Hook",
+      "Rumour-monger",
+      "Sashimono",
+      "Silver Weapons",
+      "Skinkskin Boots",
+      "Slave",
+      "Small Ladder",
+      "Spy",
+      "Spy Glass",
+      "Squig Prodder",
+      "Standard of Nagarythe",
+      "Standard of Sigmar",
+      "Surgeon",
+      "Surgeons Journal",
+      "Sword-Gnoblar",
+      "Telescope",
+      "Thief",
+      "Thief's Cloak",
+      "Treasure Map",
+      "Trip Wire",
+      "War Horn",
+      "War Horn of Nagarythe",
+      "Warpfire Barrel",
+      "Wash Bar",
+      "Winter Furs"
+    ],
+    "Vehicles and Property": [
+      "Arabian Tent",
+      "Engine of Chaos",
+      "Grunweld's Last Resort",
+      "House",
+      "Howdah",
+      "Mortis Engine",
+      "Opulent Coach",
+      "Raft",
+      "Rickshaw",
+      "River Barge",
+      "Riverboat",
+      "Rowboat",
+      "Ship of the Desert",
+      "Ship-of-the-Line",
+      "Shoppe",
+      "Skeleton Chariot",
+      "Steam Engine",
+      "Temple",
+      "Trade Wagon",
+      "Treasure Cart",
+      "Wagon, Stagecoach",
+      "Wheelbarrow"
+    ]
+  },
   "item_subtypes": {
     "Missile": "Ranged",
     "Drug/Poison": "Poisons and Drugs",
@@ -2444,6 +2801,11 @@
   },
   "fees_in_rules": {
     "Aksho'akhash the Vile Dreadwing, Lord of the Carrion Throne": "his hire is the summoning ritual his hiring sentence describes (William: do what you think is best); shown, never automated"
+  },
+  "upkeep_see_rules": {
+    "The Foole": "William, 1 Dec 2026: \"See rules\" for all three. The page prints no upkeep, so it was read as gold of nothing; it is special, worded \"See rules\"",
+    "The Headless Horseman": "William, 1 Dec 2026: \"See rules\" for all three. The page prints no upkeep, so it was read as gold of nothing; it is special, worded \"See rules\"",
+    "“Busty” Gwen": "William, 1 Dec 2026: \"See rules\" for all three. The page prints no upkeep, so it was read as gold of nothing; it is special, worded \"See rules\""
   },
   "hire_warbands_add": {
     "Dark Elf Assassin": {

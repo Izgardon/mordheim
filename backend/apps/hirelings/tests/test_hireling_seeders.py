@@ -108,7 +108,7 @@ class HirelingSeederTests(TestCase):
         self.assertEqual(ogre.available_skill_types, ["Combat", "Hired Sword - Ogre Bodyguard"])
         own = SkillGroup.objects.get(name="Hired Sword - Ogre Bodyguard", campaign__isnull=True)
         self.assertEqual(list(own.skill_links.values_list("skill__name", flat=True)), ["Bully"])  # his own group
-        self.assertTrue(own.for_everyone)
+        self.assertFalse(own.for_everyone)  # his alone (William, 1 Dec 2026)
         self.assertEqual(list(ogre.item_links.order_by("item__name").values_list("item_id", "quantity")), [(self.axe.id, 1), (self.sword.id, 2)])  # fmt: skip
         self.assertEqual(list(ogre.skill_links.values_list("skill_id", flat=True)), [self.sprint.id])
         # his Fear is the shared special (William, 5 Nov 2026), not a copy of his own
@@ -210,10 +210,15 @@ class HirelingSeederTests(TestCase):
                 "Alchemist": 2,  # two potion recipes
                 "Dark Maiden": 2,  # "She starts with two of them, determined at random"
                 "Priest of Morr (Mousillon)": 2,  # "He begins with two, determined at random"
-                "Genie": 1,  # "He starts with one spell", typed no caster (William, 27 Nov 2026: "YES")
+                "Genie": 1,  # "He starts with one spell" (William, 27 Nov 2026: "YES")
                 "Runesmith Journeyman": 1,  # no caster, his lore alone giving his first pick (William, 27 Nov 2026)
             },
         )
+
+    def test_the_genie_casts_as_a_wizard(self):
+        # the data check (30 Nov 2026): four lores and a pick, but typed no caster; William, 1 Dec 2026: a Wizard
+        rows = {row["name"]: row for row in json.loads(Path("apps/hirelings/data/hired-swords.json").read_text(encoding="utf-8"))}  # fmt: skip
+        self.assertEqual((rows["Genie"]["caster"], rows["Genie"]["spell_picks"]), ("Wizard", 1))
 
     def test_a_kit_line_the_book_makes_of_a_material_keeps_it(self):
         # weapon materials: his gromril hammer used to seed as a plain hammer, so the gromril was lost
@@ -250,6 +255,17 @@ class HirelingSeederTests(TestCase):
         group = SkillGroup.objects.get(name="Hired Sword - Ninja Gnoblar", campaign__isnull=True)
         self.assertIsNotNone(row.campaign_type_id)
         self.assertEqual(group.campaign_type_id, row.campaign_type_id)
+
+    def test_his_own_skill_group_is_learned_by_him_alone(self):
+        # William, 1 Dec 2026: the 23 "Hired Sword - X" groups read "For everyone" on the Skills page; open to no
+        # warband, with a note naming him, and only his skill access names the group
+        with data_file([OGRE]) as path:
+            run("seed_hired_swords", json_paths=[path])
+
+        group = SkillGroup.objects.get(name="Hired Sword - Ogre Bodyguard", campaign__isnull=True)
+        self.assertEqual((group.for_everyone, group.learn_note), (False, "Ogre Bodyguard only"))
+        self.assertFalse(group.warband_links.exists())
+        self.assertIn("Hired Sword - Ogre Bodyguard", HiredSword.objects.get().available_skill_types)
 
     def test_a_hired_sword_mordheimer_lacks_says_who_may_hire_him_himself(self):
         # William, 11 Nov 2026: "why cant specialists just be hired swords that only that warband can hire?" — a row

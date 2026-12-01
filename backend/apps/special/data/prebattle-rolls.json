@@ -77,6 +77,10 @@
   },
   "item_rule": {},
   "item": {
+    "Alcoholic Spirits": {
+      "roll": "D6",
+      "text": "Every warband member must also test against his Toughness before the start of the game: a failure is -1 Initiative for the duration of the game."
+    },
     "Evil Jester Mask": {
       "roll": "D6",
       "text": "At the beginning of the battle roll a D6: on a roll of 1 the warrior is subject to Stupidity for the duration of the battle. On a roll of 2-5, the warrior hates all the enemies during the battle. On a roll of 6, the warrior is affected by Frenzy."

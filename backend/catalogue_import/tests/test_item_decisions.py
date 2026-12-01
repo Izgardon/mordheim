@@ -27,7 +27,8 @@ class BombTests(ReviewCase):
             with self.subTest(item=name):
                 item = self.items[name]
                 self.assertEqual(
-                    (item["type"], item["subtype"], item["range"], item["strength"]), ("Miscellaneous", "", "", "")
+                    (item["type"], item["subtype"], item["range"], item["strength"]),
+                    ("Miscellaneous", "Consumables", "", ""),  # the six Miscellaneous subtypes (1 Dec 2026)
                 )
 
     def test_the_innocents_bombs_say_their_range_and_strength_in_their_rules(self) -> None:

@@ -168,9 +168,11 @@ class MergesAndSeparationsTests(ReviewCase):
         # the two §2 items with nothing to do: the House Guard's pike is our Pike with a price row of its own, and
         # the Khemri page's Strength 1 Tufenk was never imported, so our Strength 2 one stands alone
         self.assertEqual([name for name in self.items if name.startswith("Pike")], ["Pike"])
-        # and the Sealed City's own price chart adds the setting's trading row beside its list's starting
-        # price (Lost and Found, 12 Nov 2026)
-        self.assertEqual(self.rows("Pike", "house-guard"), [(12, None, 9, ""), (10, None, 8, "House Guard only")])
+        # the Sealed City's price chart (Lost and Found, 12 Nov 2026) adds its 12 gc Rare 9 for the setting's other
+        # warbands, while the House Guard keep their own entry's alone (William, 1 Dec 2026: "The correct pike is the
+        # one without reach, it should just give initiative or something, remove the other one entirely")
+        self.assertEqual(self.rows("Pike", "house-guard"), [(10, None, 8, "House Guard only")])
+        self.assertEqual(self.rows("Pike", "clockworkers"), [(12, None, 9, "")])
         self.assertEqual([name for name in self.items if name.startswith("Tufenk")], ["Tufenk"])
         self.assertEqual(self.items["Tufenk"]["strength"], "2")
         self.assertEqual(self.rows("Tufenk", "arabian-tomb-raiders"), [(15, None, 10, "")])

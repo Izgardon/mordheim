@@ -21,7 +21,7 @@
         {"name": "sword", "alias": "", "cost": {"cost": 10}},
         {"name": "staff", "alias": "Staff", "cost": {"cost": 3}},
         {"name": "double-handed weapon", "alias": "Double-Handed Weapon", "cost": {"cost": 15}},
-        {"name": "censer", "alias": "Plague Censor", "cost": {"cost": 100}},
+        {"name": "censer", "alias": "Plague Censer", "cost": {"cost": 100, "costSuffix": "Plague Champions only"}},
         {"name": "sling", "alias": "", "cost": {"cost": 2}},
         {"name": "warplock pistol", "alias": "Warplock Pistol", "cost": {"cost": 35, "braceCost": 70}},
         {"name": "light armour", "alias": "", "cost": {"cost": 20}},
@@ -46,9 +46,7 @@
       ]
     }
   ],
-  "specialEquipment": [
-    {"title": "Censer", "alias": "Plague Censer", "cost": {"cost": 75}, "availability": "Rare 12 (Plague Champions only)"}
-  ],
+  "specialEquipment": [],
   "fighters": [
     {
       "id": "plague-priest",
@@ -163,6 +161,7 @@
     {"page": 1, "what": "The warband has no Special Rules section of its own: the PDF prints none."},
     {"page": 2, "what": "The skill table ticks the Plague Priest Combat, Academic, Strength, Speed and Special; the Plague Champions Combat, Strength, Speed and Special; and the Monk Initiates Combat, Speed and Special. Read from the tick positions."},
     {"page": 2, "what": "The special skills are a new group, Clan Pestilens (Lustria). Cloud of Flies and Frenzy are ours, with the same words. Resilience (+1 Toughness) is a skill of its own: our Resilient takes -1 Strength off hits in close combat, which is a different rule. No Pain (stunned counts as knocked down) is our Ignore Pain and Fear (causes fear) is our Fearsome: both are merged into ours (William, 12 Nov 2026), so the group learns ours and the PDF's names are dropped. Ignore Pain keeps its own wording with its \"only with the Resilient Strength skill\" condition dropped, since this warband's skill carries no such condition."},
+    {"page": 1, "what": "The Plague Censer was sold twice, at 100 gc on the Hero Equipment List (printed \"Plague Censor\") and at 75 gc as special equipment. William, 1 Dec 2026: \"Just do the one from the list or whichever makes the most sense\": the list's line stays, its 100 gc the starting price, named Plague Censer and for Plague Champions only as its entry says; the special equipment's line is gone. The entry's 75+5D6, Rare 12 stays the price row for buying it later."},
     {"page": 1, "what": "The Plague Censer is our Censer. The equipment list sells it at 100 gc, a starting price, and its own entry prices it at 75+5D6, Rare 12, Plague Champions only, which is the price row. The Mousillon warband's censer is an item of its own, Plague Censer (Mousillon), because its Fog of Death rolls a D6 for every model in base contact at the end of each close-combat phase; this PDF's takes a Toughness test from the model it hits, which is what our Censer does, so this warband buys ours."},
     {"page": 1, "what": "This PDF's Fog of Death adds an extra -1 to hit for shooting at the wielder and says a roll of 6 always wounds whatever the Toughness. Our Censer takes the same Toughness test without those two lines; ours is unchanged."},
     {"page": 2, "what": "The Hero list's dagger is priced \"1st free/2 wt\" in warp tokens where every other line is in gold crowns; the PDF treats warp tokens as gold crowns, so it is imported as 2 gc."},

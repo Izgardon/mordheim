@@ -14,10 +14,17 @@ from catalogue_import.grading import build_settings, collect_evidence
 from catalogue_import.groups import build_groups
 from catalogue_import.hiring import HiringLog, build_who_can
 from catalogue_import.injuries import build_serious_injuries
-from catalogue_import.item_overrides import add_notes, mark_unwritten, set_own_rules, set_row_notes, set_row_prices
+from catalogue_import.item_overrides import (
+    add_notes,
+    mark_unwritten,
+    set_own_rules,
+    set_row_notes,
+    set_row_prices,
+    set_stats,
+)
 from catalogue_import.item_saves import set_saves
 from catalogue_import.item_splits import as_printed, choose_items, read_splits, render_splits, split_rows
-from catalogue_import.item_subtypes import merge_subtypes
+from catalogue_import.item_subtypes import file_miscellaneous, merge_subtypes
 from catalogue_import.items import ItemLog, drop_other_names, mordheimer_items
 from catalogue_import.mim import MimLog, MimReader, merge_duplicates, mim_item
 from catalogue_import.new_groups import SkillGroups, build_skill_groups
@@ -267,10 +274,12 @@ def build(package: Path = PACKAGE, item_data: Path = ITEM_DATA) -> dict[str, str
     set_row_notes(everything, overrides.get("item_row_notes", {}))
     set_row_prices(everything, overrides.get("item_row_prices", {}))
     set_own_rules(everything, overrides.get("item_own_rules", {}))
+    set_stats(everything, overrides.get("item_stats", {}))  # what a weapon's rules print of its stats (1 Dec 2026)
     mark_unwritten(everything, overrides.get("rules_unwritten", {}))  # a warning where no book prints them
     set_saves(everything, overrides.get("item_saves", {}))  # what equipping it does to the save (18 Nov 2026)
     set_single_use(everything, overrides.get("single_use_items", []))  # what a battle uses up (26 Nov 2026)
     merge_subtypes(everything, overrides.get("item_subtypes", {}))  # one subtype per kind (25 Nov 2026)
+    file_miscellaneous(everything, overrides.get("miscellaneous_subtypes", {}))  # six for them all (1 Dec 2026)
     splits = read_splits(everything, overrides.get("item_splits", {}))  # Club, Mace or Hammer as three (26 Nov 2026)
     items, everything = split_rows(items, splits), split_rows(everything, splits)
     drop_other_names(everything)  # a tag naming another item finds the wrong one (27 Nov 2026)
@@ -280,7 +289,8 @@ def build(package: Path = PACKAGE, item_data: Path = ITEM_DATA) -> dict[str, str
         [row["name"] for row in sources.our_skills],
         overrides.get("persona_item_names", {}),
     )
-    personae = build_personae(sources.personae, names_we_have, overrides.get("fees_in_rules", {}))
+    in_rules = (overrides.get("fees_in_rules", {}), overrides.get("upkeep_see_rules", {}))
+    personae = build_personae(sources.personae, names_we_have, *in_rules)
     # ours read from their pages, which mordheimer lacks (apps/hirelings/data/dramatis-personae.json)
     sources.our_personae = sorted(personae + sources.our_extra_personae, key=lambda row: row["name"].lower())
     _resolve_everything(sources, resolver)

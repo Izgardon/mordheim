@@ -13,6 +13,7 @@ from catalogue_import.shared_specials import SharedSpecials
 from catalogue_import.snapshot import Snapshot
 from catalogue_import.sources import BACKEND
 from catalogue_import.template_answers import (
+    FIGHTER_FIXES,
     GENERAL_CASTER_RULES,
     LORE_ONLY,
     OWN_RULES_ADDED,
@@ -131,6 +132,29 @@ def add_rules(slug: str, fighters: list[dict[str, Any]], name: str, shared: Shar
             fighter["specials"].append({"name": rule, "type": f"Warband - {name}", "description": text})
 
 
+LARGE = {"name": "Large", "type": "Trait"}  # our Large (template_fighters.OURS)
+FIXED = ("is_leader", "max_count", "race")
+
+
+def fix_fighters(slug: str, fighters: list[dict[str, Any]]) -> None:
+    """William's corrections to a page's fighters (FIGHTER_FIXES): his leader, his most, his race, the stats it names
+    and Large, with our Large rule."""
+    keys = {fighter["key"] for fighter in fighters}
+    missing = [key for page, key in FIGHTER_FIXES if page == slug and key not in keys]
+    if missing:
+        raise ValueError(f"template_answers.FIGHTER_FIXES: {slug} has no fighter {', '.join(missing)}")
+    for fighter in fighters:
+        fix = FIGHTER_FIXES.get((slug, fighter["key"]))
+        if fix is None:
+            continue
+        fighter.update({field: fix[field] for field in FIXED if field in fix})
+        fighter["stats"] = {**fighter["stats"], **fix.get("stats", {})}
+        if fix.get("large"):
+            fighter["large"] = True
+            if LARGE["name"] not in [special["name"] for special in fighter["specials"]]:
+                fighter["specials"].append(dict(LARGE))
+
+
 def _specials_once(fighters: list[dict[str, Any]], upgrades: list[dict[str, Any]], slug: str, log: TemplateLog) -> None:
     """One special per rule name in a template (the seeder makes one of each): a rule worded for another fighter only
     takes the first wording; one that really differs is named apart, "Cause Fear (Scarecrow)"."""
@@ -184,6 +208,7 @@ def build_template(slug: str, snapshot: Snapshot, context: dict[str, Any], log: 
     upgrades, upgrade_rules = build_upgrades(slug, page, owner, log.upgrades)
     _share(fighters, upgrades, name, context["shared"])
     add_rules(slug, fighters, name, context["shared"])
+    fix_fighters(slug, fighters)
     _specials_once(fighters, upgrades, slug, log)
     rules = build_rules(slug, page, variants, log.lists) + upgrade_rules
     book = page.get("warbandRules") or {}
@@ -228,6 +253,9 @@ def build_templates(
     unknown = sorted({page for page, _key in RULES_ADDED} - set(snapshot.pages))
     if unknown:
         raise ValueError(f"template_answers.RULES_ADDED: no page {', '.join(unknown)}")
+    unfixed = sorted({page for page, _key in FIGHTER_FIXES} - set(snapshot.pages))
+    if unfixed:
+        raise ValueError(f"template_answers.FIGHTER_FIXES: no page {', '.join(unfixed)}")
     casters = Lores(snapshot.magic, snapshot.pages, lores, log.fighters)
     casters.by_fighter.update(pdf_lores({slug: page for slug, page in snapshot.pages.items() if is_pdf(page)}))
     context = {

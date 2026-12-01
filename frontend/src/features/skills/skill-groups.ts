@@ -50,8 +50,8 @@ export const groupsOf = (index: SkillGroupIndex, skillId: number) =>
 /**
  * The groups a unit may learn from: the ones his access names, then every group open to anyone
  * (William, 20 Nov 2026: an Animal or Cavalry skill is takeable without being granted the group,
- * which is why neither is listed on him). Not `for_everyone`, which is about warbands and is true
- * of each hired sword's private list too.
+ * which is why neither is listed on him). Not `for_everyone`, which is about warbands: a group
+ * for every warband is still learned only by the units whose access names it.
  */
 export const learnableGroups = (index: SkillGroupIndex, names: string[]) => {
   const his = unitGroups(index, names);

@@ -35,7 +35,7 @@
         {"name": "flash powder", "alias": "", "cost": {"cost": 10, "costSuffix": "(Heroes only)"}},
         {"name": "Kill Knife", "alias": "", "cost": {"cost": 15, "costSuffix": "(Silent Hunter only)"}},
         {"name": "Short Spear", "alias": "", "cost": {"cost": 15, "costSuffix": "(Silent Hunter only)"}},
-        {"name": "Body Armour", "alias": "", "cost": {"cost": 15, "costSuffix": "(Silent Hunter only)"}}
+        {"name": "Skaven Body Armour", "alias": "", "cost": {"cost": 15, "costSuffix": "(Silent Hunter only)"}}
       ]
     },
     {
@@ -223,7 +223,7 @@
       ]
     },
     {
-      "name": "Body Armour",
+      "name": "Skaven Body Armour",
       "type": "Armour",
       "subtype": "",
       "rarity": null,
@@ -284,6 +284,7 @@
     {"page": 3, "what": "Throwing Stars is our Throwing Knives/Stars/Axes (William, 11 Nov 2026: one entry for all of them), shown under the PDF's name."},
     {"page": 4, "what": "The Shadowblade's Perfect Killer and Fear are our shared specials: the same words."},
     {"page": 4, "what": "The PDF grants the warband no rulebook Skaven skills: its heroes tick Special only, so the new Assassin Squad group is its own and the Skaven and Skaven of Karak Azgal groups are untouched."},
+    {"page": 6, "what": "The PDF's Body Armour is named Skaven Body Armour (William, 1 Dec 2026: rename it, as \"Body Armour\" is also the subtype it shows under, which confused filters and pickers)."},
     {"page": 6, "what": "The Chain Axe, Wyrd Blade, Kill Knife, Body Armour, Short Spear, Assassin Bullets and Black Darts are stubs: none matches an item of ours. Each is Common, so its price row carries no rarity."},
     {"page": 6, "what": "The Kill Knife \"is treated like being at the users strength with a maximum of S4\", read as the wielder's Strength to a maximum of 4."},
     {"page": 7, "what": "The Black Darts are printed \"S3 (S2 + dark venom, some creatures are immune to poison)\", read as Strength 2 plus the venom's +1, so Strength 2 against a model immune to poison."},

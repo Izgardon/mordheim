@@ -4877,12 +4877,12 @@
         "note": ""
       },
       "upkeep_fee": {
-        "kind": "gold",
+        "kind": "special",
         "gold": null,
         "dice": null,
         "dice_multiplier": null,
         "resources": [],
-        "note": ""
+        "note": "See rules"
       },
       "rating": 30,
       "grade": "2a",
@@ -5070,12 +5070,12 @@
         "note": ""
       },
       "upkeep_fee": {
-        "kind": "gold",
+        "kind": "special",
         "gold": null,
         "dice": null,
         "dice_multiplier": null,
         "resources": [],
-        "note": ""
+        "note": "See rules"
       },
       "rating": 80,
       "grade": "2a",
@@ -5598,12 +5598,12 @@
         "note": ""
       },
       "upkeep_fee": {
-        "kind": "gold",
+        "kind": "special",
         "gold": null,
         "dice": null,
         "dice_multiplier": null,
         "resources": [],
-        "note": ""
+        "note": "See rules"
       },
       "rating": 40,
       "grade": "2a",

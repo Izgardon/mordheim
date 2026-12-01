@@ -58,7 +58,12 @@ class BookSavesTests(SimpleTestCase):
 
     def test_a_helmet_and_a_conditional_save_move_nothing_and_every_armour_has_a_subtype(self) -> None:
         self.assertEqual(self.saves("Helmet"), (None, None, "Helmet"))
-        self.assertEqual(self.saves("Kite Shield"), (None, None, "Shield"))  # 5+ on foot, 6+ mounted
-        self.assertEqual(self.saves("Sea Dragon Cloak")[:2], (None, None))  # 5+ in combat, 4+ against missiles
+        # 5+ on foot, 6+ mounted: the 5+ as two steps, its text keeping the rest (William, 1 Dec 2026)
+        self.assertEqual(self.saves("Kite Shield"), (2, "shield", "Shield"))
+        # 5+ in combat, 4+ against missiles: a cloak in Armour with its save as text (William, 1 Dec 2026)
+        self.assertEqual(self.saves("Sea Dragon Cloak"), (None, None, "Cloak"))
+        cloaks = [self.items[name] for name in ("Sea Dragon Cloak", "Sea Dragon Cloak (Druchii)", "Wolfcloak")]
+        self.assertEqual([(cloak["type"], cloak["subtype"]) for cloak in cloaks], [("Armour", "Cloak")] * 3)
+        self.assertEqual(self.items["Wolfcloak"]["save"], "+1 against shooting")
         armour = [entry for entry in self.items.values() if entry["type"] == "Armour"]
         self.assertEqual([entry["name"] for entry in armour if not entry["subtype"]], [])

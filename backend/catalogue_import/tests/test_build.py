@@ -116,6 +116,7 @@ class TemplateItemsBuildTests(SimpleTestCase):
 
     items: ClassVar[dict[str, dict[str, Any]]]
     who_can: ClassVar[dict[str, Any]]
+    groups: ClassVar[list[dict[str, Any]]]
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -123,6 +124,7 @@ class TemplateItemsBuildTests(SimpleTestCase):
         built = build()
         cls.items = {item["name"]: item for item in json.loads(built["items.json"])}
         cls.who_can = json.loads(built["who-can.json"])
+        cls.groups = json.loads(built["warband-groups.json"])
 
     def test_the_swivel_gun_is_back_for_pirates_and_its_shots_are_single_use(self) -> None:
         [row] = self.items["Swivel Gun"]["availabilities"]
@@ -146,6 +148,10 @@ class TemplateItemsBuildTests(SimpleTestCase):
 
     def test_merchant_caravans_hire_the_four_mercenaries_hire_that_they_missed(self) -> None:
         swords = {row["name"]: row for row in self.who_can["hired_swords"]}
+        good = next(group for group in self.groups if group["slug"] == "good")
         for name in ("Witch Hunter", "Halfling Knight", "Imperial Tactician", "Knight of the White Wolf"):
             with self.subTest(name=name):
-                self.assertIn({"type": "merchant-caravans", "excluded": False}, swords[name]["warbands"])
+                lines = swords[name]["warbands"]
+                # by name, or through the side his hiring sentence names ("Any good aligned warband"), which holds them
+                by_side = {"group": "good", "excluded": False} in lines and "merchant-caravans" in good["members"]
+                self.assertTrue({"type": "merchant-caravans", "excluded": False} in lines or by_side)

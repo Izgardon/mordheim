@@ -1050,123 +1050,7 @@
       "for_everyone": false,
       "warbands": [
         {
-          "type": "averlanders",
-          "excluded": false
-        },
-        {
-          "type": "dwarf-treasure-hunters",
-          "excluded": false
-        },
-        {
-          "type": "kislevites",
-          "excluded": false
-        },
-        {
-          "type": "marienburgers",
-          "excluded": false
-        },
-        {
-          "type": "middenheimers",
-          "excluded": false
-        },
-        {
-          "type": "reiklanders",
-          "excluded": false
-        },
-        {
-          "type": "sisters-of-sigmar",
-          "excluded": false
-        },
-        {
-          "type": "witch-hunters",
-          "excluded": false
-        },
-        {
-          "type": "arabian-tomb-raiders",
-          "excluded": false
-        },
-        {
-          "type": "bretonnian-knights",
-          "excluded": false
-        },
-        {
-          "type": "dwarf-rangers",
-          "excluded": false
-        },
-        {
-          "type": "gunnery-school-of-nuln",
-          "excluded": false
-        },
-        {
-          "type": "hochland-bandits",
-          "excluded": false
-        },
-        {
-          "type": "horned-hunters",
-          "excluded": false
-        },
-        {
-          "type": "miragleans",
-          "excluded": false
-        },
-        {
-          "type": "mootlanders",
-          "excluded": false
-        },
-        {
-          "type": "ostermarkers",
-          "excluded": false
-        },
-        {
-          "type": "the-outlaws-of-stirwood-forest",
-          "excluded": false
-        },
-        {
-          "type": "pirates",
-          "excluded": false
-        },
-        {
-          "type": "pit-fighters",
-          "excluded": false
-        },
-        {
-          "type": "remasens",
-          "excluded": false
-        },
-        {
-          "type": "shadow-warriors",
-          "excluded": false
-        },
-        {
-          "type": "tileans",
-          "excluded": false
-        },
-        {
-          "type": "trantios",
-          "excluded": false
-        },
-        {
-          "type": "bretonnian-chapel-guard",
-          "excluded": false
-        },
-        {
-          "type": "merchant-caravans",
-          "excluded": false
-        },
-        {
-          "type": "dreamwalkers-cult-of-morr",
-          "excluded": false
-        },
-        {
-          "type": "dwarf-slayer-cult",
-          "excluded": false
-        },
-        {
-          "type": "mazzalupo",
-          "excluded": false
-        },
-        {
-          "type": "nipponese-expedition",
+          "group": "good",
           "excluded": false
         }
       ],
@@ -1722,127 +1606,7 @@
       "for_everyone": false,
       "warbands": [
         {
-          "type": "averlanders",
-          "excluded": false
-        },
-        {
-          "type": "dwarf-treasure-hunters",
-          "excluded": false
-        },
-        {
-          "type": "kislevites",
-          "excluded": false
-        },
-        {
-          "type": "marienburgers",
-          "excluded": false
-        },
-        {
-          "type": "middenheimers",
-          "excluded": false
-        },
-        {
-          "type": "reiklanders",
-          "excluded": false
-        },
-        {
-          "type": "sisters-of-sigmar",
-          "excluded": false
-        },
-        {
-          "type": "witch-hunters",
-          "excluded": false
-        },
-        {
-          "type": "arabian-tomb-raiders",
-          "excluded": false
-        },
-        {
-          "type": "bretonnian-knights",
-          "excluded": false
-        },
-        {
-          "type": "dwarf-rangers",
-          "excluded": false
-        },
-        {
-          "type": "gunnery-school-of-nuln",
-          "excluded": false
-        },
-        {
-          "type": "hochland-bandits",
-          "excluded": false
-        },
-        {
-          "type": "horned-hunters",
-          "excluded": false
-        },
-        {
-          "type": "imperial-outriders",
-          "excluded": false
-        },
-        {
-          "type": "miragleans",
-          "excluded": false
-        },
-        {
-          "type": "mootlanders",
-          "excluded": false
-        },
-        {
-          "type": "ostermarkers",
-          "excluded": false
-        },
-        {
-          "type": "the-outlaws-of-stirwood-forest",
-          "excluded": false
-        },
-        {
-          "type": "pirates",
-          "excluded": false
-        },
-        {
-          "type": "pit-fighters",
-          "excluded": false
-        },
-        {
-          "type": "remasens",
-          "excluded": false
-        },
-        {
-          "type": "shadow-warriors",
-          "excluded": false
-        },
-        {
-          "type": "tileans",
-          "excluded": false
-        },
-        {
-          "type": "trantios",
-          "excluded": false
-        },
-        {
-          "type": "bretonnian-chapel-guard",
-          "excluded": false
-        },
-        {
-          "type": "merchant-caravans",
-          "excluded": false
-        },
-        {
-          "type": "dreamwalkers-cult-of-morr",
-          "excluded": false
-        },
-        {
-          "type": "dwarf-slayer-cult",
-          "excluded": false
-        },
-        {
-          "type": "mazzalupo",
-          "excluded": false
-        },
-        {
-          "type": "nipponese-expedition",
+          "group": "good",
           "excluded": false
         }
       ],
@@ -3023,51 +2787,7 @@
       "for_everyone": false,
       "warbands": [
         {
-          "type": "averlanders",
-          "excluded": false
-        },
-        {
-          "type": "kislevites",
-          "excluded": false
-        },
-        {
-          "type": "marienburgers",
-          "excluded": false
-        },
-        {
-          "type": "middenheimers",
-          "excluded": false
-        },
-        {
-          "type": "reiklanders",
-          "excluded": false
-        },
-        {
-          "type": "hochland-bandits",
-          "excluded": false
-        },
-        {
-          "type": "ostermarkers",
-          "excluded": false
-        },
-        {
-          "type": "pirates",
-          "excluded": false
-        },
-        {
-          "type": "merchant-caravans",
-          "excluded": false
-        },
-        {
-          "type": "dreamwalkers-cult-of-morr",
-          "excluded": false
-        },
-        {
-          "type": "mazzalupo",
-          "excluded": false
-        },
-        {
-          "type": "nipponese-expedition",
+          "group": "mercenaries",
           "excluded": false
         }
       ],
@@ -4660,119 +4380,7 @@
       "for_everyone": false,
       "warbands": [
         {
-          "type": "averlanders",
-          "excluded": false
-        },
-        {
-          "type": "dwarf-treasure-hunters",
-          "excluded": false
-        },
-        {
-          "type": "kislevites",
-          "excluded": false
-        },
-        {
-          "type": "marienburgers",
-          "excluded": false
-        },
-        {
-          "type": "middenheimers",
-          "excluded": false
-        },
-        {
-          "type": "reiklanders",
-          "excluded": false
-        },
-        {
-          "type": "sisters-of-sigmar",
-          "excluded": false
-        },
-        {
-          "type": "witch-hunters",
-          "excluded": false
-        },
-        {
-          "type": "arabian-tomb-raiders",
-          "excluded": false
-        },
-        {
-          "type": "bretonnian-knights",
-          "excluded": false
-        },
-        {
-          "type": "dwarf-rangers",
-          "excluded": false
-        },
-        {
-          "type": "gunnery-school-of-nuln",
-          "excluded": false
-        },
-        {
-          "type": "hochland-bandits",
-          "excluded": false
-        },
-        {
-          "type": "horned-hunters",
-          "excluded": false
-        },
-        {
-          "type": "miragleans",
-          "excluded": false
-        },
-        {
-          "type": "ostermarkers",
-          "excluded": false
-        },
-        {
-          "type": "the-outlaws-of-stirwood-forest",
-          "excluded": false
-        },
-        {
-          "type": "pirates",
-          "excluded": false
-        },
-        {
-          "type": "pit-fighters",
-          "excluded": false
-        },
-        {
-          "type": "remasens",
-          "excluded": false
-        },
-        {
-          "type": "shadow-warriors",
-          "excluded": false
-        },
-        {
-          "type": "tileans",
-          "excluded": false
-        },
-        {
-          "type": "trantios",
-          "excluded": false
-        },
-        {
-          "type": "bretonnian-chapel-guard",
-          "excluded": false
-        },
-        {
-          "type": "merchant-caravans",
-          "excluded": false
-        },
-        {
-          "type": "dreamwalkers-cult-of-morr",
-          "excluded": false
-        },
-        {
-          "type": "dwarf-slayer-cult",
-          "excluded": false
-        },
-        {
-          "type": "mazzalupo",
-          "excluded": false
-        },
-        {
-          "type": "nipponese-expedition",
+          "group": "good",
           "excluded": false
         }
       ],
@@ -4990,123 +4598,7 @@
       "for_everyone": false,
       "warbands": [
         {
-          "type": "averlanders",
-          "excluded": false
-        },
-        {
-          "type": "dwarf-treasure-hunters",
-          "excluded": false
-        },
-        {
-          "type": "kislevites",
-          "excluded": false
-        },
-        {
-          "type": "marienburgers",
-          "excluded": false
-        },
-        {
-          "type": "middenheimers",
-          "excluded": false
-        },
-        {
-          "type": "reiklanders",
-          "excluded": false
-        },
-        {
-          "type": "sisters-of-sigmar",
-          "excluded": false
-        },
-        {
-          "type": "witch-hunters",
-          "excluded": false
-        },
-        {
-          "type": "arabian-tomb-raiders",
-          "excluded": false
-        },
-        {
-          "type": "bretonnian-knights",
-          "excluded": false
-        },
-        {
-          "type": "dwarf-rangers",
-          "excluded": false
-        },
-        {
-          "type": "gunnery-school-of-nuln",
-          "excluded": false
-        },
-        {
-          "type": "hochland-bandits",
-          "excluded": false
-        },
-        {
-          "type": "horned-hunters",
-          "excluded": false
-        },
-        {
-          "type": "miragleans",
-          "excluded": false
-        },
-        {
-          "type": "mootlanders",
-          "excluded": false
-        },
-        {
-          "type": "ostermarkers",
-          "excluded": false
-        },
-        {
-          "type": "the-outlaws-of-stirwood-forest",
-          "excluded": false
-        },
-        {
-          "type": "pirates",
-          "excluded": false
-        },
-        {
-          "type": "pit-fighters",
-          "excluded": false
-        },
-        {
-          "type": "remasens",
-          "excluded": false
-        },
-        {
-          "type": "shadow-warriors",
-          "excluded": false
-        },
-        {
-          "type": "tileans",
-          "excluded": false
-        },
-        {
-          "type": "trantios",
-          "excluded": false
-        },
-        {
-          "type": "bretonnian-chapel-guard",
-          "excluded": false
-        },
-        {
-          "type": "merchant-caravans",
-          "excluded": false
-        },
-        {
-          "type": "dreamwalkers-cult-of-morr",
-          "excluded": false
-        },
-        {
-          "type": "dwarf-slayer-cult",
-          "excluded": false
-        },
-        {
-          "type": "mazzalupo",
-          "excluded": false
-        },
-        {
-          "type": "nipponese-expedition",
+          "group": "good",
           "excluded": false
         }
       ],
@@ -6627,35 +6119,7 @@
       "for_everyone": false,
       "warbands": [
         {
-          "type": "beastmen-raiders",
-          "excluded": false
-        },
-        {
-          "type": "carnival-of-chaos",
-          "excluded": false
-        },
-        {
-          "type": "cult-of-the-possessed",
-          "excluded": false
-        },
-        {
-          "type": "norse-explorers-tc13",
-          "excluded": false
-        },
-        {
-          "type": "black-dwarfs",
-          "excluded": false
-        },
-        {
-          "type": "marauders-of-chaos",
-          "excluded": false
-        },
-        {
-          "type": "norse-explorers-btb",
-          "excluded": false
-        },
-        {
-          "type": "sons-of-hashut",
+          "group": "chaos",
           "excluded": false
         }
       ],
@@ -7662,119 +7126,7 @@
       "for_everyone": false,
       "warbands": [
         {
-          "type": "averlanders",
-          "excluded": false
-        },
-        {
-          "type": "dwarf-treasure-hunters",
-          "excluded": false
-        },
-        {
-          "type": "kislevites",
-          "excluded": false
-        },
-        {
-          "type": "marienburgers",
-          "excluded": false
-        },
-        {
-          "type": "middenheimers",
-          "excluded": false
-        },
-        {
-          "type": "reiklanders",
-          "excluded": false
-        },
-        {
-          "type": "sisters-of-sigmar",
-          "excluded": false
-        },
-        {
-          "type": "witch-hunters",
-          "excluded": false
-        },
-        {
-          "type": "arabian-tomb-raiders",
-          "excluded": false
-        },
-        {
-          "type": "bretonnian-knights",
-          "excluded": false
-        },
-        {
-          "type": "dwarf-rangers",
-          "excluded": false
-        },
-        {
-          "type": "gunnery-school-of-nuln",
-          "excluded": false
-        },
-        {
-          "type": "hochland-bandits",
-          "excluded": false
-        },
-        {
-          "type": "horned-hunters",
-          "excluded": false
-        },
-        {
-          "type": "lizardmen-tc11",
-          "excluded": false
-        },
-        {
-          "type": "miragleans",
-          "excluded": false
-        },
-        {
-          "type": "mootlanders",
-          "excluded": false
-        },
-        {
-          "type": "ostermarkers",
-          "excluded": false
-        },
-        {
-          "type": "the-outlaws-of-stirwood-forest",
-          "excluded": false
-        },
-        {
-          "type": "pirates",
-          "excluded": false
-        },
-        {
-          "type": "pit-fighters",
-          "excluded": false
-        },
-        {
-          "type": "remasens",
-          "excluded": false
-        },
-        {
-          "type": "shadow-warriors",
-          "excluded": false
-        },
-        {
-          "type": "tileans",
-          "excluded": false
-        },
-        {
-          "type": "trantios",
-          "excluded": false
-        },
-        {
-          "type": "dreamwalkers-cult-of-morr",
-          "excluded": false
-        },
-        {
-          "type": "mazzalupo",
-          "excluded": false
-        },
-        {
-          "type": "nipponese-expedition",
-          "excluded": false
-        },
-        {
-          "type": "merchant-caravans",
+          "group": "good",
           "excluded": false
         }
       ],
@@ -8205,43 +7557,7 @@
       "for_everyone": false,
       "warbands": [
         {
-          "type": "cult-of-the-possessed",
-          "excluded": false
-        },
-        {
-          "type": "skaven",
-          "excluded": false
-        },
-        {
-          "type": "undead",
-          "excluded": false
-        },
-        {
-          "type": "dark-elves",
-          "excluded": false
-        },
-        {
-          "type": "norse-explorers-tc13",
-          "excluded": false
-        },
-        {
-          "type": "skaven-of-clan-pestilens-tc29",
-          "excluded": false
-        },
-        {
-          "type": "tomb-guardians",
-          "excluded": false
-        },
-        {
-          "type": "norse-explorers-btb",
-          "excluded": false
-        },
-        {
-          "type": "the-restless-dead",
-          "excluded": false
-        },
-        {
-          "type": "grave-robbers",
+          "group": "evil",
           "excluded": false
         }
       ],
@@ -8268,123 +7584,7 @@
       "for_everyone": false,
       "warbands": [
         {
-          "type": "averlanders",
-          "excluded": false
-        },
-        {
-          "type": "dwarf-treasure-hunters",
-          "excluded": false
-        },
-        {
-          "type": "kislevites",
-          "excluded": false
-        },
-        {
-          "type": "marienburgers",
-          "excluded": false
-        },
-        {
-          "type": "middenheimers",
-          "excluded": false
-        },
-        {
-          "type": "reiklanders",
-          "excluded": false
-        },
-        {
-          "type": "sisters-of-sigmar",
-          "excluded": false
-        },
-        {
-          "type": "witch-hunters",
-          "excluded": false
-        },
-        {
-          "type": "arabian-tomb-raiders",
-          "excluded": false
-        },
-        {
-          "type": "bretonnian-knights",
-          "excluded": false
-        },
-        {
-          "type": "dwarf-rangers",
-          "excluded": false
-        },
-        {
-          "type": "gunnery-school-of-nuln",
-          "excluded": false
-        },
-        {
-          "type": "hochland-bandits",
-          "excluded": false
-        },
-        {
-          "type": "horned-hunters",
-          "excluded": false
-        },
-        {
-          "type": "lizardmen-tc11",
-          "excluded": false
-        },
-        {
-          "type": "miragleans",
-          "excluded": false
-        },
-        {
-          "type": "mootlanders",
-          "excluded": false
-        },
-        {
-          "type": "ostermarkers",
-          "excluded": false
-        },
-        {
-          "type": "the-outlaws-of-stirwood-forest",
-          "excluded": false
-        },
-        {
-          "type": "pirates",
-          "excluded": false
-        },
-        {
-          "type": "pit-fighters",
-          "excluded": false
-        },
-        {
-          "type": "remasens",
-          "excluded": false
-        },
-        {
-          "type": "shadow-warriors",
-          "excluded": false
-        },
-        {
-          "type": "tileans",
-          "excluded": false
-        },
-        {
-          "type": "trantios",
-          "excluded": false
-        },
-        {
-          "type": "bretonnian-chapel-guard",
-          "excluded": false
-        },
-        {
-          "type": "merchant-caravans",
-          "excluded": false
-        },
-        {
-          "type": "dreamwalkers-cult-of-morr",
-          "excluded": false
-        },
-        {
-          "type": "mazzalupo",
-          "excluded": false
-        },
-        {
-          "type": "nipponese-expedition",
+          "group": "good",
           "excluded": false
         }
       ],
@@ -8597,123 +7797,7 @@
       "for_everyone": false,
       "warbands": [
         {
-          "type": "averlanders",
-          "excluded": false
-        },
-        {
-          "type": "dwarf-treasure-hunters",
-          "excluded": false
-        },
-        {
-          "type": "kislevites",
-          "excluded": false
-        },
-        {
-          "type": "marienburgers",
-          "excluded": false
-        },
-        {
-          "type": "middenheimers",
-          "excluded": false
-        },
-        {
-          "type": "reiklanders",
-          "excluded": false
-        },
-        {
-          "type": "sisters-of-sigmar",
-          "excluded": false
-        },
-        {
-          "type": "witch-hunters",
-          "excluded": false
-        },
-        {
-          "type": "arabian-tomb-raiders",
-          "excluded": false
-        },
-        {
-          "type": "bretonnian-knights",
-          "excluded": false
-        },
-        {
-          "type": "dwarf-rangers",
-          "excluded": false
-        },
-        {
-          "type": "gunnery-school-of-nuln",
-          "excluded": false
-        },
-        {
-          "type": "hochland-bandits",
-          "excluded": false
-        },
-        {
-          "type": "horned-hunters",
-          "excluded": false
-        },
-        {
-          "type": "lizardmen-tc11",
-          "excluded": false
-        },
-        {
-          "type": "miragleans",
-          "excluded": false
-        },
-        {
-          "type": "mootlanders",
-          "excluded": false
-        },
-        {
-          "type": "ostermarkers",
-          "excluded": false
-        },
-        {
-          "type": "the-outlaws-of-stirwood-forest",
-          "excluded": false
-        },
-        {
-          "type": "pirates",
-          "excluded": false
-        },
-        {
-          "type": "pit-fighters",
-          "excluded": false
-        },
-        {
-          "type": "remasens",
-          "excluded": false
-        },
-        {
-          "type": "shadow-warriors",
-          "excluded": false
-        },
-        {
-          "type": "tileans",
-          "excluded": false
-        },
-        {
-          "type": "trantios",
-          "excluded": false
-        },
-        {
-          "type": "bretonnian-chapel-guard",
-          "excluded": false
-        },
-        {
-          "type": "merchant-caravans",
-          "excluded": false
-        },
-        {
-          "type": "dreamwalkers-cult-of-morr",
-          "excluded": false
-        },
-        {
-          "type": "mazzalupo",
-          "excluded": false
-        },
-        {
-          "type": "nipponese-expedition",
+          "group": "good",
           "excluded": false
         }
       ],
@@ -12062,35 +11146,7 @@
       "for_everyone": false,
       "warbands": [
         {
-          "type": "beastmen-raiders",
-          "excluded": false
-        },
-        {
-          "type": "carnival-of-chaos",
-          "excluded": false
-        },
-        {
-          "type": "cult-of-the-possessed",
-          "excluded": false
-        },
-        {
-          "type": "norse-explorers-tc13",
-          "excluded": false
-        },
-        {
-          "type": "black-dwarfs",
-          "excluded": false
-        },
-        {
-          "type": "marauders-of-chaos",
-          "excluded": false
-        },
-        {
-          "type": "norse-explorers-btb",
-          "excluded": false
-        },
-        {
-          "type": "sons-of-hashut",
+          "group": "chaos",
           "excluded": false
         }
       ],
@@ -12126,12 +11182,12 @@
         "note": ""
       },
       "upkeep_fee": {
-        "kind": "gold",
+        "kind": "special",
         "gold": null,
         "dice": null,
         "dice_multiplier": null,
         "resources": [],
-        "note": ""
+        "note": "See rules"
       }
     },
     {
@@ -12184,12 +11240,12 @@
         "note": ""
       },
       "upkeep_fee": {
-        "kind": "gold",
+        "kind": "special",
         "gold": null,
         "dice": null,
         "dice_multiplier": null,
         "resources": [],
-        "note": ""
+        "note": "See rules"
       }
     },
     {
@@ -12367,12 +11423,12 @@
         "note": ""
       },
       "upkeep_fee": {
-        "kind": "gold",
+        "kind": "special",
         "gold": null,
         "dice": null,
         "dice_multiplier": null,
         "resources": [],
-        "note": ""
+        "note": "See rules"
       }
     },
     {
@@ -12407,123 +11463,7 @@
       "for_everyone": false,
       "warbands": [
         {
-          "type": "averlanders",
-          "excluded": false
-        },
-        {
-          "type": "dwarf-treasure-hunters",
-          "excluded": false
-        },
-        {
-          "type": "kislevites",
-          "excluded": false
-        },
-        {
-          "type": "marienburgers",
-          "excluded": false
-        },
-        {
-          "type": "middenheimers",
-          "excluded": false
-        },
-        {
-          "type": "reiklanders",
-          "excluded": false
-        },
-        {
-          "type": "sisters-of-sigmar",
-          "excluded": false
-        },
-        {
-          "type": "witch-hunters",
-          "excluded": false
-        },
-        {
-          "type": "arabian-tomb-raiders",
-          "excluded": false
-        },
-        {
-          "type": "bretonnian-knights",
-          "excluded": false
-        },
-        {
-          "type": "dwarf-rangers",
-          "excluded": false
-        },
-        {
-          "type": "gunnery-school-of-nuln",
-          "excluded": false
-        },
-        {
-          "type": "hochland-bandits",
-          "excluded": false
-        },
-        {
-          "type": "horned-hunters",
-          "excluded": false
-        },
-        {
-          "type": "lizardmen-tc11",
-          "excluded": false
-        },
-        {
-          "type": "miragleans",
-          "excluded": false
-        },
-        {
-          "type": "mootlanders",
-          "excluded": false
-        },
-        {
-          "type": "ostermarkers",
-          "excluded": false
-        },
-        {
-          "type": "the-outlaws-of-stirwood-forest",
-          "excluded": false
-        },
-        {
-          "type": "pirates",
-          "excluded": false
-        },
-        {
-          "type": "pit-fighters",
-          "excluded": false
-        },
-        {
-          "type": "remasens",
-          "excluded": false
-        },
-        {
-          "type": "shadow-warriors",
-          "excluded": false
-        },
-        {
-          "type": "tileans",
-          "excluded": false
-        },
-        {
-          "type": "trantios",
-          "excluded": false
-        },
-        {
-          "type": "bretonnian-chapel-guard",
-          "excluded": false
-        },
-        {
-          "type": "merchant-caravans",
-          "excluded": false
-        },
-        {
-          "type": "dreamwalkers-cult-of-morr",
-          "excluded": false
-        },
-        {
-          "type": "mazzalupo",
-          "excluded": false
-        },
-        {
-          "type": "nipponese-expedition",
+          "group": "good",
           "excluded": false
         }
       ],

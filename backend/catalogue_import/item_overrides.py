@@ -1,5 +1,5 @@
 """overrides.json's decisions on single items, applied once every item is made: a soft note on its price rows, its
-buying notes in place of the source's, and the rules William settles for it."""
+buying notes in place of the source's, the rules William settles for it, and the range or strength its rules print."""
 
 from typing import Any
 
@@ -89,3 +89,21 @@ def mark_unwritten(items: list[dict[str, Any]], decisions: dict[str, Any]) -> No
     for name in decisions:
         for row in by_name[name]["availabilities"]:
             row["note"] = "; ".join(filter(None, [row["note"], UNWRITTEN]))
+
+
+STATS = ("range", "strength")
+
+
+def set_stats(items: list[dict[str, Any]], decisions: dict[str, Any]) -> None:
+    """overrides.json "item_stats": a weapon's range or strength where its own rules print what its stat line leaves
+    blank (William, 1 Dec 2026: the Swivel Gun's "Maximum Range: 36"; Strength: 5", the Warp Blades' +1 Strength). A
+    name that is no item of ours, or a decision that sets neither, stops the build."""
+    by_name = {item["name"]: item for item in items}
+    missing = sorted(set(decisions) - set(by_name))
+    if missing:
+        raise ValueError(f"overrides.json item_stats: no item {', '.join(missing)}")
+    for name, decision in decisions.items():
+        stats = {key: decision[key] for key in STATS if decision.get(key)}
+        if not stats:
+            raise ValueError(f"overrides.json item_stats {name!r}: sets no range or strength")
+        by_name[name].update(stats)

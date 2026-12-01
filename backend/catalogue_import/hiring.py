@@ -14,8 +14,8 @@ from typing import Any
 
 from catalogue_import.assignments import best_entry
 from catalogue_import.common import as_list, norm_name
-from catalogue_import.fees import ReadFee, in_his_rules, read_fee
-from catalogue_import.groups import collapse
+from catalogue_import.fees import ReadFee, in_his_rules, read_fee, upkeep_in_his_rules
+from catalogue_import.groups import collapse, sides_named
 from catalogue_import.skill_lists import SkillLists
 from catalogue_import.text import clean_inline
 from catalogue_import.warbands import Resolver
@@ -43,14 +43,16 @@ def who(
     groups: list[dict[str, Any]],
     where: str,
     added: list[str] | None = None,
+    sides: list[str] | None = None,
 ) -> tuple[dict[str, Any], list[str]]:
     """The who-can list of a permitted list (none: everyone) and an excluded list, and the names it left out.
-    `added`: type slugs William adds to the permitted list (overrides.json `hire_warbands_add`)."""
+    `added`: type slugs William adds to the permitted list (overrides.json `hire_warbands_add`); `sides`: the sides
+    the hiring sentence names (groups.sides_named)."""
     left_out = [name for name in names + excluded if not resolver.resolve(name, where)]
     included = resolver.resolve_all(names, where)
     included += [slug for slug in added or [] if slug not in included]
     shut_out = resolver.resolve_all(excluded, where)
-    warbands = [{**entry, "excluded": False} for entry in collapse(included, groups)]
+    warbands = [{**entry, "excluded": False} for entry in collapse(included, groups, sides)]
     warbands += [{**entry, "excluded": True} for entry in collapse(shut_out, groups)]
     return {"for_everyone": not names, "warbands": warbands}, left_out
 
@@ -63,19 +65,23 @@ def _hireling(
     log: HiringLog,
     in_rules: dict[str, str],
     hire_add: dict[str, dict[str, Any]],
+    upkeep_rules: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     name = clean_inline(entry.get("name"))
     permitted = as_list(entry.get("permittedWarbands"))
     added = list(hire_add.get(name, {}).get("warbands", []))
-    access, left_out = who(permitted, as_list(entry.get("excludedWarbands")), resolver, groups, kind, added)
+    note = clean_inline(entry.get("permissiontext")).strip('"“” ')
+    excluded = as_list(entry.get("excludedWarbands"))
+    access, left_out = who(permitted, excluded, resolver, groups, kind, added, sides_named(note))
     if left_out:
         log.unplaced.append((kind, name, left_out))
     if permitted and not access["warbands"]:
         log.nobody.append((kind, name))
-    note = clean_inline(entry.get("permissiontext")).strip('"“” ')
     hire, upkeep = read_fee(entry.get("cost"), upkeep=False), read_fee(entry.get("upkeep"), upkeep=True)
     if name in in_rules:
         hire = in_his_rules(hire, note)
+    if name in (upkeep_rules or {}):
+        upkeep = upkeep_in_his_rules()
     if not (hire.plain and upkeep.plain):
         log.fees.append((kind, name, entry.get("cost"), hire, entry.get("upkeep"), upkeep))
     return {
@@ -141,15 +147,17 @@ def build_who_can(
     overrides = getattr(sources, "overrides", None) or {}
     in_rules = overrides.get("fees_in_rules", {})
     hire_add = overrides.get("hire_warbands_add", {})
+    upkeep = overrides.get("upkeep_see_rules", {})
+    terms = (in_rules, hire_add, upkeep)
     hirelings = {
-        "hired_swords": [
-            _hireling("hired swords", row, resolver, groups, log, in_rules, hire_add) for row in sources.hired_swords
-        ],
+        "hired_swords": [_hireling("hired swords", row, resolver, groups, log, *terms) for row in sources.hired_swords],
         "dramatis_personae": [
-            _hireling("dramatis personae", row, resolver, groups, log, in_rules, hire_add) for row in sources.personae
+            _hireling("dramatis personae", row, resolver, groups, log, *terms) for row in sources.personae
         ],
     }
-    unknown = sorted(set(hire_add) - {row["name"] for rows in hirelings.values() for row in rows})
-    if unknown:
-        raise ValueError(f"overrides.json hire_warbands_add names no hired sword or dramatis persona: {unknown}")
+    names = {row["name"] for rows in hirelings.values() for row in rows}
+    for key, named in (("hire_warbands_add", hire_add), ("upkeep_see_rules", upkeep)):
+        unknown = sorted(set(named) - names)
+        if unknown:
+            raise ValueError(f"overrides.json {key} names no hired sword or dramatis persona: {unknown}")
     return {"skills": skills, **hirelings}

@@ -1,8 +1,7 @@
 /**
  * A group anyone may learn from (William, 20 Nov 2026: Animal and Cavalry) is open to every unit
- * without being granted. `for_everyone` cannot stand for that: it is about *warbands*, and is true
- * of each hired sword's private skill list too, so reading it that way would offer every hero all
- * 28 of those lists.
+ * without being granted. `for_everyone` cannot stand for that: it is about *warbands*, and a group
+ * for every warband is still learned only by the units whose access names it.
  */
 import { describe, expect, it } from "vitest";
 

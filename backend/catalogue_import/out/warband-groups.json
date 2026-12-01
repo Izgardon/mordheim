@@ -354,7 +354,7 @@
     "slug": "chaos",
     "name": "Chaos",
     "kind": "side",
-    "basis": "race field and named types",
+    "basis": "race field and named types, adjusted in overrides.json",
     "evidence": [
       "Chaos Fury",
       "Aksho'akhash the Vile Dreadwing, Lord of the Carrion Throne"
@@ -365,6 +365,8 @@
       "cult-of-the-possessed",
       "norse-explorers-tc13",
       "black-dwarfs",
+      "court-of-profane-pleasures",
+      "cursed-cavalcade",
       "marauders-of-chaos",
       "norse-explorers-btb",
       "sons-of-hashut",
@@ -416,7 +418,9 @@
       "merchant-caravans",
       "dreamwalkers-cult-of-morr",
       "mazzalupo",
-      "nipponese-expedition"
+      "nipponese-expedition",
+      "order-of-the-mare",
+      "vampire-hunters-of-sylvania"
     ]
   },
   {
@@ -463,21 +467,37 @@
       "trantios",
       "bretonnian-chapel-guard",
       "merchant-caravans",
+      "bretonnian-grail-companions",
       "dreamwalkers-cult-of-morr",
       "dwarf-slayer-cult",
+      "halflings",
       "mazzalupo",
-      "nipponese-expedition"
+      "nipponese-expedition",
+      "vampire-hunters-of-sylvania",
+      "bretonnian-knights-errant",
+      "dwarf-guildsmen",
+      "dwarf-slayers",
+      "guild-of-disgraced-engineers",
+      "high-elves",
+      "lizardmen-lus",
+      "lothern-sea-patrol",
+      "militiant-mootlanders",
+      "sea-ghosts",
+      "slayer-pirates",
+      "dwarf-grudgebearers",
+      "dwarf-troll-slayers"
     ]
   },
   {
     "slug": "evil",
     "name": "Evil",
     "kind": "side",
-    "basis": "most of 4 mordheimer hiring lists, adjusted in overrides.json",
+    "basis": "most of 5 mordheimer hiring lists, adjusted in overrides.json",
     "evidence": [
       "Dark Elf Assassin",
       "Slaver",
       "Dark Emissary",
+      "The Headless Horseman",
       "Sigmund Spindle, the Harvester of Flesh"
     ],
     "members": [
@@ -492,6 +512,8 @@
       "skaven-of-clan-pestilens-tc29",
       "tomb-guardians",
       "black-dwarfs",
+      "court-of-profane-pleasures",
+      "cursed-cavalcade",
       "marauders-of-chaos",
       "night-goblins-mic",
       "night-goblins-web",
@@ -499,7 +521,35 @@
       "the-restless-dead",
       "sons-of-hashut",
       "druchii",
-      "grave-robbers"
+      "grave-robbers",
+      "masters-of-horror",
+      "necrarchs-the-soul-stealers",
+      "skaven-of-clan-moulder",
+      "survivors-of-strigos",
+      "blood-dragons",
+      "call-of-the-night-haint",
+      "channel-rats",
+      "dark-elf-corsairs",
+      "the-fallen",
+      "forest-goblins-lus",
+      "ghost-pirates",
+      "metal-mongers",
+      "necrarchs",
+      "night-goblins-kaz",
+      "skaven-of-clan-mors",
+      "skaven-of-clan-pestilens-lus",
+      "skaven-of-clan-pestilens-mou",
+      "skaven-of-clan-pristekk",
+      "skaven-of-clan-skryre-kaz",
+      "skaven-of-clan-skryre-rel",
+      "strigoi",
+      "underworld-alliance",
+      "assassin-squad-knives-from-the-dark",
+      "drowned-dead",
+      "lahmian",
+      "necromancer",
+      "nehekhara-tomb-guards",
+      "skaven-of-clan-skryre-ath"
     ]
   }
 ]

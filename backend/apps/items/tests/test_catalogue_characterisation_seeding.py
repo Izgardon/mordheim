@@ -338,12 +338,15 @@ class SeedAllTests(TestCase):
                 "WarbandTemplateType": 160,
                 # the Arabian Tribes hold the three tribes' five fighters once (13 Nov 2026): 10 rows fewer
                 "TemplateFighter": 978,  # the Orc Mob holds its two variants' five fighters of their own
-                "TemplateList": 367,  # mordheimer's 113, the Pit Fighters' four for their three, 6 special and the PDFs' (the Halfling Cook's his own)
+                # mordheimer's 113, the Pit Fighters' four for their three, 6 special and the PDFs' (the Halfling Cook's his
+                # own), less Clan Pestilens (Lustria)'s special equipment, whose one line sold the Plague Censer its Hero
+                # list sells (William, 1 Dec 2026: "Just do the one from the list")
+                "TemplateList": 366,
                 # with the Kurgan's two bow lines and the Hung's warhorse (phase 3); the 27 lines that sold an
                 # item a weapon material replaced name the material instead (20 Nov 2026), the Druchii's as
                 # darksteel and the Dark Elves' as the Dark Elf Blade; a list that sold Club, Mace or Hammer twice (as a
                 # Mace and a Hammer) sells the one item chosen for it once, 54 lines fewer (William, 26 Nov 2026)
-                "TemplateListItem": 3993,
+                "TemplateListItem": 3992,
                 "TemplateRule": 514,  # the two Forest Goblin warbands' Losing Animosity (27 Nov 2026); 150, the Pit Fighters' style notes, 4 upgrade groups' texts, Poisoned Weapons, the PDFs'
                 # 24, less Poisoned Weapons, a warband rule (phase 3), and the tailored lists of the shared mutations: the
                 # Cult's other 6, the Court's 3, the Beastmen's 15, the Marauders' 15 and 6 Blessings, Clan Moulder's 9 (Twistkin),
