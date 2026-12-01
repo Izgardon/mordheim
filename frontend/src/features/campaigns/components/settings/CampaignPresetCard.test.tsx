@@ -84,6 +84,17 @@ beforeEach(() => {
 });
 
 describe("the campaign preset", () => {
+  // William, 1 Dec 2026: it read "None" while the presets loaded, as if it played none
+  it("shows a loading row, never None, until the presets are read", async () => {
+    fakeApi.reset();
+    fakeApi.on(`GET /campaigns/${campaign.id}/preset/`, state());
+    renderWithQueryClient(<CampaignPresetCard campaign={{ ...campaign, preset_id: 2 }} />);
+
+    expect(screen.getByRole("status", { name: "Loading the presets" })).toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: "Published campaign" })).toBeNull();
+    expect(screen.queryByText("None")).toBeNull();
+  });
+
   it("lists the published campaigns and says what a change will set before saving it", async () => {
     const user = setupUser();
     renderWithQueryClient(<CampaignPresetCard campaign={campaign} />);

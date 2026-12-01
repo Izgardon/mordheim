@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { LocalExplorationState } from "@/features/battles/components/postbattle/postbattle-utils";
@@ -86,7 +86,7 @@ const rolled = (
   );
 };
 
-const show = () => {
+const show = (loading = false) => {
   const setExploration = vi.fn();
   const explore = {
     exploration: unrolled,
@@ -99,7 +99,7 @@ const show = () => {
   render(
     <ExploreTab
       explore={explore}
-      resources={[{ id: 4, name: "Wyrdstone", amount: 2 } as never]}
+      resources={loading ? undefined : [{ id: 4, name: "Wyrdstone", amount: 2 } as never]}
       why="2 heroes on their feet, +1 for winning"
       isMobile={false}
       onReadAndRoll={readAndRoll}
@@ -116,6 +116,15 @@ describe("ExploreTab", () => {
 
   // William's unanswered bullet: "exploration dice editable and individually re-rollable". Once
   // rolled, each die was a plain span and the whole roll was fixed.
+  // William, 1 Dec 2026: no "No resources yet" while the warband's resources load
+  it("reads Loading in Add to while the warband's resources load", () => {
+    show(true);
+    const select = screen.getByRole("combobox", { name: "Add to" });
+    expect(select).toBeDisabled();
+    expect(within(select).getByRole("option", { name: "Loading…" })).toBeInTheDocument();
+    expect(screen.queryByText("No resources yet")).toBeNull();
+  });
+
   it("takes a rolled die typed over, leaving the rest of the roll as it was thrown", async () => {
     const user = setupUser();
     rolled([3, 3, 3], rules, chart);

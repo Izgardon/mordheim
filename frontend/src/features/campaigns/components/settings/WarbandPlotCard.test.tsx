@@ -46,6 +46,14 @@ describe("the warband's plot in Settings", () => {
     fakeApi.on("PATCH /warbands/9/", (body: unknown) => ({ id: 9, ...(body as object) }));
   });
 
+  // William, 1 Dec 2026: "this initial bad state is in a few places I noticed"
+  it("reads Loading, never No plot, while the plots load", () => {
+    fakeApi.reset();
+    show(false);
+    expect(screen.getByText("Loading…")).toBeInTheDocument();
+    expect(screen.queryByText("No plot")).toBeNull();
+  });
+
   // William: "editable for free" — no cost, no confirmation, and nothing greys the choice
   it("changes the plot for nothing and reads out who may follow the one picked", async () => {
     const user = setupUser();

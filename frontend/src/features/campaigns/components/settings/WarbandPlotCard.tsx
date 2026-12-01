@@ -26,7 +26,11 @@ export default function WarbandPlotCard({
   const save = useWarbandPlot(warband.campaign_id, warband.id);
   const plots = useCampaignPlots(warband.campaign_id);
   const current = warband.plot_id ?? null;
-  const name = plots.data?.find((row) => row.id === current)?.name ?? "No plot";
+  // never "No plot" while the plots load (William, 1 Dec 2026: "this initial bad state")
+  const name =
+    current !== null && plots.isPending
+      ? "Loading…"
+      : (plots.data?.find((row) => row.id === current)?.name ?? "No plot");
   const pick = (plotId: number | null) =>
     save.mutate(
       { plot_id: plotId },

@@ -161,7 +161,7 @@ export default function AftermathBody({
         <ExploreTab
           explore={explore}
           chart={chart}
-          resources={postgame.resources}
+          resources={postgame.sheet ? postgame.resources : undefined}
           why={why}
           isMobile={isMobile}
           onReadAndRoll={(found) => setReading({ found, open: true })}

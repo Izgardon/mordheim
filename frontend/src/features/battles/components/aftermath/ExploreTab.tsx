@@ -39,7 +39,8 @@ export default function ExploreTab({
   explore: ExplorationState;
   /** The campaign's chart (`campaigns/:id/exploration/`): its places and their rules text. */
   chart?: ExplorationChart;
-  resources: WarbandResource[];
+  /** The warband's resources; undefined while they load ("Loading…", never "No resources yet"). */
+  resources: WarbandResource[] | undefined;
   /** "3 heroes on their feet, +1 for winning". */
   why: string;
   isMobile: boolean;
@@ -134,7 +135,7 @@ export default function ExploreTab({
           {readOnly ? (
             <span className={cn("text-[13px] text-text2", !isMobile && "ml-auto")}>
               Added to{" "}
-              {resources.find((resource) => resource.id === exploration.resourceId)?.name ??
+              {(resources ?? []).find((resource) => resource.id === exploration.resourceId)?.name ??
                 "the warband"}
             </span>
           ) : (
@@ -146,6 +147,7 @@ export default function ExploreTab({
             >
               {isMobile ? "Add them to" : "Add to"}
               <select
+                disabled={!resources}
                 value={exploration.resourceId ?? ""}
                 onChange={(event) =>
                   explore.setExploration(
@@ -160,8 +162,9 @@ export default function ExploreTab({
                   isMobile ? "min-h-11 text-[15px]" : "min-h-10 text-sm"
                 )}
               >
-                {resources.length === 0 ? <option value="">No resources yet</option> : null}
-                {resources.map((resource) => (
+                {!resources ? <option value="">Loading…</option> : null}
+                {resources?.length === 0 ? <option value="">No resources yet</option> : null}
+                {(resources ?? []).map((resource) => (
                   <option key={resource.id} value={resource.id}>
                     {resource.name}
                   </option>

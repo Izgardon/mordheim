@@ -88,7 +88,10 @@ export default function BasicsSection({ answer, campaignId, save }: SectionProps
   const [draft, setDraft] = useState<BasicsDraft>(() => basicsDraft(template));
   const changes = useDirtySince(draft);
   useReportDirty(changes.dirty);
-  const settings = useSettingsList().data?.settings ?? [];
+  const settingsList = useSettingsList();
+  const settings = settingsList.data?.settings ?? [];
+  // its setting reads "Loading…" until the list is in, never None (William, 1 Dec 2026)
+  const settingsLoading = settingsList.isPending && draft.settingId !== null;
   const set = (patch: Partial<BasicsDraft>) => setDraft((current) => ({ ...current, ...patch }));
   const variants = draft.variants.filter((variant) => !variant.isNew && variant.name.trim());
 
@@ -117,12 +120,13 @@ export default function BasicsSection({ answer, campaignId, save }: SectionProps
             <select
               id={id}
               className={SELECT}
-              value={draft.settingId ?? ""}
+              value={settingsLoading ? "" : (draft.settingId ?? "")}
+              disabled={settingsLoading}
               onChange={(event) =>
                 set({ settingId: event.target.value ? Number(event.target.value) : null })
               }
             >
-              <option value="">None (always in play)</option>
+              <option value="">{settingsLoading ? "Loading…" : "None (always in play)"}</option>
               {settings.map((setting) => (
                 <option key={setting.id} value={setting.id}>
                   {setting.name}

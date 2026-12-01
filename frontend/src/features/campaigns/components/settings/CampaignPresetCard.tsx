@@ -10,6 +10,7 @@ import { useCampaignSave } from "../../hooks/settings/useCampaignSave";
 import { setsLine } from "./campaign-preset";
 import PresetSets from "./PresetSets";
 import { SettingRow, SettingsCard } from "./settings-ui";
+import { SettingsRowsLoading } from "./SettingsSkeleton";
 
 /** "55 rules, 14 charts and 9 encampments", leaving out whatever the preset has none of. */
 function countWords(preset: CampaignPreset) {
@@ -95,22 +96,27 @@ export default function CampaignPresetCard({ campaign }: { campaign: CampaignSum
 
   return (
     <SettingsCard title="Preset">
-      <SettingRow label="Playing" error={error}>
-        <select
-          aria-label="Published campaign"
-          value={current ?? ""}
-          disabled={saving || presets.isLoading}
-          onChange={(event) => pick(event.target.value)}
-          className="min-h-10 w-[280px] border border-strong bg-page px-2.5 text-sm text-ink max-[960px]:w-auto max-[960px]:min-w-0 max-[960px]:flex-1"
-        >
-          <option value="">None</option>
-          {rows.map((preset) => (
-            <option key={preset.id} value={preset.id}>
-              {preset.name}
-            </option>
-          ))}
-        </select>
-      </SettingRow>
+      {/* never "None" while the presets load (William, 1 Dec 2026: "this initial bad state") */}
+      {presets.isPending ? (
+        <SettingsRowsLoading label="Loading the presets" rows={1} />
+      ) : (
+        <SettingRow label="Playing" error={error}>
+          <select
+            aria-label="Published campaign"
+            value={current ?? ""}
+            disabled={saving || presets.isLoading}
+            onChange={(event) => pick(event.target.value)}
+            className="min-h-10 w-[280px] border border-strong bg-page px-2.5 text-sm text-ink max-[960px]:w-auto max-[960px]:min-w-0 max-[960px]:flex-1"
+          >
+            <option value="">None</option>
+            {rows.map((preset) => (
+              <option key={preset.id} value={preset.id}>
+                {preset.name}
+              </option>
+            ))}
+          </select>
+        </SettingRow>
+      )}
       {state.data?.preset_id ? <PresetSets state={state.data} /> : null}
 
       <ConfirmDialog
