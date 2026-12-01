@@ -13,7 +13,7 @@ from catalogue_import.earliest import move_to_earliest, render_earliest
 from catalogue_import.grading import build_settings, collect_evidence
 from catalogue_import.groups import build_groups
 from catalogue_import.hiring import HiringLog, build_who_can
-from catalogue_import.injuries import build_serious_injuries
+from catalogue_import.injuries import build_d100_injuries, build_serious_injuries
 from catalogue_import.item_overrides import (
     add_notes,
     mark_unwritten,
@@ -317,6 +317,7 @@ def build(package: Path = PACKAGE, item_data: Path = ITEM_DATA) -> dict[str, str
     shared_specials["own_names"] = own.names()
     random_mutations = build_random_mutations(one_rule)  # the random mutation table (William, 5 Nov 2026)
     injuries = build_serious_injuries(snapshot.injuries)
+    d100_injuries = build_d100_injuries()  # William's D100 table (1 Dec 2026)
     scenarios = build_scenarios()  # mordheimer's scenario pages (William, 24 Nov 2026)
     counts = {
         "settings": len(settings),
@@ -331,6 +332,7 @@ def build(package: Path = PACKAGE, item_data: Path = ITEM_DATA) -> dict[str, str
         "skill groups": len(grouped.groups),
         "skill group links": sum(len(group["skills"]) for group in grouped.groups),
         "serious injuries (D66)": len(injuries),
+        "serious injuries (D100)": len(d100_injuries),
         "shared specials": len(shared_specials["specials"]),
         "random mutation results (D66)": len(random_mutations),
         "scenarios": len(scenarios["scenarios"]),
@@ -376,6 +378,7 @@ def build(package: Path = PACKAGE, item_data: Path = ITEM_DATA) -> dict[str, str
         "dramatis-personae.json": dump_json(sources.our_personae),
         "warband-templates.json": dump_json(templates),
         "serious-injuries.json": dump_json(injuries),
+        "serious-injuries-d100.json": dump_json(d100_injuries),
         "shared-specials.json": dump_json(shared_specials),
         "random-mutations.json": dump_json(random_mutations),
         "scenarios.json": dump_json(scenarios),

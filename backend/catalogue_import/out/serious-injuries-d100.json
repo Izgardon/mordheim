@@ -1,0 +1,140 @@
+[
+  {
+    "low": 1,
+    "high": 14,
+    "name": "Dead",
+    "text": ""
+  },
+  {
+    "low": 15,
+    "high": 20,
+    "name": "Multiple Injuries",
+    "text": "Roll another D6 times on this table, ignoring Dead, Multiple Injuries, and Captured results."
+  },
+  {
+    "low": 21,
+    "high": 23,
+    "name": "Smashed Leg",
+    "text": "The hero suffers -1 Movement."
+  },
+  {
+    "low": 24,
+    "high": 24,
+    "name": "Arm Wound",
+    "text": "Roll a D6. On a 1, the arm must be amputated. On a 2+, the warrior misses the next game."
+  },
+  {
+    "low": 25,
+    "high": 26,
+    "name": "Madness",
+    "text": "Roll a D6. On a 1-3, the warrior is now Stupid; on a 4+, they are Frenzied."
+  },
+  {
+    "low": 27,
+    "high": 28,
+    "name": "Smashed Leg",
+    "text": "Roll a D6. On a 1, the warrior may no longer run. On a 2+, they miss the next game."
+  },
+  {
+    "low": 29,
+    "high": 31,
+    "name": "Chest Wound",
+    "text": "The warrior suffers -1 Toughness."
+  },
+  {
+    "low": 32,
+    "high": 34,
+    "name": "Big City Shakes",
+    "text": "The warrior suffers -1 Leadership."
+  },
+  {
+    "low": 35,
+    "high": 37,
+    "name": "Blind in One Eye",
+    "text": "The warrior suffers -1 Ballistic Skill. Two of these results mean the warrior must retire (he's blind)."
+  },
+  {
+    "low": 38,
+    "high": 39,
+    "name": "Old Battle Wound",
+    "text": "The warrior rolls a D6 before each game; on a 1, they miss that game."
+  },
+  {
+    "low": 40,
+    "high": 42,
+    "name": "Nervous Condition",
+    "text": "The warrior suffers -1 Initiative."
+  },
+  {
+    "low": 43,
+    "high": 45,
+    "name": "Hand Injury",
+    "text": "The warrior suffers -1 Weapon Skill."
+  },
+  {
+    "low": 46,
+    "high": 49,
+    "name": "Deep Wound",
+    "text": "The warrior misses D3 games."
+  },
+  {
+    "low": 50,
+    "high": 74,
+    "name": "Full Recovery",
+    "text": "The warrior suffers no adverse effects and may rejoin the warband."
+  },
+  {
+    "low": 75,
+    "high": 77,
+    "name": "Robbed",
+    "text": "The warrior is robbed of all equipment carried during the game, including any daggers."
+  },
+  {
+    "low": 78,
+    "high": 80,
+    "name": "Bitter Enmity",
+    "text": "Roll a D6: 1-3: The warrior hates the individual who caused the injury. If it was a henchman, they hate the leader of that warband instead. 4: The warrior hates the opposing warband leader. 5: The warrior hates the entire warband that caused the injury. 6: The warrior hates all warbands of that type."
+  },
+  {
+    "low": 81,
+    "high": 85,
+    "name": "Captured",
+    "text": "The warband that took the hero out has him captive. They may be ransomed back or sold. Undead may kill the prisoner for a new zombie, and Possessed may sacrifice him to gain +1 experience for their leader. Ransomed captives retain their equipment; sold captives lose it."
+  },
+  {
+    "low": 86,
+    "high": 88,
+    "name": "Hardened",
+    "text": "The warrior is now immune to Fear."
+  },
+  {
+    "low": 89,
+    "high": 91,
+    "name": "Horrible Scars",
+    "text": "The warrior now causes Fear."
+  },
+  {
+    "low": 92,
+    "high": 94,
+    "name": "Sold to the Pits",
+    "text": "The warrior must fight a Pit Fighter (see rulebook) for freedom. Roll to see which side charges. If the warrior loses, roll for Injury again and they may rejoin the warband minus their equipment. If victorious, they gain 50 gold and +2 Experience."
+  },
+  {
+    "low": 95,
+    "high": 97,
+    "name": "Survives Against the Odds",
+    "text": "The warrior gains +1 Experience."
+  },
+  {
+    "low": 98,
+    "high": 99,
+    "name": "Really Survives Against the Odds",
+    "text": "The warrior gains +2 Experience."
+  },
+  {
+    "low": 100,
+    "high": 100,
+    "name": "Mutation",
+    "text": "Roll on the Mutation Table! You're not that lucky!"
+  }
+]

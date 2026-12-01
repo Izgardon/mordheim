@@ -31,6 +31,7 @@ Answers go into `overrides.json`; the next build applies them.
 | skill groups | 112 |
 | skill group links | 676 |
 | serious injuries (D66) | 20 |
+| serious injuries (D100) | 23 |
 | shared specials | 83 |
 | random mutation results (D66) | 36 |
 | scenarios | 194 |
