@@ -16,6 +16,18 @@ describe("lockPrompt", () => {
     expect(lockPrompt("explore", 35).body).toContain("Upkeep is paid now: 35 gc.");
   });
 
+  // William, 1 Dec 2026: Robbed is applied at Next, so its confirm names the loss
+  it("names what Robbed takes, with the stash tip", () => {
+    const robbed = [
+      { unitKey: "hero:1", unitName: "Ana", items: ["Sword", "Dagger", "Helmet"] },
+      { unitKey: "hero:2", unitName: "Bea", items: [] },
+    ];
+    expect(lockPrompt("injuries", 0, robbed).body).toBe(
+      "You can't change them here after. Robbed: Ana loses Sword, Dagger and Helmet." +
+        " Move what he should keep to the stash first."
+    );
+  });
+
   it("charges the hired swords still on the roster who didn't die", () => {
     const draft = {
       upkeep: {

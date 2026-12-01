@@ -115,6 +115,17 @@ describe("log formatters, by feature", () => {
     ).toContain("= 100: Mutationthen D66 44: Mace Tail (Spiked Tail)(applied)");
   });
 
+  // William, 1 Dec 2026: Robbed and Madness are applied by the app
+  it("read Robbed's loss in the server's words, and Madness's follow-up", () => {
+    const message = "Ana was robbed: lost Sword and Helmet.";
+    expect(textOf(log("items", "robbed", { message }))).toBe(message);
+    const madness = { rolls: [5], result_code: "5", special: "Frenzy" };
+    const rolled = { unit_name: "Ana", roll_type: "d66", rolls: [2, 4], result_code: "24" };
+    expect(
+      textOf(log("personnel", "serious_injury", { ...rolled, result_label: "Madness", madness }))
+    ).toContain("then D6 5: Frenzy");
+  });
+
   it("show a changed result in the server's words", () => {
     const message = "Anna changed the result of Battle 3: won (was lost).";
     expect(textOf(log("battle", "result_changed", { result: "won", message }))).toBe(message);
@@ -158,6 +169,7 @@ describe("log formatters, by feature", () => {
         "resources:sold",
         "items:moved",
         "items:discarded",
+        "items:robbed",
         "trade:completed",
       ].sort()
     );

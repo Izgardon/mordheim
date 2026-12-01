@@ -13,7 +13,7 @@ from typing import Any
 from apps.exploration.models import DEFAULT_MAX_DICE
 from apps.warbands.units.services.missing import MAX_MISSING_GAMES
 
-from ..services.injuries import describe_roll
+from ..services.injuries import describe_roll, madness_special
 from ..services.random_mutations import describe_mutation
 from .camp import normalize_advances, normalize_camp, normalize_upkeep_resources
 from .coerce import coerce_bool, coerce_int, optional_cost
@@ -159,7 +159,19 @@ def _injury_roll(roll: Any) -> dict[str, Any]:
     }
     if described["effect"]["kind"] == "mutation" and roll.get("mutation") is not None:
         entry["mutation"] = _mutation_roll(roll["mutation"])  # dropped on any other result
+    if described["effect"]["kind"] == "madness" and roll.get("madness") is not None:
+        entry["madness"] = _madness_roll(roll["madness"])  # dropped on any other result
     return entry
+
+
+def _madness_roll(value: Any) -> dict[str, Any]:
+    """Madness's follow-up D6, rolled or typed, and the special the book's split gives for it (William, 1 Dec 2026)."""
+    rolls_raw = value.get("rolls") if isinstance(value, dict) else None
+    if not isinstance(rolls_raw, list) or len(rolls_raw) != 1:
+        raise ValueError("serious_injury_roll madness must have exactly one roll")
+    face = coerce_int(rolls_raw[0], field_name="serious_injury_roll madness roll", minimum=1, maximum=6)
+    special = madness_special(face)
+    return {"rolls": [face], "result_code": str(face), "name": special, "special": special}
 
 
 def _mutation_roll(value: Any) -> dict[str, Any]:

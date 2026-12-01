@@ -102,8 +102,21 @@ export type BattlePostbattleSeriousInjuryRoll = {
   apply?: boolean;
   /** What the server's table says the result does. */
   effect?: {
-    /** "mutation": the D100's 100, followed by a D66 on the random mutation table. */
-    kind: "dead" | "stat" | "special" | "none" | "manual" | "mutation";
+    /**
+     * "mutation": the D100's 100, followed by a D66 on the random mutation table; "madness": a
+     * follow-up D6 naming the special he gains; "xp": Experience gained; "robbed": every item he
+     * carries is lost (William, 1 Dec 2026).
+     */
+    kind:
+      | "dead"
+      | "stat"
+      | "special"
+      | "none"
+      | "manual"
+      | "mutation"
+      | "madness"
+      | "xp"
+      | "robbed";
     stat?: string;
     change?: number;
     special?: string;
@@ -112,9 +125,20 @@ export type BattlePostbattleSeriousInjuryRoll = {
      * the book rolls for them. Postbattle offers it as the unit's missing games.
      */
     misses?: { games: number; dice?: string };
+    /** Survives Against the Odds' Experience. */
+    xp?: number;
+    /** Madness's follow-up: its dice and the special each span gives, the server's split. */
+    follow_up?: { dice: "D6"; results: { low: number; high: number; special: string }[] };
   };
   /** A Mutation's follow-up D66 on the random mutation table: its special is gained at finalise. */
   mutation?: BattlePostbattleMutationRoll;
+  /** Madness's follow-up D6 and the special it gives. */
+  madness?: {
+    rolls: number[];
+    result_code?: string;
+    name?: string | null;
+    special?: string | null;
+  };
 };
 
 /**

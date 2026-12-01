@@ -1,12 +1,16 @@
 """The serious injury tables and what each result does (decision 7, BUG-47, BATL-TWEAK-05).
 
 The server owns the tables: a draft's roll keeps its dice and its tick (`apply`), and the server fills in the result
-and its effect. Simple results (dead, a characteristic -1, a named special such as Old Battle Wound) are applied at
-finalise when ticked; complex ones (Robbed, Captured, Sold to the Pits, Multiple Injuries and the like) are flagged
-to apply by hand. Only a unit's last roll counts (earlier ones were re-rolled); finalise writes one log per unit with
+and its effect. Simple results are applied at the Injuries step's Next when ticked: dead, a characteristic -1 with the
+injury as a special of its name (William, 1 Dec 2026: "the characteristic loss ones should also give a special"), a
+named special such as Old Battle Wound, Survives Against the Odds' Experience, Robbed's every item, and Madness's
+special once its follow-up D6 is in (William, 1 Dec 2026: "Yeah let's automate those"). The rest (Captured, Sold to
+the Pits, Multiple Injuries, Bitter Enmity, the follow-up rolls) are flagged to apply by hand, and After the battle's
+Still to do lists them (postbattle/still_to_do.py). Only a unit's last roll counts (earlier ones were re-rolled); finalise writes one log per unit with
 that roll, the re-rolls and what was applied. The D66 table is the book's (the catalogue import's
-`out/serious-injuries.json`, from mordheimer's snapshot), its results named as the book names them; the D100 table's
-labels are the ones the postbattle page has always shown; its 100, Mutation, takes a follow-up D66 on the random
+`out/serious-injuries.json`, from mordheimer's snapshot), its results named as the book names them; the D100 table is
+William's (1 Dec 2026, the import's `out/serious-injuries-d100.json`), named and worded as he wrote it; its 100,
+Mutation, takes a follow-up D66 on the random
 mutation table, kept on the roll, whose special it grants (random_mutations.py). A named special is the book's general
 one typed "Injury" (seeded with the book's rule text by seed_spells_and_special), never a warband's, hired sword's or
 dramatis persona's own rule of the name, nor another general rule of it (the shared Trait Hardened); a campaign gets
@@ -34,12 +38,26 @@ from .random_mutations import mutation_special
 DEAD = {"kind": "dead"}
 NONE = {"kind": "none"}
 MANUAL = {"kind": "manual"}
+# William, 1 Dec 2026, of Survives Against the Odds, Madness and Robbed: "Yeah let's automate those"
+SURVIVES = {"kind": "xp", "xp": 1}  # "He gains +1 Experience."
+ROBBED = {"kind": "robbed"}  # "all his weapons, armour and equipment are lost": every item he carries, a mount too
+# "Roll a D6. On a 1-3 the warrior suffers from stupidity; on 4-6 the warrior suffers from frenzy from now on.": a
+# follow-up D6 on the roll (`madness`), whose special he gains (the shared Stupidity or Frenzy)
+MADNESS = {
+    "kind": "madness",
+    "follow_up": {
+        "dice": "D6",
+        "results": [{"low": 1, "high": 3, "special": "Stupidity"}, {"low": 4, "high": 6, "special": "Frenzy"}],
+    },
+}
 # the D100's 100: a follow-up D66 on the random mutation table, kept on the roll (`mutation`), gives a special
 MUTATION = {"kind": "mutation"}
 
 
-def _stat(name: str) -> dict[str, Any]:
-    return {"kind": "stat", "stat": name, "change": -1}
+def _stat(name: str, injury: str) -> dict[str, Any]:
+    """A characteristic lost, and the injury as a special of its name (William, 1 Dec 2026: "the characteristic loss
+    ones should also give a special")."""
+    return {"kind": "stat", "stat": name, "change": -1, "special": injury}
 
 
 def _special(name: str) -> dict[str, Any]:
@@ -59,48 +77,50 @@ def _copy(effect: dict[str, Any]) -> dict[str, Any]:
 _D66_RANGES: list[tuple[int, int, str, dict[str, Any]]] = [
     (11, 15, "Dead", DEAD),
     (16, 21, "Multiple Injuries", MANUAL),  # roll D6 times more
-    (22, 22, "Leg Wound", _stat("movement")),
+    (22, 22, "Leg Wound", _stat("movement", "Leg Wound")),
     (23, 23, "Arm Wound", _misses(1)),
-    (24, 24, "Madness", MANUAL),  # a D6 for stupidity or frenzy
+    (24, 24, "Madness", MADNESS),
     (25, 25, "Smashed Leg", _misses(1)),
-    (26, 26, "Chest Wound", _stat("toughness")),
-    (31, 31, "Blinded in One Eye", _stat("ballistic_skill")),
+    (26, 26, "Chest Wound", _stat("toughness", "Chest Wound")),
+    (31, 31, "Blinded in One Eye", _stat("ballistic_skill", "Blinded in One Eye")),
     (32, 32, "Old Battle Wound", _special("Old Battle Wound")),
-    (33, 33, "Nervous Condition", _stat("initiative")),
-    (34, 34, "Hand Injury", _stat("weapon_skill")),
+    (33, 33, "Nervous Condition", _stat("initiative", "Nervous Condition")),
+    (34, 34, "Hand Injury", _stat("weapon_skill", "Hand Injury")),
     (35, 35, "Deep Wound", _misses(2, "D3")),
-    (36, 36, "Robbed", MANUAL),
+    (36, 36, "Robbed", ROBBED),
     (41, 55, "Full Recovery", NONE),
     (56, 56, "Bitter Enmity", MANUAL),
     (61, 61, "Captured", _misses(1)),
     (62, 63, "Hardened", _special("Hardened")),
     (64, 64, "Horrible Scars", _special("Horrible Scars")),
     (65, 65, "Sold to the Pits", MANUAL),  # he fights in the pits and rejoins: no missed game (William, 5 Nov)
-    (66, 66, "Survives Against the Odds", MANUAL),  # +1 Experience
+    (66, 66, "Survives Against the Odds", SURVIVES),
 ]
+# William's table (1 Dec 2026, the import's `out/serious-injuries-d100.json`); his sheet's 23-24 Arm Wound overlaps his
+# 21-23 Smashed Leg, so 23 stays Smashed Leg
 _D100_RANGES: list[tuple[int, int, str, dict[str, Any]]] = [
     (1, 14, "Dead", DEAD),
     (15, 20, "Multiple Injuries", MANUAL),
-    (21, 23, "Smashed Leg", _misses(1)),
+    (21, 23, "Smashed Leg", _stat("movement", "Smashed Leg")),
     (24, 24, "Arm Wound", _misses(1)),
-    (25, 26, "Madness", MANUAL),
+    (25, 26, "Madness", MADNESS),
     (27, 28, "Smashed Leg", _misses(1)),
-    (29, 31, "Chest Wound", _stat("toughness")),
-    (32, 34, "Big City Shakes", MANUAL),
-    (35, 37, "Blinded in One Eye", _stat("ballistic_skill")),  # the D66's wording
+    (29, 31, "Chest Wound", _stat("toughness", "Chest Wound")),
+    (32, 34, "Big City Shakes", _stat("leadership", "Big City Shakes")),
+    (35, 37, "Blind in One Eye", _stat("ballistic_skill", "Blind in One Eye")),
     (38, 39, "Old Battle Wound", _special("Old Battle Wound")),
-    (40, 42, "Nervous Condition", _stat("initiative")),
-    (43, 45, "Hand Injury", _stat("weapon_skill")),
+    (40, 42, "Nervous Condition", _stat("initiative", "Nervous Condition")),
+    (43, 45, "Hand Injury", _stat("weapon_skill", "Hand Injury")),
     (46, 49, "Deep Wound", _misses(2, "D3")),
     (50, 74, "Full Recovery", NONE),
-    (75, 77, "Robbed", MANUAL),
+    (75, 77, "Robbed", ROBBED),
     (78, 80, "Bitter Enmity", MANUAL),
     (81, 85, "Captured", _misses(1)),
     (86, 88, "Hardened", _special("Hardened")),
     (89, 91, "Horrible Scars", _special("Horrible Scars")),
     (92, 94, "Sold to the Pits", MANUAL),
-    (95, 97, "Survives Against the Odds", MANUAL),
-    (98, 99, "Really Survives Against the Odds", MANUAL),
+    (95, 97, "Survives Against the Odds", SURVIVES),
+    (98, 99, "Really Survives Against the Odds", {"kind": "xp", "xp": 2}),  # "The warrior gains +2 Experience."
     (100, 100, "Mutation", MUTATION),
 ]
 
@@ -136,36 +156,61 @@ class InjuryOutcome:
     stat: str | None = None
     special: str | None = None
     mutation: tuple[str, str] | None = None  # the special a Mutation's follow-up gives: its name and type
+    xp: int = 0  # Survives Against the Odds' Experience
+    robbed: bool = False  # every item he carries is lost
     log: dict[str, Any] | None = field(default=None)
 
 
+def madness_special(roll: int) -> str | None:
+    """The special Madness's follow-up D6 gives, by the book's split."""
+    results = MADNESS["follow_up"]["results"]  # type: ignore[index]
+    return next((row["special"] for row in results if row["low"] <= roll <= row["high"]), None)
+
+
+def _follow_up_special(effect: dict[str, Any], final: dict[str, Any]) -> str | None:
+    """The special a follow-up roll gives: a Mutation's D66, Madness's D6; None until it is rolled."""
+    if effect["kind"] == MUTATION["kind"]:
+        return (final.get("mutation") or {}).get("special")
+    if effect["kind"] == MADNESS["kind"]:
+        return (final.get("madness") or {}).get("special")
+    return None
+
+
 def injury_outcome(result: dict[str, Any], unit_name: str) -> InjuryOutcome:
-    """The effect of the unit's last roll when it is ticked; earlier rolls are logged as re-rolls. A Mutation applies
-    once its follow-up D66 names a special, and is left to apply by hand until then."""
+    """The effect of the unit's last roll when it is ticked; earlier rolls are logged as re-rolls. A Mutation or
+    Madness applies once its follow-up names a special, and is left to apply by hand until then."""
     rolls = result.get("serious_injury_rolls") or []
     if not rolls:
         return InjuryOutcome()
     final, rerolls = rolls[-1], rolls[:-1]
     effect = final.get("effect") or MANUAL
-    mutation = final.get("mutation") if effect["kind"] == MUTATION["kind"] else None
-    gives = (mutation or {}).get("special")
-    kinds = ("dead", "stat", "special", *(("mutation",) if gives else ()))
+    follow_up = effect["kind"] in (MUTATION["kind"], MADNESS["kind"])
+    gives = _follow_up_special(effect, final)
+    kinds = ("dead", "stat", "special", "xp", "robbed", *((MUTATION["kind"], MADNESS["kind"]) if gives else ()))
     applies = bool(final.get("apply", True)) and effect["kind"] in kinds
     log = {
         "unit_name": unit_name,
         **{key: final.get(key) for key in ("roll_type", "rolls", "result_code", "result_label", "dead_suggestion")},
         "effect": effect,
         "applied": applies,
-        "apply_by_hand": effect["kind"] == "manual" or (effect["kind"] == MUTATION["kind"] and not gives),
+        "apply_by_hand": effect["kind"] == "manual" or (follow_up and not gives),
         "rerolls": [roll.get("rolls", []) for roll in rerolls],
     }
-    if mutation:
-        log["mutation"] = {key: mutation.get(key) for key in ("rolls", "result_code", "name", "special")}
+    for key in ("mutation", "madness"):
+        if final.get(key) and effect["kind"] == key:
+            log[key] = {name: final[key].get(name) for name in ("rolls", "result_code", "name", "special")}
     if not applies:
         return InjuryOutcome(log=log)
-    gained = (str(gives), str((mutation or {}).get("special_type", ""))) if gives else None
+    mutation = final.get("mutation") if effect["kind"] == MUTATION["kind"] else None
+    gained = (str(gives), str((mutation or {}).get("special_type", ""))) if mutation else None
     return InjuryOutcome(
-        dead=effect["kind"] == "dead", stat=effect.get("stat"), special=effect.get("special"), mutation=gained, log=log
+        dead=effect["kind"] == "dead",
+        stat=effect.get("stat"),
+        special=effect.get("special") or (gives if effect["kind"] == MADNESS["kind"] else None),
+        mutation=gained,
+        xp=int(effect.get("xp") or 0),
+        robbed=effect["kind"] == ROBBED["kind"],
+        log=log,
     )
 
 
@@ -178,7 +223,8 @@ def injury_special(name: str, campaign_id: int) -> Special:
     named = Q(name__iexact=name) & (Q(campaign__isnull=True) | Q(campaign_id=campaign_id))
     versions = Q(campaign_id=campaign_id, replaces__campaign__isnull=True, replaces__name__iexact=name)
     general = Special.objects.filter(owner_kind=GENERAL)
-    rows = list(general.filter(named | versions).order_by(F("campaign_id").asc(nulls_first=True), "id"))
+    order = (F("campaign_id").asc(nulls_first=True), F("archived_at").asc(nulls_first=True), "id")  # a live one first
+    rows = list(general.filter(named | versions).order_by(*order))
     books = [row for row in rows if row.campaign_id is None]
     book = next((row for row in books if row.type == INJURY), None) or next(iter(books), None)
     if book is not None:
@@ -218,13 +264,19 @@ def apply_stat_and_special(unit: Any, outcome: InjuryOutcome, campaign_id: int) 
 def granted_specials() -> list[str]:
     """The specials the tables grant by name, which seed_spells_and_special seeds as the book's."""
     ranges = (*_D66_RANGES, *_D100_RANGES)
-    return list(dict.fromkeys(effect["special"] for *_, effect in ranges if effect["kind"] == "special"))
+    return list(dict.fromkeys(effect["special"] for *_, effect in ranges if effect.get("special")))
 
 
 @cache
 def book_texts() -> dict[tuple[int, int], str]:
     """The book's line for each D66 result, by its roll range (the catalogue import's `out/serious-injuries.json`)."""
     return {(row["low"], row["high"]): row["text"] for row in read_json_list(IMPORT_OUT / "serious-injuries.json")}
+
+
+@cache
+def d100_texts() -> dict[tuple[int, int], str]:
+    """William's line for each D100 result, by its roll range (the import's `out/serious-injuries-d100.json`)."""
+    return {(row["low"], row["high"]): row["text"] for row in read_json_list(IMPORT_OUT / "serious-injuries-d100.json")}
 
 
 def _rows(
@@ -238,7 +290,7 @@ def _rows(
 
 def injury_tables() -> dict[str, list[dict[str, Any]]]:
     """The tables as postbattle shows them (IMP-52): each result's roll range (a d66 range runs over its codes),
-    label, effect and the book's line (the D66's only; the D6's and the D100's have none). A d6 (henchmen, and
+    label, effect and its line (the D66's the book's, the D100's William's; the D6 has none). A d6 (henchmen, and
     hirelings on the henchman table) is Dead on 1-2."""
     d6 = [(1, 2, "Dead", DEAD), (3, 6, "Survives", NONE)]
-    return {"d6": _rows(d6, {}), "d66": _rows(_D66_RANGES, book_texts()), "d100": _rows(_D100_RANGES, {})}
+    return {"d6": _rows(d6, {}), "d66": _rows(_D66_RANGES, book_texts()), "d100": _rows(_D100_RANGES, d100_texts())}

@@ -1,12 +1,23 @@
 import type { AftermathStep, BattlePostbattleState } from "@/features/battles/types/battle-types";
 
+import { listed, type RobbedLoss } from "./aftermath-robbed";
+
 /**
  * What Next asks before it locks a step in (William, 29 Nov 2026: "uneditable after clicking next,
  * maybe with confirmations"); the last one also says the upkeep it pays, as it charges it then.
  */
-export function lockPrompt(step: AftermathStep, upkeepGold: number) {
+export function lockPrompt(step: AftermathStep, upkeepGold: number, robbed: RobbedLoss[] = []) {
   if (step === "injuries") {
-    return { title: "Lock in your injuries?", body: "You can't change them here after." };
+    // Robbed is lossy: what goes, and how to keep it (William, 1 Dec 2026)
+    const losses = robbed
+      .filter((loss) => loss.items.length)
+      .map((loss) => ` Robbed: ${loss.unitName} loses ${listed(loss.items)}.`)
+      .join("");
+    const tip = losses ? " Move what he should keep to the stash first." : "";
+    return {
+      title: "Lock in your injuries?",
+      body: `You can't change them here after.${losses}${tip}`,
+    };
   }
   if (step === "xp") {
     return { title: "Lock in your experience?", body: "You can't change it here after." };

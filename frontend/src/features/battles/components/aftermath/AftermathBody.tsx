@@ -19,6 +19,7 @@ import AftermathHeader, { AFTERMATH_TABS, type AftermathTab } from "./AftermathH
 import AftermathMenu from "./AftermathMenu";
 import AftermathNav from "./AftermathNav";
 import { AftermathReadOnly } from "./aftermath-read-only";
+import { robbedLosses } from "./aftermath-robbed";
 import { upkeepGold } from "./lock-prompt";
 import { talentContext } from "./talent-context";
 import AftermathSkeleton from "./AftermathSkeleton";
@@ -123,6 +124,7 @@ export default function AftermathBody({
     .join(" · ");
 
   const note = settled(tab, postgame.locks);
+  const robbed = robbedLosses(draft, postgame.sheet);
   const content =
     tab === "injuries" ? (
       <InjuriesTab
@@ -131,6 +133,7 @@ export default function AftermathBody({
         rules={battleState.rules}
         suggestion={battleState.suggested_postbattle}
         isMobile={isMobile}
+        robbed={robbed}
         onChange={save}
       />
     ) : tab === "xp" ? (
@@ -186,6 +189,7 @@ export default function AftermathBody({
       busy={postgame.applyingStep !== null || drafting.isSavingDraft}
       applying={postgame.applyingStep !== null}
       upkeepGold={upkeepGold(draft, hirelingIds)}
+      robbed={robbed}
       isMobile={isMobile}
       warbandPath={warbandPath}
       onBack={back}

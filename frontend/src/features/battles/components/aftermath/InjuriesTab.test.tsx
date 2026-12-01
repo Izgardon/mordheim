@@ -151,6 +151,56 @@ describe("InjuriesTab", () => {
     expect(screen.queryByText("Apply this on his card.")).toBeNull();
   });
 
+  // William, 1 Dec 2026: "Yeah let's automate those"
+  it("asks Madness for its D6 until it is in, and keeps the special it names", async () => {
+    const user = setupUser();
+    const madness = {
+      ...robbed,
+      result_code: "24",
+      result_label: "Madness",
+      effect: {
+        kind: "madness",
+        follow_up: {
+          dice: "D6",
+          results: [
+            { low: 1, high: 3, special: "Stupidity" },
+            { low: 4, high: 6, special: "Frenzy" },
+          ],
+        },
+      },
+    } as const;
+    const onChange = show(draftOf({ serious_injury_rolls: [madness] }));
+    const madCard = card("Dieter Brandt's madness");
+    expect(within(madCard).getByText("D6 · 1–3 Stupidity, 4–6 Frenzy")).toBeVisible();
+    expect(within(madCard).getByText("Needs a D6")).toBeVisible();
+
+    await user.type(within(madCard).getByLabelText("D6 rolled"), "2");
+    const last = changed(onChange).unit_results["hero:1"].serious_injury_rolls[0];
+    expect(last.madness).toEqual({ rolls: [2], name: "Stupidity", special: "Stupidity" });
+  });
+
+  it("names what Robbed takes at Next", () => {
+    const loss = { unitKey: "hero:1", unitName: "Dieter Brandt", items: ["Sword", "Helmet"] };
+    const onChange = vi.fn();
+    render(
+      <InjuriesTab
+        draft={draftOf({ serious_injury_rolls: [{ ...robbed, effect: { kind: "robbed" } }] })}
+        roster={undefined}
+        rules={rules}
+        suggestion={undefined}
+        isMobile={false}
+        robbed={[loss]}
+        onChange={onChange}
+      />
+    );
+    expect(
+      within(card("Dieter Brandt")).getByText(
+        "He loses Sword and Helmet at Next. Move what he should keep to the stash first."
+      )
+    ).toBeVisible();
+    expect(screen.queryByText("Apply this on his card.")).toBeNull();
+  });
+
   it("takes a D66 typed in, tens then units, as the same draft Roll gives for those faces", async () => {
     const user = setupUser();
     const typed = show(draftOf());

@@ -26,26 +26,37 @@ class InjurySpecialSeedingTests(RosterTestCase):
     def test_the_tables_specials_are_the_books_with_its_text_and_kind(self):
         # none were seeded: the first roll in a campaign made the campaign a special with no text
         book = {row["name"]: row["text"] for row in read_json_list(IMPORT_OUT / "serious-injuries.json")}
+        d100 = {
+            (row["low"], row["name"]): row["text"] for row in read_json_list(IMPORT_OUT / "serious-injuries-d100.json")
+        }
         seeded = Special.objects.filter(campaign=None, type=INJURY).order_by("name")
         self.assertEqual(
             [(row.name, row.kind, row.owner_kind, row.description) for row in seeded],
             [
+                ("Big City Shakes", BANE, GENERAL, d100[(32, "Big City Shakes")]),
+                ("Blind in One Eye", BANE, GENERAL, d100[(35, "Blind in One Eye")]),
+                ("Blinded in One Eye", BANE, GENERAL, book["Blinded In One Eye"]),
+                ("Chest Wound", BANE, GENERAL, book["Chest Wound"]),
+                ("Hand Injury", BANE, GENERAL, book["Hand Injury"]),
                 ("Hardened", BOON, GENERAL, book["Hardened"]),
                 ("Horrible Scars", BOON, GENERAL, book["Horrible Scars"]),
+                ("Leg Wound", BANE, GENERAL, book["Leg Wound"]),
+                ("Nervous Condition", BANE, GENERAL, book["Nervous Condition"]),
                 ("Old Battle Wound", BANE, GENERAL, book["Old Battle Wound"]),
+                ("Smashed Leg", BANE, GENERAL, d100[(21, "Smashed Leg")]),  # his -1 Movement, not the D66's roll
             ],
         )
-        self.assertTrue(seeded[0].description.startswith("The warrior survives and becomes inured"))
+        self.assertTrue(seeded[5].description.startswith("The warrior survives and becomes inured"))
         self.assertEqual(sorted(granted_specials()), [row.name for row in seeded])
-        self.assertIn("Injury specials - Created: 3, Updated: 0.", self.output.getvalue())
+        self.assertIn("Injury specials - Created: 11, Updated: 0.", self.output.getvalue())
 
     def test_an_injury_links_the_books_special_and_a_second_run_changes_nothing(self):
         hardened = Special.objects.get(campaign=None, name="Hardened", type=INJURY)
         self.assertEqual(injury_special("Hardened", self.campaign.id), hardened)
         again = StringIO()
         call_command("seed_spells_and_special", stdout=again)
-        self.assertIn("Injury specials - Created: 0, Updated: 3.", again.getvalue())
-        self.assertEqual(Special.objects.filter(type=INJURY).count(), 3)
+        self.assertIn("Injury specials - Created: 0, Updated: 11.", again.getvalue())
+        self.assertEqual(Special.objects.filter(type=INJURY).count(), 11)
 
     def test_a_hired_swords_rule_of_the_name_links_the_shared_trait_and_never_the_injurys(self):
         # William, 13 Nov 2026: "Yes one shared trait just for the ones that share it clearly". The hireling seeders

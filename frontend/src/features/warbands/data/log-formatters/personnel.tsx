@@ -10,6 +10,8 @@ type SeriousInjuryPayload = {
   apply_by_hand?: boolean;
   /** A Mutation's follow-up on the random mutation table: its D66, the result and its special. */
   mutation?: { rolls?: number[]; result_code?: string; name?: string; special?: string };
+  /** Madness's follow-up D6 and the special it gives. */
+  madness?: { rolls?: number[]; result_code?: string; special?: string };
 };
 
 /** "D66 34: Fangs", or "D66 44: Mace Tail (Spiked Tail)" where the result gives a special of another name. */
@@ -87,6 +89,12 @@ const seriousInjury: LogFormatter = (log) => {
       {payload.mutation ? (
         <span>
           then {renderDiceBadge("D66")} {mutationLine(payload.mutation)}
+        </span>
+      ) : null}
+      {payload.madness ? (
+        <span>
+          then {renderDiceBadge("D6")} {payload.madness.result_code ?? ""}:{" "}
+          {payload.madness.special ?? ""}
         </span>
       ) : null}
       {payload.applied ? <span>(applied)</span> : null}

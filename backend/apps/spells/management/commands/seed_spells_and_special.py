@@ -16,7 +16,7 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
 
-from apps.battles.services.injuries import granted_specials
+from apps.battles.services.injuries import granted_specials, injury_tables
 from apps.campaigns.models import CampaignType
 from apps.core.book_lookups import lookup_key
 from apps.core.catalogue.cache import bump
@@ -32,7 +32,6 @@ from apps.spells.rolls import first_on_each_roll
 
 SPELLS_JSON_PATH = Path("apps/spells/data/spells.json")
 SPECIAL_JSON_PATH = Path("apps/special/data/special.json")
-SERIOUS_INJURIES_PATH = IMPORT_OUT / "serious-injuries.json"
 SETTING_ASSIGNMENTS_PATH = IMPORT_OUT / "setting-assignments.json"
 
 
@@ -110,9 +109,16 @@ class Command(BaseCommand):
     def _seed_injury_specials(self) -> tuple[int, int]:
         """Each special the injury tables grant by name as the book's general "Injury" special, its kind the book's
         classification (a bane unless it says otherwise), its category injury and its text the book's result of that
-        name. A name the book's table lacks is left to the campaign's own special (injuries.py: injury_special), with
-        a warning."""
-        texts = {row["name"].casefold(): row["text"] for row in read_json_list(SERIOUS_INJURIES_PATH)}
+        name, else the D100 table's (William's: Big City Shakes, Blind in One Eye, its -1 Movement Smashed Leg). A name
+        neither table has is left to
+        the campaign's own special (injuries.py: injury_special), with a warning."""
+        tables = injury_tables()  # the line of the result that grants it: the D66's first, a D100's where only it does
+        texts = {
+            row["effect"]["special"].casefold(): row["text"]
+            for roll in ("d100", "d66")
+            for row in tables[roll]
+            if row["effect"].get("special") and row["text"]
+        }
         created = updated = 0
         for name in granted_specials():
             text = texts.get(name.casefold())

@@ -7,6 +7,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { cn } from "@/lib/utils";
 
 import { AFTERMATH_TABS, type AftermathTab } from "./AftermathHeader";
+import type { RobbedLoss } from "./aftermath-robbed";
 import { lockPrompt } from "./lock-prompt";
 
 /**
@@ -20,6 +21,7 @@ export default function AftermathNav({
   busy,
   applying,
   upkeepGold,
+  robbed,
   isMobile,
   warbandPath,
   onBack,
@@ -33,6 +35,8 @@ export default function AftermathNav({
   applying: boolean;
   /** What the last step charges in upkeep, for its confirm. */
   upkeepGold: number;
+  /** What Robbed takes at the Injuries step's Next, for its confirm. */
+  robbed?: RobbedLoss[];
   isMobile: boolean;
   warbandPath: string;
   onBack: () => void;
@@ -44,7 +48,7 @@ export default function AftermathNav({
   const [asking, setAsking] = useState(false);
   const index = AFTERMATH_TABS.findIndex((entry) => entry.id === tab);
   const next = AFTERMATH_TABS[index + 1];
-  const prompt = lockPrompt(tab, upkeepGold);
+  const prompt = lockPrompt(tab, upkeepGold, robbed);
   const label = applying
     ? "Applying…"
     : next

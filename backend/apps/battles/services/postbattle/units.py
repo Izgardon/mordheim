@@ -28,6 +28,7 @@ from ..injuries import InjuryOutcome, apply_stat_and_special, injury_outcome
 from ..items_lost import henchman_share, lost_entry
 from ..warnings import Warning, unit_left_warband
 from .context import FinaliseContext
+from .robbed import rob
 from .stats import kept_stats
 
 
@@ -40,6 +41,7 @@ class UnitOutcome:
     items_lost: list[dict | None] = field(default_factory=list)  # what each unit dying here takes with him
     mounts_lost: list[dict] = field(default_factory=list)  # each mount that died after the battle (mounts.py)
     missing_logs: list[tuple[str, str, dict]] = field(default_factory=list)  # missing games back, then set (missing.py)
+    robbed: list[dict] = field(default_factory=list)  # what each unit Robbed lost (robbed.py)
 
 
 def _missing_no_more(unit: Any) -> list[str]:
@@ -96,6 +98,7 @@ class UnitResults:
         self.group_xp: dict[int, int] = {}
         self.group_stats: dict[int, dict[str, int | str]] = {}
         self.specials: list[HeroSpecial] = []
+        self.to_rob: list[tuple[str, Any, str]] = []  # (unit type, unit, name) of each unit Robbed
         results_henchmen = {member.id: member for member in context.henchmen if member.dismissed_at is None}
         self.henchmen = {key: member for key, member in results_henchmen.items() if member.group_id in context.groups}
 
@@ -110,6 +113,7 @@ class UnitResults:
         self._pass_the_crown()
         self.changes.write()
         self._grant_specials()
+        self.outcome.robbed = [rob(unit_type, unit, name) for unit_type, unit, name in self.to_rob]
         return self.outcome
 
     def _result(self, unit_key: str, unit_id: int, raw: dict) -> _Result:
@@ -144,13 +148,15 @@ class UnitResults:
             fields.append("dead")
             self.outcome.items_lost.append(lost_entry(result.name, list(getattr(unit, "carried", None) or [])))
             fields += _missing_no_more(unit)
+        elif result.injury.robbed:
+            self.to_rob.append(("hero" if isinstance(unit, Hero) else "hireling", unit, result.name))
         self.changes.mark(unit, fields)
 
     def _hero(self, result: _Result) -> None:
         hero = self.context.hero(result.unit_id)
         if not hero:
             return self._left(result)
-        self._apply_to_unit(hero, result, result.xp)
+        self._apply_to_unit(hero, result, result.xp + result.injury.xp)  # Survives Against the Odds' +1
         self.specials += [
             HeroSpecial(hero_id=hero.id, special_id=special_id) for special_id in result.raw.get("special_ids", [])
         ]
@@ -160,7 +166,7 @@ class UnitResults:
         hireling = self.context.hirelings.get(result.unit_id)
         if not hireling or hireling.dismissed_at is not None:
             return self._left(result)
-        self._apply_to_unit(hireling, result, 0 if hireling.no_level_ups else result.xp)
+        self._apply_to_unit(hireling, result, 0 if hireling.no_level_ups else result.xp + result.injury.xp)
         return None
 
     def _keep_group_stats(self, group: HenchmenGroup, result: _Result) -> None:

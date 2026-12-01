@@ -89,11 +89,16 @@ const tradeCompleted = (log: WarbandLog) => {
   return `Traded with ${partner}: sent ${sideOf(payload.sent)}; received ${sideOf(payload.received)}`;
 };
 
-/** Entries the server writes for item and resource sales, moves and discards, and trades. */
+/** Robbed: what he lost, in the server's words ("Ana was robbed: lost Sword and Helmet."). */
+const robbed = (log: WarbandLog) =>
+  payloadOf<{ message?: string }>(log).message || "Robbed: everything he carried was lost";
+
+/** Entries the server writes for item and resource sales, moves and discards, Robbed, and trades. */
 export const ITEM_FORMATTERS: Record<string, LogFormatter> = {
   "items:sold": sold,
   "resources:sold": resourceSold,
   "items:moved": moved,
   "items:discarded": discarded,
+  "items:robbed": robbed,
   "trade:completed": tradeCompleted,
 };

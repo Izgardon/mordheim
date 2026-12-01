@@ -22,8 +22,11 @@ import {
   withMissingTicked,
   withoutLastRoll,
 } from "./aftermath-injuries";
+import { madnessRows } from "./aftermath-madness";
 import { mutationRows } from "./aftermath-mutation";
 import { useAftermathReadOnly } from "./aftermath-read-only";
+import { robbedLine, type RobbedLoss } from "./aftermath-robbed";
+import MadnessRollCard from "./MadnessRollCard";
 import MutationRollCard from "./MutationRollCard";
 import RollCard from "./RollCard";
 
@@ -33,14 +36,20 @@ type InjuriesTabProps = {
   rules: BattlePostbattleRules | undefined;
   suggestion: BattlePostbattleSuggestion | undefined;
   isMobile: boolean;
+  /** What each unit Robbed loses at Next, as the warband stands now. */
+  robbed?: RobbedLoss[];
   onChange: (next: BattlePostbattleState) => void;
 };
 
-/** A result reads good unless it kills, keeps him out, takes a stat away, mutates him or is left to the chart. */
+const BAD = new Set(["manual", "mutation", "madness", "robbed"]);
+
+/**
+ * A result reads good unless it kills, keeps him out, takes a stat or his kit away, maddens or
+ * mutates him or is left to the chart.
+ */
 const good = (row: PostbattleRenderableRow) => {
   const effect = row.seriousInjuryRolls[row.seriousInjuryRolls.length - 1]?.effect;
-  if (row.dead || effect?.kind === "manual" || effect?.kind === "mutation" || effect?.misses)
-    return false;
+  if (row.dead || BAD.has(effect?.kind ?? "") || effect?.misses) return false;
   return effect?.kind !== "stat" || (effect.change ?? 0) > 0;
 };
 
@@ -79,6 +88,7 @@ export default function InjuriesTab(props: InjuriesTabProps) {
         // the app applies nothing of these, so the card says whose it is (William, 1 Dec 2026, of
         // Robbed and the other "apply by hand" results: "Add the line")
         const byHand = roll?.effect?.kind === "manual" && !misses && !row.dead;
+        const loss = props.robbed?.find((entry) => entry.unitKey === row.unitKey);
         return (
           <RollCard
             key={row.unitKey}
@@ -105,6 +115,11 @@ export default function InjuriesTab(props: InjuriesTabProps) {
             {byHand ? (
               <p className="m-0 basis-full text-[13px] font-semibold text-ink">
                 Apply this on his card.
+              </p>
+            ) : null}
+            {loss && !readOnly ? (
+              <p className="m-0 basis-full text-[13px] font-semibold text-danger">
+                {robbedLine(loss)}
               </p>
             ) : null}
             {offer && readOnly ? (
@@ -149,6 +164,15 @@ export default function InjuriesTab(props: InjuriesTabProps) {
           draft={draft}
           roster={props.roster}
           rules={rules}
+          isMobile={props.isMobile}
+          onChange={onChange}
+        />
+      ))}
+      {madnessRows(rows).map((row) => (
+        <MadnessRollCard
+          key={`madness-${row.unitKey}`}
+          row={row}
+          draft={draft}
           isMobile={props.isMobile}
           onChange={onChange}
         />
