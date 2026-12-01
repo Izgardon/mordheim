@@ -176,6 +176,19 @@ describe("log formatters, by feature", () => {
     );
   });
 
+  // William, 1 Dec 2026: one line per promotion, in the server's words
+  it("read a lad's got talent as the server's one line", () => {
+    const promoted = {
+      group: "Sharpshooters",
+      advance: { id: "LGT", label: "Lad's Got Talent" },
+      lads_got_talent: true,
+      message: "Jorg of Sharpshooters has got talent and joins the heroes.",
+    };
+    expect(textOf(log("advance", "henchmen", promoted))).toBe(
+      "Jorg of Sharpshooters has got talent and joins the heroes."
+    );
+  });
+
   it("read the dice roller's and a custom trading roll's entries alike", () => {
     const roll = { warband: "Wolves", dice: "d6", rolls: [3, 4], reason: "Wyrdstone" };
     const expected = "Wolves rolled 3, 4 (D6) = 7 (Wyrdstone)";

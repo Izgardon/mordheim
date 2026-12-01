@@ -94,7 +94,7 @@ class PromoteTests(RosterTestCase):
         self.assertEqual(trade_rows(self.warband), [])
         self.assertEqual(
             [(feature, entry_type) for feature, entry_type, _, _ in log_rows(self.warband)],
-            [("personnel", "new_hero"), ("advance", "henchmen")],
+            [("advance", "henchmen")],  # one line, not a recruit as well (William, 1 Dec 2026)
         )
         group_log = WarbandLog.objects.get(warband=self.warband, entry_type="henchmen").payload
         self.assertEqual(
@@ -106,6 +106,7 @@ class PromoteTests(RosterTestCase):
                 "henchman_id": self.alpha.id,
                 "henchman_name": "Alpha",
                 "hero_id": hero.id,
+                "message": "Alpha of Zealots has got talent and joins the heroes.",
             },
         )
         base = f"/api/warbands/{self.warband.id}/"

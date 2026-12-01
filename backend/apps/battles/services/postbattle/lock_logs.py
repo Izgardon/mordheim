@@ -4,7 +4,8 @@ ups etc should be recorded as they are clicked"; on Undo, "keep and mark undone"
 A serious injury roll (death included) and an advance lock in when the draft that carries them is saved, rolled or
 typed: each new one writes its warband log line there and then, in the shape the step's Next wrote before (an injury's
 `personnel:serious_injury`, an advance's `advance:<kind>`). An advance still waiting on its hero's D6 ("Pending")
-locks in when the D6 comes. Undo takes a roll out of the draft, and its line stays, marked undone (`undone_at`). The
+locks in when the D6 comes. A group's lad's got talent writes none: its promotion is its one line (William, 1 Dec
+2026; units/services/promote.py). Undo takes a roll out of the draft, and its line stays, marked undone (`undone_at`). The
 same roll saved again changes nothing; a roll that gained detail in place (a Mutation's follow-up D66, the apply tick)
 has its line's payload brought up to date. A Dead result makes the victim's take-down a kill there and then
 (dead_kills.py). Next then logs neither again (services/postbattle/logs.py,
@@ -24,7 +25,7 @@ from apps.warbands.models import WarbandLog
 from ...models import BattleParticipant
 from ...validation.unit_keys import parse_unit_key
 from ..injuries import injury_outcome
-from .advances import PENDING
+from .advances import LADS_GOT_TALENT, PENDING
 from .dead_kills import mark_dead_kills
 from .steps import block
 
@@ -66,8 +67,8 @@ def _advance_lines(unit_results: dict[str, dict]) -> dict[str, tuple[list, tuple
         name = (result.get("group_name") if group else result.get("unit_name")) or unit_key
         for index, advance in enumerate(result.get("advances") or []):
             key = f"advance:{owner}:{index}"
-            if advance["id"] == PENDING or key in lines:  # waiting on its D6; or a group's, logged once
-                continue
+            if advance["id"] in (PENDING, LADS_GOT_TALENT) or key in lines:  # waiting on its D6, the promotion's own
+                continue  # line, or a group's, logged once
             sig = [advance["id"], advance.get("rolls") or [], advance.get("at")]
             payload = _advance_payload(kind, name, advance)
             lines[key] = (sig, ("advance", ADVANCE_LOG_TYPES.get(kind, "hero"), payload))

@@ -51,7 +51,7 @@ class AftermathAdvanceTests(RosterTestCase):
     def test_the_lads_got_talent_is_promoted_in_the_aftermath(self):
         # William, 29 Nov 2026, option a: resolved in the Experience tab, through the card's own promotion
         make_unit(HERO, self.warband, available_skills=["Combat"])
-        lads = make_unit(HENCHMEN, self.warband, members=("Gamma", "Delta"))
+        lads = make_unit(HENCHMEN, self.warband, name="Lads", members=("Gamma", "Delta"))
         gamma, delta = lads.henchmen.order_by("id")
         promote = {"henchman_id": gamma.id, "skill_lists": ["Combat"]}
         talented = {**advance("LGT", 2, 6, 6), "promote": promote}
@@ -66,6 +66,13 @@ class AftermathAdvanceTests(RosterTestCase):
         self.assertEqual([entry["code"] for entry in lads.level_up_history], ["LGT"])  # his card's "Lad's got talent"
         gamma.refresh_from_db()
         self.assertIsNotNone(gamma.dismissed_at)
+        # one line for the promotion, not the roll, a recruit and the group's advance (William, 1 Dec 2026)
+        lines = [
+            (log.feature, log.payload.get("message"))
+            for log in self.warband.logs.exclude(feature="battle").order_by("id")
+            if log.feature in ("advance", "personnel")
+        ]
+        self.assertEqual(lines, [("advance", "Gamma of Lads has got talent and joins the heroes.")])
 
     def test_an_advance_still_waiting_on_its_d6_is_left_on_the_card(self):
         """The Aftermath doesn't roll a hero's follow-up D6 for him (William, 18 Nov 2026), so an advance can

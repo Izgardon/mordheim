@@ -4,7 +4,9 @@ All or nothing: the new hero copies the group's profile, XP, skills and specials
 row he carries (his share, less his gaps; the group's rows stay: services/loadouts.py). He joins with one advance to
 take later on his card, none taken now (William, 3 Nov 2026: "we dont then level up that new hero then and there, they
 should just get a pending advance"). The henchman is dismissed from the group (the group too if nobody living is
-left) and every step is logged. The group keeps its level-up: the talent is recorded in its history and the rest of
+left), and the promotion is one log line in the server's words, "Jorg of Sharpshooters has got talent and joins the
+heroes." (William, 1 Dec 2026: three lines, a level-up, "Recruited Jorg" and the group's advance, became one; the
+aftermath's roll of it writes none of its own, services/postbattle/lock_logs.py). The group keeps its level-up: the talent is recorded in its history and the rest of
 the group rolls the advance again ("offer for you to roll again normally for the rest of the group"), which can't come
 up the talent while that record is the last (`talent_used`). At the hero cap the caller may name a hero to dismiss to
 make room; without one the promotion is refused with `hero_cap_reached`. He takes the skill lists picked from the
@@ -32,6 +34,11 @@ from .talent_lists import skill_list_warnings, talent_skill_lists
 
 LADS_GOT_TALENT = {"id": "LGT", "label": "Lad's Got Talent"}
 TALENT_USED = "The lad's got talent already came up on this advance: roll the group's advance again."
+
+
+def talent_line(name: str, group: str) -> str:
+    """The promotion's log line (the chronicle's words)."""
+    return f"{name} of {group or 'the henchmen'} has got talent and joins the heroes."
 
 
 @dataclass(frozen=True)
@@ -116,10 +123,10 @@ def promote_henchman(warband: Warband, group: HenchmenGroup, request: dict[str, 
         fields = _hero_fields(warband, group, name, items) | {"available_skills": lists}
         check_cap(HERO, warband, fields, locked=True)
         hero = cast(Hero, apply_create(HERO, fields))
-        HERO.hooks.record_recruit(HERO, warband, hero, {})
         Henchman.objects.filter(id=henchman.id).update(dismissed_at=timezone.now())
         log_payload = {"group": group.name, "advance": LADS_GOT_TALENT, "lads_got_talent": True}
         log_payload |= {"henchman_id": henchman.id, "henchman_name": name, "hero_id": hero.id}
+        log_payload["message"] = talent_line(name, group.name)
         log_warband_event(warband.id, "advance", HENCHMEN_GROUP.advance_log_type, log_payload)
         if len(living) == 1:
             dismiss(HENCHMEN_GROUP, warband, group)

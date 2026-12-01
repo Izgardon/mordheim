@@ -15,6 +15,8 @@ type HenchmenAdvancePayload = {
   group?: string;
   advance?: LogAdvance;
   roll1?: LogRoll;
+  /** The server's own line: a promotion's "Jorg of Sharpshooters has got talent and joins the heroes." */
+  message?: string;
 };
 
 // An object's label, else its id; a stored string itself; else "Advance". Never the object itself, which
@@ -55,6 +57,7 @@ const unitAdvance =
 
 const henchmenAdvance: LogFormatter = (log) => {
   const payload = payloadOf<HenchmenAdvancePayload>(log);
+  if (payload.message) return payload.message;
   const groupName = payload.group || "Unknown Group";
   const advanceLabel = getAdvanceLabel(payload.advance);
   const roll1Total = payload.roll1?.result?.total ?? null;
