@@ -81,19 +81,13 @@ export default function WarbandTemplates() {
       section="warband-templates"
       actions={
         canEdit ? (
-          <>
-            <ImportListButton
-              campaignId={campaignId}
-              className={isMobile ? "min-h-10" : undefined}
-            />
-            <Button
-              variant="secondary"
-              className={isMobile ? "min-h-10" : undefined}
-              onClick={() => setMaking({})}
-            >
-              Add new
-            </Button>
-          </>
+          <Button
+            variant="secondary"
+            className={isMobile ? "min-h-10" : undefined}
+            onClick={() => setMaking({})}
+          >
+            Add new
+          </Button>
         ) : null
       }
       filters={
@@ -186,6 +180,11 @@ export default function WarbandTemplates() {
           campaignId={campaignId}
           forType={making.forType}
           onMade={setEditing}
+          importer={
+            making.forType ? undefined : (
+              <ImportListButton campaignId={campaignId} onImported={() => setMaking(null)} />
+            )
+          }
         />
       ) : null}
       <TemplateEditor

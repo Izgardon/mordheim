@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
@@ -19,6 +19,8 @@ type MakeTemplateDialogProps = {
   forType?: { id: number; name: string };
   /** The new template's id: the editor opens on it. */
   onMade: (templateId: number) => void;
+  /** Import a list, beside the ways to start one (the Warband lists page's Add new). */
+  importer?: ReactNode;
 };
 
 const sourceOption = (
@@ -47,6 +49,7 @@ export default function MakeTemplateDialog({
   campaignId,
   forType,
   onMade,
+  importer,
 }: MakeTemplateDialogProps) {
   const [name, setName] = useState(forType?.name ?? "");
   const nameId = useId();
@@ -103,6 +106,7 @@ export default function MakeTemplateDialog({
           Copy a list
         </Chip>
       </div>
+      {importer ? <div className="flex">{importer}</div> : null}
       {copying ? (
         <SearchSelect
           label="Copy of"

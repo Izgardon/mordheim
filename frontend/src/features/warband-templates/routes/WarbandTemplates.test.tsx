@@ -432,8 +432,12 @@ describe("Making and editing templates on the Warbands page", () => {
     renderApp(PAGE);
     await row("Reiklanders");
     const reads = fakeApi.countOf(`GET /warband-templates/?campaign_id=${CAMPAIGN_ID}`);
+    // Import a list sits in Add new's form, not the page's header (William, 1 Dec 2026)
+    expect(screen.queryByRole("button", { name: "Import a list" })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Add new" }));
+    const making = screen.getByRole("dialog", { name: "Make a list" });
 
-    await user.click(screen.getByRole("button", { name: "Import a list" }));
+    await user.click(within(making).getByRole("button", { name: "Import a list" }));
     const dialog = screen.getByRole("dialog", { name: "Import a list" });
     await user.type(within(dialog).getByLabelText("Code"), "WTCH2345");
     expect(await within(dialog).findByText("Night Watch")).toBeInTheDocument();
@@ -445,6 +449,7 @@ describe("Making and editing templates on the Warbands page", () => {
     expect(fakeApi.bodyOf(`POST /campaigns/${CAMPAIGN_ID}/warband-templates/import/`)).toEqual({
       code: "WTCH2345",
     });
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Make a list" })).toBeNull());
   });
 
   it("offers my workshop lists to pick straight from Import a list, with no code", async () => {
@@ -472,6 +477,7 @@ describe("Making and editing templates on the Warbands page", () => {
     renderApp(PAGE);
     await row("Reiklanders");
     const reads = fakeApi.countOf(`GET /warband-templates/?campaign_id=${CAMPAIGN_ID}`);
+    await user.click(screen.getByRole("button", { name: "Add new" }));
     await waitFor(() =>
       expect(screen.getByRole("button", { name: "Import a list" })).toHaveAttribute(
         "aria-haspopup",

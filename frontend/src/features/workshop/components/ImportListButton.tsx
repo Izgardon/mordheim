@@ -13,7 +13,8 @@ import ImportCodeDialog from "./ImportCodeDialog";
 import ImportMenu, { useImportPick } from "./ImportMenu";
 
 /**
- * Import a list (the workshop), on the Warbands page for those who edit the catalogue: one of my
+ * Import a list (the workshop), in the Warband lists page's Add new form (William, 1 Dec 2026: "can
+ * we move the import button into the add new list form") for those who edit the catalogue: one of my
  * workshop's lists picked from the menu, or a shared list's code, read first; copied as the
  * campaign's own template with the custom content it uses (the server's warnings say what came,
  * and whether it came archived).
@@ -21,9 +22,12 @@ import ImportMenu, { useImportPick } from "./ImportMenu";
 export default function ImportListButton({
   campaignId,
   className,
+  onImported,
 }: {
   campaignId: number;
   className?: string;
+  /** The list is in: the form it sits in closes. */
+  onImported?: () => void;
 }) {
   const queryClient = useQueryClient();
   const mine = useWorkshop();
@@ -34,6 +38,7 @@ export default function ImportListButton({
     toastServerWarnings(answer.warnings);
     templatesChanged(queryClient, campaignId);
     contentArrived(queryClient, campaignId, answer.warnings);
+    onImported?.();
   };
   const { pending, pick } = useImportPick((listId) => imported({ list_id: listId }));
   const picks = (mine.data?.lists ?? []).map((row) => ({
