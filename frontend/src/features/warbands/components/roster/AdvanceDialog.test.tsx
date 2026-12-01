@@ -266,8 +266,8 @@ describe("The lad's got talent", () => {
 
   it("keeps the talent out of a level-up it already came up on", async () => {
     const user = setupUser();
-    const history = [{ code: "LGT", label: "Lad's Got Talent", timestamp: "2026-11-03T10:00:00Z" }];
-    openGroup({ ...group, level_up_history: history });
+    // the server's flag: no payload carries the history, so the card offered it twice (1 Dec 2026)
+    openGroup({ ...group, talent_used: true });
 
     await roll2D6(user, "55");
 

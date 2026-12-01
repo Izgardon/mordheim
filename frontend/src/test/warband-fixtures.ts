@@ -136,7 +136,7 @@ export const makeVeteranHenchmenGroup = (
   xp: 4,
   max_size: 5,
   level_up: 1,
-  level_up_history: [],
+  talent_used: false,
   deeds: "Held the bridge for a whole turn.",
   armour_save: 6,
   large: false,

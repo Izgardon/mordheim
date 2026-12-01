@@ -268,12 +268,6 @@ export type WarbandUpdatePayload = {
   campaign_points?: number;
 };
 
-export type LevelUpHistoryEntry = {
-  code: string;
-  label: string;
-  timestamp: string;
-};
-
 export type HeroSkills = {
   C?: boolean;
   Sh?: boolean;
@@ -321,7 +315,6 @@ export type WarbandHero = UnitCompanionFields &
     /** How many he has taken out of action: his battles' take-downs once his player left the fight. */
     taken_out?: number;
     level_up?: number | null;
-    level_up_history?: LevelUpHistoryEntry[];
     /** The advances he took, in order, in the server's words: "+1 Strength", "New skill: Step Aside". */
     advances?: string[];
     deeds?: string | null;
@@ -410,7 +403,6 @@ export type WarbandHireling = UnitCompanionFields &
     /** How many he has taken out of action: his battles' take-downs once his player left the fight. */
     taken_out?: number;
     level_up?: number | null;
-    level_up_history?: LevelUpHistoryEntry[];
     /** The advances he took, in order, in the server's words: "+1 Strength", "New skill: Step Aside". */
     advances?: string[];
     deeds?: string | null;
@@ -677,7 +669,11 @@ export type HenchmenGroup = UnitCompanionFields &
     xp: number | null;
     max_size?: number | null;
     level_up?: number | null;
-    level_up_history?: LevelUpHistoryEntry[];
+    /**
+     * The lad's got talent came up on the level-up still to roll: the rest of the group rolls
+     * again, never the talent (the server's; it refuses a second promotion on it).
+     */
+    talent_used?: boolean;
     /** The advances he took, in order, in the server's words: "+1 Strength", "New skill: Step Aside". */
     advances?: string[];
     deeds?: string | null;

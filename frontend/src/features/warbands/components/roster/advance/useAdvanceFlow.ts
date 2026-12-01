@@ -71,11 +71,10 @@ export function useAdvanceFlow(entry: RosterUnit | null, warbandId: number, onDo
   const isGroup = entry?.kind === "henchmen_group";
   const table = isGroup ? HENCHMEN_TABLE : HERO_TABLE;
   const row = rowFor(table, roll2) ?? table.find((each) => each.from === rowFrom);
-  // the talent came up on this level-up already (its record is the group's last; William: "bar
-  // another lads got talent"): the rest of the group rolls again
-  const history = isGroup ? (entry.unit.level_up_history ?? []) : [];
-  const codes = talentTaken ? [LADS_GOT_TALENT] : history.map((record) => record.code);
-  const talentBarred = isTalentBarred(isGroup, codes);
+  // the talent came up on this level-up already (the server's `talent_used`, or a promotion in
+  // this dialog; William: "bar another lads got talent"): the rest of the group rolls again
+  const used = talentTaken || (isGroup && Boolean(entry.unit.talent_used));
+  const talentBarred = isTalentBarred(isGroup, used ? [LADS_GOT_TALENT] : []);
   const advance = tableAdvance(row, stat, kind, talentBarred);
   const list = advance && advance in PICKED ? PICKED[advance as PickKind] : undefined;
   const pick: AdvancePick | undefined =

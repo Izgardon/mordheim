@@ -26,6 +26,7 @@ from apps.warbands.units.serializers import (
     get_prefetched_or_query,
 )
 from apps.warbands.units.services.hire_cost import henchman_hire_cost
+from apps.warbands.units.services.level_up import talent_used
 from apps.warbands.units.services.missing import MAX_MISSING_GAMES
 
 WRITE_FIELDS = (
@@ -199,6 +200,9 @@ class HenchmenMembersMixin(serializers.Serializer):
     def get_henchmen(self, group: HenchmenGroup) -> Any:
         return HenchmanSerializer(self._members(group), many=True).data
 
+    def get_talent_used(self, group: HenchmenGroup) -> bool:
+        return talent_used(group.level_up_history)
+
     def get_hire_cost(self, group: HenchmenGroup) -> int:
         """What one more member costs (decision 7, with the loadout): what a recruit is charged when the save names no
         cost."""
@@ -255,6 +259,9 @@ class HenchmenGroupSummarySerializer(HenchmenMembersMixin, UnitSummarySerializer
 class HenchmenGroupDetailSerializer(AdvancesMixin, HenchmenMembersMixin, UnitDetailSerializer):
     kind = HENCHMEN_GROUP
     advances = serializers.SerializerMethodField()
+    # the talent came up on the level-up still to roll: the card and the post battle bar it, as the server refuses
+    # a second promotion on it (`talent_used`); the pages had read a history no payload carries, so offered it twice
+    talent_used = serializers.SerializerMethodField()
 
     class Meta:
         model = HenchmenGroup
@@ -274,6 +281,7 @@ class HenchmenGroupDetailSerializer(AdvancesMixin, HenchmenMembersMixin, UnitDet
             "max_size",
             "level_up",
             "advances",
+            "talent_used",
             "deeds",
             "notes",
             "large",

@@ -29,10 +29,10 @@ from apps.warbands.utils.stats import stat_values
 
 from .create import apply_create, check_cap
 from .dismiss import dismiss
-from .level_up import STAT_LABELS, advance_record, record_without_spending
+from .level_up import STAT_LABELS, TALENT_CODE, advance_record, record_without_spending, talent_used
 from .talent_lists import skill_list_warnings, talent_skill_lists
 
-LADS_GOT_TALENT = {"id": "LGT", "label": "Lad's Got Talent"}
+LADS_GOT_TALENT = {"id": TALENT_CODE, "label": "Lad's Got Talent"}
 TALENT_USED = "The lad's got talent already came up on this advance: roll the group's advance again."
 
 
@@ -86,8 +86,7 @@ def _take_the_talent(group: HenchmenGroup) -> None:
     """The group's level-up came up Lad's Got Talent: record it and keep the level-up for the rest of the group's
     roll, or refuse when there is none or the talent already came up on it (the last record is the talent)."""
     group.refresh_from_db(fields=["level_up", "no_level_ups", "level_up_history"])  # read under the warband's lock
-    history = group.level_up_history or []
-    if history and isinstance(history[-1], dict) and history[-1].get("code") == LADS_GOT_TALENT["id"]:
+    if talent_used(group.level_up_history):
         raise RosterError(TALENT_USED, "talent_used")
     record = advance_record(LADS_GOT_TALENT, STAT_LABELS)
     if group.no_level_ups or not record_without_spending(group, record):

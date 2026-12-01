@@ -114,6 +114,8 @@ class PromoteTests(RosterTestCase):
         self.assertEqual(body["group"], self.client.get(unit_url(HENCHMEN, self.warband.id, self.group.id)).json())
         self.assertEqual(body["summary"], self.client.get(f"{base}summary/").json())
         self.assertEqual([member["name"] for member in body["group"]["henchmen"]], ["Beta"])
+        # the card bars the talent on the roll still to make: the payload says so, as no history is sent (1 Dec 2026)
+        self.assertTrue(body["group"]["talent_used"])
 
     def test_his_items_keep_their_material_and_name(self):
         # code review, 21 Nov 2026: a promoted henchman's Gromril Sword used to become a plain sword

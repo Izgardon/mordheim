@@ -235,6 +235,7 @@ HENCHMEN_DETAIL = {
     "updated_at": "str",
     "race": RACE,
     "advances": [],  # the advances he took, in the server's words (William, 29 Nov 2026)
+    "talent_used": "bool",  # the talent came up on the level-up still to roll (1 Dec 2026)
     "deeds": "str",
     "notes": "str",  # the player's notes (William, 8 Nov 2026)
     "items": [{**ITEM_DETAIL, "carriers": "int"}],

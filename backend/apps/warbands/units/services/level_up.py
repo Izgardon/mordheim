@@ -39,6 +39,16 @@ STAT_LABELS: Mapping[str, str] = {
 }
 
 
+TALENT_CODE = "LGT"  # the lad's got talent's advance code (promote.py)
+
+
+def talent_used(history: Any) -> bool:
+    """The talent came up on the group's level-up still to roll (its last record is the talent): the rest of the
+    group rolls again, and the talent can't come up on it twice."""
+    last = history[-1] if isinstance(history, list) and history else None
+    return isinstance(last, dict) and last.get("code") == TALENT_CODE
+
+
 class LevelUpRejected(Exception):
     """The level-up can't be spent; `detail` is the 400 body's message."""
 

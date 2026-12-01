@@ -91,7 +91,7 @@ export function buildXpRows(
         reasons,
         thresholds: groupTable,
         advances: result.advances ?? [],
-        history: (group.level_up_history ?? []).map((record) => record.code),
+        history: group.talent_used ? [LADS_GOT_TALENT] : [],
       });
       groups.set(group.id, row);
       rows.push(row);
