@@ -34,7 +34,9 @@ class PriceRowTests(SimpleTestCase):
         rows = mordheimer_rows(pistol, self.ctx)
         self.assertEqual([(row["label"], row["cost"], row["rarity"]) for row in rows], [("", 15, 8), ("Brace", 30, 8)])
 
-    def test_override_rows_follow_the_note_when_they_disagree(self) -> None:
+    def test_override_rows_follow_the_note_when_they_disagree_and_take_their_types_off_the_items_row(self) -> None:
+        # William, 1 Dec 2026, of the Blowpipe's Rare 7 and Common rows for the Forest Goblins: "Rare 7 should go for
+        # goblins but be kept generally"
         names = ("Forest Goblins", "Lizardmen", "Skaven")
         blowpipe = item(
             availability=7,
@@ -45,7 +47,7 @@ class PriceRowTests(SimpleTestCase):
         rows = mordheimer_rows(blowpipe, self.ctx)
         self.assertEqual(
             [(row["rarity"], [entry["type"] for entry in row["warbands"]]) for row in rows],
-            [(7, ["skaven", "forest-goblins", "lizardmen"]), (None, ["forest-goblins"])],
+            [(7, ["skaven", "lizardmen"]), (None, ["forest-goblins"])],
         )
         self.assertEqual(rows[0]["note"], "")
         self.assertEqual([conflict["item"] for conflict in self.ctx.conflicts], ["Thing"])

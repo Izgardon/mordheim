@@ -383,13 +383,23 @@ class HirelingSeederTests(TestCase):
 
     def test_a_bad_stays_or_stat_stops_the_run_and_keeps_nothing(self):
         bad_stays = {**AENUR, "dramatis_persona": {"stays": "forever"}}
-        bad_stat = {**OGRE, "name": "Second", "movement": "fast"}
-        cases = (("seed_dramatis_personae", [AENUR, bad_stays], "stays is 'forever'"), ("seed_hired_swords", [OGRE, bad_stat], "movement is 'fast'"))  # fmt: skip
+        bad_stat = {**OGRE, "name": "Second", "movement": "far too fast"}
+        cases = (("seed_dramatis_personae", [AENUR, bad_stays], "stays is 'forever'"), ("seed_hired_swords", [OGRE, bad_stat], "movement is 'far too fast'"))  # fmt: skip
         for command, rows, message in cases:
             with self.subTest(command=command), data_file(rows) as path:
                 with self.assertRaisesMessage(CommandError, message):
                     run(command, json_paths=[path])
         self.assertEqual((HiredSword.objects.count(), DramatisPersona.objects.count()), (0, 0))
+
+    def test_a_stat_written_as_the_book_prints_it_is_kept_as_written(self):
+        # the data check (30 Nov 2026): Belandysh's WS D6 and the Headless Horseman's M "-" were seeded as 0
+        written = {**AENUR, "movement": "-", "weapon_skill": "D6", "initiative": "5*"}
+        with data_file([written]) as path:
+            run("seed_dramatis_personae", json_paths=[path])
+
+        aenur = DramatisPersona.objects.get(name="Aenur")
+        self.assertEqual((aenur.movement, aenur.weapon_skill, aenur.initiative), (None, None, 5))
+        self.assertEqual(aenur.written_stats, {"movement": "-", "weapon_skill": "D6", "initiative": "*"})
 
     def test_the_imports_dramatis_personae_are_seeded_with_who_may_hire_them_and_their_special_fees(self):
         # mordheimer's and our own pages' dramatis personae, through the catalogue import (out/dramatis-personae.json)

@@ -1,7 +1,7 @@
 """Seeding the book's hired swords and dramatis personae from JSON (`apps/hirelings/data/`): seed_hired_swords and
 seed_dramatis_personae read the same shape.
 
-Each row is an object: `name`, `description` (fluff), the nine characteristics, `armour_save` ("4+" or null),
+Each row is an object: `name`, `description` (fluff), the nine characteristics (a number, or as written: "D6", "-"), `armour_save` ("4+" or null),
 `large`, `caster`, `spell_types` (the lores he casts from, which a hire's spell picker offers first, and where a
 spell named in two lores is looked up first), `skills`, `specials`, `spells` (the spells he knows: his own under `spell_lore` where it is given,
 else under "Hired Sword - <name>"; a spell line may name its own `lore`, for one whose spells come from several),
@@ -45,7 +45,7 @@ from apps.core.seeding import (
     parse_armour_save,
     parse_int,
     read_json_list,
-    read_stats,
+    read_written_stats,
     upsert_global,
 )
 from apps.races.models import Race
@@ -136,7 +136,7 @@ class _Run:
             "caster": data.get("caster") or "No",
             "spell_picks": data.get("spell_picks"),  # how many he picks at hire; none: the usual one
             "available_spell_types": list(data.get("spell_types") or []),  # the lores he casts from
-            **read_stats(data, label),  # fail loudly (BUG-54)
+            **read_written_stats(data, label),  # as written ("D6", "-", "5*"); fail loudly (BUG-54)
             "rating": parse_int(terms["rating"]) if terms.get("rating") is not None else None,
             "grade": clean(terms.get("grade")),
             "race": self.races.get(race_label.lower()),

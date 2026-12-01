@@ -27,18 +27,37 @@ STATS = {
     "a": "attacks",
     "ld": "leadership",
 }
+LABELS = {short: "Ld" if short == "ld" else short.upper() for short in STATS}
 NAMED = re.compile(r"<(Tooltip|a)\b[^>]*>(.*?)</\1>", re.S | re.I)
-LEADING_NUMBER = re.compile(r"^\s*(\d+)")
 CASTERS = ("Wizard", "Priest")
 DIFFICULTY = re.compile(r"^Difficulty: (\d+)\s*")  # a rule written as a spell (the Crow Master's Decay of Ages)
 FLAVOUR = re.compile(r"^\*[^*\n]+\*$")  # a paragraph the site sets in italics: the spell's flavour
 ONE_BATTLE = re.compile(r"\bwanderers?\b|for the duration of (?:the|one|a) battle|only ever stays", re.I)
 
 
-def number(value: object) -> int:
-    """A characteristic: the leading number of "3(4)" or "3", 0 for anything else."""
-    match = LEADING_NUMBER.match(str(value)) if value is not None else None
-    return int(match.group(1)) if match else 0
+def stat(value: object) -> int | str:
+    """A characteristic as written, the way a template fighter's is (template_fighters.profile): a whole number, else
+    the value as the book prints it ("D6", "D3", "5*", "-"), which the seeder keeps as a written stat (the data check,
+    30 Nov 2026: Belandysh's D6s and the Headless Horseman's "-" were read as 0). A blank is "-"."""
+    if isinstance(value, int) and not isinstance(value, bool):
+        return value
+    text = str(value).strip().replace("–", "-") if value is not None else ""
+    return int(text) if text.isdigit() else text or "-"
+
+
+def other_profiles(blocks: list[dict[str, Any]]) -> str:
+    """A persona's profiles after his own (his mount: Belandysh's Tol'Agath, Maglah Khan's Giant Wolf), as lines in
+    his description with a line saying the player adds it himself (William, 1 Dec 2026: "Yes fix stats and just add
+    to description with a line saying they will need to add it"): a hire holds one profile."""
+    lines = []
+    for block in blocks:
+        title = clean_inline(str(block.get("title") or "")) or "Second profile"
+        profile = ", ".join(f"{LABELS[short]} {stat(block.get(short))}" for short in STATS)
+        lines.append(f"{title}: {profile}.")
+    if not lines:
+        return ""
+    names = " and ".join(clean_inline(str(block.get("title") or "")) or "this" for block in blocks)
+    return "\n".join([*lines, f"You need to add {names}'s profile yourself: a hire holds only his own."])
 
 
 def _name(text: str) -> str:
@@ -170,16 +189,20 @@ def persona_row(entry: dict[str, Any], catalogue: Catalogue, in_rules: dict[str,
     if name in (in_rules or {}):
         hire = in_his_rules(hire, unique_to)
     statblock = _first(entry, "statblock") or {}
-    if isinstance(statblock, list):  # several profiles (a horde): the first, its leader
-        statblock = next((profile for profile in statblock if isinstance(profile, dict)), {})
+    others: list[dict[str, Any]] = []
+    if isinstance(statblock, list):  # several profiles (a horde, a rider and his mount): the first is his
+        blocks = [profile for profile in statblock if isinstance(profile, dict)]
+        statblock, others = (blocks[0], blocks[1:]) if blocks else ({}, [])
     rules = _rules(entry)
     specials = _specials(entry, rules)
     kit, other_kit = catalogue.split(catalogue.items, [name for name in named(_first(entry, "equipment")) if name.isprintable() and any(char.isalpha() for char in name)])  # fmt: skip
     skills, other_skills = catalogue.split(catalogue.skills, listed_skills(_first(entry, "skills")))
     return {
         "name": name,
-        "description": "\n\n".join(part for part in (_description(entry), _unlinked(other_kit, other_skills)) if part),
-        **{field: number(statblock.get(key)) for key, field in STATS.items()},
+        "description": "\n\n".join(
+            part for part in (_description(entry), other_profiles(others), _unlinked(other_kit, other_skills)) if part
+        ),
+        **{field: stat(statblock.get(key)) for key, field in STATS.items()},
         "armour_save": None,
         "large": False,
         "caster": _caster(entry, specials),

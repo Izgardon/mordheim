@@ -190,12 +190,17 @@ def _price_rows(item: dict[str, Any], ctx: Context) -> list[dict[str, Any]]:
     cost = mordheimer_cost(item.get("cost"))
     rarity = parse_rarity(item.get("availability"))
     everyone, included, shut_out = _who(item, found, ctx)
-    warbands = _warbands(included, False, ctx) + _warbands(shut_out, True, ctx)
-    notes = _notes(item, found)
     if cost["cost"] is None and not cost["cost_note"] and not everyone and not included:
         return []  # the Fist: nothing to buy
+    overrides = _override_rows(item, found, cost, shut_out, ctx)
+    # a type its override prices buys at that rarity alone, not at the item's own too (William, 1 Dec 2026, of the
+    # Blowpipe's Rare 7 and Common rows for the Forest Goblins: "Rare 7 should go for goblins but be kept generally")
+    priced = {slug for _value, slugs in overrides for slug in slugs}
+    included = [slug for slug in included if everyone or slug not in priced]
+    warbands = _warbands(included, False, ctx) + _warbands(shut_out, True, ctx)
+    notes = _notes(item, found)
     base_note = "; ".join(notes)
-    rows = [_row(cost, rarity, everyone, warbands, base_note)]
+    rows = [_row(cost, rarity, everyone, warbands, base_note)] if everyone or included else []
     brace = (item.get("cost") or {}).get("braceCost")
     if isinstance(brace, dict):
         brace_rarity = parse_rarity(item["braceAvailability"]) if "braceAvailability" in item else rarity
@@ -203,7 +208,7 @@ def _price_rows(item: dict[str, Any], ctx: Context) -> list[dict[str, Any]]:
     # a row for the warbands it names says nothing of the ones the item shuts out ("Not available to Witch
     # Hunters" on the Lizardmen's Black Lotus: the items audit, 27 Nov 2026)
     named = "; ".join(note for note in notes if not note.lower().startswith("not available to"))
-    for value, slugs in _override_rows(item, found, cost, shut_out, ctx):
+    for value, slugs in overrides:
         if slugs:
             rows.append(_row(cost, value or None, False, _warbands(slugs, False, ctx), named))
     if found.skink_cost is not None:

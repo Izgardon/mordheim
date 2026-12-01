@@ -7878,7 +7878,7 @@
         "for_everyone": false,
         "warbands": [
           {
-            "group": "amazons",
+            "type": "amazons-mordheim",
             "excluded": false
           }
         ],
@@ -14639,10 +14639,6 @@
         "warbands": [
           {
             "type": "skaven",
-            "excluded": false
-          },
-          {
-            "type": "forest-goblins-nc",
             "excluded": false
           },
           {

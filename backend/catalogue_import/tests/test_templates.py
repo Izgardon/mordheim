@@ -66,6 +66,11 @@ class RuleTextTests(SimpleTestCase):
         self.assertEqual(clean_rule(text), "Roll:\n\nD6 | Result\n1 | Squabble")
         self.assertEqual(clean_title("Natives:"), "Natives")
 
+    def test_a_markdown_table_becomes_lines_of_cells_too(self) -> None:
+        # the data check (30 Nov 2026): the Merchant Caravans' Trade table joined into one line with the wraps
+        text = "Roll a D6.\n\n| D6  | Gold coins |\n| --- | :--------: |\n| 1-2 | Half |\n| 3-6 | Full |\n\nNote it."
+        self.assertEqual(clean_rule(text), "Roll a D6.\n\nD6 | Gold coins\n1-2 | Half\n3-6 | Full\n\nNote it.")
+
 
 class ListLineTests(SimpleTestCase):
     index = ItemIndex(ITEMS)

@@ -88,6 +88,27 @@ class PersonaRowTests(SimpleTestCase):
         self.assertEqual(listed_skills("He has: Horse Archer, Pistolier, and Strongman."), ["Horse Archer", "Pistolier", "Strongman"])  # fmt: skip
         self.assertEqual(listed_skills(text.split(".")[0] + "."), ["Horse Archer", "Pistolier", "Strongman"])
 
+    def test_a_stat_the_book_writes_as_dice_or_a_dash_is_kept_as_written(self) -> None:
+        # the data check (30 Nov 2026): Belandysh's D6s and D3 were read as 0, Penthesilea's "5*" lost its star
+        profile = {"m": "-", "ws": "D6", "bs": 4, "s": 4, "t": 3, "w": 2, "i": "5*", "a": "D3", "ld": 8}
+        written = {**AENUR, "statblock": profile}
+
+        row = persona_row(written, CATALOGUE)
+
+        stats = (row["movement"], row["weapon_skill"], row["attacks"], row["initiative"], row["strength"])
+        self.assertEqual(stats, ("-", "D6", "D3", "5*", 4))
+
+    def test_a_second_profile_goes_in_his_description_for_the_player_to_add(self) -> None:
+        # William, 1 Dec 2026: "just add to description with a line saying they will need to add it"
+        rider = {"title": "Horseman", "m": "-", "ws": 4, "bs": 5, "s": 4, "t": 4, "w": 2, "i": 6, "a": 2, "ld": 8}
+        steed = {"title": "Steed", "m": 8, "ws": 2, "bs": 0, "s": 3, "t": 4, "w": 2, "i": 2, "a": 1, "ld": 5}
+
+        row = persona_row({**AENUR, "statblock": [rider, steed]}, CATALOGUE)
+
+        self.assertEqual((row["movement"], row["weapon_skill"]), ("-", 4))
+        self.assertIn("Steed: M 8, WS 2, BS 0, S 3, T 4, W 2, I 2, A 1, Ld 5.", row["description"])
+        self.assertIn("You need to add Steed's profile yourself", row["description"])
+
     def test_rows_are_sorted_by_name(self) -> None:
         rows = build_personae([{**AENUR, "name": "Zed"}, AENUR], CATALOGUE)
 
