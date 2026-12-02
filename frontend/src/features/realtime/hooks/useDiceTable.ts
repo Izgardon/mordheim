@@ -15,14 +15,17 @@ export function typingNow() {
   return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || active.isContentEditable;
 }
 
-/** How another player's roll shows: thrown on screen, a toast, or nothing (the page is hidden). */
+/**
+ * How another player's roll shows: a toast with who rolled what and the total, and his dice thrown
+ * on screen too unless the reader has dice off or is typing; nothing while the page is hidden. The
+ * dice overlay reads no result out (William, 2 Dec 2026), so the toast is what names the roll.
+ */
 export function showOthersRoll(roll: DiceRolled) {
   if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
   const who = [roll.player, roll.warband].filter(Boolean).join(" · ");
   const dice = capitalDice(roll.dice);
   if (dice3dEnabled() && !typingNow()) {
-    showRoll({ dice, values: roll.rolls, who, reason: roll.reason, colour: roll.dice_color });
-    return;
+    showRoll({ dice, values: roll.rolls, colour: roll.dice_color });
   }
   toast(`${who} rolled ${dice}: ${roll.total}`, roll.reason ? { description: roll.reason } : {});
 }

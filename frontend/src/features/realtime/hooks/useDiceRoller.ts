@@ -50,7 +50,7 @@ export function useDiceRoller(
     setError("");
     const why = reason.trim();
     // the dice land on these faces on screen, rolled here or typed in from the table
-    showRoll({ dice: notation, values: faces, reason: why });
+    showRoll({ dice: notation, values: faces });
     if (!warband) return;
     void createWarbandLog(warband.id, {
       feature: "dice_roll",

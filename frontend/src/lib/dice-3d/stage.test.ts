@@ -55,20 +55,19 @@ afterEach(() => {
 });
 
 describe("the dice overlay", () => {
-  it("throws on the tray, reads the result out once the dice land, holds it, then fades", async () => {
+  // William, 2 Dec 2026: no result on the screen, nothing to tap, the page usable at once
+  it("throws on the tray, lets the dice lie a moment once they land, then fades", async () => {
     const stage = await freshStage();
 
-    const shown = stage.show({ dice: "2D6+1", values: [3, 5], reason: "Rout", colour: "#1f3a93" });
+    const shown = stage.show({ dice: "2D6+1", values: [3, 5], colour: "#1f3a93" });
     expect(overlay()?.dataset.state).toBe("throw");
     expect(overlay()?.dataset.renderer).toBe("webgl");
     await vi.advanceTimersByTimeAsync(0);
 
-    expect(overlay()?.dataset.state).toBe("read");
-    expect(overlay()?.querySelector(".d3d-total")?.textContent).toBe("9");
-    expect(overlay()?.querySelector(".d3d-detail")?.textContent).toBe("2D6+1 · 3, 5");
+    expect(overlay()?.dataset.state).toBe("landed");
     expect(tray.throwOnTray.mock.calls[0][2]).toMatchObject({ body: "#1f3a93" });
 
-    await vi.advanceTimersByTimeAsync(stage.HOLD_MS);
+    await vi.advanceTimersByTimeAsync(stage.SETTLE_MS);
     expect(overlay()?.dataset.state).toBe("fade");
     await vi.advanceTimersByTimeAsync(stage.FADE_MS);
     await shown;
@@ -76,12 +75,21 @@ describe("the dice overlay", () => {
     expect(tray.clearTray).toHaveBeenCalled();
   });
 
+  it("reads no result out and dims nothing", async () => {
+    const stage = await freshStage();
+    void stage.show({ dice: "2D6", values: [4, 5] });
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(overlay()?.textContent).toBe("");
+    expect(overlay()?.querySelector(".d3d-scrim")).toBeNull();
+    expect(overlay()?.getAttribute("aria-hidden")).toBe("true");
+  });
+
   it("takes no pointer, so the page under it stays usable", async () => {
     const stage = await freshStage();
     void stage.show({ dice: "D6", values: [4] });
 
     expect(getComputedStyle(overlay()!).pointerEvents).toBe("none");
-    expect(overlay()?.querySelector(".d3d-table")?.getAttribute("aria-hidden")).toBe("true");
   });
 
   it("throws our CSS cubes where there is no WebGL2", async () => {
@@ -100,7 +108,7 @@ describe("the dice overlay", () => {
     expect(faces).toEqual(["3", "5"]);
     expect(overlay()?.dataset.state).toBe("throw");
     await vi.advanceTimersByTimeAsync(2000);
-    expect(overlay()?.dataset.state).toBe("read");
+    expect(overlay()?.dataset.state).not.toBe("throw");
   });
 
   it("lands the CSS dice at once under reduced motion", async () => {
@@ -112,10 +120,10 @@ describe("the dice overlay", () => {
     await vi.advanceTimersByTimeAsync(0);
 
     expect(document.querySelector(".d3d-token")?.textContent).toBe("17");
-    expect(overlay()?.dataset.state).toBe("read");
+    expect(overlay()?.dataset.state).toBe("landed");
   });
 
-  it("reads the numbers alone once the tray lost its GPU", async () => {
+  it("throws nothing once the tray lost its GPU", async () => {
     tray.status = "lost";
     const stage = await freshStage();
 
@@ -125,20 +133,6 @@ describe("the dice overlay", () => {
     expect(overlay()?.dataset.renderer).toBe("numbers");
     expect(tray.throwOnTray).not.toHaveBeenCalled();
     expect(document.querySelector(".d3d-cube")).toBeNull();
-    expect(overlay()?.querySelector(".d3d-total")?.textContent).toBe("6");
-  });
-
-  it("names another player's roll to a screen reader, and only his", async () => {
-    const stage = await freshStage();
-
-    void stage.show({ dice: "D6", values: [2], who: "Anna · Rats" });
-    await vi.advanceTimersByTimeAsync(0);
-    expect(overlay()?.getAttribute("role")).toBe("status");
-    expect(overlay()?.querySelector(".d3d-who")?.textContent).toBe("Anna · Rats");
-
-    void stage.show({ dice: "D6", values: [2] });
-    await vi.advanceTimersByTimeAsync(0);
-    expect(overlay()?.getAttribute("role")).toBeNull();
   });
 
   it("lets a newer roll take the overlay over", async () => {
@@ -147,12 +141,10 @@ describe("the dice overlay", () => {
     void stage.show({ dice: "D6", values: [2] });
     await vi.advanceTimersByTimeAsync(300);
     void stage.show({ dice: "D6", values: [5] });
-    // past the first roll's hold, within the second's
-    await vi.advanceTimersByTimeAsync(stage.HOLD_MS - 100);
+    await vi.advanceTimersByTimeAsync(stage.SETTLE_MS - 100);
 
     expect(document.querySelectorAll(".d3d-overlay")).toHaveLength(1);
-    expect(overlay()?.querySelector(".d3d-total")?.textContent).toBe("5");
-    expect(overlay()?.dataset.state).toBe("read");
+    expect(overlay()?.dataset.state).toBe("landed");
   });
 
   it("shows nothing for a roll it can't throw", async () => {

@@ -29,17 +29,12 @@ afterEach(() => {
 });
 
 describe("another player's roll", () => {
-  it("throws his dice in his warband's colour, named for him", () => {
+  // the dice read no result out (William, 2 Dec 2026), so the toast names his roll
+  it("throws his dice in his warband's colour, and names his roll in a toast", () => {
     showOthersRoll(diceRolledOf(event)!);
 
-    expect(showRoll).toHaveBeenCalledWith({
-      dice: "2D6",
-      values: [3, 5],
-      who: "Anna · Rats",
-      reason: "Rout test",
-      colour: "#6b0f1a",
-    });
-    expect(toast).not.toHaveBeenCalled();
+    expect(showRoll).toHaveBeenCalledWith({ dice: "2D6", values: [3, 5], colour: "#6b0f1a" });
+    expect(toast).toHaveBeenCalledWith("Anna · Rats rolled 2D6: 8", { description: "Rout test" });
   });
 
   it("comes as a toast with the numbers while dice are off on this device", () => {

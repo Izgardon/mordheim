@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { chooseRenderer, parseDice, planRoll, readoutLines, TRAY_LABELS } from "./plan";
+import { chooseRenderer, parseDice, planRoll, TRAY_LABELS } from "./plan";
 
 describe("planRoll", () => {
   it("throws a d6 per die of 2D6 and adds the modifier to the total", () => {
@@ -73,18 +73,6 @@ describe("parseDice", () => {
     expect(parseDice("D6")).toEqual({ count: 1, sides: 6, modifier: 0 });
     expect(parseDice("3d6-2")).toEqual({ count: 3, sides: 6, modifier: -2 });
     expect(parseDice("31D6")).toBeNull();
-  });
-});
-
-describe("readoutLines", () => {
-  it("lists the values under the total only when there is more than one or a modifier", () => {
-    const single = planRoll({ dice: "D66", values: [35] });
-    const several = planRoll({ dice: "2D6", values: [3, 5] });
-
-    expect(single && readoutLines(single, { dice: "D66" })).toEqual(["35", "D66", ""]);
-    expect(
-      several && readoutLines(several, { dice: "2d6", who: "Anna · Rats", reason: " Rout " })
-    ).toEqual(["8", "2D6 · 3, 5", "Anna · Rats · Rout"]);
   });
 });
 

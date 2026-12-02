@@ -3,26 +3,25 @@ import "./dice-3d.css";
 import { clearCss, throwCss } from "./css-dice";
 import { diceLook } from "./look";
 import { freeInsets, openPanel } from "./placement";
-import { chooseRenderer, planRoll, readoutLines, type RollPlan, type ShownRoll } from "./plan";
+import { chooseRenderer, planRoll, type RollPlan, type ShownRoll } from "./plan";
 import { clearTray, hasWebGL2, throwOnTray, trayStatus } from "./tray";
 
 /**
  * The overlay the dice are thrown on: one for the session, fixed above every dialog and sheet, and
- * never in the way (it takes no pointer, so the page under it stays usable throughout). A roll
- * throws its dice, reads the result out large once they land, holds it a moment, then fades.
+ * never in the way. It dims nothing and takes no pointer, so the page under it stays usable
+ * throughout (William, 2 Dec 2026: "a user should be able to interact with the screen
+ * immediately"). The result is never read out here: it is on the page already, where it was rolled.
+ * A roll throws its dice, lets them lie a moment once they land, then fades.
  */
-export const HOLD_MS = 1400;
+export const SETTLE_MS = 500;
 export const FADE_MS = 300;
-/** The longest a throw may take before the result reads out anyway. */
+/** The longest a throw may take before the dice fade anyway. */
 export const THROW_LIMIT_MS = 4000;
 
 type Overlay = {
   root: HTMLElement;
   tray: HTMLElement;
   css: HTMLElement;
-  total: HTMLElement;
-  detail: HTMLElement;
-  who: HTMLElement;
 };
 
 let overlay: Overlay | null = null;
@@ -39,17 +38,12 @@ function makeOverlay(): Overlay {
   const root = document.createElement("div");
   root.className = "d3d-overlay";
   root.dataset.state = "off";
-  part("div", "d3d-scrim", root).setAttribute("aria-hidden", "true");
+  root.setAttribute("aria-hidden", "true");
   const table = part("div", "d3d-table", root);
-  table.setAttribute("aria-hidden", "true");
   const tray = part("div", "d3d-tray", table);
   const css = part("div", "d3d-css", table);
-  const readout = part("div", "d3d-readout", root);
-  const total = part("div", "d3d-total", readout);
-  const detail = part("div", "d3d-detail", readout);
-  const who = part("div", "d3d-who", readout);
   document.body.appendChild(root);
-  return { root, tray, css, total, detail, who };
+  return { root, tray, css };
 }
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -65,17 +59,6 @@ async function throwDice(o: Overlay, plan: RollPlan, roll: ShownRoll) {
   await throwCss(o.css, plan, look);
 }
 
-function readOut(o: Overlay, plan: RollPlan, roll: ShownRoll) {
-  const [total, detail, who] = readoutLines(plan, roll);
-  o.total.textContent = total;
-  o.detail.textContent = detail;
-  o.who.textContent = who;
-  // another player's roll is news to a screen reader; your own is on the page already
-  if (roll.who) o.root.setAttribute("role", "status");
-  else o.root.removeAttribute("role");
-  o.root.dataset.state = "read";
-}
-
 /** Shows one roll; a newer roll takes the overlay over from it. */
 export async function show(roll: ShownRoll) {
   const plan = planRoll(roll);
@@ -83,9 +66,6 @@ export async function show(roll: ShownRoll) {
   const mine = ++current;
   overlay ??= makeOverlay();
   const o = overlay;
-  o.total.textContent = "";
-  o.detail.textContent = "";
-  o.who.textContent = "";
   clearCss(o.css);
   const free = freeInsets({ width: window.innerWidth, height: window.innerHeight }, openPanel());
   o.root.style.right = `${free.right}px`;
@@ -94,11 +74,11 @@ export async function show(roll: ShownRoll) {
   try {
     await Promise.race([throwDice(o, plan, roll), wait(THROW_LIMIT_MS)]);
   } catch {
-    // the dice are decoration: a failed throw still reads the result out
+    // the dice are decoration: a failed throw just fades
   }
   if (mine !== current) return;
-  readOut(o, plan, roll);
-  await wait(HOLD_MS);
+  o.root.dataset.state = "landed";
+  await wait(SETTLE_MS);
   if (mine !== current) return;
   o.root.dataset.state = "fade";
   await wait(FADE_MS);

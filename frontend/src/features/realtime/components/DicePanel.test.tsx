@@ -71,7 +71,7 @@ describe("DicePanel", () => {
 
     expect(await screen.findByText("9")).toBeInTheDocument();
     // the typed roll lands on screen too, as rolled dice do
-    expect(showRoll).toHaveBeenLastCalledWith({ dice: "2D6", values: [4, 5], reason: "" });
+    expect(showRoll).toHaveBeenLastCalledWith({ dice: "2D6", values: [4, 5] });
   });
 
   it("shows a roll's faces once, in the boxes, with the total beside them", async () => {
@@ -93,7 +93,7 @@ describe("DicePanel", () => {
     expect(screen.queryByText("4")).toBeNull();
     // thrown once (the roller's), never again by its boxes
     expect(showRoll).toHaveBeenCalledTimes(1);
-    expect(showRoll).toHaveBeenCalledWith({ dice: "2D6", values: [4, 4], reason: "" });
+    expect(showRoll).toHaveBeenCalledWith({ dice: "2D6", values: [4, 4] });
     vi.restoreAllMocks();
   });
 });

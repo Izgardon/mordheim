@@ -13,10 +13,6 @@ export type ShownRoll = {
    * roll, tens then units ([3, 5]), as `DiceEntry`'s boxes give them.
    */
   values: number[];
-  /** Whose roll it is, for another player's ("Anna · Reikland Mercs"). */
-  who?: string;
-  /** What for. */
-  reason?: string;
   /** The die colour: the warband's `dice_color`, else the theme's accent. */
   colour?: string | null;
 };
@@ -115,18 +111,6 @@ export function planRoll(roll: Pick<ShownRoll, "dice" | "values">): RollPlan | n
     die: `D${sides}`,
     count,
   };
-}
-
-/**
- * The readout under the dice: the total large, then the dice with each value when there is more
- * than one or a modifier ("2D6+1 · 3, 5"), then whose and what for ("Anna · Rout test").
- */
-export function readoutLines(plan: RollPlan, roll: Pick<ShownRoll, "dice" | "who" | "reason">) {
-  const dice = roll.dice.trim().toUpperCase();
-  const listed = plan.count > 1 || plan.modifier !== 0;
-  const detail = listed ? `${dice} · ${plan.values.join(", ")}` : dice;
-  const who = [roll.who, roll.reason?.trim()].filter(Boolean).join(" · ");
-  return [String(plan.total), detail, who] as const;
 }
 
 export type Renderer = "webgl" | "css" | "numbers";
