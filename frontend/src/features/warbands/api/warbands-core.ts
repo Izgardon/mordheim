@@ -1,5 +1,6 @@
 import { apiRequest } from "../../../lib/api-client";
 import { socketIdHeaders } from "@/lib/realtime/socket-headers";
+import type { WarbandFallen } from "../types/fallen-types";
 import type { WarbandSheet } from "../types/warband-sheet";
 import type {
   Warband,
@@ -32,6 +33,11 @@ export function getWarbandRecord(warbandId: number) {
 /** Every ended battle, newest first (the Battles tab). */
 export function getWarbandBattles(warbandId: number) {
   return apiRequest<WarbandBattles>(`/warbands/${warbandId}/battles/`);
+}
+
+/** The Hall of the Fallen: its dead, newest death first, each with his deeds and how he died. */
+export function getWarbandFallen(warbandId: number) {
+  return apiRequest<WarbandFallen>(`/warbands/${warbandId}/fallen/`);
 }
 
 /** One of them with its unit notes and your own battle notes (whoever may edit the warband). */

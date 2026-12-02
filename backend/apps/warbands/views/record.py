@@ -1,5 +1,5 @@
 """A warband's battles: the last ten for its header's Record window, every one for its Battles tab, one of them
-with the notes written in it, and a post battle's Still to do."""
+with the notes written in it, a post battle's Still to do, and the dead they left (the Fallen tab)."""
 
 from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.request import Request
@@ -10,6 +10,7 @@ from apps.battles.services.postbattle.still_to_do import NotOnTheList, still_to_
 from apps.warbands.access import can_edit_warband
 from apps.warbands.services.battle_notes import warband_battle
 from apps.warbands.services.battle_record import warband_battles, warband_record
+from apps.warbands.services.fallen import warband_fallen
 
 from .base import WarbandScopedView
 
@@ -70,3 +71,12 @@ class WarbandStillToDoView(WarbandScopedView):
             return self._answer(tick(self._participant(battle_id).id, key, done))
         except NotOnTheList as refused:
             raise ValidationError({"key": [str(refused)]}) from refused
+
+
+class WarbandFallenView(WarbandScopedView):
+    """GET warbands/<id>/fallen/: the Hall of the Fallen, `{fallen}`, the warband's dead heroes, hired swords and
+    henchmen, newest death first, each with his deeds and how he died (services/fallen.py: at most six queries after
+    the view's, however many). Any member, as the Battles tab's list; read only."""
+
+    def get(self, request: Request, warband_id: int) -> Response:
+        return Response({"fallen": warband_fallen(self.warband)})

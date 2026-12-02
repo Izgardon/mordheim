@@ -203,6 +203,9 @@ export const queryKeys = {
     /** Every ended battle (the Battles tab). */
     warbandBattles: (campaignId: number, warbandId: number) =>
       ["campaign", campaignId, "warband", warbandId, "battles"] as const,
+    /** Its dead (the Fallen tab). */
+    warbandFallen: (campaignId: number, warbandId: number) =>
+      ["campaign", campaignId, "warband", warbandId, "fallen"] as const,
     /** One of them, opened on the Battles tab with its notes. */
     warbandBattle: (campaignId: number, warbandId: number, battleId: number) =>
       ["campaign", campaignId, "warband", warbandId, "battles", battleId] as const,

@@ -10,6 +10,7 @@ from apps.skills.access import current_groups, learned_through
 from apps.warbands.models import RosterUnit, Warband
 from apps.warbands.utils.leaders import lock_warband
 
+from ..death import settle_death
 from .loadout import finish_update_traits, linked_ids, pop_loadout_lists, prepare_update_traits, replace_loadout
 from .missing import missing_change_log, missing_state, settle_missing
 from .xp import changed_xp, record_xp_change
@@ -50,6 +51,7 @@ def apply_update(
         settings = getattr(unit.warband.campaign, "settings", None)
         record_xp_change(kind, unit, previous_xp, settings, award="level_up" not in fields)
     settle_missing(unit)
+    settle_death(unit)
     unit.save()
     recruits = kind.hooks.after_update(unit, fields, members)  # before the lists: hire costs read the old items
     replace_loadout(kind, unit, lists)

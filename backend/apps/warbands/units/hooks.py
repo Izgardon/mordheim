@@ -16,6 +16,7 @@ from apps.warbands.models import Henchman, HenchmenGroup, LedgerAction, RosterUn
 from apps.warbands.services import ledger
 from apps.warbands.utils.leaders import ensure_single_living_leader, lock_warband
 
+from .death import DEATH_FIELDS, settle_death
 from .errors import NAME_NEEDED, RosterError
 from .services.hire_cost import henchman_hire_cost
 from .services.missing import LogEntry, member_missing_logs, missing_state
@@ -158,6 +159,9 @@ def sync_members(group: HenchmenGroup, entries: MemberEntries) -> MemberSync:
     missing_logs = member_missing_logs(
         group, [members[member_id] for member_id in sorted(changed_ids)], missing_before, sent
     )
+    for member_id in changed_ids:  # one set dead by hand: when, for the Hall of the Fallen
+        if settle_death(members[member_id]):
+            sent[member_id].update(DEATH_FIELDS)
     dismissed = _dismissed(members, entries, set(sent))
     if dismissed:
         on_roster(Henchman.objects.filter(group=group, id__in=dismissed)).update(dismissed_at=timezone.now())
@@ -170,12 +174,16 @@ def sync_members(group: HenchmenGroup, entries: MemberEntries) -> MemberSync:
         Henchman.objects.bulk_update(rows, list(field_names))
     if any("name" not in entry for entry in new_entries):  # an id not of this group's is a new member: named too
         raise RosterError(NAME_NEEDED, "invalid", {"henchmen": [NAME_NEEDED]})
-    created = Henchman.objects.bulk_create(
-        [Henchman(group=group, name=entry["name"], dead=entry.get("dead", False)) for entry in new_entries]
-    )
+    created = Henchman.objects.bulk_create([_new_member(group, entry) for entry in new_entries])
     living_before = sum(1 for member in members.values() if not member.dead and member.dismissed_at is None)
     to_stash = [members[member_id] for member_id, share in dismissed.items() if share == "stash"]
     return MemberSync(list(zip(new_entries, created, strict=True)), living_before, to_stash, missing_logs)
+
+
+def _new_member(group: HenchmenGroup, entry: dict[str, Any]) -> Henchman:
+    member = Henchman(group=group, name=entry["name"], dead=entry.get("dead", False))
+    settle_death(member)
+    return member
 
 
 def _parse_henchman_cost(value: Any) -> int | None:

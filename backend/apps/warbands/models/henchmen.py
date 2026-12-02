@@ -58,6 +58,8 @@ class Henchman(models.Model):
     group = models.ForeignKey(HenchmenGroup, related_name="henchmen", on_delete=models.CASCADE)
     name = models.CharField(max_length=120)
     dead = models.BooleanField(default=False)
+    died_at = models.DateTimeField(null=True, blank=True)  # as a unit's (RosterUnit.died_at): the Hall of the Fallen
+    died_in = models.ForeignKey("battles.Battle", related_name="+", on_delete=models.SET_NULL, null=True, blank=True)
     dismissed_at = models.DateTimeField(null=True, blank=True)  # left out of a group save: kept as a record
     # Missing games, one member's own (William, 25 Nov 2026): he stays in the group and its size, out of the rating and
     # left out of prebattle at first; each battle the warband finalises counts one off (units/services/missing.py)

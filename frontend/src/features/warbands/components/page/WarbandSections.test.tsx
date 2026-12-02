@@ -123,10 +123,23 @@ describe("the warband page's sections", () => {
       "Battles",
       "Backstory",
       "Log",
+      "Fallen",
     ]);
     await user.click(screen.getByRole("tab", { name: "Battles" }));
 
     expect(await screen.findByText("No battles fought yet.")).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Resources" })).toBeNull();
+  });
+
+  // William, 2 Dec 2026: the Hall of the Fallen, after the tabs there were
+  it("has a Fallen tab last, listing its dead", async () => {
+    fakeApi.on("GET /warbands/9/fallen/", { fallen: [] });
+    const user = setupUser();
+    show();
+
+    await user.click(screen.getByRole("tab", { name: "Fallen" }));
+
+    expect(await screen.findByText("None have fallen.")).toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Resources" })).toBeNull();
   });
 

@@ -18,6 +18,7 @@ from django.db.models import Model
 from django.utils import timezone
 
 from apps.warbands.models import HenchmenGroup, Hero, HeroSpecial, Hireling
+from apps.warbands.units.death import settle_death
 from apps.warbands.units.services.missing import settle_missing
 from apps.warbands.units.services.xp import XP_FIELDS, apply_xp_gain
 from apps.warbands.utils.leaders import choose_leader
@@ -145,7 +146,7 @@ class UnitResults:
             fields.extend(XP_FIELDS)
         if result.dead and not unit.dead:
             unit.dead = True
-            fields.append("dead")
+            fields += ["dead", *settle_death(unit, self.context.battle.id)]
             self.outcome.items_lost.append(lost_entry(result.name, list(getattr(unit, "carried", None) or [])))
             fields += _missing_no_more(unit)
         elif result.injury.robbed:
@@ -189,7 +190,7 @@ class UnitResults:
         fields: list[str] = []
         if result.dead and not henchman.dead:
             henchman.dead = True
-            fields.append("dead")
+            fields += ["dead", *settle_death(henchman, self.context.battle.id)]
             self.outcome.items_lost.append(lost_entry(result.name, henchman_share(henchman)))
         self.changes.mark(henchman, fields, touch=False)
         xp = 0 if group.no_level_ups else result.xp
@@ -206,7 +207,7 @@ class UnitResults:
             all_dead = not any(not member.dead and member.dismissed_at is None for member in members)
             if all_dead != group.dead:
                 group.dead = all_dead
-                fields.append("dead")
+                fields += ["dead", *settle_death(group, self.context.battle.id)]
                 fields += _missing_no_more(group)
             self.changes.mark(group, fields)
 

@@ -14,7 +14,13 @@ from .ledger import (
 )
 from .location_visits import WarbandLocationVisitView
 from .purchases import WarbandPurchaseView, WarbandRarityRollView
-from .record import WarbandBattlesView, WarbandBattleView, WarbandRecordView, WarbandStillToDoView
+from .record import (
+    WarbandBattlesView,
+    WarbandBattleView,
+    WarbandFallenView,
+    WarbandRecordView,
+    WarbandStillToDoView,
+)
 from .rules import WarbandRuleDetailView, WarbandRuleFromTemplateView, WarbandRuleListCreateView
 from .sheet import WarbandSheetView
 from .types import CampaignWarbandTypesView
@@ -30,6 +36,7 @@ __all__ = [
     "WarbandGroupListView",
     "WarbandWhoCanView",
     "WarbandBattlesView",
+    "WarbandFallenView",
     "WarbandBattleView",
     "WarbandStillToDoView",
     "WarbandRecordView",

@@ -6,6 +6,7 @@ import {
   getWarband,
   getWarbandBattle,
   getWarbandBattles,
+  getWarbandFallen,
   getWarbandRecord,
   getWarbandSheet,
 } from "./warbands-api";
@@ -44,6 +45,17 @@ export const warbandBattlesQuery = (campaignId: number, warbandId: number) =>
   queryOptions({
     queryKey: queryKeys.campaign.warbandBattles(campaignId, warbandId),
     queryFn: () => getWarbandBattles(warbandId),
+  });
+
+/**
+ * The Hall of the Fallen (the Fallen tab): its dead, newest death first. Read afresh each time the
+ * tab opens (what is kept shows first), as a death comes from a post battle or a card's Edit.
+ */
+export const warbandFallenQuery = (campaignId: number, warbandId: number) =>
+  queryOptions({
+    queryKey: queryKeys.campaign.warbandFallen(campaignId, warbandId),
+    queryFn: () => getWarbandFallen(warbandId),
+    staleTime: 0,
   });
 
 /** One battle opened on the Battles tab, with its notes. */

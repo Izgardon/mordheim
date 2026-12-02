@@ -18,6 +18,12 @@ def on_roster[RowsT: QuerySet[Any]](rows: RowsT) -> RowsT:
     return kept
 
 
+def fallen[RowsT: QuerySet[Any]](rows: RowsT) -> RowsT:
+    """The units (or henchmen) the Hall of the Fallen remembers: dead, and not dismissed (a dismissed one has left)."""
+    kept: RowsT = rows.filter(dead=True, dismissed_at__isnull=True)
+    return kept
+
+
 def not_dismissed[RowsT: QuerySet[Any]](rows: RowsT) -> RowsT:
     """The units (or henchmen) still in the warband, dead ones included: a dismissed unit has left it."""
     kept: RowsT = rows.filter(dismissed_at__isnull=True)
@@ -111,6 +117,10 @@ class RosterUnit(WrittenStatBlock):
     large = models.BooleanField(default=False)
     half_rate = models.BooleanField(default=False)
     dead = models.BooleanField(default=False)
+    # When he died and the battle whose post battle rolled it (null: set dead by hand), for the Hall of the Fallen;
+    # set and cleared with `dead` by units/death.py
+    died_at = models.DateTimeField(null=True, blank=True)
+    died_in = models.ForeignKey("battles.Battle", related_name="+", on_delete=models.SET_NULL, null=True, blank=True)
     dismissed_at = models.DateTimeField(null=True, blank=True)  # dismissed units are kept as records
     # Missing games: out for this many of the warband's battles (each one it finalises counts one), then back on its
     # own. A missing unit stays on the roster and counts towards warband size, but not the rating or upkeep.

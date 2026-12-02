@@ -10,6 +10,7 @@ from .views import (
     WarbandBattleView,
     WarbandBeastRecruitView,
     WarbandDetailView,
+    WarbandFallenView,
     WarbandGroupListView,
     WarbandItemListView,
     WarbandItemSaleView,
@@ -77,6 +78,7 @@ urlpatterns = [
     path("warbands/<int:warband_id>/who-can/", WarbandWhoCanView.as_view(), name="warbands-who-can"),
     path("warbands/<int:warband_id>/record/", WarbandRecordView.as_view(), name="warbands-record"),
     path("warbands/<int:warband_id>/battles/", WarbandBattlesView.as_view(), name="warbands-battles"),
+    path("warbands/<int:warband_id>/fallen/", WarbandFallenView.as_view(), name="warbands-fallen"),
     path(
         "warbands/<int:warband_id>/battles/<int:battle_id>/",
         WarbandBattleView.as_view(),

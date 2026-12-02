@@ -35,11 +35,12 @@ class WarbandScopedViewStructureTests(SimpleTestCase):
         # restrictions/ went with the warband's hand-ticked restrictions (grading phase 1); who-can/ came with the items rebuild;
         # roster-stats/ (PERF-42) and the stash's items/<item>/ discard went as routes the rebuilt frontend never called
         self.assertEqual(
-            len(scoped), 54
+            len(scoped), 55
         )  # henchmen loadouts: gaps/<gap>/ and members/<member>/take-kit/; <unit>/pick/; rules; template/;
         # rules/from-template/ (item-materials/ went when weapon materials stopped transforming an owned item);
         # record/ (the header's Record window); location-visits/ (locations in groups); battles/ and battles/<battle>/
-        # (the Battles tab); battles/<battle>/still-to-do/ (After the battle's Still to do, 1 Dec 2026)
+        # (the Battles tab); battles/<battle>/still-to-do/ (After the battle's Still to do, 1 Dec 2026); fallen/ (the
+        # Fallen tab, 2 Dec 2026)
         for pattern in scoped:
             with self.subTest(route=pattern.name):
                 self.assertTrue(issubclass(_view_class(pattern), WarbandScopedView))

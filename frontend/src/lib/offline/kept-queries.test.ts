@@ -36,6 +36,7 @@ describe("the reads kept on the phone", () => {
     ["what it can buy", c.warbandWhoCan(1, 9)],
     ["its battles", c.warbandBattles(1, 9)],
     ["one of its battles, with its notes", c.warbandBattle(1, 9, 3)],
+    ["its fallen", c.warbandFallen(1, 9)],
     ["a battle's state", c.battleState(1, 3)],
     ["a battle's rosters", c.battleRosters(1, 3)],
   ])("keeps %s", (_name, key) => {

@@ -3,12 +3,13 @@ import { useState, type ReactNode } from "react";
 import { useTabScroll } from "@/lib/use-tab-scroll";
 import { cn } from "@/lib/utils";
 
-const TABS = ["Roster", "Treasury", "Battles", "Backstory", "Log"] as const;
+const TABS = ["Roster", "Treasury", "Battles", "Backstory", "Log", "Fallen"] as const;
 export type WarbandTab = (typeof TABS)[number];
 
 /**
- * The warband page's tabs (design E): Roster, Treasury, Battles (William, 29 Nov 2026), Backstory
- * and Log (a workshop's warband has no Treasury, Battles or Log), each rendered here. A
+ * The warband page's tabs (design E): Roster, Treasury, Battles (William, 29 Nov 2026), Backstory,
+ * Log and Fallen (William, 2 Dec 2026; a workshop's warband has no Treasury, Battles, Log or
+ * Fallen), each rendered here. A
  * tab change keeps the tab bar at the top of the screen, never the page's top (`useTabScroll`);
  * `show` changes it from inside a tab (the Gold window's Treasury link), landing the bar there.
  */
@@ -32,7 +33,7 @@ export default function WarbandTabs({
         ref={tabs.barRef}
         role="tablist"
         aria-label="Warband"
-        className="flex gap-7 border-b border-line max-[960px]:gap-5"
+        className="scrollbar-hidden flex gap-7 overflow-x-auto border-b border-line max-[960px]:gap-4"
       >
         {shown.map((name) => (
           <button
@@ -45,7 +46,7 @@ export default function WarbandTabs({
               setTab(name);
             }}
             className={cn(
-              "-mb-px border-b-2 py-2.5 text-sm font-semibold",
+              "-mb-px shrink-0 border-b-2 py-2.5 text-sm font-semibold",
               tab === name
                 ? "border-primary text-head"
                 : "border-transparent text-faint hover:text-text2"
