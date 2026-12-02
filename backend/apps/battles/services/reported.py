@@ -13,7 +13,7 @@ from django.utils.dateparse import parse_date
 
 from apps.logs.utils import log_warband_event
 from apps.notifications.models import Notification
-from apps.notifications.utils import resolve_notification, resolve_notifications_for_reference
+from apps.notifications.utils import create_notification, resolve_notification, resolve_notifications_for_reference
 from apps.users.names import display_name
 from apps.warbands.models import Warband, WarbandLog
 
@@ -111,11 +111,8 @@ def _request_approval(battle: Battle, creator, result: ReportedResult, user_id: 
         "created_by_user_id": creator.id,
         "created_by_user_label": display_name(creator),
     }
-    notification, _ = Notification.objects.update_or_create(
-        user_id=user_id,
-        notification_type=Notification.TYPE_BATTLE_RESULT_REQUEST,
-        reference_id=str(battle.id),
-        defaults={"campaign_id": battle.campaign_id, "payload": payload, "is_resolved": False, "resolved_at": None},
+    notification = create_notification(
+        user_id, Notification.TYPE_BATTLE_RESULT_REQUEST, str(battle.id), battle.campaign_id, payload
     )
     notify_user(user_id, "battle_result_request", {**payload, "notification_id": notification.id})
 

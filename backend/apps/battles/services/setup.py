@@ -13,6 +13,7 @@ from django.utils import timezone
 
 from apps.campaigns.models import CampaignMembership
 from apps.notifications.models import Notification
+from apps.notifications.utils import create_notification
 from apps.users.names import display_name
 from apps.warbands.models import Warband
 
@@ -172,11 +173,8 @@ def _invite(battle: Battle, creator, user_id: int) -> None:
         "created_by_user_label": display_name(creator),
     }
     logger.info("Creating battle invite notification battle_id=%s recipient_user_id=%s", battle.id, user_id)
-    notification, _ = Notification.objects.update_or_create(
-        user_id=user_id,
-        notification_type=Notification.TYPE_BATTLE_INVITE,
-        reference_id=str(battle.id),
-        defaults={"campaign_id": battle.campaign_id, "payload": payload, "is_resolved": False, "resolved_at": None},
+    notification = create_notification(
+        user_id, Notification.TYPE_BATTLE_INVITE, str(battle.id), battle.campaign_id, payload
     )
     logger.info(
         "Battle invite notification saved battle_id=%s recipient_user_id=%s notification_id=%s",

@@ -10,6 +10,7 @@ def create_notification(
     campaign_id: int,
     payload: dict,
 ) -> Notification:
+    """The one place a bell notification is made (or opened again for the same reference)."""
     notification, _ = Notification.objects.update_or_create(
         user_id=user_id,
         notification_type=notification_type,
