@@ -140,13 +140,7 @@ describe("random happenings", () => {
 
     rerender(<Harness events={[rats(1, 1), rats(2, 2)]} />);
     expect(await within(card).findByText(/Bert rolled/)).toBeInTheDocument();
-    expect(showRoll).toHaveBeenCalledWith({
-      dice: "D66",
-      values: [3, 5],
-      who: "Bert",
-      reason: "Seaside Situations",
-      colour: null,
-    });
+    expect(showRoll).toHaveBeenCalledWith({ dice: "D66", values: [3, 5], colour: null });
   });
 
   it("offers no roll to someone who isn't fighting", async () => {

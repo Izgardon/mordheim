@@ -23,7 +23,7 @@ type Params = {
 };
 
 /** Another player's chart roll, thrown on this screen as it arrives (never the ones read on opening). */
-function useOthersRolls(events: BattleEvent[], participants: BattleParticipant[], userId?: number) {
+function useOthersRolls(events: BattleEvent[], userId?: number) {
   const seen = useRef<Set<number> | null>(null);
   useEffect(() => {
     const rolls = events.filter((event) => event.type === "chart_rolled");
@@ -35,11 +35,10 @@ function useOthersRolls(events: BattleEvent[], participants: BattleParticipant[]
       if (seen.current.has(event.id) || event.type !== "chart_rolled") continue;
       seen.current.add(event.id);
       if (event.actor_user_id === userId) continue;
-      const who = participants.find((entry) => entry.user.id === event.actor_user_id)?.user.label;
-      const { dice, faces, title } = event.payload_json;
-      showRoll({ dice, values: faces, who, reason: title, colour: null });
+      const { dice, faces } = event.payload_json;
+      showRoll({ dice, values: faces, colour: null }); // the feed names who rolled and on what
     }
-  }, [events, participants, userId]);
+  }, [events, userId]);
 }
 
 /**
@@ -63,7 +62,7 @@ export function useHappenings({
     [charts.data, events, participants, round, userId]
   );
   const [rolling, setRolling] = useState<number | null>(null);
-  useOthersRolls(events, participants, userId);
+  useOthersRolls(events, userId);
 
   const roll = useCallback(
     async (chartId: number, faces: number[]) => {
