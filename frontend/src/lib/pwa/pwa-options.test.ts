@@ -97,6 +97,10 @@ describe("the service worker's options", () => {
     expect(workbox).toMatchObject({ skipWaiting: false, clientsClaim: true });
   });
 
+  it("loads the push handlers into the worker (lib/push)", () => {
+    expect(workbox.importScripts).toEqual(["/push-sw.js"]);
+  });
+
   it("precaches the build, the shell and the fonts' Latin files", () => {
     expect(workbox.globPatterns).toEqual([
       "**/*.{js,css,html,ico,png,svg,webmanifest}",

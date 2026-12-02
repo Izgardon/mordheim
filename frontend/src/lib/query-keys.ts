@@ -38,6 +38,10 @@ export const queryKeys = {
   account: {
     /** What deleting your account would do (read each time the delete dialog opens). */
     deletionPreview: () => ["account", "deletion"] as const,
+    /** Phone notifications: on for this server, its key and the player's kinds. */
+    push: () => ["account", "push"] as const,
+    /** This browser's own push subscription (read from the browser, not the server). */
+    pushDevice: () => ["account", "push-device"] as const,
   },
   campaign: {
     /** Everything of every campaign: what shows a player's name, read again after a rename. */

@@ -64,6 +64,8 @@ export const pwaOptions: Partial<VitePWAOptions> = {
     clientsClaim: true,
     skipWaiting: false,
     inlineWorkboxRuntime: true, // one sw.js, served uncached (vercel.json)
+    // phone notifications' push and notificationclick handlers (lib/push), plain script, uncached too
+    importScripts: ["/push-sw.js"],
     navigationPreload: true,
     runtimeCaching: [
       {

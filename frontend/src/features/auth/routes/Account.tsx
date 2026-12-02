@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { AppearanceSection } from "../components/account/AppearanceSection";
 import { DeleteAccountSection } from "../components/account/DeleteAccountSection";
 import { DisplayNameSection } from "../components/account/DisplayNameSection";
+import { NotificationsSection } from "../components/account/NotificationsSection";
 import { PasswordSection } from "../components/account/PasswordSection";
 import { SignOutOthersSection } from "../components/account/SignOutOthersSection";
 
@@ -22,7 +23,7 @@ type AccountProps = {
 
 /**
  * Your account (AUTH-NEW-01, decision 1; design E): the display name others see, light or dark,
- * your password, signing out everywhere else, and deleting the account. Reached from the bar of
+ * phone notifications, your password, signing out everywhere else, and deleting the account. Reached from the bar of
  * the campaigns page (`/account`), and inside a campaign from the rail's footer and the phone's
  * Settings sheet.
  */
@@ -46,6 +47,7 @@ export default function Account({ inCampaign = false }: AccountProps) {
       <div className="grid gap-4">
         {user ? <DisplayNameSection key={user.id} user={user} /> : null}
         <AppearanceSection />
+        <NotificationsSection />
         <PasswordSection />
         <SignOutOthersSection />
         <DeleteAccountSection />

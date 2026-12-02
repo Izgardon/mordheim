@@ -62,6 +62,7 @@ describe("vercel.json", () => {
         .reduce<Record<string, string>>((all, route) => ({ ...all, ...route.headers }), {});
 
     expect(headersFor("/sw.js")["cache-control"]).toBe("no-cache");
+    expect(headersFor("/push-sw.js")["cache-control"]).toBe("no-cache"); // the worker's push handlers
     expect(headersFor("/manifest.webmanifest")).toMatchObject({
       "content-type": "application/manifest+json",
       "cache-control": "no-cache",
