@@ -51,6 +51,14 @@ describe("the printed roster's lines", () => {
     ]);
   });
 
+  it("names a priest's picks prayers", () => {
+    const priest = makeHero({ caster: "Priest", pending_spells: 2 });
+
+    expect(printLines({ kind: "hero", unit: priest }, name)).toEqual([
+      { label: "To choose", text: "2 prayers to choose" },
+    ]);
+  });
+
   it("gives his XP, the next advance and any waiting to be rolled", () => {
     expect(printXp({ kind: "hero", unit: makeHero({ xp: 6, level_up: 1 }) }, null)).toBe(
       "XP 6 · next advance at 8 · 1 advance to roll"

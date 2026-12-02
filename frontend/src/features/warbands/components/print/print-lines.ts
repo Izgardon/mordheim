@@ -14,6 +14,9 @@ import {
   type RosterUnit,
 } from "../roster/unit-view";
 
+/** A priest's spells are prayers, as his card names his picks (one knowing none yet reads as a spell). */
+const prays = ({ unit }: RosterUnit) => "caster" in unit && unit.caster === "Priest";
+
 /** One labelled line of a unit on the printed roster ("Kit: Sword, Dagger ×2"). */
 export type PrintLine = { label: string; text: string };
 
@@ -48,7 +51,7 @@ export function printLines(entry: RosterUnit, itemName: (item: Item) => string):
     ...spells,
     { label: "Rules", text: rules.map((special) => special.name).join(", ") },
     { label: "Injuries", text: counted(injuries.map((special) => special.name)) },
-    { label: "To choose", text: pendingPicksText(entry) ?? "" },
+    { label: "To choose", text: pendingPicksText(entry, prays(entry)) ?? "" },
   ];
   if (entry.kind === "hireling" && !isBloodPacted(entry))
     lines.push({ label: "Upkeep", text: formatFee(entry.unit.upkeep_fee) });
