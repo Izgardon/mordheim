@@ -81,7 +81,7 @@
     "William Sch\u00e4ke\u00adstange, Master Bard": "William Sch\u00e4kestange, Master Bard"
   },
   "group_members": {
-    "_why": "William, 1 Dec 2026: \"finish the sides, do very clear ones, make a list of unclear\". The sides added that day follow how the sided types already stand: every Undead and Vampire warband, and the Masters of Horror (who hire as an Undead warband), is Evil, as the Undead and the Tomb Guardians are; every Skaven warband and the Underworld Alliance are Evil, as the Skaven are; the Dark Elf Corsairs are Evil, as the Dark Elves and the Druchii are; the Karak Azgal Night Goblins and the Lustria Forest Goblins are Evil, as the other Night Goblins and Forest Goblins are; the Court of the Profane Pleasures (a Slaaneshi cult) and the Cursed Cavalcade (\"the dark gods\") are Chaos and Evil, as the Cult of the Possessed is; every Dwarf warband but the Cursed Dwarves is Good, as the Dwarf Treasure Hunters and Rangers are; the High Elves, Sea Ghosts and Lothern Sea Patrol are Good, as the Shadow Warriors are; the Halflings and Militant Mootlanders are Good, as the Mootlanders are; the Lustria Lizardmen are Good, as the Town Cryer ones are; the Grail Companions and Knights-Errant are Good, as the Bretonnian Knights are; the Vampire Hunters of Sylvania are Good, and they and the Order of the Mare are Mercenaries, as their own rules hire (\"as a Mercenary warband\"). The unclear ones are left for William",
+    "_why": "William, 1 Dec 2026: \"finish the sides, do very clear ones, make a list of unclear\". The sides added that day follow how the sided types already stand: every Undead and Vampire warband, and the Masters of Horror (who hire as an Undead warband), is Evil, as the Undead and the Tomb Guardians are; every Skaven warband and the Underworld Alliance are Evil, as the Skaven are; the Dark Elf Corsairs are Evil, as the Dark Elves and the Druchii are; the Karak Azgal Night Goblins and the Lustria Forest Goblins are Evil, as the other Night Goblins and Forest Goblins are; the Court of the Profane Pleasures (a Slaaneshi cult) and the Cursed Cavalcade (\"the dark gods\") are Chaos and Evil, as the Cult of the Possessed is; every Dwarf warband but the Cursed Dwarves is Good, as the Dwarf Treasure Hunters and Rangers are; the High Elves, Sea Ghosts and Lothern Sea Patrol are Good, as the Shadow Warriors are; the Halflings and Militant Mootlanders are Good, as the Mootlanders are; the Lustria Lizardmen are Good, as the Town Cryer ones are; the Grail Companions and Knights-Errant are Good, as the Bretonnian Knights are; the Vampire Hunters of Sylvania are Good, and they and the Order of the Mare are Mercenaries, as their own rules hire (\"as a Mercenary warband\"). The unclear ones were left for William. William, 2 Dec 2026, of the types left unclear: \"Orcs and Goblins evil, elves generally good, pirates evil unless sounding more mercenary, humans i will let you make up your mind but generally good or mercenary unless clearly evil sounding\". So every Orc and Goblin warband is Evil; the Wood Elves are Good; the Sartosan and Cathayan Sea pirates are Evil, while the privateers, corsairs, buccaneers and smugglers, who sail for pay, are Mercenaries; humans are Good where they serve a lord, a land or a faith (knights, roadwardens, watchmen, woodsmen, monks, Amazons, Albion's tribes, the Innocents), Mercenaries where they fight for coin or themselves (adventurers, outlaws, brigands, guilds, troupes, mages, Araby's tribes and thieves, the Lost, the Low Kings), and Evil only where they plainly are (Slavers, the Shallows Beasts' mutants); Ogres sell their swords, so Mercenaries; the Fimir, Werewolves and Trolls are Evil; the Dryads of the Fen Guard and the Cursed Dwarves are Good; the Order of the Mare is Good as well as Mercenaries. Mordheimer's Fanatics take no side: their own rule lets them hire only those open to everyone",
     "add": {
       "humans": [
         "pit-fighters"
@@ -95,7 +95,32 @@
         "imperial-outriders",
         "lustrian-reavers",
         "order-of-the-mare",
-        "vampire-hunters-of-sylvania"
+        "vampire-hunters-of-sylvania",
+        "bretonnian-buccaneers",
+        "estalian-corsairs",
+        "wasteland-privateers",
+        "araby-smugglers",
+        "outlaws-of-stirwood-forest-redux",
+        "sorcerous-society",
+        "adventurers",
+        "bretonnian-brigands",
+        "clockworkers",
+        "house-guard",
+        "silent-brotherhood",
+        "ghutani",
+        "muzil",
+        "turjuk",
+        "low-kings",
+        "the-lost",
+        "altdorf-expeditionary-party",
+        "arabyan-nomads",
+        "arabyan-theives",
+        "circus-extraordinare",
+        "mages",
+        "tilean-thespian-troupe",
+        "pit-fighters-old",
+        "maneaters",
+        "ogre-hunting-party"
       ],
       "sigmarite": [
         "protectorate-of-sigmar"
@@ -116,7 +141,23 @@
         "lizardmen-lus",
         "bretonnian-grail-companions",
         "bretonnian-knights-errant",
-        "vampire-hunters-of-sylvania"
+        "vampire-hunters-of-sylvania",
+        "wood-elves-of-athel-loren",
+        "wood-elves-of-arden",
+        "wood-elf-scouts",
+        "wood-elves-the-asrai-way-farers",
+        "amazons-lustria",
+        "amazons-mordheim",
+        "battle-monks-of-cathay",
+        "knights-of-the-bitter-moors",
+        "watchmen",
+        "woodsmen-de-artois",
+        "albion-barbarians",
+        "ostermark-roadwardens",
+        "the-innocents",
+        "fen-guard",
+        "cursed-dwarves",
+        "order-of-the-mare"
       ],
       "evil": [
         "beastmen-raiders",
@@ -149,7 +190,24 @@
         "night-goblins-kaz",
         "forest-goblins-lus",
         "court-of-profane-pleasures",
-        "cursed-cavalcade"
+        "cursed-cavalcade",
+        "orc-mob",
+        "black-orcs",
+        "savage-orcs-kaz",
+        "savage-orcs-ath",
+        "savage-orcs-sar",
+        "orc-pirates",
+        "goblin-raiders",
+        "hobgoblins",
+        "hobgoblin-horde",
+        "snotlings",
+        "sartosan-pirates",
+        "pirates-of-the-cathayan-sea",
+        "slavers",
+        "shallows-beasts",
+        "lords-of-the-marsh",
+        "werewolf-hunting-pack",
+        "the-brood-of-ghurash"
       ],
       "chaos": [
         "court-of-profane-pleasures",
