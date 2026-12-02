@@ -46,10 +46,26 @@ class LogPageTests(RosterTestCase):
         last = self._get(f"?limit=2&cursor={second['next_cursor']}")
 
         self.assertEqual(list(first), ["results", "next_cursor", "features"])
-        self.assertEqual(first["features"], ["battle", "dice_roll", "items"])
+        self.assertEqual(first["features"], ["battle", "items", "warband"])  # dice_roll reads as warband
         self.assertEqual(list(second), ["results", "next_cursor"])  # the features come with the first page only
         self.assertEqual(self._ids(first["results"] + second["results"] + last["results"]), newest_first)
         self.assertIsNone(last["next_cursor"])
+
+    def test_a_filter_groups_its_features_in_a_set_order(self):
+        for feature in ["advance", "loadout", "trading_action", "personnel", "map", "resources", "trade"]:
+            WarbandLog.objects.create(warband=self.warband, feature=feature, entry_type="t", payload={})
+
+        first = self._get("?limit=50")
+        items = self._get("?feature=Items&limit=50")
+        personnel = self._get("?feature=personnel&limit=50")
+        warband = self._get("?feature=warband&limit=50")
+
+        self.assertEqual(first["features"], ["battle", "personnel", "items", "trade", "warband"])
+        feature_of = {log.id: log.feature for log in WarbandLog.objects.filter(warband=self.warband)}
+        read = lambda page: sorted(feature_of[row["id"]] for row in page["results"])  # noqa: E731
+        self.assertEqual(read(items), ["items", "loadout", "trading_action"])
+        self.assertEqual(read(personnel), ["advance", "personnel"])
+        self.assertEqual(read(warband), ["dice_roll", "map", "resources"])
 
     def test_the_feature_filter_runs_on_the_server(self):
         battles = [log.id for log in reversed(self.logs) if log.feature == "battle"]

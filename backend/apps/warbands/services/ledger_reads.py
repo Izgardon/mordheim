@@ -10,19 +10,37 @@ from apps.warbands.models import LedgerAction, Warband, WarbandLog, WarbandTrade
 from .ledger_manual import treasury_rows
 from .ledger_names import parse_action
 
+# The Log tab's filters (William, 2 Dec 2026: "we have too many similar ones. items and loadout can be merged, can
+# have a generic warband one for resources, map, dice roll, personnel and advance can be merged as well"): each groups
+# the stored features it reads, in this order; a feature none names is a filter of its own, after them.
+LOG_CATEGORIES: dict[str, tuple[str, ...]] = {
+    "battle": ("battle",),
+    "personnel": ("personnel", "advance"),
+    "items": ("items", "loadout", "trading_action"),
+    "trade": ("trade",),
+    "warband": ("resources", "map", "dice_roll", "encampment", "location"),
+}
+CATEGORY_OF = {feature: category for category, features in LOG_CATEGORIES.items() for feature in features}
 
-def log_rows(warband: Warband, feature: str | None) -> QuerySet[WarbandLog]:
-    """The warband's log, of one feature (case-insensitive) when one is given."""
+
+def log_rows(warband: Warband, category: str | None) -> QuerySet[WarbandLog]:
+    """The warband's log, of one filter (case-insensitive) when one is given: its category's features."""
     logs = WarbandLog.objects.filter(warband=warband)
-    if feature and feature.strip():
-        logs = logs.filter(feature__iexact=feature.strip())
+    name = (category or "").strip().lower()
+    if name:
+        wanted = Q()
+        for feature in LOG_CATEGORIES.get(name, (name,)):
+            wanted |= Q(feature__iexact=feature)
+        logs = logs.filter(wanted)
     return logs
 
 
 def log_features(warband: Warband) -> list[str]:
-    """The features the warband's log holds, for the filter (the first page sends them)."""
-    features = WarbandLog.objects.filter(warband=warband).values_list("feature", flat=True)
-    return list(features.distinct().order_by("feature"))
+    """The filters the warband's log holds (the first page sends them), in LOG_CATEGORIES' order."""
+    features = WarbandLog.objects.filter(warband=warband).values_list("feature", flat=True).distinct()
+    held = {CATEGORY_OF.get(feature.lower(), feature.lower()) for feature in features}
+    order = list(LOG_CATEGORIES)
+    return sorted(held, key=lambda name: (order.index(name) if name in order else len(order), name))
 
 
 def action_filter(values: Sequence[str]) -> list[LedgerAction]:
