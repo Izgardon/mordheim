@@ -1,5 +1,5 @@
-"""The Hall of the Fallen (William, 2 Dec 2026): `warbands/<id>/fallen/` lists a warband's dead heroes, hired swords and
-henchmen, newest death first, each with his deeds and how he died in the server's words, for any member, in a fixed
+"""The Hall of the Fallen (William, 2 Dec 2026): `warbands/<id>/fallen/` lists a warband's dead heroes and hired swords
+(dramatis personae too; never henchmen), newest death first, each with his deeds and how he died in the server's words, for any member, in a fixed
 number of queries. A death records when and where: a post battle's Dead result its battle, Edit none."""
 
 from datetime import timedelta
@@ -119,31 +119,22 @@ class FallenTests(RosterTestCase):
         fallen = response.data["fallen"]
         self.assertEqual([row["name"] for row in fallen], ["Aldric", "Otto", "Bruno"])
         first_row = fallen[0]
-        self.assertEqual(first_row["death"], "Slain by Grukk (Ogre) of Rats at Battle 7, Skirmish.")
-        self.assertEqual(first_row["battle"], {"id": seventh.id, "number": 7, "scenario": "Skirmish"})
+        self.assertEqual(first_row["death"], "Slain by Grukk (Ogre) of Rats at Battle 7.")  # no scenario
+        self.assertEqual(first_row["battle"], {"id": seventh.id, "number": 7})
         self.assertEqual((first_row["battles_fought"], first_row["taken_out"]), (2, 2))
         self.assertEqual(first_row["killed"], ["Rat One"])
         self.assertEqual(first_row["advances"], ["+1 Strength", "New skill: Step Aside"])
         self.assertEqual((first_row["type"], first_row["injuries"]), ("Captain", ["Smashed Leg"]))
         self.assertEqual(fallen[1]["death"], f"Died on {(by_hand.died_at).strftime('%d/%m/%y')}.")
         self.assertIsNone(fallen[1]["battle"])
-        self.assertEqual(
-            (fallen[2]["key"], fallen[2]["death"]), (f"hireling:{sword.id}", "Died after Battle 6, Bridge.")
-        )
+        self.assertEqual((fallen[2]["key"], fallen[2]["death"]), (f"hireling:{sword.id}", "Died after Battle 6."))
 
-    def test_a_henchman_is_remembered_as_himself_with_his_group(self):
-        group = make_unit(HENCHMEN, self.warband, name="Black Knives", unit_type="Warrior", members=("Hans", "Fritz"))
-        hans = group.henchmen.get(name="Hans")
-        battle = self.battle(2, keys=[f"henchman:{hans.id}"])
-        hans.dead, hans.died_at, hans.died_in = True, self.now, battle
-        hans.save()
+    def test_a_dead_henchman_has_no_memorial(self):
+        group = make_unit(HENCHMEN, self.warband, name="Black Knives", members=("Hans", "Fritz"))
+        battle = self.battle(2)
+        group.henchmen.filter(name="Hans").update(dead=True, died_at=self.now, died_in=battle)
 
-        fallen = self.client.get(self.url).data["fallen"]
-
-        self.assertEqual(len(fallen), 1)
-        self.assertEqual((fallen[0]["key"], fallen[0]["name"], fallen[0]["type"]), (f"henchman:{hans.id}", "Hans", "Warrior"))  # fmt: skip
-        self.assertEqual(fallen[0]["group"], {"id": group.id, "name": "Black Knives"})
-        self.assertEqual((fallen[0]["battles_fought"], fallen[0]["death"]), (1, "Died after Battle 2, Bridge."))
+        self.assertEqual(self.client.get(self.url).data["fallen"], [])
 
     def test_any_member_reads_it_and_nobody_else(self):
         self.client.force_authenticate(user=self.viewer)
@@ -156,7 +147,7 @@ class FallenTests(RosterTestCase):
     def test_reads_in_a_fixed_number_of_queries_however_many_have_fallen(self):
         battle = self.battle(1)
         self.dead(HERO, "One", 1, battle=battle)
-        with self.assertNumQueries(8):
+        with self.assertNumQueries(7):
             self.client.get(self.url)
         for number in range(3):
             killer = self.dead(HIRELING, f"Sword {number}", number + 2, battle=battle)
@@ -165,9 +156,9 @@ class FallenTests(RosterTestCase):
             group.henchmen.update(dead=True, died_at=self.now)
         self.dead(HERO, "Two", 9)
 
-        with self.assertNumQueries(8):
+        with self.assertNumQueries(7):
             response = self.client.get(self.url)
-        self.assertEqual(len(response.data["fallen"]), 8)
+        self.assertEqual(len(response.data["fallen"]), 5)  # the dead henchmen have none
         self.assertEqual(Hireling.objects.filter(dead=True).count() + Hero.objects.filter(dead=True).count(), 5)
 
 

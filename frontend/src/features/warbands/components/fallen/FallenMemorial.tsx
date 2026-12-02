@@ -47,7 +47,7 @@ function List({ title, items, empty }: { title: string; items: string[]; empty?:
 /**
  * One fallen unit's memorial, opened from his row on the Fallen tab (read only): how he died in
  * the server's words, what he did (battles, out of actions, XP), whom he killed, his advances
- * (a henchman's are his group's) and his injuries.
+ * and his injuries.
  */
 export default function FallenMemorial({ unit }: { unit: FallenUnit }) {
   return (
@@ -55,10 +55,7 @@ export default function FallenMemorial({ unit }: { unit: FallenUnit }) {
       <p className="m-0 text-sm text-ink">{unit.death}</p>
       <Facts unit={unit} />
       <List title="Kills" items={unit.killed} empty="None" />
-      <List
-        title={unit.group ? `Advances (${unit.group.name})` : "Advances"}
-        items={unit.advances}
-      />
+      <List title="Advances" items={unit.advances} />
       <List title="Injuries" items={unit.injuries} />
     </div>
   );

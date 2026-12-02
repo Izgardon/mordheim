@@ -6,24 +6,13 @@ import { getErrorMessage } from "@/lib/get-error-message";
 import { cn } from "@/lib/utils";
 
 import { warbandFallenQuery } from "../../api/warband-queries";
-import type { FallenUnit } from "../../types/fallen-types";
 import FallenMemorial from "./FallenMemorial";
 
 const ROW = "grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-2.5 text-left";
 
 /**
- * What he was: his type, a henchman's with his group ("Warrior, Black Knives"), or the group alone
- * where its name says his type already ("Zealots of the Flame").
- */
-function whatHeWas({ type, group }: FallenUnit) {
-  if (!group) return type;
-  if (!type || group.name.toLowerCase().includes(type.toLowerCase())) return group.name;
-  return `${type}, ${group.name}`;
-}
-
-/**
  * The warband page's Fallen tab (William, 2 Dec 2026, the Hall of the Fallen): its dead heroes,
- * hired swords and henchmen, newest death first, each opening his memorial in place. Read only, for
+ * hired swords and dramatis personae (never henchmen: William, 2 Dec 2026), newest death first, each opening his memorial in place. Read only, for
  * any member, as the Battles tab's list is.
  */
 export default function FallenTab({
@@ -55,7 +44,7 @@ export default function FallenTab({
               <span className="flex min-w-0 flex-col gap-0.5">
                 <span className="text-sm font-semibold text-ink">{unit.name}</span>
                 <span className="truncate text-xs text-muted-foreground">
-                  {[whatHeWas(unit), unit.death].filter(Boolean).join(" · ")}
+                  {[unit.type, unit.death].filter(Boolean).join(" · ")}
                 </span>
               </span>
               <ChevronDown

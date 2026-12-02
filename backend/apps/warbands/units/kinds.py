@@ -14,7 +14,6 @@ from django.db.models import F, Prefetch, QuerySet
 
 from apps.battles.services.taken_out import taken_out_count
 from apps.warbands.models import (
-    Henchman,
     HenchmenGroup,
     HenchmenGroupItem,
     HenchmenGroupSkill,
@@ -151,14 +150,8 @@ class UnitKindSpec:
         return on_roster(units)
 
     def fallen(self, units: QuerySet[Any]) -> QuerySet[Any]:
-        """The units the Hall of the Fallen remembers, dead and not dismissed (`fallen`); a henchmen group's are its
-        members (`fallen_members`)."""
+        """The units the Hall of the Fallen remembers, dead and not dismissed (`fallen`)."""
         return fallen(units)
-
-    def fallen_members(self, warband: Warband) -> QuerySet[Any]:
-        """A henchmen group kind's dead members, of the warband's groups still in it (each one remembered alone)."""
-        groups = self.objects.filter(warband=warband, dismissed_at__isnull=True)
-        return fallen(Henchman.objects.filter(group__in=groups)) if self.has_members else Henchman.objects.none()
 
     def with_loadout(self, units: QuerySet[Any], *, detail: bool, living_members: bool = True) -> QuerySet[Any]:
         """`units` read for their payloads in a fixed number of queries, whatever the roster and loadout size.

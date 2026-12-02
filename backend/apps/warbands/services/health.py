@@ -5,14 +5,17 @@ Each line is `{code, message, target}`, the target what it links to: a unit's ca
 `"edit": true` where the fix is in its Edit form), a roster section (`{"section": "heroes"}`) or a setting
 (`{"setting": "max_units"}`). The lines are the warband's, then each unit's in roster order: over the hero or
 hired-sword cap or the warband's size, too many mounts, a group over its size, a wizard in armour, two mounts on one
-rider, picks still to choose, a stat above his race's maximum, a unit or henchman with no name, and a henchman without
-a piece of his group's kit he hasn't been left without. Warnings, never blocks; nothing here is stored. Read from the
-roster the sheet has already loaded, plus one query for the warband's mounts.
+rider, level-ups still to roll, picks still to choose, a stat above his race's maximum, a unit or henchman with no
+name, a henchman without a piece of his group's kit he hasn't been left without, and the hired swords' gold upkeep
+above what the warband holds (a campaign's warband; a workshop's keeps no gold). William, 2 Dec 2026, of the level-ups
+and the upkeep: "Add em". Warnings, never blocks; nothing here is stored. Read from the roster the sheet has already
+loaded, plus one query for the warband's mounts.
 """
 
 from collections.abc import Mapping
 from typing import Any
 
+from apps.hirelings.fees import gold_due
 from apps.warbands.models import Warband
 from apps.warbands.units.caster_armour import armed_wizard_warning
 from apps.warbands.units.companions import unit_companion_warnings, warband_mount_warnings
@@ -117,6 +120,9 @@ def _unit_lines(kind: UnitKindSpec, unit: Any) -> list[Line]:
     warned += armed_wizard_warning(unit, [row.item for row in rows if row.item_id])
     warned += unit_companion_warnings(shown, rows, kind.has_members)
     lines += [_line(found["code"], found["message"], card) for found in warned]
+    rolls = int(getattr(unit, "level_up", 0) or 0)
+    if rolls:
+        lines.append(_line("level_up_to_roll", f"{shown}: {rolls} level-up{'s' if rolls > 1 else ''} to roll.", card))
     picks = _picks(kind, unit)
     if picks:
         lines.append(_line("picks_to_choose", f"{shown}: {picks} to choose.", card))
@@ -129,10 +135,24 @@ def _unit_lines(kind: UnitKindSpec, unit: Any) -> list[Line]:
     return lines
 
 
+def _upkeep(warband: Warband, hirelings: list[Any]) -> list[Line]:
+    """The hired swords' gold upkeep after a battle, when it is more than the warband holds: a blood-pacted one and one
+    missing games owe none, as the post battle charges it (`postbattle/rewards.py`)."""
+    if warband.in_workshop:
+        return []
+    owed = [unit for unit in hirelings if not unit.blood_pacted and not unit.missing_games]
+    due = sum(gold_due(unit.upkeep_fee or {}) for unit in owed)
+    if due <= warband.gold:
+        return []
+    message = f"The hired swords' upkeep is {due} gc after a battle; the warband holds {warband.gold} gc."
+    return [_line("upkeep_short", message, {"section": "hired_swords"})]
+
+
 def warband_health(warband: Warband, summary: Mapping[str, Any], rosters: Mapping[str, list[Any]]) -> list[Line]:
     """The health check's lines for a warband whose roster the sheet loaded (`rosters`, by kind key) and its
     summary's counts: the warband's lines, then each unit's in roster order."""
     lines = _warband_lines(warband, summary, warband_mounts(warband.id))
+    lines += _upkeep(warband, rosters[HIRELING.key])
     for key, kind in KINDS.items():
         for unit in rosters[key]:
             lines += _unit_lines(kind, unit)

@@ -84,6 +84,33 @@ class HealthTests(RosterTestCase):
 
         self.assertEqual([line["message"] for line in self.health()], ["A hired sword has no name."])
 
+    def test_level_ups_to_roll_and_upkeep_beyond_the_warbands_gold(self):
+        # William, 2 Dec 2026: "Add em"
+        self.warband.gold = 30
+        self.warband.save(update_fields=["gold"])
+        aldric = make_unit(HERO, self.warband, name="Aldric", level_up=1)
+        group = make_unit(HENCHMEN, self.warband, name="Black Knives", members=("Hans",), level_up=2)
+        fee = {"kind": "gold", "gold": 20}
+        make_unit(HIRELING, self.warband, name="Ogre", upkeep_fee=fee)
+        make_unit(HIRELING, self.warband, name="Elf", upkeep_fee=fee)
+        make_unit(HIRELING, self.warband, name="Pacted", upkeep_fee=fee, blood_pacted=True)  # owes none
+        make_unit(HIRELING, self.warband, name="Away", upkeep_fee=fee, missing_games=1)  # nor does he
+
+        lines = [(line["code"], line["message"], line["target"]) for line in self.health()]
+
+        upkeep = "The hired swords' upkeep is 40 gc after a battle; the warband holds 30 gc."
+        self.assertEqual(
+            lines,
+            [
+                ("upkeep_short", upkeep, {"section": "hired_swords"}),
+                ("level_up_to_roll", "Aldric: 1 level-up to roll.", {"unit": f"hero-{aldric.id}"}),
+                ("level_up_to_roll", "Black Knives: 2 level-ups to roll.", {"unit": f"henchmen_group-{group.id}"}),
+            ],
+        )
+        self.warband.gold = 40
+        self.warband.save(update_fields=["gold"])
+        self.assertNotIn("upkeep_short", [line["code"] for line in self.health()])
+
     def test_only_an_editor_reads_it(self):
         make_unit(HERO, self.warband, name="Magnus", pending_skills=1)
         self.client.force_authenticate(user=self.viewer)
