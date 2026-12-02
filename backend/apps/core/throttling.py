@@ -95,6 +95,7 @@ SCOPES: dict[str, type[Throttle]] = {
     "battle_write_ip": IPRateThrottle,
     "trade_write_user": UserOrIPRateThrottle,
     "trade_write_ip": IPRateThrottle,
+    "push_write_user": UserOrIPRateThrottle,
 }
 
 
@@ -128,3 +129,5 @@ FEEDBACK_REPORT_THROTTLE_CLASSES = throttle_classes("feedback_report_user", "fee
 CAMPAIGN_CHAT_THROTTLE_CLASSES = throttle_classes("campaign_chat_user", "campaign_chat_ip")
 BATTLE_WRITE_THROTTLE_CLASSES = throttle_classes("battle_write_user", "battle_write_ip")
 TRADE_WRITE_THROTTLE_CLASSES = throttle_classes("trade_write_user", "trade_write_ip")
+# A device turning notifications on or off, the kinds and the test push (apps.push)
+PUSH_WRITE_THROTTLE_CLASSES = throttle_classes("push_write_user")

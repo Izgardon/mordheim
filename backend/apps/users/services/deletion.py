@@ -9,9 +9,9 @@ The deletion runs in one transaction, under the row locks of the campaigns you o
 check and its archiving (joining takes the same lock). The user row stays, so your warbands (and the encampments
 they hold), battles and ledger keep their owner as retired records. It is anonymised: the name "Former player" (on your chat messages
 too), the username `deleted-<id>` and no email, so the address can sign up again, an unusable
-password, inactive, and a new session key, so every device is signed out. Your own notifications are deleted;
-notifications already sent to others keep your old name. Your workshop (apps/workshop: your custom warbands, lists
-and content) is deleted, so their codes stop working; copies made from them stay. It can't be undone.
+password, inactive, and a new session key, so every device is signed out. Your own notifications and your devices'
+push subscriptions are deleted; notifications already sent to others keep your old name. Your workshop
+(apps/workshop: your custom warbands, lists and content) is deleted, so their codes stop working; copies made from them stay. It can't be undone.
 """
 
 from typing import Any
@@ -26,6 +26,7 @@ from apps.campaigns.models import CAMPAIGN, WORKSHOP, Campaign, CampaignMembersh
 from apps.campaigns.services import archive, removal, removal_battles
 from apps.campaigns.services.authors import restamp_author_names
 from apps.notifications.models import Notification
+from apps.push.models import PushSubscription
 from apps.trades.models import TradeRequest
 from apps.trades.services.timing import OPEN_STATUSES as OPEN_TRADE_STATUSES
 from apps.warbands.models import Warband
@@ -125,6 +126,7 @@ def delete_account(user: Any) -> None:
             elif membership.campaign.archived_at is None:
                 archive.archive(membership.campaign_id, user)
         Notification.objects.filter(user_id=user.id).delete()
+        PushSubscription.objects.filter(user_id=user.id).delete()  # his phones get nothing more
 
 
 def _anonymise(user: Any) -> None:

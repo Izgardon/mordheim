@@ -76,6 +76,7 @@ INSTALLED_APPS = [
     "apps.scenarios.apps.ScenariosConfig",
     "apps.campaign_presets.apps.CampaignPresetsConfig",
     "apps.workshop.apps.WorkshopConfig",
+    "apps.push.apps.PushConfig",
 ]
 
 MIDDLEWARE = [
@@ -172,6 +173,7 @@ REST_FRAMEWORK: dict[str, Any] = {
         "battle_write_ip": "240/min",
         "trade_write_user": "20/min",
         "trade_write_ip": "60/min",
+        "push_write_user": "30/min",
     },
 }
 
@@ -311,6 +313,22 @@ PUSHER_TIMEOUT_SECONDS = int(os.environ.get("PUSHER_TIMEOUT_SECONDS", "3"))
 PUSHER_HOST = os.environ.get("PUSHER_HOST", "")
 PUSHER_PORT = int(os.environ.get("PUSHER_PORT", "443"))
 PUSHER_USE_TLS = _env_bool("PUSHER_USE_TLS", True)
+
+# Phone notifications (Web Push, apps.push): off unless all three are set, and then offered in Account. The key pair
+# comes from `manage.py vapid_keys` (both base64url: the public key is the browser's applicationServerKey, the
+# private key never leaves this server); the subject is the mailto: address push services may write to about it.
+VAPID_PUBLIC_KEY = os.environ.get("VAPID_PUBLIC_KEY", "").strip()
+VAPID_PRIVATE_KEY = os.environ.get("VAPID_PRIVATE_KEY", "").strip()
+VAPID_SUBJECT = os.environ.get("VAPID_SUBJECT", "").strip()
+PUSH_TIMEOUT_SECONDS = int(os.environ.get("PUSH_TIMEOUT_SECONDS", "5"))
+
+# Half a push configuration would offer nothing and look like a working deploy, so production refuses it: a key
+# without the other, or keys without a mailto: subject (which push services require).
+if not DEBUG and (VAPID_PUBLIC_KEY or VAPID_PRIVATE_KEY or VAPID_SUBJECT):
+    if not (VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY and VAPID_SUBJECT.startswith("mailto:")):
+        raise ImproperlyConfigured(
+            "VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY and VAPID_SUBJECT (a mailto: address) must be set together."
+        )
 
 # Pusher/Resend calls run on a background thread after commit (apps.core.dispatch).
 # The test runner turns this on so dispatched calls run inline and deterministically.

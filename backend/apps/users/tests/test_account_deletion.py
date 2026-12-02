@@ -20,6 +20,8 @@ from apps.battles.serializers import battle_snapshot
 from apps.campaigns.models import Campaign, CampaignMembership, CampaignMessage
 from apps.campaigns.tests.campaign_support import CampaignTestCase
 from apps.notifications.models import Notification
+from apps.push.models import PushSubscription
+from apps.push.tests.push_support import add_device
 from apps.trades.models import TradeRequest
 from apps.users.models import UserAccount
 from apps.warbands.models import Warband
@@ -170,6 +172,8 @@ class AccountDeletionTests(DeletionTestCase):
         self.notify(self.player, Notification.TYPE_BATTLE_INVITE, battle.id)
         self.notify(self.player, Notification.TYPE_BATTLE_INVITE, 999, campaign=self.elsewhere)
         message = CampaignMessage.objects.create(campaign=self.campaign, user=self.player, username="Pia", body="Hi")
+        add_device(self.player)
+        add_device(self.rival)
 
         response = self.delete_account(self.player)
 
@@ -184,6 +188,9 @@ class AccountDeletionTests(DeletionTestCase):
         self.assertEqual(cancel.payload_json["mode"], "member_left")
         self.assertEqual(TradeRequest.objects.get(id=trade_id).status, TradeRequest.STATUS_DECLINED)
         self.assertFalse(Notification.objects.filter(user_id=self.player.id).exists())
+        self.assertEqual(
+            list(PushSubscription.objects.values_list("user_id", flat=True)), [self.rival.id]
+        )  # his phones
         message.refresh_from_db()
         self.assertEqual(message.username, "Former player")
 

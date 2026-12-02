@@ -32,7 +32,7 @@ def _accept(battle: Battle, participant: BattleParticipant, now, joined: Joined)
         participant.save(update_fields=["status", "responded_at", "updated_at"])
         joined.changed = True
     if everyone_accepted(battle.id):
-        open_prebattle(battle)
+        open_prebattle(battle, accepted_by=participant.user_id)
         joined.changed = joined.opened = True
 
 

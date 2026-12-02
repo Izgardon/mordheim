@@ -45,6 +45,7 @@ class RateLimitingApiTests(RateLimitTestCase):
                 "battle_write_ip": "240/min",
                 "trade_write_user": "20/min",
                 "trade_write_ip": "60/min",
+                "push_write_user": "30/min",
             },
         )
 

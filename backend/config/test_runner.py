@@ -2,7 +2,7 @@
 
 Settings load ``backend/.env``, which holds real Resend and Pusher credentials, so a
 plain ``manage.py test`` would send real email and publish events to the production
-Pusher app. This runner blanks those settings for the whole run and refuses any
+Pusher app. This runner blanks those settings (and the Web Push keys) for the whole run and refuses any
 outbound socket connection that isn't loopback, so a missing mock fails loudly
 instead of reaching a real service.
 
@@ -31,6 +31,9 @@ EXTERNAL_SERVICE_SETTINGS = {
     "PUSHER_KEY": "",
     "PUSHER_SECRET": "",
     "PUSHER_CLUSTER": "",
+    "VAPID_PUBLIC_KEY": "",
+    "VAPID_PRIVATE_KEY": "",
+    "VAPID_SUBJECT": "",
 }
 
 # DRF's test client logs out through a session (`force_authenticate(user=None)` calls `logout()`), and the sessions

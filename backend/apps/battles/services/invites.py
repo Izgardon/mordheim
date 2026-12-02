@@ -9,6 +9,8 @@ from django.utils import timezone
 
 from apps.notifications.models import Notification
 from apps.notifications.utils import resolve_notification, resolve_notifications_for_reference
+from apps.push.kinds import BATTLE_READY
+from apps.push.services.sending import notify as push_notify
 from apps.users.names import display_name
 
 from ..models import Battle, BattleEvent, BattleParticipant
@@ -17,8 +19,9 @@ from .lifecycle import cancel_battle, participants_all_in
 from .locks import locked
 
 
-def open_prebattle(battle: Battle) -> None:
-    """Everyone still in has accepted: prebattle opens for them (no deadline until postbattle)."""
+def open_prebattle(battle: Battle, accepted_by: int | None = None) -> None:
+    """Everyone still in has accepted: prebattle opens for them (no deadline until postbattle). Their phones are
+    told too (`battle_ready`), but for the player whose acceptance opened it, who is looking at it."""
     now = timezone.now()
     battle.status = Battle.STATUS_PREBATTLE
     battle.closes_at = None
@@ -30,9 +33,11 @@ def open_prebattle(battle: Battle) -> None:
             entry.joined_at = entry.joined_at or now
             entry.save(update_fields=["status", "joined_at", "updated_at"])
     payload = {"battle_id": battle.id, "campaign_id": battle.campaign_id, "status": battle.status}
-    for entry in entries:
-        if entry.status not in BattleParticipant.LEFT_STATUSES:
-            notify_user(entry.user_id, "battle_prebattle_opened", payload)
+    players = [entry.user_id for entry in entries if entry.status not in BattleParticipant.LEFT_STATUSES]
+    for user_id in players:
+        notify_user(user_id, "battle_prebattle_opened", payload)
+    others = [user_id for user_id in players if user_id != accepted_by]
+    push_notify(others, BATTLE_READY, {**payload, "scenario": battle.scenario}, battle.campaign_id, str(battle.id))
     resolve_notifications_for_reference(Notification.TYPE_BATTLE_INVITE, str(battle.id))
 
 
