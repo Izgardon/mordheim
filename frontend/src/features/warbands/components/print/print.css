@@ -1,0 +1,34 @@
+/* The printed roster (routes/WarbandPrint.tsx): A4 and Letter alike, black on white. */
+@page {
+  margin: 12mm;
+}
+
+/* Black on white whatever the theme: the app's headings and table heads take its ink otherwise. */
+.print-sheet h1,
+.print-sheet h2,
+.print-sheet h3,
+.print-sheet th,
+.print-sheet td {
+  background: transparent;
+  color: #000;
+}
+
+@media print {
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+    -webkit-print-color-adjust: economy;
+    print-color-adjust: economy;
+  }
+
+  /* Each unit stays whole on one page, in browsers that still read the old name. */
+  .print-sheet article {
+    page-break-inside: avoid;
+  }
+
+  .print-sheet h2,
+  .print-sheet h3 {
+    page-break-after: avoid;
+  }
+}

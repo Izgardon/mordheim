@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useOutletContext, useParams, useSearchParams } from "react-router-dom";
+import { useNavigate, useOutletContext, useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 
 import { CopyCode } from "@/components/ui/copy-code";
@@ -34,6 +34,7 @@ export default function Warband() {
   const { campaign } = useOutletContext<CampaignLayoutContext>();
   const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
   const sheet = useWarbandSheet({
     campaignId,
     hasCampaignId: Boolean(id),
@@ -144,6 +145,14 @@ export default function Warband() {
                 ? [{ label: "Settings", onSelect: () => setSettingsOpen(true) }]
                 : []
               : [{ label: "Rating breakdown", onSelect: () => setBreakdownOpen(true) }]),
+            // the printable roster (feature idea 3), which prints itself once it has loaded
+            {
+              label: "Print",
+              onSelect: () =>
+                navigate(
+                  `/${workshop ? "workshop" : "campaigns"}/${campaignId}/warbands/${warbandId}/print?print=1`
+                ),
+            },
             // my own warband in a campaign (archived too) copies into my workshop
             ...(mine && !workshop
               ? [

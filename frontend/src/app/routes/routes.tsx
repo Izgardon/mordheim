@@ -18,6 +18,7 @@ const Account = lazy(() => import("../../features/auth/routes/Account"));
 const CampaignLayout = lazy(() => import("../../features/campaigns/routes/CampaignLayout"));
 const Campaigns = lazy(() => import("../../features/campaigns/routes/Campaigns"));
 const Warband = lazy(() => import("../../features/warbands/routes/Warband"));
+const WarbandPrint = lazy(() => import("../../features/warbands/routes/WarbandPrint"));
 const Aftermath = lazy(() => import("../../features/battles/routes/Aftermath"));
 const Overview = lazy(() => import("../../features/campaigns/routes/Overview"));
 const Battles = lazy(() => import("../../features/campaigns/routes/Battles"));
@@ -94,6 +95,12 @@ export const routes: RouteObject[] = [
             path: "/account",
             element: <Account />,
           },
+          {
+            // The printable roster (feature idea 3), on its own outside any shell, for paper.
+            path: "/campaigns/:id/warbands/:warbandId/print",
+            element: <WarbandPrint />,
+          },
+          { path: "/workshop/:id/warbands/:warbandId/print", element: <WarbandPrint /> },
           {
             // My workshop (apps/workshop): its warbands, lists and My content (the catalogue
             // pages, the workshop as their campaign), in Home's frame with no campaign shell.

@@ -17,6 +17,7 @@ import { setupUser } from "@/test/user-event";
 import "@/features/campaigns/routes/CampaignLayout";
 import "@/features/workshop/routes/WorkshopLayout";
 import "./Warband";
+import "./WarbandPrint";
 
 vi.mock("@/lib/api-client", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/api-client")>()),
@@ -98,6 +99,30 @@ describe("the warband page and the workshop", () => {
     );
     expect(await screen.findByText("VLTR2345")).toBeInTheDocument();
   });
+
+  // William, 2 Dec 2026, feature idea 3: the printable roster, from the menu, phone and web
+  it.each([
+    ["a campaign's", `/campaigns/${CAMPAIGN_ID}/warbands/9`],
+    ["a workshop's", `/workshop/${WORKSHOP_ID}/warbands/41`],
+  ])(
+    "prints %s warband from its menu's Print, which opens the print view and prints",
+    async (_name, path) => {
+      const print = vi.fn();
+      vi.stubGlobal("print", print);
+      const user = setupUser();
+      const app = renderApp(path);
+
+      await openMenu(user);
+      await user.click(await screen.findByRole("menuitem", { name: "Print" }));
+
+      await waitFor(() => expect(app.location().pathname).toBe(`${path}/print`));
+      expect(
+        await screen.findByRole("heading", { level: 1, name: "Iron Vultures" })
+      ).toBeInTheDocument();
+      await waitFor(() => expect(print).toHaveBeenCalledTimes(1));
+      vi.unstubAllGlobals();
+    }
+  );
 
   it("shows a workshop warband with its code and its running cost alone, and offers no copy", async () => {
     const user = setupUser();
