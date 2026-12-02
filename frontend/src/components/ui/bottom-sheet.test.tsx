@@ -81,6 +81,14 @@ describe("BottomSheet", () => {
     expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
   });
 
+  it("keeps each of its body's children at its height, the body scrolling instead", () => {
+    // a button sat straight in the body shrank to its text once the sheet ran out of room
+    // (William, 2 Dec 2026: the dice roller's Roll 2D66)
+    render(<Harness />);
+
+    expect(screen.getByText("Chat").parentElement?.className).toContain("[&>*]:shrink-0");
+  });
+
   it("closes from its close button", () => {
     render(<Harness />);
 

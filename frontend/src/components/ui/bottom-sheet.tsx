@@ -89,7 +89,9 @@ export function BottomSheet({
               </IconButton>
             </DialogPrimitive.Close>
           </header>
-          <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-4 pb-4">
+          {/* its children keep their height and the body scrolls: a button sat straight in it
+              shrank to its text once the sheet ran out of room (William, 2 Dec 2026) */}
+          <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-4 pb-4 [&>*]:shrink-0">
             {children}
           </div>
           {dock ? (
