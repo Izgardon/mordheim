@@ -84,6 +84,12 @@ lists, each optional; a list left out is a list the campaign has none of.
   nothing is grouped merely to shorten the list.
 - A chart's `dice` is one of `D3`, `D6`, `2D6`, `3D6`, `D66`, `D100`, or blank for a table with no dice of its own;
   anything else is refused. `result` is what was rolled as the book writes it (`"2"`, `"3-4"`, `"11-15"`).
+- A chart's `battle_roll` marks one the book has rolled **during a battle** (William, 2 Dec 2026): `game_start` for
+  one rolled once as the game begins (the weather, Sylvania's light), `each_turn` for one rolled at the start of each
+  turn (random happenings and encounters, whose description carries the D6 that triggers them). The battle screen
+  offers its roll then and posts the result to the battle feed. Leave it out for anything rolled only in some
+  scenarios or when a rule calls for it (a tempest's thunder, a tomb's tiles); a rule's, result's or location's table
+  never carries one.
 - A rule may keep a **small** table inside its `text` (two or three lines). A longer table, or one a player would
   look up on its own, is a chart.
 - **A chart that answers with a word needs a rule that tells you to roll it** (William, 20 Nov 2026, on weather:

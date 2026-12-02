@@ -238,6 +238,7 @@
    "title": "Weather conditions",
    "description": "Rolled before the start of every game.",
    "dice": "2D6",
+   "battle_roll": "game_start",
    "note": "Weather has no effect on Undead unless the result or the scenario says so, though a warband of Undead usually holds living warriors who suffer as normal. Weather affects neither warband in a tunnel scenario, but water the weather uses up is still lost.",
    "umbrella": "",
    "rows": [

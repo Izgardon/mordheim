@@ -14,7 +14,7 @@ from .campaign import (
     get_default_henchmen_level_thresholds,
     get_default_hero_level_thresholds,
 )
-from .charts import CHART_DICE, MAX_CHART_ROW_TEXT, CampaignChart, CampaignChartRow
+from .charts import BATTLE_ROLL_CHOICES, BATTLE_ROLLS, CHART_DICE, MAX_CHART_ROW_TEXT, CampaignChart, CampaignChartRow
 from .content import (
     CAMPAIGN_RULE_KINDS,
     ENCAMPMENT_RULE,
@@ -49,6 +49,8 @@ __all__ = [
     "CAMPAIGN",
     "WORKSHOP",
     "CAMPAIGN_RULE_KINDS",
+    "BATTLE_ROLL_CHOICES",
+    "BATTLE_ROLLS",
     "CHART_DICE",
     "DEFAULT_RESOURCE_NAME",
     "ENCAMPMENT_RULE",

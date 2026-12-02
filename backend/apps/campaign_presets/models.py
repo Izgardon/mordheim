@@ -19,6 +19,7 @@ from typing import Any
 from django.db import models
 
 from apps.campaigns.models import (
+    BATTLE_ROLL_CHOICES,
     CAMPAIGN_RULE_KINDS,
     CHART_DICE,
     HERO_DEATH_ROLL_CHOICES,
@@ -121,6 +122,7 @@ class CampaignPresetChart(models.Model):
     dice = models.CharField(max_length=6, choices=[(die, die) for die in CHART_DICE], blank=True, default="")
     note = models.TextField(max_length=2000, blank=True, default="")
     umbrella = models.CharField(max_length=120, blank=True, default="")
+    battle_roll = models.CharField(max_length=12, choices=BATTLE_ROLL_CHOICES, blank=True, default="")
 
     class Meta:
         db_table = "campaign_preset_chart"

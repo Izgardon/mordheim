@@ -39,6 +39,7 @@ def copy_charts(campaign: Campaign, preset: CampaignPreset | None) -> int:
             dice=chart.dice,
             note=chart.note,
             umbrella=chart.umbrella,
+            battle_roll=chart.battle_roll,
             order=start + place,
         )
         for place, chart in enumerate(charts)

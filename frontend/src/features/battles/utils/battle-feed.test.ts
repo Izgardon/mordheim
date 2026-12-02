@@ -90,3 +90,29 @@ describe("battleFeed and the rounds", () => {
     expect(lines.filter((line) => line.kill)).toHaveLength(1);
   });
 });
+
+describe("battleFeed and random happenings", () => {
+  it("says who rolled what on which chart, and the result the server found", () => {
+    const roll = (id: number, total: number, row: Record<string, unknown> | null) =>
+      event(id, "chart_rolled", {
+        chart_id: 4,
+        title: "Seaside Situations",
+        when: "each_turn",
+        dice: "D66",
+        faces: [Math.floor(total / 10), total % 10],
+        total,
+        round: 3,
+        row,
+      });
+    const lines = feed([
+      roll(1, 35, { id: 9, result: "35", name: "Rats" }),
+      roll(2, 22, null),
+      roll(3, 12, { id: 8, result: "11-15", name: "" }),
+    ]);
+    expect(lines.map((line) => `R${line.round} ${line.text}`)).toEqual([
+      "R3 Cap rolled 35 on Seaside Situations: Rats",
+      "R3 Cap rolled 22 on Seaside Situations: no result",
+      "R3 Cap rolled 12 on Seaside Situations: 11-15",
+    ]);
+  });
+});

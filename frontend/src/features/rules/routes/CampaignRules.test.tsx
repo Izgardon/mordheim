@@ -87,6 +87,7 @@ const monsters: CampaignChart = {
   dice: "2D6",
   note: "Add 1 at night.",
   umbrella: "",
+  battle_roll: "",
   order: 0,
   rows: [
     { id: 1, result: "2", name: "Colossal Squig", text: "It charges the nearest warrior." },
@@ -286,6 +287,11 @@ describe("The Campaign rules page", () => {
     await user.type(within(dialog).getByLabelText("Title"), "Spring weather");
     await user.type(within(dialog).getByLabelText("Result 1 roll"), "1-2");
     await user.type(within(dialog).getByLabelText("Result 1 name"), "Clear");
+    // the battle screen offers it once, as the game starts (William, 2 Dec 2026)
+    await user.selectOptions(
+      within(dialog).getByLabelText("Rolled in battle"),
+      "At the start of the game"
+    );
     await user.click(within(dialog).getByRole("button", { name: "Add chart" }));
 
     await waitFor(() =>
@@ -295,6 +301,7 @@ describe("The Campaign rules page", () => {
         dice: "D6",
         note: "",
         umbrella: "",
+        battle_roll: "game_start",
         rows: [{ result: "1-2", name: "Clear", text: "" }],
       })
     );

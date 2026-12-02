@@ -376,6 +376,7 @@
    "title": "Seaside Situations",
    "description": "Random happenings during a battle in Marienburg. At the start of each player's turn he rolls a D6; on a 1 he rolls a D66 on this chart. A player whose happening has come up need not roll again, and the others keep rolling until every player has had one. If the result needs a forest or swamp and there is none, or it does not apply to the warband, roll again.",
    "dice": "D66",
+   "battle_roll": "each_turn",
    "note": "",
    "umbrella": "",
    "rows": [
@@ -677,6 +678,7 @@
    "title": "Spring weather",
    "description": "Rolled for the weather at the start of a battle while the campaign is in spring, 0 to 10 Campaign Points.",
    "dice": "2D6",
+   "battle_roll": "game_start",
    "note": "The book heads each seasonal table D6, but its results run from 2 to 12, so roll 2D6. Fine weather has no rules of its own.",
    "umbrella": "Weather",
    "rows": [
@@ -711,6 +713,7 @@
    "title": "Summer weather",
    "description": "Rolled for the weather at the start of a battle while the campaign is in summer, 11 to 20 Campaign Points.",
    "dice": "2D6",
+   "battle_roll": "game_start",
    "note": "The book heads each seasonal table D6, but its results run from 2 to 12, so roll 2D6. Fine weather has no rules of its own.",
    "umbrella": "Weather",
    "rows": [
@@ -745,6 +748,7 @@
    "title": "Autumn weather",
    "description": "Rolled for the weather at the start of a battle while the campaign is in autumn, 21 to 30 Campaign Points.",
    "dice": "2D6",
+   "battle_roll": "game_start",
    "note": "The book heads each seasonal table D6, but its results run from 2 to 12, so roll 2D6. Fine weather has no rules of its own.",
    "umbrella": "Weather",
    "rows": [
@@ -779,6 +783,7 @@
    "title": "Winter weather",
    "description": "Rolled for the weather at the start of a battle while the campaign is in winter, 31 to 40 Campaign Points.",
    "dice": "2D6",
+   "battle_roll": "game_start",
    "note": "The book heads each seasonal table D6, but its results run from 2 to 12, so roll 2D6. Fine weather has no rules of its own.",
    "umbrella": "Weather",
    "rows": [

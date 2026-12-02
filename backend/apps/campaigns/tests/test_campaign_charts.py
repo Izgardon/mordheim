@@ -102,6 +102,17 @@ class CampaignChartTests(CampaignTestCase):
 
         self.assertEqual((response.status_code, response.json()["dice"]), (201, ""))
 
+    def test_the_owner_flags_a_chart_to_roll_in_battle(self):
+        chart = self.add().json()
+        self.assertEqual(chart["battle_roll"], "")
+
+        flagged = self.patch_as(self.owner, self.charts_url(f"{chart['id']}/"), {"battle_roll": "game_start"})
+        self.assertEqual((flagged.status_code, flagged.json()["battle_roll"]), (200, "game_start"))
+        self.assertEqual(self.add({**WEATHER, "title": "Happenings", "battle_roll": "each_turn"}).json()["battle_roll"], "each_turn")  # fmt: skip
+        self.assertEqual(self.add({**WEATHER, "title": "Odd", "battle_roll": "each_phase"}).status_code, 400)
+        cleared = self.patch_as(self.owner, self.charts_url(f"{chart['id']}/"), {"battle_roll": ""})
+        self.assertEqual(cleared.json()["battle_roll"], "")
+
     def test_reordering_names_every_chart_once(self):
         first = self.add({**WEATHER, "title": "First"}).json()["id"]
         second = self.add({**WEATHER, "title": "Second"}).json()["id"]

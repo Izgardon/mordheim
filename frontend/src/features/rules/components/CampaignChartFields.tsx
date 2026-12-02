@@ -2,15 +2,21 @@ import { useId } from "react";
 
 import { Input } from "@components/input";
 
-import { CHART_DICE, type CampaignChartPayload } from "../types/rule-types";
+import {
+  CHART_BATTLE_ROLLS,
+  CHART_DICE,
+  type CampaignChartPayload,
+  type ChartBattleRoll,
+} from "../types/rule-types";
 import ChartRowsField from "./ChartRowsField";
 
 const LABEL = "text-[11px] font-bold uppercase tracking-[0.12em] text-faint";
 const AREA =
   "w-full border border-strong bg-page px-3 py-2 text-sm text-ink placeholder:text-faint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
 
-/** A chart's title, when it is rolled, its dice, its note and a row per result; its umbrella too,
- * but for a table that belongs to something (a location's), which shares none. */
+/** A chart's title, when it is rolled, its dice, its note and a row per result; its umbrella and
+ * whether the battle screen rolls it too, but for a table that belongs to something (a
+ * location's), which has neither. */
 export default function CampaignChartFields<T extends CampaignChartPayload>({
   value,
   onChange,
@@ -66,6 +72,27 @@ export default function CampaignChartFields<T extends CampaignChartPayload>({
             value={value.umbrella ?? ""}
             onChange={(event) => onChange({ ...value, umbrella: event.target.value })}
           />
+        </div>
+      ) : null}
+      {umbrella ? (
+        <div className="flex flex-col gap-2">
+          <label htmlFor={`${id}-battle`} className={LABEL}>
+            Rolled in battle
+          </label>
+          <select
+            id={`${id}-battle`}
+            className="min-h-10 border border-strong bg-page px-2 text-sm text-ink"
+            value={value.battle_roll ?? ""}
+            onChange={(event) =>
+              onChange({ ...value, battle_roll: event.target.value as ChartBattleRoll })
+            }
+          >
+            {CHART_BATTLE_ROLLS.map((choice) => (
+              <option key={choice.value} value={choice.value}>
+                {choice.label}
+              </option>
+            ))}
+          </select>
         </div>
       ) : null}
       <div className="flex flex-col gap-2">

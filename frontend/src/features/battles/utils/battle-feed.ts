@@ -26,6 +26,7 @@ const STAMPED = new Set<BattleEvent["type"]>([
   "neutral_ooa_set",
   "neutral_group_added",
   "neutral_creature_added",
+  "chart_rolled",
 ]);
 
 function rosterUnits(roster: ParticipantRoster | undefined): PrebattleUnit[] {
@@ -40,7 +41,8 @@ function rosterUnits(roster: ParticipantRoster | undefined): PrebattleUnit[] {
 /**
  * The battle's timeline in plain words, oldest first, each line under the round it
  * happened in: the start, kills ("Ulrich took a Darksoul out of action · melee"), models out of
- * action and back, items used, each round started, neutral creatures, and players finishing.
+ * action and back, items used, each round started, neutral creatures, charts rolled ("Anna rolled
+ * 35 on Seaside Situations: Rats"), and players finishing.
  * Everything else stays out of it: invites, readies, and the asks, agreements and withdrawals a
  * round took (William, 18 Nov 2026: a round boundary earns a line, the haggling over it doesn't).
  * The events are still written and still broadcast; the feed is the only thing that drops them,
@@ -144,6 +146,12 @@ export function battleFeed(
         const who = text(payload.creature_type) || text(payload.name) || "A creature";
         const group = text(payload.group_name);
         line(`${who}${count > 1 ? ` ×${count}` : ""} joined ${group || "the fight"}`);
+        break;
+      }
+      case "chart_rolled": {
+        const roll = event.payload_json;
+        const result = roll.row ? roll.row.name || roll.row.result : "no result";
+        line(`${player(event.actor_user_id)} rolled ${roll.total} on ${roll.title}: ${result}`);
         break;
       }
       case "participant_finished_battle":

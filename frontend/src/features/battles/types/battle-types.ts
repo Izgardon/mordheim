@@ -311,7 +311,8 @@ export type BattleEventType =
   | "round_started"
   | "neutral_group_added"
   | "neutral_creature_added"
-  | "neutral_ooa_set";
+  | "neutral_ooa_set"
+  | "chart_rolled";
 
 export type BattleSummary = {
   id: number;
@@ -464,6 +465,23 @@ export type VoidPayload = {
   [field: string]: unknown;
 };
 
+/**
+ * A campaign chart rolled in battle (random happenings, William, 2 Dec 2026): the chart, its
+ * dice, the total and the result the server found for it (null when no result holds it). The
+ * result's text is read from the campaign's charts, so the broadcast stays small.
+ */
+export type ChartRolledPayload = {
+  chart_id: number;
+  title: string;
+  when: "game_start" | "each_turn";
+  dice: string;
+  faces: number[];
+  total: number;
+  round: number;
+  row: { id: number; result: string; name: string } | null;
+  [field: string]: unknown;
+};
+
 type BattleEventBase = {
   id: number;
   battle_id: number;
@@ -473,13 +491,19 @@ type BattleEventBase = {
   voided_at?: string | null;
 };
 
-type TypedEventType = "unit_kill_recorded" | "item_used" | "unit_kill_voided" | "item_used_voided";
+type TypedEventType =
+  | "unit_kill_recorded"
+  | "item_used"
+  | "unit_kill_voided"
+  | "item_used_voided"
+  | "chart_rolled";
 
 /** A timeline event, typed by `type` for the events the pages read (IMP-54). */
 export type BattleEvent =
   | (BattleEventBase & { type: "unit_kill_recorded"; payload_json: UnitKillPayload })
   | (BattleEventBase & { type: "item_used"; payload_json: ItemUsedPayload })
   | (BattleEventBase & { type: "unit_kill_voided" | "item_used_voided"; payload_json: VoidPayload })
+  | (BattleEventBase & { type: "chart_rolled"; payload_json: ChartRolledPayload })
   | (BattleEventBase & {
       type: Exclude<BattleEventType, TypedEventType>;
       payload_json: Record<string, unknown>;

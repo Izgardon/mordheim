@@ -125,6 +125,7 @@ describe("Search everything's campaign rules and charts", () => {
         dice: "D66",
         note: "",
         umbrella: "",
+        battle_roll: "",
         order: 0,
         rows: [{ id: 1, result: "16", name: "Mutiny!", text: "The crew turns." }],
       },

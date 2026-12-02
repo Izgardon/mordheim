@@ -47,6 +47,7 @@
   {
    "title": "Light",
    "dice": "D6",
+   "battle_roll": "game_start",
    "umbrella": "",
    "description": "The lands of Sylvania are in perpetual darkness. Rolled at the beginning of each scenario unless the scenario says otherwise, for what light there is.",
    "note": "Whatever is rolled, Shadows, Spooky and Lanterns and torches are in effect.",

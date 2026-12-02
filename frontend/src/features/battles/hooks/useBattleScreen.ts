@@ -24,6 +24,7 @@ import { useActiveConfigSave } from "@/features/battles/hooks/useActiveConfigSav
 import { useCreatorCancel } from "@/features/battles/hooks/useCreatorCancel";
 import { useEventUndo } from "@/features/battles/hooks/useEventUndo";
 import { useFinishMine } from "@/features/battles/hooks/useFinishMine";
+import { useHappenings } from "@/features/battles/hooks/useHappenings";
 import {
   useSingleUseItemActions,
   useUsedSingleUseItems,
@@ -79,6 +80,15 @@ export function useBattleScreen() {
   const { undo, offerUndo } = useEventUndo({ campaignId, battleId, applyBattleResponse });
   const finishing = useFinishMine({ campaignId, battleId, applyBattleResponse });
   const creatorCancel = useCreatorCancel({ campaignId, battleId, applyBattleResponse });
+  const happenings = useHappenings({
+    campaignId,
+    battleId,
+    events,
+    participants,
+    round,
+    userId,
+    applyBattleResponse,
+  });
 
   const myRoster = me ? rosters[me.user.id] : undefined;
   const sections = useMemo(() => (me ? battleSections(me, myRoster) : null), [me, myRoster]);
@@ -223,6 +233,7 @@ export function useBattleScreen() {
     undo,
     finishing,
     creatorCancel,
+    happenings,
     setStatus,
     setDismounted,
     recordKill,

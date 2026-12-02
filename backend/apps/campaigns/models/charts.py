@@ -16,6 +16,13 @@ from .campaign import Campaign
 MAX_CHART_ROW_TEXT = 4000
 # The dice a chart is rolled on, as the pages spell them; blank for a chart with no dice of its own.
 CHART_DICE = ("D3", "D6", "2D6", "3D6", "D66", "D100")
+# When a chart is rolled in battle (William, 2 Dec 2026: "flag the correct chart"): once as the game starts (the
+# weather, the light) or at the start of each turn (random happenings, encounters); blank for any other chart. The
+# battle screen offers a flagged chart's roll at that moment and posts the result to the battle feed.
+GAME_START = "game_start"
+EACH_TURN = "each_turn"
+BATTLE_ROLLS = (GAME_START, EACH_TURN)
+BATTLE_ROLL_CHOICES = [(GAME_START, "At the start of the game"), (EACH_TURN, "At the start of each turn")]
 
 
 class CampaignChart(models.Model):
@@ -53,6 +60,7 @@ class CampaignChart(models.Model):
     dice = models.CharField(max_length=6, choices=[(die, die) for die in CHART_DICE], blank=True, default="")
     note = models.TextField(max_length=2000, blank=True, default="")
     umbrella = models.CharField(max_length=120, blank=True, default="")  # as a rule's: several charts under one name
+    battle_roll = models.CharField(max_length=12, choices=BATTLE_ROLL_CHOICES, blank=True, default="")
     order = models.PositiveIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

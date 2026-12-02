@@ -24,6 +24,7 @@ const BLANK: CampaignChartPayload = {
   dice: "D6",
   note: "",
   umbrella: "",
+  battle_roll: "",
   rows: [{ result: "", name: "", text: "" }],
 };
 
@@ -35,6 +36,7 @@ const formOf = (chart: CampaignChart | null): CampaignChartPayload =>
         dice: chart.dice,
         note: chart.note,
         umbrella: chart.umbrella,
+        battle_roll: chart.battle_roll ?? "",
         rows: chart.rows.map((row) => ({ result: row.result, name: row.name, text: row.text })),
       }
     : { ...BLANK, rows: [{ result: "", name: "", text: "" }] };

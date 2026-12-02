@@ -27,6 +27,7 @@ const chart = (
   overrides: Partial<CampaignChart> & Pick<CampaignChart, "id" | "title">
 ): CampaignChart => ({
   campaign_id: 1,
+  battle_roll: "",
   description: "",
   dice: "D6",
   note: "",

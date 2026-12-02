@@ -3,6 +3,7 @@ from django.urls import path
 from .views import (
     CampaignBattleCancelView,
     CampaignBattleChangeResultView,
+    CampaignBattleChartRollView,
     CampaignBattleClosePostbattleView,
     CampaignBattleConfigView,
     CampaignBattleCreatorCancelView,
@@ -141,6 +142,11 @@ urlpatterns = [
         "campaigns/<int:campaign_id>/battles/<int:battle_id>/round/",
         CampaignBattleRoundView.as_view(),
         name="campaigns-battles-round",
+    ),
+    path(  # random happenings: a campaign chart flagged for battle, rolled and posted to the feed
+        "campaigns/<int:campaign_id>/battles/<int:battle_id>/chart-rolls/",
+        CampaignBattleChartRollView.as_view(),
+        name="campaigns-battles-chart-rolls",
     ),
     path(  # creatures nobody plays (next step 6)
         "campaigns/<int:campaign_id>/battles/<int:battle_id>/neutral-groups/",

@@ -37,6 +37,7 @@ class BattleEvent(models.Model):
     TYPE_NEUTRAL_GROUP_ADDED = "neutral_group_added"
     TYPE_NEUTRAL_CREATURE_ADDED = "neutral_creature_added"
     TYPE_NEUTRAL_OOA_SET = "neutral_ooa_set"
+    TYPE_CHART_ROLLED = "chart_rolled"  # a campaign chart rolled in battle (services/chart_rolls.py)
 
     TYPE_CHOICES = (
         (TYPE_BATTLE_CREATED, "Battle created"),
@@ -71,6 +72,7 @@ class BattleEvent(models.Model):
         (TYPE_NEUTRAL_GROUP_ADDED, "Neutral group added"),
         (TYPE_NEUTRAL_CREATURE_ADDED, "Neutral creature added"),
         (TYPE_NEUTRAL_OOA_SET, "Neutral creature out of action set"),
+        (TYPE_CHART_ROLLED, "Chart rolled"),
     )
 
     battle = models.ForeignKey(

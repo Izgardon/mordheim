@@ -150,6 +150,7 @@
    "title": "Perilous phenomenon",
    "description": "Rolled when a D6 at the start of a player's turn comes up 1. Only one event happens per battle.",
    "dice": "D66",
+   "battle_roll": "each_turn",
    "note": "If the event needs a forest or a swamp and the table holds none, roll again.",
    "umbrella": "",
    "rows": [
@@ -428,6 +429,7 @@
    "title": "Weather",
    "description": "Rolled once before the battle. The result lasts the whole battle. A scenario set in the Northern Wastes reads result 8-9 differently from one in the Cathayan borderlands.",
    "dice": "2D6",
+   "battle_roll": "game_start",
    "note": "Each result has its own rules, held as a battle rule of the same name.",
    "umbrella": "",
    "rows": [

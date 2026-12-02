@@ -106,6 +106,8 @@ export type CampaignChart = {
   dice: string;
   note: string;
   umbrella: string;
+  /** Rolled in battle as the game starts or at the start of each turn; "" for neither. */
+  battle_roll: ChartBattleRoll;
   order: number;
   rows: CampaignChartRow[];
 };
@@ -116,8 +118,19 @@ export type CampaignChartPayload = {
   dice: string;
   note: string;
   umbrella?: string;
+  battle_roll?: ChartBattleRoll;
   rows: CampaignChartRow[];
 };
+
+/** When a chart is rolled in battle (William, 2 Dec 2026), as the server spells it. */
+export type ChartBattleRoll = "" | "game_start" | "each_turn";
+
+/** The chart form's choices for it, in the server's order. */
+export const CHART_BATTLE_ROLLS: { value: ChartBattleRoll; label: string }[] = [
+  { value: "", label: "Not in battle" },
+  { value: "game_start", label: "At the start of the game" },
+  { value: "each_turn", label: "At the start of each turn" },
+];
 
 /** The dice a chart may be rolled on, as the server spells them; "" is a table with no dice. */
 export const CHART_DICE = ["D3", "D6", "2D6", "3D6", "D66", "D100"] as const;

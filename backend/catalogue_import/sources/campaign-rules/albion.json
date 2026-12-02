@@ -166,6 +166,7 @@
    "title": "Weather",
    "description": "Rolled at the start of the game, and shifted up or down a step in each recovery phase.",
    "dice": "2D6",
+   "battle_roll": "game_start",
    "note": "",
    "umbrella": "Weather",
    "rows": [

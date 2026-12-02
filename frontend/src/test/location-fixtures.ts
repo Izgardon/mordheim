@@ -9,6 +9,7 @@ export const hazards: CampaignChart = {
   dice: "D6",
   note: "",
   umbrella: "",
+  battle_roll: "",
   order: 0,
   rows: [{ id: 1, result: "1", name: "Bog", text: "Stuck for a turn." }],
 };

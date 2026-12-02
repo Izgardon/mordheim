@@ -256,6 +256,7 @@
    "title": "Random encounter",
    "description": "Rolled when a D6 at the start of a player's turn comes up 1, to see what has wandered into the battle.",
    "dice": "D66",
+   "battle_roll": "each_turn",
    "note": "The book prints two results numbered 23 and none at 35 or 43. Collapsing Building is read as 35 and Unguarded Barrels covers 42-43, so every D66 roll has a result (William, 20 Nov 2026).",
    "umbrella": "",
    "rows": [
@@ -605,6 +606,7 @@
    "title": "Weather",
    "description": "Rolled for the weather over a battle in Sartosa.",
    "dice": "2D6",
+   "battle_roll": "game_start",
    "note": "",
    "umbrella": "",
    "rows": [

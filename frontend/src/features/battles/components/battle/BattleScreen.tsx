@@ -21,6 +21,7 @@ import { useTabScroll } from "@/lib/use-tab-scroll";
 import { cn } from "@/lib/utils";
 
 import BattleFeed from "./BattleFeed";
+import BattleHappenings from "./BattleHappenings";
 import BattleMenuSheet, { type BattleMenuPart } from "./BattleMenuSheet";
 import { battleMenu } from "./battle-menu";
 import BattleRulesSheet from "./BattleRulesSheet";
@@ -269,6 +270,9 @@ export default function BattleScreen({ screen, isMobile }: { screen: Screen; isM
       className={isMobile ? "max-h-[118px]" : "h-[min(60vh,560px)]"}
     />
   );
+  const happenings = (
+    <BattleHappenings happenings={screen.happenings} round={round} canAct={canAct} />
+  );
   const strip = (
     <SideStrip
       sides={sides}
@@ -415,6 +419,7 @@ export default function BattleScreen({ screen, isMobile }: { screen: Screen; isM
         <OfflineBar />
         <div className="shrink-0 border-b border-line bg-bar px-3 py-2">{strip}</div>
         <JumpScroller>
+          {happenings}
           {feedBox}
           {config.actionError ? (
             <p className="m-0 text-sm text-danger">{config.actionError}</p>
@@ -451,7 +456,10 @@ export default function BattleScreen({ screen, isMobile }: { screen: Screen; isM
           ) : null}
           {shown}
         </main>
-        <aside className="sticky top-4 flex flex-col gap-3">{feedBox}</aside>
+        <aside className="sticky top-4 flex flex-col gap-3">
+          {happenings}
+          {feedBox}
+        </aside>
       </div>
       {sheets}
     </div>

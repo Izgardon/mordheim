@@ -6,7 +6,7 @@ sends the chart and every row it should now hold, and the rows it holds are writ
 
 from rest_framework import serializers
 
-from ..models import CHART_DICE, MAX_CHART_ROW_TEXT, CampaignChart, CampaignChartRow
+from ..models import BATTLE_ROLLS, CHART_DICE, MAX_CHART_ROW_TEXT, CampaignChart, CampaignChartRow
 
 MAX_ROWS = 100  # D100 is the longest table a book holds
 
@@ -52,11 +52,24 @@ class CampaignChartSerializer(serializers.ModelSerializer):
     dice = serializers.ChoiceField(choices=CHART_DICE, allow_blank=True, required=False)
     note = serializers.CharField(max_length=2000, allow_blank=True, required=False, trim_whitespace=True)
     umbrella = serializers.CharField(max_length=120, allow_blank=True, required=False, trim_whitespace=True)
+    # rolled in battle at the start of the game or of each turn, blank for neither (the battle screen offers it)
+    battle_roll = serializers.ChoiceField(choices=BATTLE_ROLLS, allow_blank=True, required=False)
     rows = CampaignChartRowSerializer(many=True, required=False)
 
     class Meta:
         model = CampaignChart
-        fields = ("id", "campaign_id", "title", "description", "dice", "note", "umbrella", "order", "rows")
+        fields = (
+            "id",
+            "campaign_id",
+            "title",
+            "description",
+            "dice",
+            "note",
+            "umbrella",
+            "battle_roll",
+            "order",
+            "rows",
+        )
         read_only_fields = ("order",)
 
     def validate_rows(self, value: list[dict]) -> list[dict]:

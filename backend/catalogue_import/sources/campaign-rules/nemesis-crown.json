@@ -33,6 +33,7 @@
    "title": "Strange events",
    "description": "This optional table adds a little spice to a Nemesis Crown skirmish without being too overbearing, and each event is quick to resolve, so it suits tournaments and games where the players are short of time. At the start of each player's turn roll a D6. On a 6 an event occurs: roll D66 here. No further events happen during that battle.",
    "dice": "D66",
+   "battle_roll": "each_turn",
    "note": "For an event which affects a random Hero, first roll to determine which side is affected, then roll again to determine the Hero.",
    "umbrella": "",
    "rows": [

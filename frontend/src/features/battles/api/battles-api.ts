@@ -189,6 +189,18 @@ export function changeRound(campaignId: number, battleId: number, action: RoundA
   return battleWrite(campaignId, battleId, "round/", { action });
 }
 
+/**
+ * A roll on one of the campaign's charts flagged for battle: the faces rolled here or at the
+ * table. The server finds the result and posts it to every player's feed.
+ */
+export function rollBattleChart(
+  campaignId: number,
+  battleId: number,
+  payload: { chart_id: number; faces: number[] }
+) {
+  return battleWrite(campaignId, battleId, "chart-rolls/", payload);
+}
+
 /** A neutral group: a name, filled through `changeNeutralGroup`'s `add`. */
 export function addNeutralGroup(campaignId: number, battleId: number, payload: { name: string }) {
   return battleWrite(campaignId, battleId, "neutral-groups/", payload);
