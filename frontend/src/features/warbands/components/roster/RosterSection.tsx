@@ -29,6 +29,10 @@ type RosterSectionProps = {
   children: ReactNode;
 };
 
+/** A roster section's DOM id, which the health check scrolls to ("Hired swords": `roster-hired-swords`). */
+export const rosterSectionId = (title: string) =>
+  `roster-${title.toLowerCase().replace(/\s+/g, "-")}`;
+
 /** One roster section (design E): its title and count, its add button, the inline form, the cards. */
 export default function RosterSection(props: RosterSectionProps) {
   const { title, divided = false, form, children } = props;
@@ -37,7 +41,11 @@ export default function RosterSection(props: RosterSectionProps) {
   const open = !props.phone || expanded;
 
   return (
-    <section aria-label={title} className={cn("flex flex-col gap-3", divided && ROSTER_DIVIDED)}>
+    <section
+      id={rosterSectionId(title)}
+      aria-label={title}
+      className={cn("flex flex-col gap-3", divided && ROSTER_DIVIDED)}
+    >
       {props.phone ? (
         <PhoneHead {...props} expanded={expanded} listId={listId} onToggle={setExpanded} />
       ) : (

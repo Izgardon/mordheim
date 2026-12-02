@@ -12,6 +12,7 @@ import {
 import type { Unit, UnitKindKey } from "../../types/units";
 import {
   readCapabilities,
+  type HealthLine,
   type HeldEncampment,
   type WarbandSheet,
 } from "../../types/warband-sheet";
@@ -38,6 +39,7 @@ const NO_GROUPS: Unit<"henchmen_group">[] = [];
 const NO_HIRELINGS: Unit<"hireling">[] = [];
 const NO_RULES: WarbandRule[] = [];
 const NO_ENCAMPMENTS: HeldEncampment[] = [];
+const NO_HEALTH: HealthLine[] = [];
 
 const LOAD_ERROR = "Unable to load warband";
 const messageOf = (error: unknown) =>
@@ -120,6 +122,8 @@ export function useWarbandSheet({ campaignId, hasCampaignId, warbandId }: UseWar
     rules: data?.rules ?? NO_RULES,
     /** The encampments it holds (none while the campaign has Encampments off). */
     encampments: data?.encampments ?? NO_ENCAMPMENTS,
+    /** The health check's lines, the server's (an editor's; none for anyone else). */
+    health: data?.health ?? NO_HEALTH,
     /**
      * A workshop's warband (apps/workshop): its running cost, from the summary every write
      * answers (so it follows each purchase and recruit); null in a campaign.

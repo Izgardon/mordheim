@@ -8,6 +8,7 @@ import RosterSections from "../roster/RosterSections";
 import type { RosterUnit } from "../roster/unit-view";
 import BattlesTab from "../battles/BattlesTab";
 import FallenTab from "../fallen/FallenTab";
+import HealthCheck from "../health/HealthCheck";
 import WarbandEncampments from "../encampments/WarbandEncampments";
 import WarbandRules from "../rules/WarbandRules";
 import WarbandInfo from "./WarbandInfo";
@@ -30,6 +31,8 @@ type WarbandSectionsProps = {
   onHire: () => void;
   onAdvance: (entry: RosterUnit) => void;
   onBuyAgain: (entry: RosterUnit, item: Item) => void;
+  /** A workshop's warband's Settings (its most warriors), which its health check leads to. */
+  onSettings?: () => void;
 };
 
 /**
@@ -51,6 +54,16 @@ export default function WarbandSections(props: WarbandSectionsProps) {
       render={(tab, show) =>
         tab === "Roster" ? (
           <div className="flex flex-col gap-6">
+            {canEdit ? (
+              <HealthCheck
+                warbandId={warbandId}
+                lines={sheet.health}
+                settingsPath={
+                  workshop ? undefined : `/campaigns/${campaignId}/settings?section=warband`
+                }
+                onSettings={workshop ? props.onSettings : undefined}
+              />
+            ) : null}
             <WarbandInfo
               campaignId={campaignId}
               warband={warband}

@@ -57,6 +57,7 @@ class WarbandSheetTests(RosterTestCase):
                 "item_names",
                 "encampments",  # what it holds while the campaign has Encampments on; [] here: they are off
                 "workshop",  # a workshop's warband's cost and code (apps/workshop); null here
+                "health",  # the health check's lines, for whoever may edit it (services/health.py)
                 "heroes",
                 "henchmen_groups",
                 "hirelings",

@@ -186,6 +186,7 @@ export default function Warband() {
               breakdownOpen={breakdownOpen}
               setBreakdownOpen={setBreakdownOpen}
               onLoadout={setLoadoutFor}
+              onSettings={workshop && canEdit ? () => setSettingsOpen(true) : undefined}
               onHire={hire}
               onAdvance={setAdvancing}
               onBuyAgain={(entry, item) =>

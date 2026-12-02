@@ -199,13 +199,22 @@ def recruit_beasts(warband: Warband, data: dict[str, Any]) -> Recruited:
 
 def size_warnings(warband: Warband, group: dict[str, Any], units: WarbandUnits) -> list[Warning]:
     """A group (its payload) over its maximum size, a warband over its size: warned, never refused (decision 12)."""
-    warnings: list[Warning] = []
-    members, most = len(group["henchmen"]), group["max_size"]
-    if members > most:
-        message = f"{group['name']} has {members} members; its maximum is {most}."
-        warnings.append({"code": "group_over_size", "message": message, "members": members, "max_size": most})
-    if units.unit_count > warband.max_units:
-        message = f"The warband has {units.unit_count} models; its warband size is {warband.max_units}."
-        sizes = {"units": units.unit_count, "max_units": warband.max_units}
-        warnings.append({"code": "warband_over_size", "message": message, **sizes})
-    return warnings
+    return group_size_warnings(group["name"], len(group["henchmen"]), group["max_size"]) + warband_size_warnings(
+        warband, units.unit_count
+    )
+
+
+def group_size_warnings(name: str, members: int, most: int) -> list[Warning]:
+    """A group with more members than its maximum size."""
+    if members <= most:
+        return []
+    message = f"{name} has {members} members; its maximum is {most}."
+    return [{"code": "group_over_size", "message": message, "members": members, "max_size": most}]
+
+
+def warband_size_warnings(warband: Warband, unit_count: int) -> list[Warning]:
+    """A warband with more models than its warband size (`max_units`)."""
+    if unit_count <= warband.max_units:
+        return []
+    message = f"The warband has {unit_count} models; its warband size is {warband.max_units}."
+    return [{"code": "warband_over_size", "message": message, "units": unit_count, "max_units": warband.max_units}]

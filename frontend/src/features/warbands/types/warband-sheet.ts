@@ -42,6 +42,20 @@ export function readCapabilities(raw: unknown): WarbandCapabilities {
 /** One encampment a warband holds, as its sheet lists it. */
 export type HeldEncampment = { id: number; name: string; fortified: boolean };
 
+/**
+ * One line of the warband's health check (the sheet's `health`, an editor's only): a warning in
+ * the server's words and what it leads to, a unit's card (in its Edit form with `edit`), a roster
+ * section or a setting.
+ */
+export type HealthLine = {
+  code: string;
+  message: string;
+  target:
+    | { unit: string; edit?: boolean }
+    | { section: "heroes" | "hired_swords" }
+    | { setting: "max_units" };
+};
+
 export type WarbandSheet = {
   warband: Warband;
   summary: WarbandUnitsSummary;
@@ -58,6 +72,8 @@ export type WarbandSheet = {
    * A workshop's warband: its running cost and share code; null in a campaign.
    */
   workshop?: { cost: number; share_code: string } | null;
+  /** Everything off about it, for whoever may edit it ([] for anyone else). */
+  health?: HealthLine[];
   heroes: WarbandHero[];
   henchmen_groups: HenchmenGroup[];
   hirelings: WarbandHireling[];

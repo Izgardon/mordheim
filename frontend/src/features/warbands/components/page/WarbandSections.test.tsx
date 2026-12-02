@@ -40,6 +40,7 @@ const sheet = {
   hirelings: [],
   rules: [{ id: 2, title: "5 CP: Rung 5", description: "What 5 gives." }],
   encampments: [{ id: 8, name: "Old Fort", fortified: true }],
+  health: [],
   plot: {
     id: 4,
     name: "Drowning the Witch",
@@ -129,6 +130,26 @@ describe("the warband page's sections", () => {
 
     expect(await screen.findByText("No battles fought yet.")).toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Resources" })).toBeNull();
+  });
+
+  // William, 2 Dec 2026, feature idea 9: what's off, first on the Roster tab
+  it("heads the Roster tab with the health check's lines from the sheet", () => {
+    show({
+      ...sheet,
+      health: [
+        {
+          code: "picks_to_choose",
+          message: "Konrad Adler: 1 skill to choose.",
+          target: { unit: "hero-5" },
+        },
+      ],
+    } as typeof sheet);
+
+    const card = screen.getByRole("region", { name: "Health check" });
+    expect(card).toHaveTextContent("Konrad Adler: 1 skill to choose.");
+    expect(card.compareDocumentPosition(screen.getByRole("region", { name: "Resources" }))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING
+    );
   });
 
   // William, 2 Dec 2026: the Hall of the Fallen, after the tabs there were
