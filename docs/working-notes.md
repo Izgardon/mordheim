@@ -108,6 +108,31 @@ opaque, so a request for its address sends nothing and answers exactly as it doe
 who registered with a password and later linked Google keeps their password and their reset. There is no flow for
 adding a password to an SSO account.
 
+## Phone notifications (Web Push)
+
+Off until three Render variables are set; with none of them the Account page shows no Notifications section and the
+server sends nothing. Production refuses to start with only some of them (a key without the other, or keys without a
+`mailto:` subject). Vercel needs nothing, and the CSP needs nothing (the server talks to the push services, never the
+page).
+
+1. **Make the key pair once**, on any machine with the backend: `cd backend && uv run python manage.py vapid_keys`.
+   It prints the pair and keeps it nowhere. Never commit it. A new pair later turns notifications off on every device
+   (push services check the key a subscription was made with), so each player taps Turn on again.
+2. **Render environment variables** (the backend):
+   - `VAPID_PUBLIC_KEY` = the printed public key (87 characters)
+   - `VAPID_PRIVATE_KEY` = the printed private key (43 characters), a secret
+   - `VAPID_SUBJECT` = `mailto:` and an address you read: push services write there if the app misbehaves
+   - optional `PUSH_TIMEOUT_SECONDS` (5 by default), each push's wait on its service
+3. **On a phone:** Android, open the site in Chrome (installed or not); iPhone, iOS 16.4 or later, Share → Add to
+   Home Screen, then open the app from the Home Screen (Safari itself can't get pushes). Account → Notifications →
+   Turn on notifications on this device, allow it, then Send a test.
+
+The kinds (`apps/push/kinds.py`, the server's words): battle invitations, a battle ready to set up (everyone has
+accepted; not to the player whose acceptance opened it), results to approve, trade offers and bounty claims, each with
+a switch in Account. Only endpoints at the browsers' push services are accepted (Google's FCM, Mozilla, Apple,
+Windows), since the server posts to them. Signing out (or another account on the device) turns that device off; a
+device its push service drops (404/410) is deleted at its next push; deleting the account deletes its devices.
+
 ## The content plan
 
 - **Sources, in order:** mordheimer.net first (a Docusaurus site whose JS chunks embed its JSON: warbands, items,
