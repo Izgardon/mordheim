@@ -4,7 +4,9 @@
 - XP: 1 for each hero and hired sword (0 for one with no level-ups, and for a dramatis persona, who gains none) plus 1
   per live kill that earns XP, plus 1 for a winning warband's leader (Winning Leader, BATL-NEW-09); a henchmen group
   earns 1, the same for each member (0 when any has no level-ups), and nothing for kills (William, 28 Nov 2026:
-  "henchmen dont earn experience for kills generally"; the player adds any by hand). Each unit's suggestion lists
+  "henchmen dont earn experience for kills generally"; the player adds any by hand). Each of them that gains XP also
+  takes the underdog bonus of a warband rated under its strongest opponent, unless the campaign turned it off
+  (postbattle/underdog.py, William, 2 Dec 2026). Each unit's suggestion lists
   its `reasons` (`[{"label": "survived", "xp": 1}, {"label": "2 kills", "xp": 2}, {"label": "winning leader",
   "xp": 1}]`), which add up to its `xp_earned`, and the `level_ups` that XP would earn (services/postbattle/level_ups.py);
 - exploration dice: the chart's `dice_per_hero` for each selected hero still in action, its `dice_for_win` more for a
@@ -42,6 +44,7 @@ from ..selection import selected_unit_keys
 from .kill_list import unit_kills
 from .level_ups import add_level_ups, unit_rows
 from .mounts import mount_survival
+from .underdog import battle_ratings, underdog_xp
 
 
 def _xp_kills(kills: Iterable[BattleKill], warband_id: int) -> dict[str, int]:
@@ -59,35 +62,41 @@ def _kills(count: int) -> tuple[str, int] | None:
 
 
 SURVIVED = ("survived", 1)
+UNDERDOG = "underdog"
 NO_LEVEL_UPS = ("no level-ups", 0)
 DRAMATIS_PERSONA = ("dramatis persona", 0)  # gains no XP
 
 
-def _hero_results(heroes: list[dict], kills: dict[str, int], winner: bool) -> dict[str, dict]:
+def _underdog(bonus: int) -> tuple[str, int] | None:
+    return (UNDERDOG, bonus) if bonus else None
+
+
+def _hero_results(heroes: list[dict], kills: dict[str, int], winner: bool, underdog: int) -> dict[str, dict]:
     return {
         hero["key"]: _suggestion(
             SURVIVED,
             _kills(kills.get(hero["key"], 0)),
             ("winning leader", 1) if winner and hero.get("isLeader") else None,
+            _underdog(underdog),
         )
         for hero in heroes
     }
 
 
-def _group_results(groups: list[dict], selected: set[str]) -> dict[str, dict]:
-    """A henchmen group's XP, the same for each member: 1, never anything for kills."""
+def _group_results(groups: list[dict], selected: set[str], underdog: int) -> dict[str, dict]:
+    """A henchmen group's XP, the same for each member: 1 and any underdog bonus, never anything for kills."""
     results: dict[str, dict] = {}
     for group in groups:
         members = [member for member in group.get("members", []) if member.get("key") in selected]
         if not members:
             continue
         no_level_ups = any(member.get("noLevelUps") for member in members)
-        suggestion = _suggestion(NO_LEVEL_UPS) if no_level_ups else _suggestion(SURVIVED)
+        suggestion = _suggestion(NO_LEVEL_UPS) if no_level_ups else _suggestion(SURVIVED, _underdog(underdog))
         results.update({member["key"]: suggestion for member in members})
     return results
 
 
-def _hireling_results(swords: list[dict], kills: dict[str, int]) -> dict[str, dict]:
+def _hireling_results(swords: list[dict], kills: dict[str, int], underdog: int) -> dict[str, dict]:
     results = {}
     for sword in swords:
         if sword.get("hirelingKind") == "dramatis_persona":
@@ -95,7 +104,7 @@ def _hireling_results(swords: list[dict], kills: dict[str, int]) -> dict[str, di
         elif sword.get("noLevelUps"):
             results[sword["key"]] = _suggestion(NO_LEVEL_UPS)
         else:
-            results[sword["key"]] = _suggestion(SURVIVED, _kills(kills.get(sword["key"], 0)))
+            results[sword["key"]] = _suggestion(SURVIVED, _kills(kills.get(sword["key"], 0)), _underdog(underdog))
     return results
 
 
@@ -154,17 +163,18 @@ def _dice_count(in_action: int, winner: bool, chart: Chart) -> int:
 
 
 def suggested_postbattle(
-    battle: Battle, participant: BattleParticipant, live: Iterable[BattleKill], chart: Chart
+    battle: Battle, participant: BattleParticipant, live: Iterable[BattleKill], chart: Chart, underdog: int = 0
 ) -> dict:
-    """The player's suggested XP per unit, exploration dice, upkeep and who leaves, from his battle roster."""
+    """The player's suggested XP per unit, exploration dice, upkeep and who leaves, from his battle roster;
+    `underdog` is his warriors' underdog bonus (postbattle/underdog.py)."""
     roster = participant.roster_json or {}
     selected = selected_unit_keys(participant)
     kills = _xp_kills(live, participant.warband_id)
     heroes = [hero for hero in roster.get("heroes", []) if hero.get("key") in selected]
     swords = [sword for sword in roster.get("hirelings", []) if sword.get("key") in selected]
     winner = won(battle, participant)
-    unit_results = {**_hero_results(heroes, kills, winner), **_hireling_results(swords, kills)}
-    unit_results.update(_group_results(roster.get("henchmenGroups", []), selected))
+    unit_results = {**_hero_results(heroes, kills, winner, underdog), **_hireling_results(swords, kills, underdog)}
+    unit_results.update(_group_results(roster.get("henchmenGroups", []), selected, underdog))
     information = normalize_unit_information(participant.unit_information_json)
     in_action = [hero for hero in heroes if not information.get(hero["key"], {}).get("out_of_action")]
     suggested = {
@@ -211,18 +221,31 @@ def broadcast_rules(rules: dict) -> dict:
     return {**{key: value for key, value in rules.items() if key != "random_mutations"}, "injury_tables": tables}
 
 
+def underdog_ratings(settings: CampaignSettings | None, everyone: Iterable[BattleParticipant]) -> dict[int, int]:
+    """The ratings the underdog bonus compares (none while the campaign has it off): every player of the battle."""
+    if settings is not None and not settings.underdog_experience:
+        return {}
+    return battle_ratings(everyone)
+
+
 def suggestions_for(
     battle: Battle,
     participants: list[BattleParticipant],
     settings: CampaignSettings | None,
     chart: Chart,
     live: list[BattleKill] | None = None,
+    everyone: list[BattleParticipant] | None = None,
 ) -> dict[int, dict]:
     """Each player's `suggested_postbattle` by user id (players read with their battle rosters), with the level-ups
-    each unit's XP would earn: the live kills (unless given) and at most one read per unit kind for all."""
+    each unit's XP would earn: the live kills (unless given) and at most one read per unit kind for all. `everyone`
+    is every player of the battle, whose ratings the underdog bonus compares (the players given, unless sent)."""
     if live is None:
         live = list(live_kills(battle.id))
-    suggestions = {entry.user_id: suggested_postbattle(battle, entry, live, chart) for entry in participants}
+    ratings = underdog_ratings(settings, participants if everyone is None else everyone)
+    suggestions = {
+        entry.user_id: suggested_postbattle(battle, entry, live, chart, underdog_xp(ratings, entry.warband_id))
+        for entry in participants
+    }
     keys = {key for suggestion in suggestions.values() for key in suggestion["unit_results"]}
     rows = unit_rows([entry.roster_json or {} for entry in participants], keys)
     for suggestion in suggestions.values():
@@ -237,8 +260,10 @@ def postbattle_guide(battle: Battle, participant: BattleParticipant) -> dict:
     settings = getattr(battle.campaign, "settings", None)
     chart = chart_for(battle.campaign_id, settings.exploration_chart_id if settings else None)
     kills = list(live_kills(battle.id).select_related("event").order_by("id"))
+    everyone = list(battle.participants.all())
+    suggested = suggestions_for(battle, [participant], settings, chart, kills, everyone)
     return {
-        "suggested_postbattle": suggestions_for(battle, [participant], settings, chart, kills)[participant.user_id],
+        "suggested_postbattle": suggested[participant.user_id],
         "rules": rules_for(settings, chart),
-        "unit_kills": unit_kills(participant.warband_id, kills, battle.participants.all()),
+        "unit_kills": unit_kills(participant.warband_id, kills, everyone),
     }

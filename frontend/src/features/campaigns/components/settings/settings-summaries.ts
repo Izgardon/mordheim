@@ -17,6 +17,7 @@ export const FEATURES = [
   { key: "enable_locations", label: "Trade locations" },
   { key: "enable_campaign_points", label: "Plots and CP" },
   { key: "enable_blood_pacts", label: "Blood pacts" },
+  { key: "underdog_experience", label: "Underdog experience" },
 ] as const;
 
 /** "Encampments and Blood pacts on", "All on", "All off". */

@@ -95,6 +95,9 @@ class BattleParticipant(models.Model):
     # each roster as it stood when the battle started (BUG-73, PERF-38); None until then
     roster_json = models.JSONField(null=True, blank=True)
     declared_rating = models.PositiveIntegerField(null=True, blank=True)
+    # the warband's rating as the battle started (services/start_ratings.py), which the underdog bonus reads; None
+    # until then, and for a player who was not in it
+    start_rating = models.PositiveIntegerField(null=True, blank=True)
     battle_notes = models.TextField(blank=True, default="")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

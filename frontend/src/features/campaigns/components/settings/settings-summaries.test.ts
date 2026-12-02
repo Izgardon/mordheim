@@ -33,6 +33,7 @@ describe("the closed sections' summaries", () => {
       enable_locations: false,
       enable_campaign_points: false,
       enable_blood_pacts: false,
+      underdog_experience: false,
     });
     expect(featuresSummary(off)).toBe("All off");
     expect(featuresSummary({ ...off, enable_encampments: true, enable_blood_pacts: true })).toBe(
@@ -46,8 +47,10 @@ describe("the closed sections' summaries", () => {
         enable_locations: true,
         enable_campaign_points: true,
         enable_blood_pacts: true,
+        underdog_experience: true,
       })
     ).toBe("All on");
+    expect(featuresSummary({ ...off, underdog_experience: true })).toBe("Underdog experience on");
   });
 
   it("gives the warbands' gold, limits and death roll", () => {

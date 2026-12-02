@@ -16,6 +16,7 @@ from .lifecycle import everyone_accepted, everyone_ready
 from .locks import locked
 from .numbering import battle_number
 from .rosters import battle_rosters_payload
+from .start_ratings import start_ratings
 
 
 @dataclass
@@ -121,12 +122,14 @@ def start(battle: Battle, actor_user) -> Started:
     battle.number = battle_number(warbands, battle_id=battle.id)  # for good now (services/numbering.py)
     battle.save(update_fields=["status", "started_at", "number", "updated_at"])
     rosters = battle_rosters_payload(battle.id)  # live now; the battle keeps this snapshot (BUG-73)
+    ratings = start_ratings(entry for entry in participants if entry.status not in BattleParticipant.LEFT_STATUSES)
     for entry in participants:
         if entry.status not in BattleParticipant.LEFT_STATUSES:  # a declined or cancelled row stays out
             entry.status = BattleParticipant.STATUS_IN_BATTLE
             entry.battle_joined_at = entry.battle_joined_at or now
         entry.roster_json = rosters.get(str(entry.user_id), {})
-        entry.save(update_fields=["status", "battle_joined_at", "roster_json", "updated_at"])
+        entry.start_rating = ratings.get(entry.id)  # the underdog bonus reads it (postbattle/underdog.py)
+        entry.save(update_fields=["status", "battle_joined_at", "roster_json", "start_rating", "updated_at"])
     playing = [entry.user_id for entry in participants if entry.status == BattleParticipant.STATUS_IN_BATTLE]
     payload = {"participant_user_ids": playing}
     event = append_event(battle, BattleEvent.TYPE_BATTLE_STARTED, actor_user=actor_user, payload=payload)

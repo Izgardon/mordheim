@@ -130,6 +130,25 @@ describe("Blood pacts", () => {
   });
 });
 
+describe("Underdog experience", () => {
+  it("is on for a campaign that holds it, and switches off for the whole campaign", async () => {
+    const user = setupUser();
+    fakeApi.on(`PATCH /campaigns/${campaign.id}/`, (body: object) => ({ ...campaign, ...body }));
+    show({ ...campaign, underdog_experience: true });
+    await openFeatures(user);
+
+    const toggle = screen.getByRole("switch", { name: "Underdog experience" });
+    expect(toggle).toBeChecked();
+    await user.click(toggle);
+
+    await waitFor(() =>
+      expect(fakeApi.bodyOf(`PATCH /campaigns/${campaign.id}/`)).toEqual({
+        underdog_experience: false,
+      })
+    );
+  });
+});
+
 describe("a setting the campaign's preset sets", () => {
   it("says which campaign set it and still flips, with the warning once departed from", async () => {
     const user = setupUser();

@@ -45,7 +45,10 @@ def postbattle_guides(battle: Battle, *, user_id: int | None = None) -> Guides:
     campaign's settings come with the battle when the view reads them with it, else one more)."""
     settings = settings_of(battle)
     chart = chart_for(battle.campaign_id, settings.exploration_chart_id if settings else None)
-    players = BattleParticipant.objects.filter(battle_id=battle.id, status=BattleParticipant.STATUS_FINISHED_BATTLE)
-    if user_id is not None:
-        players = players.filter(user_id=user_id)
-    return Guides(rules_for(settings, chart), suggestions_for(battle, list(players.order_by("id")), settings, chart))
+    everyone = list(BattleParticipant.objects.filter(battle_id=battle.id).order_by("id"))  # the underdog's ratings too
+    players = [
+        entry
+        for entry in everyone
+        if entry.status == BattleParticipant.STATUS_FINISHED_BATTLE and user_id in (None, entry.user_id)
+    ]
+    return Guides(rules_for(settings, chart), suggestions_for(battle, players, settings, chart, everyone=everyone))

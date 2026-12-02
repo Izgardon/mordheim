@@ -36,6 +36,8 @@ export type CampaignSummary = {
    * blood pact tick and the post-game rolls 2D6 for each hired sword who could still swear one.
    */
   enable_blood_pacts?: boolean;
+  /** The rulebook's underdog bonus, suggested in the post battle (on unless turned off). */
+  underdog_experience?: boolean;
   /** The exploration chart the post-game explores by; null is the book's Mordheim chart. */
   exploration_chart_id?: number | null;
   /** The settings in play (grading phase 1): the ones ticked, the always-on Mordheim among them. */
@@ -116,6 +118,7 @@ export type CampaignUpdatePayload = {
   wyrdstone_prices?: number[][];
   enable_campaign_points?: boolean;
   enable_blood_pacts?: boolean;
+  underdog_experience?: boolean;
   /** The exploration chart the post-game explores by; null is the book's Mordheim chart. */
   exploration_chart_id?: number | null;
 };

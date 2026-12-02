@@ -33,6 +33,7 @@ SETTINGS_FIELDS = (
     "wyrdstone_prices",
     "enable_campaign_points",
     "enable_blood_pacts",
+    "underdog_experience",
     "exploration_chart_id",
 )
 

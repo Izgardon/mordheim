@@ -67,6 +67,7 @@ class CampaignSerializer(serializers.ModelSerializer):
     enable_campaign_points = serializers.BooleanField(source="settings.enable_campaign_points", read_only=True)
     # Blood pacts (Mutiny in Marienburg's rule as a generic setting): the post-game's 2D6 per hired sword
     enable_blood_pacts = serializers.BooleanField(source="settings.enable_blood_pacts", read_only=True)
+    underdog_experience = serializers.BooleanField(source="settings.underdog_experience", read_only=True)
     # the exploration chart the post-game explores by (apps/exploration); null: the book's Mordheim chart
     exploration_chart_id = serializers.IntegerField(source="settings.exploration_chart_id", read_only=True)
     setting_ids = serializers.SerializerMethodField()  # the settings in play (grading phase 1)
@@ -98,6 +99,7 @@ class CampaignSerializer(serializers.ModelSerializer):
             "wyrdstone_prices",
             "enable_campaign_points",
             "enable_blood_pacts",
+            "underdog_experience",
             "exploration_chart_id",
             "setting_ids",
             "preset_id",
@@ -193,6 +195,7 @@ class CampaignUpdateSerializer(serializers.Serializer):
     wyrdstone_prices = wyrdstone_prices_field(required=False)  # the whole table (William, 8 Nov 2026)
     enable_campaign_points = serializers.BooleanField(required=False)  # William, 7 Nov 2026
     enable_blood_pacts = serializers.BooleanField(required=False)  # William, 16 Nov 2026
+    underdog_experience = serializers.BooleanField(required=False)  # William, 2 Dec 2026
     exploration_chart_id = serializers.IntegerField(required=False, allow_null=True)  # null: the book's chart
 
     def validate_exploration_chart_id(self, value):
