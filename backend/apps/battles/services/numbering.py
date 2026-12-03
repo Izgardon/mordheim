@@ -23,14 +23,18 @@ PLAYED = Q(battle__flow_type=Battle.FLOW_TYPE_NORMAL, battle__started_at__isnull
 )
 
 
-def _games(rows: QuerySet[BattleParticipant]) -> QuerySet:
-    """Each warband's games among these places: (warband_id, games) rows."""
-    counted = (
+def counted(rows: QuerySet[BattleParticipant]) -> QuerySet[BattleParticipant]:
+    """The places among these that count as a game played (each warband's game in a battle)."""
+    return (
         rows.filter(PLAYED, removed_from_record=False)
         .exclude(status__in=BattleParticipant.LEFT_STATUSES)
         .exclude(battle__status=Battle.STATUS_CANCELED)
     )
-    return counted.order_by().values_list("warband_id").annotate(games=Count("battle_id", distinct=True))
+
+
+def _games(rows: QuerySet[BattleParticipant]) -> QuerySet:
+    """Each warband's games among these places: (warband_id, games) rows."""
+    return counted(rows).order_by().values_list("warband_id").annotate(games=Count("battle_id", distinct=True))
 
 
 def games_played(warband_ids: Iterable[int], *, excluding: int | None = None) -> dict[int, int]:
