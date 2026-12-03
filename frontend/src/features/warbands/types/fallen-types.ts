@@ -1,3 +1,5 @@
+import type { UnitAccolade } from "@/features/accolades/types";
+
 /**
  * One of the warband's dead as the Hall of the Fallen remembers him (`GET warbands/<id>/fallen/`):
  * a hero, a hired sword or a dramatis persona, never a henchman. Every line is the server's:
@@ -21,6 +23,8 @@ export type FallenUnit = {
   killed: string[];
   advances: string[];
   injuries: string[];
+  /** The accolades he earned, gold first (apps/accolades). */
+  accolades?: UnitAccolade[];
 };
 
 export type WarbandFallen = { fallen: FallenUnit[] };

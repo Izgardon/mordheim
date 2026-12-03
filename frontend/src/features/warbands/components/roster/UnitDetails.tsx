@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 
 import { ItemKindIcon } from "@/components/ui/game-icons";
+import { accoladesOn } from "@/features/accolades/accolade-view";
 import type { CampaignSummary } from "@/features/campaigns/types/campaign-types";
 import { itemKind, itemStatsLine, itemSubtype } from "@/features/items/item-kind";
 import { useMediaQuery } from "@/lib/use-media-query";
@@ -206,6 +207,7 @@ export default function UnitDetails(props: UnitDetailsProps) {
               campaignId={props.campaignId}
               warbandId={props.warbandId}
               canEdit={canEdit}
+              accolades={accoladesOn(campaign)}
             />
           </div>
         ) : null}

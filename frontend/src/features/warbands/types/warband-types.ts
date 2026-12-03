@@ -12,6 +12,7 @@ import type {
   ServerWarning,
   UnitCompanionFields,
 } from "./companion-types";
+import type { UnitAccolade } from "@/features/accolades/types";
 
 type RaceStatProfile = {
   id?: number;
@@ -314,6 +315,8 @@ export type WarbandHero = UnitCompanionFields &
     xp: number | null;
     /** How many he has taken out of action: his battles' take-downs once his player left the fight. */
     taken_out?: number;
+    /** The accolades he earned, gold first (apps/accolades). */
+    accolades?: UnitAccolade[];
     level_up?: number | null;
     /** The advances he took, in order, in the server's words: "+1 Strength", "New skill: Step Aside". */
     advances?: string[];
@@ -402,6 +405,8 @@ export type WarbandHireling = UnitCompanionFields &
     xp: number | null;
     /** How many he has taken out of action: his battles' take-downs once his player left the fight. */
     taken_out?: number;
+    /** The accolades he earned, gold first (apps/accolades). */
+    accolades?: UnitAccolade[];
     level_up?: number | null;
     /** The advances he took, in order, in the server's words: "+1 Strength", "New skill: Step Aside". */
     advances?: string[];
@@ -645,6 +650,8 @@ export type Henchman = MissingGamesFields & {
   name: string;
   /** How many he has taken out of action (the server counts them; never sent back). */
   taken_out?: number;
+  /** His own accolades, gold first (apps/accolades). */
+  accolades?: UnitAccolade[];
   dead: boolean;
   cost?: number | string;
   /** The loadout rows he lacks. */

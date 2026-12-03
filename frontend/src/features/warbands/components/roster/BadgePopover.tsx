@@ -10,7 +10,7 @@ import { BADGE } from "./badge-style";
 
 /**
  * A badge on an open card that opens what it counts: a popover on the web, a sheet on a phone
- * (his Kills, his Advances).
+ * (his Kills, his Advances, his accolades). `bare`: the trigger is its content alone (a medal).
  */
 export default function BadgePopover({
   kicker,
@@ -18,6 +18,7 @@ export default function BadgePopover({
   label,
   align = "end",
   badge,
+  bare = false,
   children,
 }: {
   /** What the list is: "Kills", "Advances". */
@@ -29,6 +30,7 @@ export default function BadgePopover({
   /** The side of the badge its web popover lines up with: its left edge on a card's left. */
   align?: "start" | "end";
   badge: ReactNode;
+  bare?: boolean;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -57,10 +59,14 @@ export default function BadgePopover({
         aria-haspopup="dialog"
         aria-label={label}
         onClick={() => setOpen((current) => !current)}
-        className={cn(
-          BADGE,
-          "inline-flex items-center gap-1.5 border border-border text-ink hover:bg-raised"
-        )}
+        className={
+          bare
+            ? "inline-flex min-h-[30px] items-center gap-2 text-left text-ink hover:opacity-90"
+            : cn(
+                BADGE,
+                "inline-flex items-center gap-1.5 border border-border text-ink hover:bg-raised"
+              )
+        }
       >
         {badge}
       </button>

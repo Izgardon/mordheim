@@ -1,0 +1,68 @@
+import type { IconType } from "react-icons";
+import {
+  GiAngryEyes,
+  GiArcheryTarget,
+  GiArrowCluster,
+  GiBandageRoll,
+  GiBattleGear,
+  GiBloodySword,
+  GiBullseye,
+  GiCheckedShield,
+  GiCrownedSkull,
+  GiDrippingSword,
+  GiFireball,
+  GiFlagObjective,
+  GiGiant,
+  GiHeartBeats,
+  GiLaurelsTrophy,
+  GiLightningTrio,
+  GiMagicSwirl,
+  GiOpenTreasureChest,
+  GiScythe,
+  GiShieldReflect,
+  GiSlingshot,
+  GiSpellBook,
+  GiStrikingArrows,
+  GiSwordsPower,
+  GiTargeted,
+  GiTripleSkulls,
+  GiWantedReward,
+  GiWhirlwind,
+} from "react-icons/gi";
+
+/** Each icon key the server's registry names (apps/accolades/rules.py), as its component. */
+export const ACCOLADE_ICONS: Record<string, IconType> = {
+  GiAngryEyes,
+  GiArcheryTarget,
+  GiArrowCluster,
+  GiBandageRoll,
+  GiBattleGear,
+  GiBloodySword,
+  GiBullseye,
+  GiCheckedShield,
+  GiCrownedSkull,
+  GiDrippingSword,
+  GiFireball,
+  GiFlagObjective,
+  GiGiant,
+  GiHeartBeats,
+  GiLaurelsTrophy,
+  GiLightningTrio,
+  GiMagicSwirl,
+  GiOpenTreasureChest,
+  GiScythe,
+  GiShieldReflect,
+  GiSlingshot,
+  GiSpellBook,
+  GiStrikingArrows,
+  GiSwordsPower,
+  GiTargeted,
+  GiTripleSkulls,
+  GiWantedReward,
+  GiWhirlwind,
+};
+
+/** An icon key's component; a key this build doesn't know draws the laurels. */
+export function accoladeIcon(key: string): IconType {
+  return ACCOLADE_ICONS[key] ?? GiLaurelsTrophy;
+}

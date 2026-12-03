@@ -9,6 +9,7 @@ import type { CampaignSummary } from "@/features/campaigns/types/campaign-types"
 import { cn } from "@/lib/utils";
 
 import { useItemLabel } from "../../hooks/units/useItemLabel";
+import UnitAccolades from "./UnitAccolades";
 import UnitBadges, { hasBadges, UnitTradingAction } from "./UnitBadges";
 import UnitLines from "./UnitLines";
 import UnitProfile from "./UnitProfile";
@@ -114,10 +115,9 @@ export default function UnitCard(props: UnitCardProps) {
   ) : null;
 
   const name = unit.name;
-  // the badges and (open) out of actions sit on the row under the head, leaving the head to the name
-  // (William, 22 Nov 2026): opposite a hero's trading action, beside a group's members; a hired
-  // sword has no such row, so theirs stay in the head, his picks to choose on a line under it.
-  // Closed, no out of actions; open, no picks to choose (the boxes show them).
+  // the badges and (open) out of actions sit on the row under the head (William, 22 Nov 2026):
+  // opposite a hero's trading action, beside a group's members; a hired sword's stay in the head,
+  // his picks to choose under it. Closed, no out of actions; open, no picks (the boxes show them).
   const badgesAt = entry.kind === "hero" ? "trading" : members.length ? "members" : "head";
   const picks = open ? null : (
     <UnitPendingPicks
@@ -227,6 +227,7 @@ export default function UnitCard(props: UnitCardProps) {
             <div className="flex flex-wrap items-center gap-1.5">{badges}</div>
           </div>
         ) : null}
+        <UnitAccolades entry={entry} open={open} campaign={campaign} />
         <UnitProfile
           values={stats.values}
           highlighted={stats.highlighted}

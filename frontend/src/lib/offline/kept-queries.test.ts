@@ -11,6 +11,7 @@ describe("the reads kept on the phone", () => {
   it.each([
     ["your campaigns", queryKeys.campaigns()],
     ["the settings", queryKeys.settings()],
+    ["the accolades' words", queryKeys.accolades()],
     ["the campaign", c.detail(1)],
     ["its players", c.players(1)],
     ["its rules", c.campaignRules(1)],

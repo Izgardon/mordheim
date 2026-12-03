@@ -9,6 +9,7 @@ import { gapLine, memberGaps, memberShare, sitsOut, type MemberGap } from "../..
 import { isMissing, missingGamesOf, missingLabel } from "../../units/missing-games";
 import { isCreatureGroup } from "../../utils/companions";
 import type { HenchmenGroup } from "../../types/warband-types";
+import { AccoladeStack } from "./AccoladeMedals";
 import UnitOutOfActions from "./UnitOutOfActions";
 import { liveMembers } from "./unit-view";
 
@@ -17,6 +18,8 @@ type GroupMembersProps = {
   campaignId: number;
   warbandId: number;
   canEdit: boolean;
+  /** The campaign has accolades on: each member's own on his line. */
+  accolades?: boolean;
 };
 
 const LABEL = "text-[11px] font-bold uppercase tracking-[0.12em] text-faint";
@@ -24,9 +27,16 @@ const LABEL = "text-[11px] font-bold uppercase tracking-[0.12em] text-faint";
 /**
  * An open group's members (henchmen loadouts): each with the loadout rows he lacks (Buy one, Take
  * from stash, Leave it), Take their kit to the stash, Missing while he misses games, and a
- * creature's Send back to stash (William, 25 Nov 2026; dismissing a member is the edit form's).
+ * creature's Send back to stash (William, 25 Nov 2026; dismissing a member is the edit form's),
+ * and his own accolades (William, 3 Dec 2026).
  */
-export default function GroupMembers({ group, campaignId, warbandId, canEdit }: GroupMembersProps) {
+export default function GroupMembers({
+  group,
+  campaignId,
+  warbandId,
+  canEdit,
+  accolades = true,
+}: GroupMembersProps) {
   const loadout = useGroupLoadout(warbandId);
   const stash = useQuery({ ...warbandStashQuery(campaignId, warbandId), enabled: canEdit });
   const creature = isCreatureGroup(group);
@@ -83,6 +93,14 @@ export default function GroupMembers({ group, campaignId, warbandId, canEdit }: 
                 align="start"
                 member={{ id: member.id, name: member.name, takenOut: member.taken_out ?? 0 }}
               />
+              {accolades ? (
+                <AccoladeStack
+                  accolades={member.accolades}
+                  name={member.name}
+                  seed={`henchman:${member.id}`}
+                  campaignId={campaignId}
+                />
+              ) : null}
               {isMissing(member) ? (
                 <ChipLabel tone="danger" title={member.missing_reason || undefined}>
                   {missingLabel(missingGamesOf(member))}

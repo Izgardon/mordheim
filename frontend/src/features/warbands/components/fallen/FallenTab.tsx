@@ -18,9 +18,12 @@ const ROW = "grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-2.
 export default function FallenTab({
   campaignId,
   warbandId,
+  accolades = true,
 }: {
   campaignId: number;
   warbandId: number;
+  /** The campaign has accolades on: each memorial shows his. */
+  accolades?: boolean;
 }) {
   const list = useQuery(warbandFallenQuery(campaignId, warbandId));
   const [open, setOpen] = useState<string | null>(null);
@@ -57,7 +60,7 @@ export default function FallenTab({
             </button>
             {shown ? (
               <div className="pb-3.5 pl-3">
-                <FallenMemorial unit={unit} />
+                <FallenMemorial unit={unit} campaignId={campaignId} accolades={accolades} />
               </div>
             ) : null}
           </li>

@@ -25,6 +25,8 @@ export const queryKeys = {
   ssoProviders: () => ["sso-providers"] as const,
   /** The published campaigns a campaign may play (the campaign presets), book data like the settings. */
   campaignPresets: () => ["campaign-presets"] as const,
+  /** The accolades a unit may earn, in the server's words (apps/accolades): the same for everyone. */
+  accolades: () => ["accolades"] as const,
   /** The races and sides a who-can list may name (book data). */
   warbandGroups: () => ["warband-groups"] as const,
   /** Your campaigns, as the campaigns page lists them. */

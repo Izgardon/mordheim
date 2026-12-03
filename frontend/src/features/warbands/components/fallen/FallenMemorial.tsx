@@ -1,5 +1,6 @@
 import { formatDate } from "@/lib/dates";
 
+import { AccoladeShelf } from "../roster/AccoladeMedals";
 import type { FallenUnit } from "../../types/fallen-types";
 import { formatXp } from "../roster/unit-view";
 
@@ -46,14 +47,31 @@ function List({ title, items, empty }: { title: string; items: string[]; empty?:
 
 /**
  * One fallen unit's memorial, opened from his row on the Fallen tab (read only): how he died in
- * the server's words, what he did (battles, out of actions, XP), whom he killed, his advances
- * and his injuries.
+ * the server's words, what he did (battles, out of actions, XP), his accolades, whom he killed,
+ * his advances and his injuries.
  */
-export default function FallenMemorial({ unit }: { unit: FallenUnit }) {
+export default function FallenMemorial({
+  unit,
+  campaignId,
+  accolades = true,
+}: {
+  unit: FallenUnit;
+  campaignId: number;
+  /** The campaign has accolades on: his medals under his facts. */
+  accolades?: boolean;
+}) {
   return (
     <div className="flex flex-col gap-3.5">
       <p className="m-0 text-sm text-ink">{unit.death}</p>
       <Facts unit={unit} />
+      {accolades ? (
+        <AccoladeShelf
+          accolades={unit.accolades}
+          name={unit.name}
+          seed={unit.key}
+          campaignId={campaignId}
+        />
+      ) : null}
       <List title="Kills" items={unit.killed} empty="None" />
       <List title="Advances" items={unit.advances} />
       <List title="Injuries" items={unit.injuries} />

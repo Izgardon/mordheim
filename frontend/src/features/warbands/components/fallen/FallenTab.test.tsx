@@ -5,6 +5,7 @@
 import { screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { ACCOLADE_REGISTRY, held } from "@/test/accolade-fixtures";
 import { fakeApi } from "@/test/fake-api";
 import { renderWithQueryClient } from "@/test/query-test-utils";
 import { setupUser } from "@/test/user-event";
@@ -32,6 +33,7 @@ const ALDRIC: FallenUnit = {
   killed: ["Snikkit", "A Youngblood"],
   advances: ["+1 Strength", "New skill: Step Aside"],
   injuries: ["Smashed Leg"],
+  accolades: [held("kingslayer", 7)],
 };
 const BRUNO: FallenUnit = {
   ...ALDRIC,
@@ -55,6 +57,19 @@ describe("the warband's Fallen tab", () => {
   beforeEach(() => {
     fakeApi.reset();
     fakeApi.on("GET /warbands/9/fallen/", { fallen: [ALDRIC, BRUNO] });
+    fakeApi.on("GET /accolades/", ACCOLADE_REGISTRY);
+  });
+
+  it("keeps his accolades on his memorial", async () => {
+    const user = setupUser();
+    show();
+
+    await user.click(await screen.findByRole("button", { name: /Aldric/ }));
+
+    const shelf = await screen.findByRole("region", { name: "Accolades of Aldric" });
+    expect(
+      within(shelf).getByRole("button", { name: "Kingslayer: what it is" })
+    ).toBeInTheDocument();
   });
 
   it("lists the dead in the server's order, each with what he was and how he died", async () => {

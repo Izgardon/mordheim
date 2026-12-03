@@ -17,7 +17,7 @@ const ANY_ID = Symbol("id");
 type Segment = string | typeof ANY_ID;
 
 /** Keys outside a campaign, matched whole. */
-const TOP_LEVEL: readonly string[] = ["campaigns", "settings"];
+const TOP_LEVEL: readonly string[] = ["campaigns", "settings", "accolades"];
 
 /** Keys under `["campaign", id, ...]`, matched whole (`ANY_ID`: any number; `"*"`: any string). */
 const IN_CAMPAIGN: readonly (readonly Segment[])[] = [

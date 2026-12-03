@@ -1,3 +1,4 @@
+import { accoladesOn } from "@/features/accolades/accolade-view";
 import type { CampaignSummary } from "@/features/campaigns/types/campaign-types";
 import type { Item } from "@/features/items/types/item-types";
 
@@ -126,7 +127,11 @@ export default function WarbandSections(props: WarbandSectionsProps) {
         ) : tab === "Log" ? (
           <LogTab campaignId={campaignId} warbandId={warbandId} />
         ) : (
-          <FallenTab campaignId={campaignId} warbandId={warbandId} />
+          <FallenTab
+            campaignId={campaignId}
+            warbandId={warbandId}
+            accolades={accoladesOn(campaign)}
+          />
         )
       }
     />
