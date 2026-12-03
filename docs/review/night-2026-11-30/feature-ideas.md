@@ -18,6 +18,7 @@ Already in the app, so not proposed: the live battle screen with statuses and th
 | 8 | Push notifications | "It's your turn", "battle invite", "bounty claimed" reach a closed app | Medium |
 | 9 | Warband health check | One panel listing what's off: over the hero cap, wizards in armour, pending picks | Small |
 | 10 | Campaign newsletter | A shareable recap of the week's battles from the chronicle | Medium |
+| 11 | Badges | Small honours a warband, a unit or a player earns from what happens in the campaign | Medium |
 
 ## 1. Underdog experience
 
@@ -112,6 +113,35 @@ Already in the app, so not proposed: the live battle screen with statuses and th
 **Why.** Groups love a narrative, and the data is already written in the server's words.
 
 **How.** One page over the chronicle's data, grouped by week, with a Copy as text button. A public share link would need a token, so it's optional.
+
+## 11. Badges
+
+Added 2 Dec 2026 at William's request.
+
+**What.** Small honours earned from what happens in the campaign. Each is a name, an icon and one line saying how it was earned. For example:
+
+| Earned by | Badges |
+| --- | --- |
+| A unit | **First blood** (the campaign's first out of action), **Giant slayer** (took out a Large model), **Survivor** (lived through three serious injuries), **Veteran** (ten battles fought), **Deadeye** (five out of actions in one battle) |
+| A warband | **Underdog** (won a battle with the underdog bonus), **Bounty hunter** (claimed a bounty), **Landlord** (held three encampments or districts at once), **Rich** (1,000 gc at once) |
+| A player | **Host** (started ten battles), **Good sport** (finished every post battle) |
+
+**Why.** It gives players something to chase between battles and to talk about at the table. It suits Season standings and awards (4) and the Hall of the Fallen, whose memorials could show a fallen hero's badges.
+
+**How.**
+- **Rules in code:** a registry of badges, each a rule over data we already keep (battle kills, serious injuries, the ledger, encampments, the map, bounties), in the server's words.
+- **Stored when earned:** checked at the moments that can earn one (finalise, a locked post battle step, a claim paid, a district or encampment taken) and stored with when and where it was earned, so a later edit doesn't take it away silently.
+- **Shown:**
+  - a unit's badges on his card, beside Kills and Advances;
+  - a warband's on its page;
+  - every new one as a chronicle line ("Aldric earned Giant slayer at Battle 7.");
+  - a push notification, if the player wants one.
+- **A campaign setting** turns badges off for groups that don't want them.
+
+**To decide:**
+- which badges to start with;
+- whether a badge can be lost (stored once earned, or worked out afresh each time);
+- whether groups can write their own.
 
 ## Smaller ideas
 
