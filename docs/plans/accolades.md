@@ -111,3 +111,16 @@ Some moments share an accolade's name but not its rule. Proposal: a moment that 
 - **Gilded counts the items' prices, not what was paid** ("gilded should just be the items price not paid for price"): each item at its usual store price (its common row's cost, a dice part left out), a henchman's share of his group's kit counted for him.
 
 Nothing is left open; the plan is ready to build.
+
+## The final look (3 Dec 2026)
+
+William: "Struck medals with ribbons is my favourite, let's make them slightly smaller and on add some blood sometimes somewhere". This replaces "The look" above:
+- **One medal for everything.** Every accolade, battle or campaign, is the same round struck medal; the metal (bronze, silver, gold) gives the tier.
+- **The ribbon says what it was won for:** blades and kills red, shooting green, magic blue, endurance near-black, coin and bounties purple, each with a pale centre stripe. The registry carries each accolade's `theme`.
+- **Aged.**
+  - The metal is tarnished: grime, scratches, a rim worn bright in places, and verdigris on the bronze.
+  - The ribbons are faded and fraying.
+  - Blood is spattered on some medals (the face, the rim or the ribbon), chosen by a seed so a medal always looks the same.
+- **Slightly smaller** than the first mock-up.
+- **On the card.** On the collapsed card the medals overlap in a stack, gold first, the first six then "+N". The open card shows each medal with its name.
+- **Mock-up:** https://claude.ai/artifact/WV2Vtwki8QD5pjwa9nXbhr.
