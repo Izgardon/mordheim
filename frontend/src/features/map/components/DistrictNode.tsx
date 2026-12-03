@@ -6,9 +6,13 @@ import type { Point } from "../map-geometry";
 import type { MapDistrict } from "../types";
 import BrushMarker from "./BrushMarker";
 
-/** What the ring is filled with: the holder's colour, else the district's own, else the map's. */
+/**
+ * What the ring is filled with: nothing while nobody holds it (William, 3 Dec 2026: "Make empty
+ * unless claimed"), else the holder's colour, the district's own, or the map's.
+ */
 export function markerColour(district: MapDistrict) {
-  return district.holder?.colour || district.colour || "#2a1d12";
+  if (!district.holder) return null;
+  return district.holder.colour || district.colour || "#2a1d12";
 }
 
 /**
@@ -79,9 +83,9 @@ export default function DistrictNode({
         onSelect();
       }}
       {...drag}
-      style={{ left: at.x, top: at.y, transform: `translate(-50%, -12px) scale(${size})` }}
+      style={{ left: at.x, top: at.y, transform: `translate(-50%, -15px) scale(${size})` }}
       className={cn(
-        "group absolute flex origin-[50%_12px] flex-col items-center gap-1 outline-none",
+        "group absolute flex origin-[50%_15px] flex-col items-center gap-1 outline-none",
         draggable ? "cursor-grab touch-none active:cursor-grabbing" : "cursor-pointer",
         selected || marked ? "z-20" : "z-10"
       )}
@@ -89,7 +93,7 @@ export default function DistrictNode({
       <span
         aria-hidden="true"
         className={cn(
-          "relative block h-6 w-6 rounded-full transition-transform group-hover:scale-110 group-focus-visible:ring-4 group-focus-visible:ring-accent",
+          "relative block h-[30px] w-[30px] rounded-full transition-transform group-hover:scale-110 group-focus-visible:ring-4 group-focus-visible:ring-accent",
           selected && "scale-125 group-hover:scale-125"
         )}
       >

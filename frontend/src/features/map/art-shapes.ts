@@ -172,22 +172,80 @@ export function riverPath() {
   return `M${first.x} ${first.y}${segments.join("")}L${last.x} ${last.y}`;
 }
 
-/** The sheet's torn edge: a ragged outline a little inside the sheet. */
+/**
+ * The sheet's edge, torn by hand (William, 3 Dec 2026: "burned and ripped"): a ragged line a
+ * little in from the paper's edge, with here and there a rip biting deep into it and the
+ * corners worn round. Drawn the same every time.
+ */
 export function tornEdgePath(random = seeded(99), width = 1600, height = 1000) {
-  const edge = (from: Point, to: Point, steps: number) =>
-    Array.from({ length: steps }, (_, i) => {
-      const t = i / steps;
-      const inset = 6 + random() * 16;
+  const side = (from: Point, to: Point, steps: number) =>
+    Array.from({ length: steps }, (_, i) => ({
+      t: i / steps,
+      from,
+      to,
+      inset: 8 + random() * 18,
+    }));
+  const points = [
+    ...side({ x: 0, y: 0 }, { x: width, y: 0 }, 96),
+    ...side({ x: width, y: 0 }, { x: width, y: height }, 60),
+    ...side({ x: width, y: height }, { x: 0, y: height }, 96),
+    ...side({ x: 0, y: height }, { x: 0, y: 0 }, 60),
+  ];
+  // a rip: one point torn deep, its neighbours half as deep
+  for (let i = 0; i < points.length; i++) {
+    if (random() < 0.06) {
+      const depth = 26 + random() * 46;
+      points[i].inset += depth;
+      points[(i + 1) % points.length].inset += depth * (0.3 + random() * 0.3);
+      points[(i + points.length - 1) % points.length].inset += depth * (0.3 + random() * 0.3);
+    }
+  }
+  const corner = 70;
+  return `M${points
+    .map(({ t, from, to, inset }) => {
       const x = from.x + (to.x - from.x) * t;
       const y = from.y + (to.y - from.y) * t;
-      if (from.y === to.y) return { x, y: from.y === 0 ? inset : height - inset };
-      return { x: from.x === 0 ? inset : width - inset, y };
-    });
-  const points = [
-    ...edge({ x: 0, y: 0 }, { x: width, y: 0 }, 48),
-    ...edge({ x: width, y: 0 }, { x: width, y: height }, 30),
-    ...edge({ x: width, y: height }, { x: 0, y: height }, 48),
-    ...edge({ x: 0, y: height }, { x: 0, y: 0 }, 30),
-  ];
-  return `M${points.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join("L")}Z`;
+      // worn corners: the paper gives way further in as a corner nears
+      const near = Math.min(
+        Math.hypot(x, y),
+        Math.hypot(width - x, y),
+        Math.hypot(x, height - y),
+        Math.hypot(width - x, height - y)
+      );
+      const worn = inset + Math.max(0, corner - near) * 0.6;
+      // along the side too, so a corner is torn in from both edges and never spikes out
+      const along = (value: number, size: number) => Math.min(Math.max(value, worn), size - worn);
+      const at =
+        from.y === to.y
+          ? { x: along(x, width), y: from.y === 0 ? worn : height - worn }
+          : { x: from.x === 0 ? worn : width - worn, y: along(y, height) };
+      return `${at.x.toFixed(1)} ${at.y.toFixed(1)}`;
+    })
+    .join("L")}Z`;
+}
+
+/** Tea stains on the sheet: where each lies and how big, the same every time. */
+export function teaStains(random = seeded(4242), width = 1600, height = 1000) {
+  return Array.from({ length: 9 }, (_, i) => ({
+    x: random() * width,
+    y: random() * height,
+    size: 40 + random() * 110,
+    seed: 900 + i,
+  }));
+}
+
+/** Scorch marks along the edge: points on the sheet's border where it burned deeper. */
+export function scorches(random = seeded(777), width = 1600, height = 1000) {
+  return Array.from({ length: 14 }, (_, i) => {
+    const along = random() * 2 * (width + height);
+    const at =
+      along < width
+        ? { x: along, y: 0 }
+        : along < width + height
+          ? { x: width, y: along - width }
+          : along < 2 * width + height
+            ? { x: 2 * width + height - along, y: height }
+            : { x: 0, y: 2 * (width + height) - along };
+    return { ...at, size: 50 + random() * 90, seed: 1300 + i };
+  });
 }

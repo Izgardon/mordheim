@@ -37,7 +37,10 @@ export default function DistrictDetail({
               <span
                 aria-hidden="true"
                 className="h-3.5 w-3.5 shrink-0 border border-strong"
-                style={{ backgroundColor: markerColour(district), borderRadius: "50%" }}
+                style={{
+                  backgroundColor: markerColour(district) ?? undefined,
+                  borderRadius: "50%",
+                }}
               />
               <span>
                 <strong className="text-head">{holder.name}</strong>

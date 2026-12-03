@@ -9,20 +9,25 @@ import {
   blocksPath,
   hamletPath,
   riverPath,
+  scorches,
   seeded,
   streetsPath,
+  teaStains,
   towers,
   tornEdgePath,
   wallPath,
   wallPoint,
   WALL,
 } from "../art-shapes";
+import { washPath } from "../brush-ring";
 import { ART_SIZE } from "../map-geometry";
 
 /* A map is a thing drawn on paper: its inks keep their colours in the dark theme too. */
 const INK = "#4a3522";
 const PAPER = "#ecdfc0";
-const PAPER_EDGE = "#d2b98c";
+const PAPER_EDGE = "#b88a4f";
+const TEA = "#9a6a2e";
+const CHAR = "#2a170a";
 const HOUSE = "#c8b08a";
 const WATER = "#a9b8a6";
 
@@ -34,7 +39,66 @@ const SHAPES = {
   streets: streetsPath(),
   river: riverPath(),
   hamlets: HAMLETS.map((centre, i) => hamletPath(centre, seeded(200 + i))).join(""),
+  stains: teaStains().map((stain) => ({ ...stain, d: washPath(stain.seed, { radius: 1 }) })),
+  scorches: scorches().map((mark) => ({ ...mark, d: washPath(mark.seed, { radius: 1 }) })),
 };
+
+/**
+ * The burn: many faint bands on the torn edge, clipped to the sheet, each a little wider than the
+ * last, so the char fades smoothly from the edge inwards (no filter: the map pans and zooms).
+ */
+const BURN = Array.from({ length: 28 }, (_, i) => ({
+  width: 5 + i * 4,
+  colour: i < 6 ? CHAR : i < 14 ? "#4a280e" : "#7a4a1c",
+  opacity: i < 6 ? 0.09 : 0.04,
+}));
+
+/**
+ * The sheet's age, over any drawing (its paper browns towards the edges under it): tea stains
+ * with darker rims where they dried, and the torn edge burned (William, 3 Dec 2026: "Edges just tea
+ * stained or burned and ripped with some more colour gradient around the whole map too").
+ */
+function Aged() {
+  return (
+    <>
+      <g clipPath="url(#map-sheet)">
+        {SHAPES.stains.map((stain) => (
+          <path
+            key={stain.seed}
+            d={stain.d}
+            transform={`translate(${stain.x} ${stain.y}) scale(${stain.size})`}
+            fill={TEA}
+            fillOpacity={0.09}
+            stroke={TEA}
+            strokeOpacity={0.3}
+            strokeWidth={2.5 / stain.size}
+          />
+        ))}
+        {SHAPES.scorches.map((mark) => (
+          <path
+            key={mark.seed}
+            d={mark.d}
+            transform={`translate(${mark.x} ${mark.y}) scale(${mark.size})`}
+            fill="#4a280e"
+            fillOpacity={0.35}
+          />
+        ))}
+        <g fill="none" strokeLinejoin="round">
+          {BURN.map((band) => (
+            <path
+              key={band.width}
+              d={SHAPES.edge}
+              stroke={band.colour}
+              strokeOpacity={band.opacity}
+              strokeWidth={band.width}
+            />
+          ))}
+        </g>
+      </g>
+      <path d={SHAPES.edge} fill="none" stroke={CHAR} strokeWidth={2.5} strokeLinejoin="round" />
+    </>
+  );
+}
 
 /** The gatehouse on the wall in the gate district's direction. */
 function gatehouse(name: string) {
@@ -58,7 +122,7 @@ function Compass({ x, y }: { x: number; y: number }) {
 
 /**
  * The app's own drawing of the city of Mordheim (William, 30 Nov 2026: original art, never a
- * copy): a torn parchment sheet, the walled city split by the river Stir with Middle Bridge and
+ * copy): a torn, burned and tea-stained parchment sheet, the walled city split by the river Stir with Middle Bridge and
  * The Rock's island, the crater of the Pit, its blocks and streets, the gates and the hamlets of
  * Sigmar Haven and Brigandsburg outside, and a compass. Drawn once on the 1600 × 1000 sheet.
  */
@@ -72,9 +136,10 @@ function MapArt({ plain = false }: { plain?: boolean }) {
       className="block select-none font-display"
     >
       <defs>
-        <radialGradient id="map-paper" cx="50%" cy="48%" r="70%">
+        <radialGradient id="map-paper" cx="50%" cy="48%" r="72%">
           <stop offset="0%" stopColor={PAPER} />
-          <stop offset="75%" stopColor="#e2d1aa" />
+          <stop offset="45%" stopColor="#e6d3a8" />
+          <stop offset="75%" stopColor="#d4b47c" />
           <stop offset="100%" stopColor={PAPER_EDGE} />
         </radialGradient>
         <clipPath id="map-sheet">
@@ -86,15 +151,9 @@ function MapArt({ plain = false }: { plain?: boolean }) {
           <stop offset="100%" stopColor={PAPER} stopOpacity={0} />
         </radialGradient>
       </defs>
-      <path d={SHAPES.edge} fill="url(#map-paper)" stroke="#8a6a3e" strokeWidth={3} />
+      <path d={SHAPES.edge} fill="url(#map-paper)" />
       {plain ? null : (
         <g strokeLinecap="round" strokeLinejoin="round" clipPath="url(#map-sheet)">
-          {/* stains, as an old sheet has */}
-          <g fill="#b08d55" fillOpacity={0.08}>
-            <circle cx={260} cy={830} r={90} />
-            <circle cx={1420} cy={190} r={120} />
-            <circle cx={1180} cy={930} r={60} />
-          </g>
           {/* the roads out to the hamlets */}
           <path
             d={`M${GATES["East Gate"].x} ${GATES["East Gate"].y}C1400 640 1440 670 1512 660M850 160C880 120 930 100 963 83`}
@@ -169,6 +228,7 @@ function MapArt({ plain = false }: { plain?: boolean }) {
           </g>
         </g>
       )}
+      <Aged />
     </svg>
   );
 }

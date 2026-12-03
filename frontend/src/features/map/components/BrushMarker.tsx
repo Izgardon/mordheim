@@ -10,11 +10,12 @@ const PAPER = "#f3e6c8";
 const MARKED = "#d6332a";
 
 /** The drawing's box about the ring's centre, room for the selected ring's wider stroke. */
-const BOX = 20;
+const BOX = 26;
 
 /**
- * A district's ring, painted: a pale halo under everything so it reads on any picture, paper
- * inside the ring (the roads stop at it), the wash of `colour` on it with a paler bloom and a
+ * A district's ring, painted: a pale halo under everything so it reads on any picture, then, held,
+ * paper inside the ring and a small wash of the holder's `colour` on it (an empty ring shows the
+ * map through it) with a paler bloom and a
  * darker edge, then the ink ring in one stroke. Selected, a
  * second, wider stroke in the accent rings it; marked in the editor's Connect tool, a red one
  * pulses. Its paths are the district's own (`seed`) and only re-made when that changes, and it
@@ -27,17 +28,18 @@ function BrushMarker({
   marked,
 }: {
   seed: number;
-  colour: string;
+  /** The holder's colour; null while nobody holds it, and the ring stays empty. */
+  colour: string | null;
   selected: boolean;
   marked: boolean;
 }) {
   const shapes = useMemo(
     () => ({
-      ring: brushRingPath(seed, { radius: 10.5, width: 2.6 }),
-      ground: washPath(seed + 3, { radius: 9.6 }),
-      wash: washPath(seed, { radius: 7.4 }),
-      bloom: washPath(seed, { radius: 7.4, bloom: true }),
-      outer: brushRingPath(seed + 7001, { radius: 14, width: 2.4 }),
+      ring: brushRingPath(seed, { radius: 13.5, width: 3 }),
+      ground: washPath(seed + 3, { radius: 12.4 }),
+      wash: washPath(seed, { radius: 5.4 }),
+      bloom: washPath(seed, { radius: 5.4, bloom: true }),
+      outer: brushRingPath(seed + 7001, { radius: 17.5, width: 2.6 }),
     }),
     [seed]
   );
@@ -55,10 +57,14 @@ function BrushMarker({
         <path d={shapes.ring} />
         {outer ? <path d={shapes.outer} /> : null}
       </g>
-      <path d={shapes.ground} fill={PAPER} />
-      <path d={shapes.wash} fill={colour} fillOpacity={0.85} />
-      <path d={shapes.wash} fill="none" stroke={colour} strokeWidth={0.9} />
-      <path d={shapes.bloom} fill={PAPER} fillOpacity={0.2} />
+      {colour ? (
+        <>
+          <path d={shapes.ground} fill={PAPER} fillOpacity={0.85} />
+          <path d={shapes.wash} fill={colour} fillOpacity={0.85} />
+          <path d={shapes.wash} fill="none" stroke={colour} strokeWidth={0.9} />
+          <path d={shapes.bloom} fill={PAPER} fillOpacity={0.2} />
+        </>
+      ) : null}
       <path d={shapes.ring} fill={INK} />
       {outer ? (
         <path

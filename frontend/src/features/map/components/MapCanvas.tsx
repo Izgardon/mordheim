@@ -19,6 +19,9 @@ import MapBackdrop from "./MapBackdrop";
 
 type Drag = { id: number; place: Point } | null;
 
+/** A district's painted ring, to its outer edge, at a marker scale of 1 (BrushMarker's). */
+const RING_RADIUS = 15;
+
 /**
  * The map's frame: the picture panned and zoomed, the roads as red lines and the districts'
  * markers over it at a steady size. A tap on a marker opens it; the editor's Move tool drags it
@@ -108,6 +111,7 @@ export default function MapCanvas({
             width={frame.width}
             height={frame.height}
             dimmed={selectedId !== null}
+            gap={RING_RADIUS * size}
           />
           {page.districts.map((district) => (
             <DistrictNode
