@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 
 import type { Point } from "../map-geometry";
 import type { MapDistrict } from "../types";
+import BrushMarker from "./BrushMarker";
 
 /** What the ring is filled with: the holder's colour, else the district's own, else the map's. */
 export function markerColour(district: MapDistrict) {
@@ -11,7 +12,7 @@ export function markerColour(district: MapDistrict) {
 }
 
 /**
- * One district on the map: a ring (filled with its holder's colour) and its name on a banner,
+ * One district on the map: a painted ring (washed with its holder's colour) and its name on a banner,
  * drawn at its place in the frame and at a steady size whatever the zoom. A tap opens it; in the
  * editor's Move tool it is dragged to a new place instead (`onDrag` while moving, `onDrop` once).
  */
@@ -87,13 +88,18 @@ export default function DistrictNode({
     >
       <span
         aria-hidden="true"
-        style={{ backgroundColor: markerColour(district), borderRadius: "50%" }}
         className={cn(
-          "block h-6 w-6 border-[3px] border-[#f3e6c8] shadow-[0_0_0_2px_#2a1d12,0_2px_6px_rgba(0,0,0,0.45)] transition-transform group-hover:scale-110 group-focus-visible:ring-4 group-focus-visible:ring-accent",
-          selected && "scale-125 shadow-[0_0_0_3px_var(--color-accent),0_2px_8px_rgba(0,0,0,0.5)]",
-          marked && "animate-pulse shadow-[0_0_0_3px_#d6332a]"
+          "relative block h-6 w-6 rounded-full transition-transform group-hover:scale-110 group-focus-visible:ring-4 group-focus-visible:ring-accent",
+          selected && "scale-125 group-hover:scale-125"
         )}
-      />
+      >
+        <BrushMarker
+          seed={district.id}
+          colour={markerColour(district)}
+          selected={selected}
+          marked={marked}
+        />
+      </span>
       <span
         className={cn(
           "whitespace-nowrap border border-[#8c6a3e] bg-[#22170e]/90 px-1.5 py-px font-display text-[12px] font-semibold leading-tight text-[#f3e6c8] shadow-[0_1px_3px_rgba(0,0,0,0.5)]",
