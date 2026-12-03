@@ -18,7 +18,7 @@ Already in the app, so not proposed: the live battle screen with statuses and th
 | 8 | Push notifications | "It's your turn", "battle invite", "bounty claimed" reach a closed app | Medium | Built, 2 Dec 2026 |
 | 9 | Warband health check | One panel listing what's off: over the hero cap, wizards in armour, pending picks | Small | Built, 2 Dec 2026 |
 | 10 | Campaign newsletter | A shareable recap of the week's battles from the chronicle | Medium | Not started |
-| 11 | Badges | Small honours a warband, a unit or a player earns from what happens in the campaign | Medium | Not started |
+| 11 | Badges | Small honours a warband, a unit or a player earns from what happens in the campaign | Medium | Built as unit accolades, 3 Dec 2026 |
 
 ## 1. Underdog experience
 
@@ -144,6 +144,8 @@ Added 2 Dec 2026 at William's request.
 - which badges to start with;
 - whether a badge can be lost (stored once earned, or worked out afresh each time);
 - whether groups can write their own.
+
+**Built** (3 Dec 2026) as unit accolades, units only (William: "Badges as well i want to do but just for units"): 17 battle accolades that are also the battle's pivotal moments, 11 campaign accolades written once, struck medals with ribbons on the unit cards and the Hall of the Fallen, a chronicle line each and a setting to turn them off. The plan and William's answers are `docs/plans/accolades.md`; see CLAUDE.md, "Accolades". Warband and player badges, push notifications for them and groups' own badges were not taken up.
 
 ## Smaller ideas
 

@@ -1,6 +1,6 @@
 # Unit accolades (plan)
 
-Badges a unit earns in battle and over a campaign. William, 3 Dec 2026: "Badges as well i want to do but just for units". Nothing here is built yet. The open questions are at the end.
+Badges a unit earns in battle and over a campaign. William, 3 Dec 2026: "Badges as well i want to do but just for units". **Built 3 Dec 2026** (see CLAUDE.md, "Accolades"); William's answers are at the end, then the readings the build settled where the plan left room.
 
 ## William's rules (3 Dec 2026)
 
@@ -112,15 +112,29 @@ Some moments share an accolade's name but not its rule. Proposal: a moment that 
 
 Nothing is left open; the plan is ready to build.
 
-## The final look (3 Dec 2026)
+## William's fourth round: the final look (3 Dec 2026)
 
-William: "Struck medals with ribbons is my favourite, let's make them slightly smaller and on add some blood sometimes somewhere". This replaces "The look" above:
-- **One medal for everything.** Every accolade, battle or campaign, is the same round struck medal; the metal (bronze, silver, gold) gives the tier.
-- **The ribbon says what it was won for:** blades and kills red, shooting green, magic blue, endurance near-black, coin and bounties purple, each with a pale centre stripe. The registry carries each accolade's `theme`.
-- **Aged.**
-  - The metal is tarnished: grime, scratches, a rim worn bright in places, and verdigris on the bronze.
-  - The ribbons are faded and fraying.
-  - Blood is spattered on some medals (the face, the rim or the ribbon), chosen by a seed so a medal always looks the same.
-- **Slightly smaller** than the first mock-up.
-- **On the card.** On the collapsed card the medals overlap in a stack, gold first, the first six then "+N". The open card shows each medal with its name.
-- **Mock-up:** https://claude.ai/artifact/WV2Vtwki8QD5pjwa9nXbhr.
+- **One round medal for every accolade**, battle and campaign alike: no shield. The registry keeps `group` as data only.
+- **A, struck medals with ribbons, aged**, slightly smaller than the first mock-up: the metal gives the tier; a ribbon above each says what it is for, its `theme` in the registry: kills red, shooting green, magic blue, endurance near-black, coin and bounties purple, each with a pale centre stripe. Tarnished gradients, grime and blotches, fine scratches, a rim worn bright, verdigris on bronze, the ribbon faded with a fraying notch, and blood on some, seeded by the accolade and its unit.
+- **Collapsed card:** the small medals overlap in a stack, gold first, the first six then "+N". **Open card:** each medal with its name.
+
+## Readings the build settled
+
+Where the plan left room, the build took the reading closest to William's words. Each is a question he may want to answer.
+
+- **There can be only one** (a leader takes out a leader) isn't in the moments table. It stays a moment only, so a leader taking out the enemy leader shows both it and Kingslayer.
+- **The "new battles only" window covers the counts too:** every campaign accolade counts only battles that ended from `accolades_from` on (Seasoned's five, Reaper's five kills, the earlier kill Avenger answers), so an old campaign starts its counts afresh.
+- **Every take-down counts** for the tallies, whether tapped in the fight or added after it; the same-turn ones (Whirlwind, Volley, Spellstorm, Shot and Steel) and First Blood need its turn. Champion's "half of his warband's" is half of the enemies his warband took out in that battle. Shot and Steel's ribbon is shooting's, Spellbreaker's magic's, Last One Standing's and Against All Odds' endurance's.
+- **Against All Odds** needs his warband's leader (the battle roster's) to have fought in it, and both warbands' ratings as the battle started; a battle without them awards none.
+- **Unscathed:** each five in a row is one, so ten in a row is two; going out of action starts the count again.
+- **Defied Death** counts the battles whose post battle rolled him a serious injury he lived through, once a battle (Multiple Injuries' extra rolls don't add).
+- **Battle-scarred** counts his specials of the injury category, however they came; henchmen carry none, so it is for heroes and hired swords.
+- **Gilded:** an item with no common row counts at its least rare priced row's cost; a dead unit earns no Gilded.
+- **Nemesis and Avenger** need an enemy who is one of a warband's own rows: a battle's own units are named afresh each battle.
+- **The dead still earn** what counts from before they fell (a take-down rolled Dead after his death still counts towards Reaper), Gilded aside.
+- **Bounty Hunter** needs the paid claim to name a battle played in the app since accolades began; a claim with no battle gives none. **Wanted** is for heroes, the only units a bounty is put on.
+- **Written once means never taken back:** a Dead result undone after Reaper was written leaves Reaper; a battle accolade goes with its moment, so it does follow an undone take-down.
+- **With accolades off** nothing new is awarded and the medals are hidden; the moments still follow the accolades' rules.
+- **A henchmen group's open card** holds no medals of its own: each member's line holds his.
+- **The collapsed stack is one button** (its overlapping medals are too small to tap apart) opening them all, each with when and where; an open card's medals open one each.
+- **Mock-up:** https://claude.ai/artifact/WV2Vtwki8QD5pjwa9nXbhr
