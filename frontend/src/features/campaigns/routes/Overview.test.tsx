@@ -354,17 +354,14 @@ describe("the overview's campaign rules link", () => {
   });
 });
 
-// William, 29 Nov 2026: "remove it from web nav, make sure there is a link in overview page on web"
+// William, 29 Nov 2026: "remove it from web nav, make sure there is a link in overview page on web";
+// 3 Dec 2026, of the links row's button: "remove this campaign page button on web"
 describe("the overview's way to All battles on the web", () => {
-  it("is a row beside the scenarios and a link in the Battles section's head, with few battles or none", async () => {
+  it("is a link in the Battles section's head, with no button beside the scenarios", async () => {
     renderApp(BASE);
 
-    const row = await screen.findByRole("region", { name: "All battles" });
-    expect(within(row).getByRole("link", { name: "All battles" })).toHaveAttribute(
-      "href",
-      `${BASE}/battles`
-    );
-    const battles = screen.getByRole("region", { name: "Battles" });
+    const battles = await screen.findByRole("region", { name: "Battles" });
+    expect(screen.queryByRole("region", { name: "All battles" })).toBeNull();
     expect(within(battles).getByRole("link", { name: "All battles" })).toHaveAttribute(
       "href",
       `${BASE}/battles`

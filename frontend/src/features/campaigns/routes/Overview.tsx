@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Link, useOutletContext, useParams } from "react-router-dom";
-import { BookOpenText, MapPinned, Swords, Tent } from "lucide-react";
+import { BookOpenText, MapPinned, Tent } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { SectionHead } from "@/components/ui/section-title";
@@ -107,7 +107,8 @@ export default function Overview() {
     />
   );
   // the web's only way to the All battles page, the rail having none (William, 29 Nov 2026: "make
-  // sure there is a link in overview page on web")
+  // sure there is a link in overview page on web"); no button in the links row (William, 3 Dec
+  // 2026: "remove this campaign page button on web"), a phone's being View full battle logs
   const allLink = (
     <Link to={battlesHref} className="text-[13px] font-semibold text-accent-text">
       All battles
@@ -158,10 +159,6 @@ export default function Overview() {
         {campaign.enable_map ? (
           <OverviewLink to={`/campaigns/${campaignId}/map`} label="Campaign map" icon={MapPinned} />
         ) : null}
-        {/* a phone's is its Battles tab's View full battle logs */}
-        {/* the web's way to All battles, the rail having none (William, 29 Nov 2026: "make sure
-            there is a link in overview page on web") */}
-        {isMobile ? null : <OverviewLink to={battlesHref} label="All battles" icon={Swords} />}
       </div>
       {isMobile ? (
         <>
