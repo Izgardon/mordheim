@@ -6,19 +6,19 @@ Already in the app, so not proposed: the live battle screen with statuses and th
 
 ## The short list
 
-| # | Idea | Why | Size |
-| --- | --- | --- | --- |
-| 1 | Underdog experience | A rulebook rule players forget, and the server already knows both ratings | Small |
-| 2 | Map-driven campaign turns | Makes the new map the heart of a campaign, as the site William likes does | Large |
-| 3 | Printable roster | Every group still wants paper at the table | Small |
-| 4 | Season standings and awards | Gives a campaign an ending and something to talk about | Medium |
-| 5 | Random happenings in battle | The Town Cryer D66 table makes games memorable, and we have the dice | Medium |
-| 6 | Hero memorial (Hall of the Fallen) | Turns a hero's death into a story, from data we already keep | Small |
-| 7 | Who plays whom | Fair pairings by rating and games played, and a nudge for the player falling behind | Medium |
-| 8 | Push notifications | "It's your turn", "battle invite", "bounty claimed" reach a closed app | Medium |
-| 9 | Warband health check | One panel listing what's off: over the hero cap, wizards in armour, pending picks | Small |
-| 10 | Campaign newsletter | A shareable recap of the week's battles from the chronicle | Medium |
-| 11 | Badges | Small honours a warband, a unit or a player earns from what happens in the campaign | Medium |
+| # | Idea | Why | Size | Status |
+| --- | --- | --- | --- | --- |
+| 1 | Underdog experience | A rulebook rule players forget, and the server already knows both ratings | Small | Built, 2 Dec 2026 |
+| 2 | Map-driven campaign turns | Makes the new map the heart of a campaign, as the site William likes does | Large | Not started |
+| 3 | Printable roster | Every group still wants paper at the table | Small | Built, 2 Dec 2026 |
+| 4 | Season standings and awards | Gives a campaign an ending and something to talk about | Medium | Not started |
+| 5 | Random happenings in battle | The Town Cryer D66 table makes games memorable, and we have the dice | Medium | Built, 2 Dec 2026 |
+| 6 | Hero memorial (Hall of the Fallen) | Turns a hero's death into a story, from data we already keep | Small | Built, 2 Dec 2026 |
+| 7 | Who plays whom | Fair pairings by rating and games played, and a nudge for the player falling behind | Medium | Not started |
+| 8 | Push notifications | "It's your turn", "battle invite", "bounty claimed" reach a closed app | Medium | Built, 2 Dec 2026 |
+| 9 | Warband health check | One panel listing what's off: over the hero cap, wizards in armour, pending picks | Small | Built, 2 Dec 2026 |
+| 10 | Campaign newsletter | A shareable recap of the week's battles from the chronicle | Medium | Not started |
+| 11 | Badges | Small honours a warband, a unit or a player earns from what happens in the campaign | Medium | Not started |
 
 ## 1. Underdog experience
 
