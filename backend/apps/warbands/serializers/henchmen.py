@@ -5,6 +5,7 @@ from typing import Any, cast
 
 from rest_framework import serializers
 
+from apps.accolades.reading import unit_accolades
 from apps.battles.services.taken_out import counted_kills
 from apps.special.shared import is_animal_rule
 from apps.warbands.models import Henchman, HenchmenGroup, RosterUnit, on_roster
@@ -57,10 +58,15 @@ class HenchmanSerializer(serializers.ModelSerializer):
 
     gaps = serializers.SerializerMethodField()
     taken_out = serializers.SerializerMethodField()
+    accolades = serializers.SerializerMethodField()
 
     class Meta:
         model = Henchman
-        fields = ("id", "name", "taken_out", "dead", "missing_games", "missing_reason", "gaps")
+        fields = ("id", "name", "taken_out", "accolades", "dead", "missing_games", "missing_reason", "gaps")
+
+    def get_accolades(self, member: Henchman) -> list[dict[str, Any]]:
+        """His own accolades (apps/accolades/reading.py): read with his row, else one query."""
+        return unit_accolades(member, "henchman_id")
 
     def get_taken_out(self, member: Henchman) -> int:
         """How many he has taken out of action (battles/services/taken_out.py): read with his row, else one query."""

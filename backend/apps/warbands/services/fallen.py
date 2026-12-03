@@ -4,7 +4,7 @@ Every dead hero, hired sword and dramatis persona (the kinds registry's `fallen`
 henchmen, William, 2 Dec 2026: "Memorials just need to be for heroes and hired swords or dram"), newest death first,
 each with what he did: the battles he fought (his key among the units his player brought to the warband's ended
 battles), how many he took out of action and whom of them he killed (battle_kill, as his card's Kills reads it), his
-advances, his injuries and how he died, in the server's words: "Slain by Grukk (Ogre) of The Green Tide at Battle 7."
+advances, his injuries, his accolades (apps/accolades, read with his row) and how he died, in the server's words: "Slain by Grukk (Ogre) of The Green Tide at Battle 7."
 from the Dead result's kill (`BattleKill.killed`), else "Died after Battle 7." from the battle whose post battle
 rolled it (no scenario: William, 2 Dec 2026, "Don't need scenario"), else "Died on 30/11/26." for a death set by
 hand. A fixed number of queries, however many have fallen.
@@ -16,6 +16,7 @@ from typing import Any
 from django.contrib.postgres.expressions import ArraySubquery
 from django.db.models import OuterRef, Q, QuerySet
 
+from apps.accolades.reading import accolade_rows, accolades_payload
 from apps.battles.models import Battle, BattleKill
 from apps.battles.services.taken_out import counted_kills
 from apps.campaigns.selectors import format_short_date
@@ -36,7 +37,7 @@ def _injuries(kind: UnitKindSpec) -> ArraySubquery:
 
 def _units(kind: UnitKindSpec, warband: Warband) -> QuerySet[Any]:
     units: QuerySet[Any] = kind.fallen(kind.objects.filter(warband=warband)).select_related("died_in")
-    annotated: QuerySet[Any] = units.annotate(injuries=_injuries(kind))
+    annotated: QuerySet[Any] = units.annotate(injuries=_injuries(kind), accolade_rows=accolade_rows(f"{kind.key}_id"))
     return annotated
 
 
@@ -120,6 +121,7 @@ def _shown(unit: Any) -> dict[str, Any]:
         "xp": float(unit.xp),
         "advances": advance_lines(unit.level_up_history, priest=priest),
         "injuries": list(unit.injuries or []),
+        "accolades": accolades_payload(unit.accolade_rows),
     }
 
 

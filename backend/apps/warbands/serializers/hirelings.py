@@ -24,6 +24,7 @@ from apps.warbands.units.serializers import (
 )
 from apps.warbands.units.services.blood_pacts import can_pact, pact_bonus
 
+from .accolades import AccoladesMixin
 from .taken_out import TakenOutMixin
 from .unit_warnings import UnitWarningsMixin
 
@@ -124,11 +125,14 @@ class HirelingSummarySerializer(UnitWarningsMixin, BloodPactMixin, UnitSummarySe
         )
 
 
-class HirelingDetailSerializer(AdvancesMixin, TakenOutMixin, UnitWarningsMixin, BloodPactMixin, UnitDetailSerializer):
+class HirelingDetailSerializer(
+    AdvancesMixin, AccoladesMixin, TakenOutMixin, UnitWarningsMixin, BloodPactMixin, UnitDetailSerializer
+):
     kind = HIRELING
     advances = serializers.SerializerMethodField()
     warnings = serializers.SerializerMethodField()
     taken_out = serializers.SerializerMethodField()
+    accolades = serializers.SerializerMethodField()
     hire_fee = FeeField(read_only=True)
     upkeep_fee = FeeField(read_only=True)
     blood_pact_bonus = serializers.SerializerMethodField()
@@ -151,6 +155,7 @@ class HirelingDetailSerializer(AdvancesMixin, TakenOutMixin, UnitWarningsMixin, 
             "rating",
             "xp",
             "taken_out",
+            "accolades",
             "level_up",
             "advances",
             *PICK_FIELDS,

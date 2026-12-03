@@ -17,6 +17,7 @@ from apps.warbands.units.serializers import (
     UnitWriteSerializer,
 )
 
+from .accolades import AccoladesMixin
 from .taken_out import TakenOutMixin
 from .unit_warnings import UnitWarningsMixin
 
@@ -78,9 +79,10 @@ class HeroSummarySerializer(UnitWarningsMixin, UnitSummarySerializer):
         )
 
 
-class HeroDetailSerializer(AdvancesMixin, TakenOutMixin, UnitWarningsMixin, UnitDetailSerializer):
+class HeroDetailSerializer(AdvancesMixin, AccoladesMixin, TakenOutMixin, UnitWarningsMixin, UnitDetailSerializer):
     kind = HERO
     advances = serializers.SerializerMethodField()
+    accolades = serializers.SerializerMethodField()
     warnings = serializers.SerializerMethodField()
     taken_out = serializers.SerializerMethodField()
 
@@ -97,6 +99,7 @@ class HeroDetailSerializer(AdvancesMixin, TakenOutMixin, UnitWarningsMixin, Unit
             "price",
             "xp",
             "taken_out",
+            "accolades",
             "level_up",
             "advances",
             *PICK_FIELDS,

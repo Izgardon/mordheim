@@ -143,7 +143,7 @@ SPELL_DETAIL = {
 }
 MISSING = {"missing_games": "int", "missing_reason": "str"}  # missing games: how many and why (edit mode)
 # gaps: the loadout rows he lacks; a member misses games on his own, a group none (William, 25 Nov 2026)
-MEMBER = {"id": "int", "name": "str", "taken_out": "int", "dead": "bool", **MISSING, "gaps": []}
+MEMBER = {"id": "int", "name": "str", "taken_out": "int", "accolades": [], "dead": "bool", **MISSING, "gaps": []}
 PICKS = {"pending_skills": "int", "pending_spells": "int", "pending_specials": "int"}  # picks to make later
 HIRE_FEE: dict[str, Any] = {
     "kind": "str",
@@ -198,6 +198,7 @@ HERO_DETAIL = {
     "race": RACE,
     "advances": [],  # the advances he took, in the server's words (William, 29 Nov 2026)
     "taken_out": "int",  # how many he has taken out of action, from battle_kill (William, 29 Nov 2026)
+    "accolades": [],  # his accolades, read with his row (apps/accolades, William, 3 Dec 2026)
     "deeds": "str",
     "notes": "str",  # the player's notes (William, 8 Nov 2026)
     "dead": "bool",
@@ -277,6 +278,7 @@ HIRELING_DETAIL = {
     "race": RACE,
     "advances": [],  # the advances he took, in the server's words (William, 29 Nov 2026)
     "taken_out": "int",  # how many he has taken out of action, from battle_kill (William, 29 Nov 2026)
+    "accolades": [],  # his accolades, read with his row (apps/accolades, William, 3 Dec 2026)
     "deeds": "str",
     "notes": "str",  # the player's notes (William, 8 Nov 2026)
     "items": [ITEM_DETAIL],

@@ -24,4 +24,5 @@ urlpatterns = [
     path("api/", include("apps.campaign_presets.urls")),
     path("api/", include("apps.workshop.urls")),
     path("api/", include("apps.push.urls")),
+    path("api/", include("apps.accolades.urls")),
 ]

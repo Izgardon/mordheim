@@ -12,6 +12,7 @@ from typing import Any, Literal
 from django.db import models
 from django.db.models import F, Prefetch, QuerySet
 
+from apps.accolades.reading import accolade_rows
 from apps.battles.services.taken_out import taken_out_count
 from apps.warbands.models import (
     HenchmenGroup,
@@ -233,7 +234,7 @@ HERO = UnitKindSpec(
     cap=CapSpec("max_heroes", 6, "heroes", "hero_cap_reached", counted=on_roster, others=in_heros_places),
     unknown_type="Unknown Type",
     killer="killer_hero",
-    row_annotations={"taken_out": taken_out_count("killer_hero")},
+    row_annotations={"taken_out": taken_out_count("killer_hero"), "accolade_rows": accolade_rows("hero_id")},
     hooks=LeaderHooks(),
 )
 
@@ -300,7 +301,10 @@ HIRELING = UnitKindSpec(
     ),
     unknown_type="Unknown Type",
     killer="killer_hireling",
-    row_annotations={"taken_out": taken_out_count("killer_hireling")},
+    row_annotations={
+        "taken_out": taken_out_count("killer_hireling"),
+        "accolade_rows": accolade_rows("hireling_id"),
+    },
     hired_from_catalogue=True,
 )
 
