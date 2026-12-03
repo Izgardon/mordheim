@@ -36,8 +36,8 @@ type WarbandSectionsProps = {
 /**
  * The warband page's tabs and what each holds (William, 20 Nov 2026: the tab bar sits under the
  * warband's name, and the stats, resources, plot and rules it used to sit under are the top of the
- * **Roster** tab, so Treasury, Battles, Backstory, Log and Fallen open with nothing above them). A
- * workshop's warband has its cost for its gold, and no Treasury, Battles, Log, Fallen, resources,
+ * **Roster** tab, so Treasury, Battles, Backstory, Fallen and Log open with nothing above them). A
+ * workshop's warband has its cost for its gold, and no Treasury, Battles, Fallen, Log, resources,
  * plot or encampments.
  */
 export default function WarbandSections(props: WarbandSectionsProps) {

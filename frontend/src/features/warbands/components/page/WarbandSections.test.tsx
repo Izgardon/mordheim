@@ -121,8 +121,8 @@ describe("the warband page's sections", () => {
       "Treasury",
       "Battles",
       "Backstory",
-      "Log",
       "Fallen",
+      "Log",
     ]);
     await user.click(screen.getByRole("tab", { name: "Battles" }));
 
@@ -150,8 +150,8 @@ describe("the warband page's sections", () => {
     );
   });
 
-  // William, 2 Dec 2026: the Hall of the Fallen, after the tabs there were
-  it("has a Fallen tab last, listing its dead", async () => {
+  // William, 2 Dec 2026: the Hall of the Fallen; "Fallen tab should be before log"
+  it("has a Fallen tab before Log, listing its dead", async () => {
     fakeApi.on("GET /warbands/9/fallen/", { fallen: [] });
     const user = setupUser();
     show();

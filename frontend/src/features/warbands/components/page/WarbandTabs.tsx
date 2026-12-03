@@ -3,15 +3,15 @@ import { useState, type ReactNode } from "react";
 import { useTabScroll } from "@/lib/use-tab-scroll";
 import { cn } from "@/lib/utils";
 
-const TABS = ["Roster", "Treasury", "Battles", "Backstory", "Log", "Fallen"] as const;
+const TABS = ["Roster", "Treasury", "Battles", "Backstory", "Fallen", "Log"] as const;
 export type WarbandTab = (typeof TABS)[number];
 
 /**
  * The warband page's tabs (design E): Roster, Treasury, Battles (William, 29 Nov 2026), Backstory,
- * Log and Fallen (William, 2 Dec 2026; a workshop's warband has no Treasury, Battles, Log or
- * Fallen), each rendered here. A
- * tab change keeps the tab bar at the top of the screen, never the page's top (`useTabScroll`);
- * `show` changes it from inside a tab (the Gold window's Treasury link), landing the bar there.
+ * Fallen and Log (William, 2 Dec 2026: "Fallen tab should be before log"; a workshop's warband
+ * has no Treasury, Battles, Fallen or Log), each rendered here. A tab change keeps the tab bar at
+ * the top of the screen, never the page's top (`useTabScroll`); `show` changes it from inside a
+ * tab (the Gold window's Treasury link), landing the bar there.
  */
 export default function WarbandTabs({
   render,
