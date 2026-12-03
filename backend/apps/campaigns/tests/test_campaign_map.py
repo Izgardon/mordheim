@@ -70,8 +70,8 @@ class MapLayoutTests(MapTestCase):
         page = self.page()
 
         self.assertEqual(page["map"], {"background": "mordheim", "image": None})
-        self.assertEqual(len(page["districts"]), 32)
-        self.assertEqual(len(page["connections"]), 63)
+        self.assertEqual(len(page["districts"]), 34)
+        self.assertEqual(len(page["connections"]), 65)
         self.assertEqual(
             self.neighbours(page, "Middle Bridge"),
             [
@@ -100,14 +100,16 @@ class MapLayoutTests(MapTestCase):
     def test_a_campaign_created_with_it_on_has_the_layout(self):
         made = self.post_as(self.owner, "/api/campaigns/", {"name": "Mapped", "enable_map": True}).json()
         self.assertTrue(made["enable_map"])
-        self.assertEqual(CampaignMapDistrict.objects.filter(campaign_id=made["id"]).count(), 32)
+        self.assertEqual(CampaignMapDistrict.objects.filter(campaign_id=made["id"]).count(), 34)
         plain = self.post_as(self.owner, "/api/campaigns/", {"name": "Unmapped"}).json()
         self.assertFalse(CampaignMap.objects.filter(campaign_id=plain["id"]).exists())
 
     def test_the_layout_file_is_whole(self):
         layout = read_layout()
         names = {district["name"] for district in layout["districts"]}
-        self.assertIn("Noble District", names)
+        self.assertIn("Dwarven District", names)
+        self.assertIn("Cutthroat's Den", names)
+        self.assertIn("Black Pit Settlement", names)
         self.assertTrue(all(set(road) <= names for road in layout["connections"]))
 
     def test_the_capability_follows_the_switch(self):
@@ -125,7 +127,7 @@ class MapLayoutTests(MapTestCase):
         self.assertEqual(self.post_as(self.owner, self.url("map/reset/")).status_code, 204)
 
         page = self.page()
-        self.assertEqual(len(page["districts"]), 32)
+        self.assertEqual(len(page["districts"]), 34)
         self.assertEqual(self.named(page, "Middle Bridge")["holder"], None)
         self.assertNotEqual(self.named(page, "Middle Bridge")["id"], self.bridge.id)
 

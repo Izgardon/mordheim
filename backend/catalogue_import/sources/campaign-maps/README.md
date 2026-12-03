@@ -30,5 +30,8 @@ again for that campaign, unless a manager resets its map to this layout.
 | `connections` | The roads between districts, by name, either way; each pair once. |
 
 `mordheim.json`'s districts and roads follow the city map William pointed to (its places read off his screenshot, onto
-the app's own art); only Middle Bridge's rules are known, and the others are left blank for him to write. The roads
-to Sigmar Haven (from River Gate) and to Brigandsburg (from East Gate) are the drawn roads, not red lines.
+the app's own art); only Middle Bridge's rules are known, and the others are left blank for him to write. The four
+hamlets outside the walls each have a road to their gate: Sigmar Haven (River Gate), Brigandsburg (East Gate),
+Cutthroat's Den (West Gate) and Black Pit Settlement (South Gate). William, 3 Dec 2026: Noble District, a placeholder,
+is the Dwarven District, and Cutthroat's Den and Black Pit Settlement were missing. A campaign's copied map keeps what
+it had; a new map or a Reset gets these.

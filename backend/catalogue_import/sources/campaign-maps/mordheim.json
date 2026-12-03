@@ -63,6 +63,12 @@
       "rules": []
     },
     {
+      "name": "Cutthroat's Den",
+      "x": 7.5,
+      "y": 22.5,
+      "rules": []
+    },
+    {
       "name": "Memorial Gardens",
       "x": 21.1,
       "y": 40.8,
@@ -118,7 +124,7 @@
       "rules": []
     },
     {
-      "name": "Noble District",
+      "name": "Dwarven District",
       "x": 11.2,
       "y": 52.0,
       "rules": []
@@ -206,6 +212,12 @@
       "x": 47.8,
       "y": 85.8,
       "rules": []
+    },
+    {
+      "name": "Black Pit Settlement",
+      "x": 58.5,
+      "y": 91.2,
+      "rules": []
     }
   ],
   "connections": [
@@ -227,6 +239,10 @@
     ],
     [
       "Raven Barracks",
+      "West Gate"
+    ],
+    [
+      "Cutthroat's Den",
       "West Gate"
     ],
     [
@@ -275,7 +291,7 @@
     ],
     [
       "West Gate",
-      "Noble District"
+      "Dwarven District"
     ],
     [
       "West Gate",
@@ -371,7 +387,7 @@
     ],
     [
       "Artisan Quarter",
-      "Noble District"
+      "Dwarven District"
     ],
     [
       "Artisan Quarter",
@@ -382,7 +398,7 @@
       "Executioner's Square"
     ],
     [
-      "Noble District",
+      "Dwarven District",
       "The Gaol"
     ],
     [
@@ -460,6 +476,10 @@
     [
       "East Gate",
       "Brigandsburg"
+    ],
+    [
+      "South Gate",
+      "Black Pit Settlement"
     ]
   ]
 }
