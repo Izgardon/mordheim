@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import type { Point } from "../map-geometry";
 import type { MapDistrict } from "../types";
 import BrushMarker from "./BrushMarker";
+import DistrictLabel from "./DistrictLabel";
 
 /**
  * What the ring is filled with: nothing while nobody holds it (William, 3 Dec 2026: "Make empty
@@ -104,14 +105,7 @@ export default function DistrictNode({
           marked={marked}
         />
       </span>
-      <span
-        className={cn(
-          "whitespace-nowrap border border-[#8c6a3e] bg-[#22170e]/90 px-1.5 py-px font-display text-[12px] font-semibold leading-tight text-[#f3e6c8] shadow-[0_1px_3px_rgba(0,0,0,0.5)]",
-          selected && "border-accent bg-[#22170e]"
-        )}
-      >
-        {district.name}
-      </span>
+      <DistrictLabel id={district.id} name={district.name} selected={selected} />
     </button>
   );
 }

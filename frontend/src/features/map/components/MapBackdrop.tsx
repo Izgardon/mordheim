@@ -1,6 +1,6 @@
 import { useMapImageUrl } from "../api/map-queries";
 import type { MapPicture } from "../types";
-import MapArt from "./MapArt";
+import MapArt from "./art/MapArt";
 
 /**
  * What the map is drawn on: the app's art of Mordheim, plain parchment, or the picture a manager

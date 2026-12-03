@@ -6,7 +6,7 @@
  * data about (0, 0), seeded by the district so every district has its own and keeps it. Filled
  * shapes only: no SVG filter, so thirty markers stay cheap while the map pans.
  */
-import { seeded } from "./art-shapes";
+import { seeded } from "./art/random";
 
 type Wobble = (angle: number) => number;
 

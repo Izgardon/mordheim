@@ -11,6 +11,7 @@ import {
   type Point,
   type Size,
 } from "../map-geometry";
+import { useMovingLayer } from "../hooks/useMovingLayer";
 import type { PanZoom } from "../hooks/usePanZoom";
 import type { CampaignMapPage, MapDistrict } from "../types";
 import ConnectionLines from "./ConnectionLines";
@@ -55,6 +56,7 @@ export default function MapCanvas({
 }) {
   const [drag, setDrag] = useState<Drag>(null);
   const { view, frame } = panZoom;
+  const layer = useMovingLayer(view);
   const placeOf = (district: MapDistrict) =>
     drag?.id === district.id ? drag.place : { x: district.x, y: district.y };
   const screen = (place: Point) => {
@@ -89,6 +91,7 @@ export default function MapCanvas({
     >
       {view ? (
         <div
+          ref={layer}
           className="absolute left-0 top-0 origin-top-left"
           style={{
             width: world.width,
