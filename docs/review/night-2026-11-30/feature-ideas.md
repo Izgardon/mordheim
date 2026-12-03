@@ -14,7 +14,7 @@ Already in the app, so not proposed: the live battle screen with statuses and th
 | 4 | Season standings and awards | Gives a campaign an ending and something to talk about | Medium | Not started |
 | 5 | Random happenings in battle | The Town Cryer D66 table makes games memorable, and we have the dice | Medium | Built, 2 Dec 2026 |
 | 6 | Hero memorial (Hall of the Fallen) | Turns a hero's death into a story, from data we already keep | Small | Built, 2 Dec 2026 |
-| 7 | Who plays whom | Fair pairings by rating and games played, and a nudge for the player falling behind | Medium | Not started |
+| 7 | Who plays whom | Fair pairings by rating and games played, and a nudge for the player falling behind | Medium | Built, 3 Dec 2026 |
 | 8 | Push notifications | "It's your turn", "battle invite", "bounty claimed" reach a closed app | Medium | Built, 2 Dec 2026 |
 | 9 | Warband health check | One panel listing what's off: over the hero cap, wizards in armour, pending picks | Small | Built, 2 Dec 2026 |
 | 10 | Campaign newsletter | A shareable recap of the week's battles from the chronicle | Medium | Not started |
@@ -84,6 +84,8 @@ Already in the app, so not proposed: the live battle screen with statuses and th
 **Why.** Organisers juggle this in a group chat. Fair pairings keep weaker warbands in the campaign.
 
 **How.** The server ranks pairs by rating gap and recency from battles we already hold. A card on the overview, with Start a battle prefilled from it.
+
+**Built** (3 Dec 2026), in Start a battle rather than on the overview, as William asked: "Who plays who could be good as a button/view in the battle modal when initiating one. It should take everyone into account and consider multiplayer battles as well." See CLAUDE.md, "Who plays whom".
 
 ## 8. Push notifications
 
