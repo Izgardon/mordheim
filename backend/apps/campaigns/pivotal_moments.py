@@ -30,6 +30,8 @@ from collections.abc import Iterable
 from django.db import transaction
 from django.db.models import QuerySet
 
+from apps.accolades.battle import battle_awards
+from apps.accolades.services.awarding import rebuild_battle_accolades
 from apps.battles.models import Battle, BattleKill, BattleParticipant
 from apps.battles.models.kill import CREATURE, FIGHT, HENCHMAN, HERO, KILLER_KINDS
 from apps.battles.services.fighters import Fighter, Unit, fight_order, killer, unit_id
@@ -241,14 +243,15 @@ def build_moments(
     return moments.rows
 
 
-def _moments_for(battle: Battle) -> list[PivotalMoment]:
+def _read_fight(battle: Battle) -> tuple[list[BattleParticipant], list[BattleKill]]:
+    """The battle's participants still in it (with their warbands) and its live kills."""
     participants = (
         BattleParticipant.objects.select_related("warband")
         .filter(battle_id=battle.id)
         .exclude(status__in=BattleParticipant.LEFT_STATUSES)
         .order_by("id")
     )
-    return build_moments(battle, participants, live_kills(battle.id))
+    return list(participants), list(live_kills(battle.id))
 
 
 def _counts(battle: Battle) -> bool:
@@ -260,11 +263,21 @@ def _fight_moments(battle: Battle) -> QuerySet[PivotalMoment]:
     return PivotalMoment.objects.filter(battle_id=battle.id).exclude(kind=BOUNTY_CLAIMED)
 
 
+def _write(battle: Battle) -> int:
+    """The battle's moments and its accolades (apps/accolades), written from what it holds now: how many moments."""
+    participants, kills = _read_fight(battle) if _counts(battle) else ([], [])
+    rows = build_moments(battle, participants, kills)
+    PivotalMoment.objects.bulk_create(rows)
+    fighters = [Fighter.of(participant) for participant in participants]
+    rebuild_battle_accolades(battle, battle_awards(battle, fighters, sorted(kills, key=fight_order)))
+    return len(rows)
+
+
 def generate_pivotal_moments_for_battle(battle: Battle) -> None:
     """When the battle ends: its moments, once."""
     if not _counts(battle) or _fight_moments(battle).exists():
         return
-    PivotalMoment.objects.bulk_create(_moments_for(battle))
+    _write(battle)
 
 
 def regenerate_pivotal_moments(battle: Battle) -> int:
@@ -272,6 +285,4 @@ def regenerate_pivotal_moments(battle: Battle) -> int:
     many."""
     with transaction.atomic():
         _fight_moments(battle).delete()
-        rows = _moments_for(battle) if _counts(battle) else []
-        PivotalMoment.objects.bulk_create(rows)
-    return len(rows)
+        return _write(battle)

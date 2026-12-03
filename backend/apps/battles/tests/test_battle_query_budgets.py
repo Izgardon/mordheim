@@ -130,10 +130,13 @@ class BattleQueryBudgetTests(BattleTestCase):
         last, _ = self.count(self.viewer, "post", self.url(battle_id, "finish-mine"), {"result": "lost"})
         self.within("finish_mine_last", last, 21)  # +1: the items he used are used up at his finish
         results, _ = self.count(self.viewer, "post", self.url(battle_id, "results"), {"winners": [self.warband.id]})
-        self.within("results", results, 25)  # +9: the end
+        # +6: the accolades the end earned (apps/accolades): the battle's written afresh, and the campaign's, read in
+        # five queries however long the campaign
+        self.within("results", results, 31)  # +9: the end
         manager_end = self.to_active({self.player: self.fixture.keys, self.viewer: [self.r]})
         end, _ = self.count(self.campaign_owner, "post", self.url(manager_end, "finish"), {"winners": []})
-        self.within("finish_manager", end, 28)  # +1: every player's item uses read at once; +7: the end
+        # +1: every player's item uses read at once; +7: the end; +6: the accolades it earned
+        self.within("finish_manager", end, 34)
 
     def test_writes_leave_presence_alone(self):
         # PERF-35: no write updates the writer's presence (an UPDATE each); only reads do, at most once a minute
@@ -206,11 +209,13 @@ class BattleQueryBudgetTests(BattleTestCase):
         # events and his item uses in one read; one UPDATE per unit kind, the resource, the ledger's one INSERT and
         # balance UPDATE, the find (its cost read once, the stash row added), every log in one INSERT, his status.
         # Then the battle row for the last step: the participants, his event, the state_version. The answer is built
-        # from those reads (was 67; 30 until the result log moved to the end, decision 4).
+        # from those reads (was 67; 30 until the result log moved to the end, decision 4). Its Injuries locking in
+        # after the battle ended checks the campaign accolades again, its Dead results having made kills: five reads
+        # whatever the campaign holds (apps/accolades).
         battle_id, postbattle = self._fixture_postbattle()
         body = {"postbattle_json": postbattle}
         queries, _ = self.count(self.player, "post", self.url(battle_id, "finalize-postbattle"), body)
-        self.within("finalise_first", queries, 31)
+        self.within("finalise_first", queries, 36)
 
     def test_a_locked_battle_write_locks_only_the_battle_and_participant_rows(self):
         # PERF-37, BATL-TEST-19: the battle row first, then the participant, whose query joins its user and warband

@@ -34,6 +34,7 @@ SETTINGS_FIELDS = (
     "enable_campaign_points",
     "enable_blood_pacts",
     "underdog_experience",
+    "accolades",
     "exploration_chart_id",
 )
 

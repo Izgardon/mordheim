@@ -49,6 +49,7 @@ FLAGS = (
     "enable_campaign_points",
     "enable_blood_pacts",
     "underdog_experience",
+    "accolades",
 )
 DEATH_ROLLS = {key for key, _label in HERO_DEATH_ROLL_CHOICES}
 KEYS = frozenset(

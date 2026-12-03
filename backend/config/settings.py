@@ -77,6 +77,7 @@ INSTALLED_APPS = [
     "apps.campaign_presets.apps.CampaignPresetsConfig",
     "apps.workshop.apps.WorkshopConfig",
     "apps.push.apps.PushConfig",
+    "apps.accolades.apps.AccoladesConfig",
 ]
 
 MIDDLEWARE = [

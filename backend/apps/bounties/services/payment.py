@@ -8,6 +8,7 @@ leaves a moment in that battle's row ("Bounty claimed"), which regenerating the 
 
 from django.utils import timezone
 
+from apps.accolades.services.campaign import check_bounty
 from apps.campaigns.models import PivotalMoment
 from apps.campaigns.pivotal_moments import BOUNTY_CLAIMED
 from apps.warbands.models import LedgerAction, Warband
@@ -79,4 +80,5 @@ def pay(bounty: Bounty, claim: BountyClaim) -> tuple[list[BountyWarning], list[B
     bounty.status, bounty.closed_at, bounty.paid_claim = PAID, now, claim
     bounty.save(update_fields=["status", "closed_at", "paid_claim", "updated_at"])
     _moment(bounty, claim, poster)
+    check_bounty(bounty, claim)  # Bounty Hunter (apps/accolades)
     return warnings, closed

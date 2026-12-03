@@ -8,6 +8,7 @@ import uuid
 
 from django.conf import settings
 from django.db import models
+from django.utils import timezone
 
 from apps.warbands.utils.henchmen_level import HENCHMEN_LEVEL_THRESHOLDS
 from apps.warbands.utils.hero_level import HERO_LEVEL_THRESHOLDS
@@ -66,6 +67,9 @@ class Campaign(models.Model):
     )
     # a campaign, or a workshop (apps/workshop): one player's, made on his first use, never listed, joined or played in
     kind = models.CharField(max_length=10, choices=CAMPAIGN_KINDS, default=CAMPAIGN)
+    # accolades are earned only from battles that ended from here on (William, 3 Dec 2026: "just new"): its own start,
+    # or the moment accolades shipped for a campaign made before (apps/accolades)
+    accolades_from = models.DateTimeField(default=timezone.now)
     # a workshop's player, its only member: one live workshop each; null for a campaign
     workshop_owner = models.ForeignKey(
         settings.AUTH_USER_MODEL, related_name="+", null=True, blank=True, on_delete=models.CASCADE
@@ -169,6 +173,8 @@ class CampaignSettings(models.Model):
     # Underdogs (the rulebook's Experience): the post battle suggests bonus XP to the warriors of a warband rated under
     # its strongest opponent, by the gap (battles/services/postbattle/underdog.py); groups that don't use it turn it off
     underdog_experience = models.BooleanField(default=True)
+    # Accolades (William, 3 Dec 2026; apps/accolades): units earn badges in battle and over the campaign
+    accolades = models.BooleanField(default=True)
     # the post-game's exploration chart (apps/exploration): null is the book's Mordheim chart, a seeded row
     exploration_chart = models.ForeignKey(
         "exploration.ExplorationChart", related_name="+", null=True, blank=True, on_delete=models.SET_NULL

@@ -175,7 +175,7 @@ class ChangeResultQueryTests(BattleTestCase):
         self.assertEqual(
             [(row["name"], row["result"]) for row in choices["warbands"]], [("Monks", "won"), ("Rats", "lost")]
         )
-        with self.assertNumQueries(21):
+        with self.assertNumQueries(22):  # +1: the battle's accolades written again with its moments (apps/accolades)
             self.ok(self.client.post(url, {"winners": [self.rival.id]}, format="json"))
 
         BattleParticipant.objects.create(
@@ -186,6 +186,6 @@ class ChangeResultQueryTests(BattleTestCase):
         )
         with self.assertNumQueries(2):
             self.client.get(url)
-        with self.assertNumQueries(21):
+        with self.assertNumQueries(22):
             self.ok(self.client.post(url, {"winners": [self.warband.id]}, format="json"))
         self.assertEqual(Battle.objects.get(id=battle_id).winner_warband_ids_json, [self.warband.id])

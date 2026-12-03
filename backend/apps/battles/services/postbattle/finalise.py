@@ -26,6 +26,7 @@ from dataclasses import dataclass
 
 from django.utils import timezone
 
+from apps.accolades.services.campaign import check_after_battle
 from apps.exploration.chart import Chart
 from apps.exploration.selectors import chart_for, chart_for_campaign
 
@@ -160,6 +161,13 @@ def _read_and_check(battle: Battle, participant: BattleParticipant, draft: dict,
     return context
 
 
+def _injuries_settled(battle: Battle, steps: set[str] | frozenset[str]) -> None:
+    """His Injuries step has locked in after the battle ended: its Dead results made kills, so the campaign accolades
+    are checked again (apps/accolades; one that ends later is checked as it ends)."""
+    if INJURIES in steps and battle.status == Battle.STATUS_ENDED:
+        check_after_battle(battle)
+
+
 @dataclass
 class StepApplied:
     warnings: list[Warning]
@@ -204,6 +212,8 @@ def apply_aftermath_step(battle: Battle, participant: BattleParticipant, raw_dra
         participant.confirmed_at = timezone.now()
         fields += ["status", "confirmed_at"]
     participant.save(update_fields=fields)
+    if first_time:
+        _injuries_settled(battle, {step})
     return StepApplied(warnings, finished=finishing)
 
 
@@ -240,6 +250,7 @@ def apply_player_postbattle(battle: Battle, participant: BattleParticipant, raw_
     participant.status = BattleParticipant.STATUS_CONFIRMED_POSTBATTLE
     participant.confirmed_at = timezone.now()
     participant.save(update_fields=["postbattle_json", "status", "confirmed_at", "updated_at"])
+    _injuries_settled(battle, left)
     return warnings
 
 

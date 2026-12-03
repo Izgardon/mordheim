@@ -56,6 +56,7 @@ class CampaignPreset(models.Model):
     enable_campaign_points = models.BooleanField(null=True, blank=True)
     enable_blood_pacts = models.BooleanField(null=True, blank=True)
     underdog_experience = models.BooleanField(null=True, blank=True)
+    accolades = models.BooleanField(null=True, blank=True)
     max_heroes = models.PositiveSmallIntegerField(null=True, blank=True)
     hero_death_roll = models.CharField(max_length=10, choices=HERO_DEATH_ROLL_CHOICES, blank=True, default="")
     # its resources (William, 23 Nov 2026: "settings to own default resources that get added and can't be deleted"):
@@ -311,6 +312,7 @@ DICTATED: tuple[Dictated, ...] = (
     Dictated("enable_campaign_points", "Plots and CP"),
     Dictated("enable_blood_pacts", "Blood pacts"),
     Dictated("underdog_experience", "Underdog experience"),
+    Dictated("accolades", "Accolades"),
     Dictated("max_heroes", "Most heroes"),
     Dictated("hero_death_roll", "Hero death roll"),
     Dictated("main_resource", "Main resource", "default_resource_name"),

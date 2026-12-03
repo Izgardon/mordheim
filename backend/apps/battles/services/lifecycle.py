@@ -112,6 +112,9 @@ def end_battle(
     from apps.campaigns.pivotal_moments import generate_pivotal_moments_for_battle
 
     generate_pivotal_moments_for_battle(battle)
+    from apps.accolades.services.campaign import check_after_battle
+
+    check_after_battle(battle, participants)  # the campaign accolades its end earned (William, 3 Dec 2026)
 
 
 POSTBATTLE_APPLIED = "A player has applied their postbattle, so this battle can't be cancelled; end it instead"
