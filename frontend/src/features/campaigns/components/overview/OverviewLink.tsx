@@ -1,18 +1,24 @@
 import { Link } from "react-router-dom";
 import { ChevronRight, type LucideIcon } from "lucide-react";
 
-/** One of the overview's rows to another page (the Encampments, the campaign map): its name alone. */
+/**
+ * One of the overview's rows to another page (the campaign rules, the scenarios, the encampments,
+ * the map, all battles): its name on one line and nothing under it (William, 25 Nov 2026).
+ */
 export default function OverviewLink({
   to,
   label,
   icon: Icon,
+  region = label,
 }: {
   to: string;
   label: string;
   icon: LucideIcon;
+  /** The row's accessible name, when it says more than its label. */
+  region?: string;
 }) {
   return (
-    <section aria-label={label}>
+    <section aria-label={region}>
       <Link
         to={to}
         className="flex min-h-[52px] items-center gap-2.5 border-y border-line px-1 text-left no-underline"

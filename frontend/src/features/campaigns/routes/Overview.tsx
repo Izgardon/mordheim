@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Link, useOutletContext, useParams } from "react-router-dom";
-import { MapPinned, Tent } from "lucide-react";
+import { BookOpenText, MapPinned, Swords, Tent } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { SectionHead } from "@/components/ui/section-title";
@@ -8,14 +8,12 @@ import { useAuth } from "@/features/auth/hooks/use-auth";
 import { useYourOpenBattles } from "@/features/battles/hooks/useOpenCampaignBattles";
 import OpenBounties from "@/features/bounties/components/OpenBounties";
 import CampaignRulesLink from "@/features/rules/components/CampaignRulesLink";
-import ScenariosLink from "@/features/scenarios/components/ScenariosLink";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { useTabScroll } from "@/lib/use-tab-scroll";
 import { cn } from "@/lib/utils";
 
 import { useCampaignBattleHistory, useCampaignPlayers } from "../api/campaign-queries";
 import { campaignCapabilities } from "../capabilities";
-import AllBattlesLink from "../components/overview/AllBattlesLink";
 import BattleRows from "../components/overview/BattleRows";
 import Chronicle from "../components/overview/Chronicle";
 import { buildStandings } from "../components/overview/overview-data";
@@ -145,7 +143,11 @@ export default function Overview() {
         )}
       >
         <CampaignRulesLink campaignId={campaignId} canManage={capabilities.manage_campaign_rules} />
-        <ScenariosLink campaignId={campaignId} />
+        <OverviewLink
+          to={`/campaigns/${campaignId}/scenarios`}
+          label="Scenarios"
+          icon={BookOpenText}
+        />
         {campaign.enable_encampments ? (
           <OverviewLink
             to={`/campaigns/${campaignId}/encampments`}
@@ -157,7 +159,9 @@ export default function Overview() {
           <OverviewLink to={`/campaigns/${campaignId}/map`} label="Campaign map" icon={MapPinned} />
         ) : null}
         {/* a phone's is its Battles tab's View full battle logs */}
-        {isMobile ? null : <AllBattlesLink campaignId={campaignId} />}
+        {/* the web's way to All battles, the rail having none (William, 29 Nov 2026: "make sure
+            there is a link in overview page on web") */}
+        {isMobile ? null : <OverviewLink to={battlesHref} label="All battles" icon={Swords} />}
       </div>
       {isMobile ? (
         <>

@@ -1,5 +1,6 @@
-import { Link } from "react-router-dom";
-import { ChevronRight, ScrollText } from "lucide-react";
+import { ScrollText } from "lucide-react";
+
+import OverviewLink from "@/features/campaigns/components/overview/OverviewLink";
 
 import { useCampaignCharts, useCampaignRules } from "../api/rule-queries";
 
@@ -21,20 +22,11 @@ export default function CampaignRulesLink({
   if (!rules.length && !charts.length && !canManage) return null;
 
   return (
-    <section aria-label="Campaign rules and charts">
-      <Link
-        to={`/campaigns/${campaignId}/campaign-rules`}
-        className="flex min-h-[52px] items-center gap-2.5 border-y border-line px-1 text-left no-underline"
-      >
-        <ScrollText aria-hidden="true" className="h-4 w-4 shrink-0 text-accent-text" />
-        <span className="flex min-w-0 flex-1 flex-col">
-          {/* one line, no counts under it (William, 25 Nov 2026); two under 360 px, not over the arrow */}
-          <span className="whitespace-nowrap text-[10px] font-bold uppercase tracking-[0.08em] text-accent-text max-[359px]:whitespace-normal">
-            Campaign rules
-          </span>
-        </span>
-        <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-      </Link>
-    </section>
+    <OverviewLink
+      to={`/campaigns/${campaignId}/campaign-rules`}
+      label="Campaign rules"
+      icon={ScrollText}
+      region="Campaign rules and charts"
+    />
   );
 }
