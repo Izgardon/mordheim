@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
-import { dialogOpen, inSidewaysScroller, scrollPanes } from "@/lib/touch-gestures";
+import { dialogOpen, inSidewaysScroller, pansItself, scrollPanes } from "@/lib/touch-gestures";
 
 /** How far a finger pulls before the page starts to follow (William, 26 Nov 2026: the distance was never the trouble, the sideways swipes were). */
 const ACTIVATION_DISTANCE = 48;
@@ -27,6 +27,11 @@ type PullToRefreshOptions = {
  * listeners sit on the scroll container, so every touch in the page reached them, and a screen
  * built from panes leaves that container at scrollTop 0 behind them: scrolling the feed down was a
  * pull, which cancelled the scroll and refreshed the page.
+ *
+ * Nor is a drag on a surface that pans itself (William, 3 Dec 2026, of the campaign map: "mobile
+ * when dragging around it also activates the drag to refresh page"). Its `touch-action: none`
+ * stops the browser's own gestures, but these listeners are the page's, so dragging the map down
+ * with the shell at its top was a pull, which refreshed the page and remounted the map.
  *
  * It is also harder to set off by accident (William, 25 Nov 2026): it waits for 90 px, a pull must
  * be clearly downward (twice as far down as sideways when it starts), a sideways swipe is never a
@@ -74,6 +79,7 @@ export function usePullToRefresh({ enabled, onRefresh }: PullToRefreshOptions) {
         !touch ||
         element.scrollTop > 0 ||
         scrollPanes(event.target, element).length > 0 ||
+        pansItself(event.target) ||
         inSidewaysScroller(event.target, element) ||
         dialogOpen()
       ) {

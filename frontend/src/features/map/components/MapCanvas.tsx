@@ -78,6 +78,7 @@ export default function MapCanvas({
       ref={panZoom.frameRef}
       {...panZoom.handlers}
       data-testid="map-frame"
+      data-pans-itself=""
       className={cn(
         "relative touch-none select-none overflow-hidden border border-border bg-[#2a2219]",
         className

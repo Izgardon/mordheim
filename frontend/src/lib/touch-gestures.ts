@@ -48,6 +48,14 @@ export function ownsItsGestures(target: EventTarget | null, root?: Element | nul
   return Boolean(target.closest(OWN_GESTURES)) || inSidewaysScroller(target, root);
 }
 
+/**
+ * Whether a drag starting at `target` is a surface's own to pan (the campaign map, marked
+ * `data-pans-itself`): the page never takes it as a pull or a scroll.
+ */
+export function pansItself(target: EventTarget | null) {
+  return target instanceof Element && target.closest("[data-pans-itself]") !== null;
+}
+
 /** Whether a dialog, drawer or sheet is open over the page. */
 export function dialogOpen() {
   return Boolean(document.querySelector('[role="dialog"], [role="alertdialog"]'));
