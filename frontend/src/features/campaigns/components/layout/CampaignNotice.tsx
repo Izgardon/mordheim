@@ -9,7 +9,7 @@ export type NoticeLook = "page" | "bar";
 /**
  * A campaign's notice (your battle, no warband yet, archived): what it is and its way on. It can't
  * be dismissed. In the page it is a banner heading it, an icon and a sentence; in the web bar it
- * fills the bar's main part in Between battles' style (William: "the in battle top bar should be
+ * fills the bar's main part in the readiness bar's style (William: "the in battle top bar should be
  * the same style as the between battles one"), its kicker and heading on one line (the bar is one
  * height everywhere, William), then `aside`, its action at the end.
  */

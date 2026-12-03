@@ -1,6 +1,6 @@
 /**
  * What the web bar's main part shows on a campaign page (William: "its main content changes
- * depending on page/urgency"): on the overview Between battles, all players (its Start battle is
+ * depending on page/urgency"): on the overview the readiness bar (Battle turn N), all players (its Start battle is
  * the way back to your battle); on your warband page with your post-game open, its steps (William,
  * 28 Nov 2026: "so the steps are always in the top line"); elsewhere the most urgent of your
  * battle to rejoin or answer,
@@ -24,7 +24,7 @@ export function campaignBarContent({
   archived,
 }: {
   isOverview: boolean;
-  /** Between battles has players to show (or is loading them). */
+  /** The readiness bar has players to show (or is loading them). */
   readiness: boolean;
   /** This is your warband page, and one of your unfinished battles is your post-game. */
   postgame: boolean;

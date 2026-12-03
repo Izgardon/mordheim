@@ -23,7 +23,7 @@ from .battle_support import BattleTestCase
 number_battles = import_module("apps.battles.migrations.0008_backfill_battle_number").number_battles
 
 
-class BattleNumberTests(BattleTestCase):
+class NumberCase(BattleTestCase):
     def setUp(self) -> None:
         super().setUp()
         self.crows = Warband.objects.create(campaign=self.campaign, user=self.manager, name="Crows")
@@ -48,6 +48,8 @@ class BattleNumberTests(BattleTestCase):
         response = self.post_as(self.player, f"{self.battles_url()}report-result/", body | {"winner_warband_ids": []})
         return int(self.ok(response, 201).data["battle"]["id"])
 
+
+class BattleNumberTests(NumberCase):
     def test_the_number_is_the_most_games_any_of_its_warbands_has_played_this_one_included(self):
         first = self.played(self.player, self.viewer)  # Monks 1, Rats 1
         second = self.played(self.player, self.viewer)  # Monks 2, Rats 2
@@ -111,6 +113,41 @@ class BattleNumberTests(BattleTestCase):
             entry["name"]: (entry["battle_busy_battle_id"], entry["battle_busy_battle_number"]) for entry in players
         }
         self.assertEqual((busy["playe"], busy["manag"]), ((battle_id, 2), (None, None)))
+
+
+class BattleTurnTests(NumberCase):
+    """The campaign's battle turn on its detail (William, 2 Dec 2026: "We only need to know battle number which is the
+    warband with the most battles. This could live in place of Between Battles text and say Battle Turn X"): the
+    most games any of its warbands has played, counted as a battle's number is, and 1 before any."""
+
+    def turn(self) -> int:
+        self.client.force_authenticate(user=self.viewer)
+        with self.assertNumQueries(3):  # the access, the campaign with its turn, its settings in play
+            response = self.client.get(f"/api/campaigns/{self.campaign.id}/")
+        return int(self.ok(response).data["battle_turn"])
+
+    def test_the_turn_is_the_most_games_any_warband_has_played_and_1_before_any(self):
+        self.assertEqual(self.turn(), 1)
+        battle_id = self.create_battle()
+        self.assertEqual(self.turn(), 1)  # an invitation is no game
+        self.ok(self.post_as(self.player, self.url(battle_id, "cancel-battle")))
+        self.played(self.player, self.viewer)
+        self.assertEqual(self.turn(), 1)
+        self.played(self.player, self.viewer)  # Monks 2, Rats 2
+        self.played(self.manager, self.viewer)  # Crows 1, Rats 3
+        self.assertEqual(self.turn(), 3)
+
+    def test_a_started_battle_and_an_approved_result_count_and_a_declined_one_does_not(self):
+        battle_id = self.to_active({self.player: [], self.viewer: []})
+        self.assertEqual(self.turn(), 1)
+        self.finish(battle_id, [])
+        reported = self.report(self.viewer)
+        self.assertEqual(self.turn(), 1)  # until it is approved
+        self.ok(self.post_as(self.viewer, self.url(reported, "approve-result")))
+        self.assertEqual(self.turn(), 2)
+        declined = self.report(self.viewer)
+        self.ok(self.post_as(self.viewer, self.url(declined, "decline-result")))
+        self.assertEqual(self.turn(), 2)
 
 
 class BackfillTests(BattleTestCase):

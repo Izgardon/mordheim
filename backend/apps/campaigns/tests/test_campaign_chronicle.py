@@ -94,10 +94,8 @@ class BattleHistoryTests(ChronicleTestCase):
             [(moment["tag"], moment["headline"], moment["detail"]) for moment in entry["moments"]],
             [("Turn 1", "First Blood", "Seer drew first blood against Abbess.")],
         )
-        totals = {
-            row["warband_name"]: (row["kills"], row["shards"], row["heroes_lost"]) for row in entry["participants"]
-        }
-        self.assertEqual(totals, {"Monks": (0, 0, 1), "Rats": (1, 3, 0)})  # the undone kill counts nowhere
+        totals = {row["warband_name"]: (row["deaths"], row["exploration"]) for row in entry["participants"]}
+        self.assertEqual(totals, {"Monks": (["Abbess"], [3, 3]), "Rats": ([], [3, 3])})
 
 
 class ChronicleTests(ChronicleTestCase):

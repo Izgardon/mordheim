@@ -22,7 +22,8 @@ from django.db.models import (
 from django.db.models.functions import Cast, Coalesce, Concat, Lower, NullIf, Trim
 from django.utils import timezone
 
-from apps.battles.models import Battle, BattleKill, BattleParticipant
+from apps.battles.models import Battle, BattleParticipant
+from apps.battles.services.numbering import battle_turn
 from apps.battles.services.setup import busy_participations
 from apps.battles.services.taken_out import taken_out_count
 from apps.users.names import display_name
@@ -65,7 +66,8 @@ def campaign_for_user(campaign_id: int, user: Any) -> Campaign | None:
 
 def campaign_detail_for_user(campaign_id: int, user: Any) -> Campaign | None:
     """The campaign as its detail shows it to the user, with `chat_unread`: the messages after his read mark that
-    aren't his and weren't removed (CAMP-TWEAK-09), counted in the same query."""
+    aren't his and weren't removed (CAMP-TWEAK-09), and its `battle_turn` (battles/services/numbering.py), all in the
+    same query."""
     rows = campaigns_for_user(user).annotate(chat_last_read=F("membership_for_user__chat_last_read_id"))
     unread = (
         CampaignMessage.objects.filter(campaign_id=OuterRef("pk"), id__gt=OuterRef("chat_last_read"), removed_at=None)
@@ -75,7 +77,11 @@ def campaign_detail_for_user(campaign_id: int, user: Any) -> Campaign | None:
         .annotate(count=Count("id"))
         .values("count")
     )
-    return rows.annotate(chat_unread=Coalesce(Subquery(unread), 0)).filter(id=campaign_id).first()
+    rows = rows.annotate(
+        chat_unread=Coalesce(Subquery(unread), 0),
+        battle_turn=battle_turn(OuterRef("pk")),
+    )
+    return rows.filter(id=campaign_id).first()
 
 
 def format_short_date(value: datetime | None) -> str:
@@ -218,39 +224,22 @@ def _dice_values(exploration: Any) -> list[int]:
     return values
 
 
-def _history_participant(participant: BattleParticipant, fought: bool) -> dict[str, Any]:
-    """A participant's totals: his warband's live kills in the battle (battle_kill; none for a reported result,
-    which has no fight), and what his post-game left."""
-    kills = getattr(participant, "live_kill_count", 0) if fought else None
+def _history_participant(participant: BattleParticipant) -> dict[str, Any]:
+    """A participant's totals: what his post-game left."""
     postbattle_json = participant.postbattle_json if isinstance(participant.postbattle_json, dict) else {}
     unit_results = postbattle_json.get("unit_results", {})
     row: dict[str, Any] = {"warband_id": participant.warband_id, "warband_name": participant.warband.name}
     if not isinstance(unit_results, dict) or not unit_results:
-        blank: dict[str, Any] = {"kills": kills, "ooas": None, "deaths": [], "xp_gain": None, "exploration": []}
-        return {**row, **blank, "shards": None, "heroes_lost": 0}
+        return {**row, "ooas": None, "deaths": [], "xp_gain": None, "exploration": []}
     results = [result for result in unit_results.values() if isinstance(result, dict)]
     deaths = [str(result.get("unit_name", "")).strip() for result in results if bool(result.get("dead", False))]
-    exploration = postbattle_json.get("exploration", {})
     return {
         **row,
-        "kills": kills,
         "ooas": sum(1 for result in results if bool(result.get("out_of_action", False))),
         "deaths": [name for name in deaths if name],
         "xp_gain": sum(_count(result.get("xp_earned", 0)) for result in results),
-        "exploration": _dice_values(exploration),
-        # the overview's stats line (next step 5): the shards it found, the heroes it lost
-        "shards": _count(exploration.get("amount", 0)) if isinstance(exploration, dict) else 0,
-        "heroes_lost": sum(1 for result in results if result.get("dead") and result.get("unit_kind") == "hero"),
+        "exploration": _dice_values(postbattle_json.get("exploration", {})),
     }
-
-
-def _live_kill_count() -> Coalesce:
-    """A participant's warband's live kills in his battle, counted in the participants' own query."""
-    kills = BattleKill.objects.filter(
-        battle_id=OuterRef("battle_id"), killer_warband_id=OuterRef("warband_id"), voided_at__isnull=True
-    )
-    counted = kills.order_by().values("killer_warband_id").annotate(count=Count("id")).values("count")
-    return Coalesce(Subquery(counted[:1]), Value(0))
 
 
 UNIT_CARDS = {
@@ -302,7 +291,6 @@ def battle_history_payload(campaign_id: int) -> list[dict[str, Any]]:
         BattleParticipant.objects.select_related("warband")
         .filter(removed_from_record=False)  # without those a battle manager took off the record (BATL-NEW-04)
         .defer(*HISTORY_UNREAD_FIELDS)  # only postbattle_json is read (PERF-45)
-        .annotate(live_kill_count=_live_kill_count())
         .order_by("id")
     )
     moments = PivotalMoment.objects.select_related("warband")
@@ -326,9 +314,7 @@ def battle_history_payload(campaign_id: int) -> list[dict[str, Any]]:
                 "scenario": battle.scenario,
                 "winners": [row.warband.name for row in rows if row.warband_id in winner_ids],
                 "date": format_short_date(battle.ended_at or battle.created_at),
-                "participants": [
-                    _history_participant(row, battle.flow_type == Battle.FLOW_TYPE_NORMAL) for row in rows
-                ],
+                "participants": [_history_participant(row) for row in rows],
                 "moments": [_moment(moment) for moment in told],
             }
         )

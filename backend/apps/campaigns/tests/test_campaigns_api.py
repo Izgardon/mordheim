@@ -773,7 +773,6 @@ class CampaignApiTests(APITestCase):
 
         owner_entry = next(entry for entry in latest_entry["participants"] if entry["warband_id"] == owner_warband.id)
         self.assertEqual(owner_entry["warband_name"], owner_warband.name)
-        self.assertEqual(owner_entry["kills"], 3)
         self.assertEqual(owner_entry["ooas"], 1)
         self.assertEqual(owner_entry["deaths"], ["Blade 1"])
         self.assertEqual(owner_entry["xp_gain"], 6)
@@ -786,7 +785,6 @@ class CampaignApiTests(APITestCase):
         blank_owner_entry = next(
             entry for entry in reported_entry["participants"] if entry["warband_id"] == owner_warband.id
         )
-        self.assertIsNone(blank_owner_entry["kills"])
         self.assertIsNone(blank_owner_entry["ooas"])
         self.assertEqual(blank_owner_entry["deaths"], [])
         self.assertIsNone(blank_owner_entry["xp_gain"])

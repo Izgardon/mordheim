@@ -37,13 +37,17 @@ export function useYourOpenBattles(campaignId: number, { enabled = true } = {}) 
 
 /**
  * Marks a campaign's open battles stale after a battle changed (a realtime event or the caller's
- * own action); screens showing them refetch. Replaces the old window "battle:*" event bus.
+ * own action); screens showing them refetch. Replaces the old window "battle:*" event bus. The
+ * campaign detail goes with them: its battle turn follows the battles.
  */
 export function invalidateOpenBattles(queryClient: QueryClient, campaignId: number) {
   if (!isCampaignId(campaignId)) {
     return Promise.resolve();
   }
-  return queryClient.invalidateQueries({ queryKey: queryKeys.campaign.openBattles(campaignId) });
+  return Promise.all([
+    queryClient.invalidateQueries({ queryKey: queryKeys.campaign.openBattles(campaignId) }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.campaign.detail(campaignId), exact: true }),
+  ]).then(() => undefined);
 }
 
 /** Refetches the open battles now, e.g. after the caller starts a battle. */

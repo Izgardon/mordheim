@@ -28,7 +28,7 @@ export function useNeedsWarband(campaign: CampaignSummary, pathname: string) {
  * Every page of a campaign you have no warband in says so (William, 1 Nov 2026), with the way to
  * raise one and Browse warbands, the Warbands reference to choose one from (William, 23 Nov 2026),
  * left off on that page itself. It can't be dismissed and goes once the warband stands. In the web
- * bar (in the overview's page, whose bar holds Between battles); in the page's flow on a phone.
+ * bar (in the overview's page, whose bar holds the readiness bar); in the page's flow on a phone.
  */
 export default function NoWarbandBanner({
   campaign,

@@ -58,6 +58,7 @@ def detail_payload(view: CampaignScopedView, campaign_id: int) -> dict:
     data["permissions"] = view.access.codes
     data["capabilities"] = view.capabilities()
     data["chat_unread"] = getattr(campaign, "chat_unread", 0)  # never his own messages (CAMP-TWEAK-09)
+    data["battle_turn"] = getattr(campaign, "battle_turn", 1)  # the overview's "Battle turn 3" (William, 2 Dec 2026)
     return data
 
 

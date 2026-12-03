@@ -38,7 +38,7 @@ export function WebTopBarLink({
  * The web's bar across the top of every signed-in page, the campaigns list, Account and every
  * campaign page with the battle screens (William: "the top bar on web should be permanent, its
  * main content changes depending on page/urgency"), over the page's column beside the rail, in
- * Between battles' style whatever it holds: what the page puts in it, in the page's column; then
+ * the readiness bar's style whatever it holds: what the page puts in it, in the page's column; then
  * at its far right, the top right of the page, Campaigns, `links` and Log out, never changing
  * (William: "campaigns and logout should be far right of that main bar"). One height whatever it
  * holds (William: "keep some consistency on the top bar height"): what goes in it keeps to one

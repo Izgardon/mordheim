@@ -21,7 +21,7 @@ describe("campaignBarContent", () => {
     expect(campaignBarContent(none)).toBe("none");
   });
 
-  it("keeps Between battles first on the overview, your battle included (William)", () => {
+  it("keeps the readiness bar first on the overview, your battle included (William)", () => {
     const overview = { ...none, isOverview: true };
     expect(campaignBarContent({ ...overview, battle: true, raise: true, archived: true })).toBe(
       "readiness"

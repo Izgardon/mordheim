@@ -1,9 +1,8 @@
 import { useState, type ReactNode } from "react";
 import { Link, useOutletContext, useParams } from "react-router-dom";
-import { useQueryClient } from "@tanstack/react-query";
+import { MapPinned, Tent } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { GameIcon } from "@/components/ui/game-icons";
 import { SectionHead } from "@/components/ui/section-title";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { useYourOpenBattles } from "@/features/battles/hooks/useOpenCampaignBattles";
@@ -11,7 +10,6 @@ import OpenBounties from "@/features/bounties/components/OpenBounties";
 import CampaignRulesLink from "@/features/rules/components/CampaignRulesLink";
 import ScenariosLink from "@/features/scenarios/components/ScenariosLink";
 import { useMediaQuery } from "@/lib/use-media-query";
-import { queryKeys } from "@/lib/query-keys";
 import { useTabScroll } from "@/lib/use-tab-scroll";
 import { cn } from "@/lib/utils";
 
@@ -20,9 +18,9 @@ import { campaignCapabilities } from "../capabilities";
 import AllBattlesLink from "../components/overview/AllBattlesLink";
 import BattleRows from "../components/overview/BattleRows";
 import Chronicle from "../components/overview/Chronicle";
-import { exportCampaign } from "../components/overview/export-campaign";
-import { buildStandings, buildStats } from "../components/overview/overview-data";
+import { buildStandings } from "../components/overview/overview-data";
 import OverviewHeader from "../components/overview/OverviewHeader";
+import OverviewLink from "../components/overview/OverviewLink";
 import OverviewNotices from "../components/overview/OverviewNotices";
 import OverviewSkeleton from "../components/overview/OverviewSkeleton";
 import {
@@ -33,7 +31,6 @@ import {
 } from "../components/overview/overview-layout";
 import ReadinessBar from "../components/overview/ReadinessBar";
 import StandingsTable from "../components/overview/StandingsTable";
-import type { CampaignChronicleEntry } from "../types/campaign-types";
 import type { CampaignLayoutContext } from "./CampaignLayout";
 
 const TABS = [
@@ -65,18 +62,19 @@ function Section({
 }
 
 /**
- * The campaign overview (design E): who is ready (in the web bar), Start battle and Report a
- * result, the stats with the campaign rules under them (William, 8 Nov 2026), the standings, the
- * latest battles with their moments, the chronicle and the open bounties; what waits on you (stuck
- * battles, results to answer) above the stats. While you have a battle, Start battle takes you
- * there. On a phone the sections are tabs, Standings first.
+ * The campaign overview (design E): the battle turn and who is ready (in the web bar), Start
+ * battle and Report a result, the links to the campaign rules, the scenarios, and the encampments
+ * and the map while their pages are on (William, 2 Dec 2026: "The encampments and map could be
+ * similar buttons to rules and scenarios"), the standings, the latest battles with their moments,
+ * the chronicle and the open bounties; what waits on you (stuck battles, results to answer) above
+ * the links. While you have a battle, Start battle takes you there. On a phone the sections are
+ * tabs, Standings first.
  */
 export default function Overview() {
   const { id } = useParams();
   const campaignId = Number(id);
   const { campaign, openBattleDialog } = useOutletContext<CampaignLayoutContext>();
   const { user } = useAuth();
-  const queryClient = useQueryClient();
   const isMobile = useMediaQuery("(max-width: 960px)");
   const playersQuery = useCampaignPlayers(campaignId);
   const historyQuery = useCampaignBattleHistory(campaignId);
@@ -117,70 +115,46 @@ export default function Overview() {
       All battles
     </Link>
   );
-  const onExport = () =>
-    exportCampaign(
-      campaign,
-      standings,
-      history,
-      queryClient.getQueryData<CampaignChronicleEntry[]>(
-        queryKeys.campaign.chronicle(campaignId, "all")
-      ) ?? []
-    );
-  const stats = (
-    <dl
-      className={cn(
-        "m-0 border-y border-line",
-        // a phone's four sit as wide as their labels (Wyrdstone never runs on); icons go under 360 px
-        isMobile
-          ? "flex justify-between gap-x-3"
-          : "grid [grid-template-columns:repeat(auto-fit,minmax(130px,1fr))]"
-      )}
-    >
-      {buildStats(players, history, campaign.default_resource_name)
-        .filter((stat) => !isMobile || stat.short)
-        .map((stat) => (
-          <div
-            key={stat.k}
-            className={cn("flex min-w-0 flex-col gap-0.5", isMobile ? "py-2.5" : "py-3.5 pr-4")}
-          >
-            <dt className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-faint max-[960px]:text-[10px] max-[960px]:tracking-[0.1em] max-[359px]:[&>svg]:hidden">
-              <GameIcon name={stat.icon} className="h-3.5 w-3.5 shrink-0 text-accent-text" />
-              <span className="truncate">{isMobile ? stat.short : stat.k}</span>
-            </dt>
-            <dd
-              className={cn(
-                "m-0 font-display font-semibold text-head",
-                isMobile ? "text-xl" : "text-[26px]"
-              )}
-            >
-              {stat.v}
-            </dd>
-          </div>
-        ))}
-    </dl>
-  );
-
   return (
     <div className={cn("flex flex-col", isMobile ? "gap-3 pb-6" : "gap-[26px] pb-14")}>
       {/* the web's is in the bar (CampaignLayout) */}
-      {isMobile ? <ReadinessBar players={players} userId={user?.id} isMobile /> : null}
+      {isMobile ? (
+        <ReadinessBar
+          players={players}
+          battleTurn={campaign.battle_turn}
+          userId={user?.id}
+          isMobile
+        />
+      ) : null}
       <OverviewHeader
         campaign={campaign}
         isMobile={isMobile}
         battle={yourBattle}
         onStartBattle={() => openBattleDialog("start_battle")}
         onReportResult={() => openBattleDialog("report_result")}
-        onExport={onExport}
       />
       <OverviewNotices campaignId={campaignId} managesBattles={capabilities.manage_battles} />
-      {stats}
-      {/* side by side on a phone, half each (William, 25 Nov 2026); either alone takes the row */}
+      {/* two to a row on a phone (William, 25 Nov 2026), one left over taking the row; one row on the web */}
       <div
         data-testid="overview-links"
-        className={cn(isMobile ? "flex gap-3 [&>*]:min-w-0 [&>*]:flex-1" : "flex flex-col")}
+        className={cn(
+          isMobile
+            ? "grid grid-cols-2 gap-x-3 [&>*:last-child:nth-child(odd)]:col-span-2 [&>*]:min-w-0"
+            : "grid gap-x-4 [grid-template-columns:repeat(auto-fit,minmax(180px,1fr))]"
+        )}
       >
         <CampaignRulesLink campaignId={campaignId} canManage={capabilities.manage_campaign_rules} />
         <ScenariosLink campaignId={campaignId} />
+        {campaign.enable_encampments ? (
+          <OverviewLink
+            to={`/campaigns/${campaignId}/encampments`}
+            label="Encampments"
+            icon={Tent}
+          />
+        ) : null}
+        {campaign.enable_map ? (
+          <OverviewLink to={`/campaigns/${campaignId}/map`} label="Campaign map" icon={MapPinned} />
+        ) : null}
         {/* a phone's is its Battles tab's View full battle logs */}
         {isMobile ? null : <AllBattlesLink campaignId={campaignId} />}
       </div>

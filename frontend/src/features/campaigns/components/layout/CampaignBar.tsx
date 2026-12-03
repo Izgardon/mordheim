@@ -52,7 +52,12 @@ export default function CampaignBar({
     <WebTopBar>
       {content === "readiness" ? (
         players.data ? (
-          <ReadinessBar players={players.data} userId={user?.id} isMobile={false} />
+          <ReadinessBar
+            players={players.data}
+            battleTurn={campaign.battle_turn}
+            userId={user?.id}
+            isMobile={false}
+          />
         ) : (
           <ReadinessBones />
         )

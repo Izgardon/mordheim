@@ -20,8 +20,6 @@ type OverviewHeaderProps = {
   battle: YourOpenBattle | null;
   onStartBattle: () => void;
   onReportResult: () => void;
-  /** Export: the campaign's standings, battles and chronicle as a file. */
-  onExport: () => void;
 };
 
 /** The invite: the campaign's join code, to copy and send. */
@@ -71,8 +69,8 @@ function InviteDialog({
 
 /**
  * The overview's header (design E): the campaign's name, Start battle and Report a result (the
- * same size), and the ⋯ menu: Invite a player, Campaign settings and Export (Start the campaign is
- * the page's own banner, `StartCampaignBanner`). While you have a battle, Start battle takes you there
+ * same size), and the ⋯ menu: Invite a player and Campaign settings (Start the campaign is the
+ * page's own banner, `StartCampaignBanner`). While you have a battle, Start battle takes you there
  * (Rejoin and the like) and the menu gains Start another battle, unless you are fighting it. An
  * archived campaign takes no new battles.
  */
@@ -89,7 +87,6 @@ export default function OverviewHeader(props: OverviewHeaderProps) {
       ? [{ label: "Start another battle", onSelect: props.onStartBattle }]
       : []),
     { label: "Campaign settings", onSelect: () => navigate(`/campaigns/${campaign.id}/settings`) },
-    { label: "Export the campaign", onSelect: props.onExport },
   ];
   const buttons = archived ? null : (
     <>

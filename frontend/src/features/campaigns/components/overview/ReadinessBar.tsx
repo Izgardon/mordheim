@@ -25,9 +25,10 @@ const TEXT: Record<Readiness, string> = {
 };
 
 /**
- * Who is ready for the next battle (design E): each player with a warband and his state (Ready,
- * Post-game, In battle), yours picked out. The overview's web bar holds it (William: the
- * overview's priority stays Between battles, even while you are in a battle), one row that scrolls
+ * Who is ready for the next battle (design E) under the campaign's battle turn (William, 2 Dec
+ * 2026: "say Battle Turn X", the server's `battle_turn`): each player with a warband and his state
+ * (Ready, Post-game, In battle), yours picked out. The overview's web bar holds it (William: the
+ * overview's priority stays the readiness, even while you are in a battle), one row that scrolls
  * sideways past the bar's end, a mouse wheel too (William: "what happens if more players, does
  * it side scroll?"); a row that scrolls sideways at the top of the page on a phone. The web's chips
  * are compact (their state in its colour, no dot), so four players fit at 1280 px beside the
@@ -35,10 +36,13 @@ const TEXT: Record<Readiness, string> = {
  */
 export default function ReadinessBar({
   players,
+  battleTurn,
   userId,
   isMobile,
 }: {
   players: CampaignPlayer[];
+  /** The campaign's `battle_turn`. */
+  battleTurn: number | undefined;
   userId: number | undefined;
   isMobile: boolean;
 }) {
@@ -70,6 +74,7 @@ export default function ReadinessBar({
   if (!fielded.length) return null;
   const ready = fielded.filter((player) => readinessOf(player) === "ready").length;
   const heading = `${ready} of ${fielded.length} ready`;
+  const turn = `Battle turn ${battleTurn ?? 1}`;
   const chips = (
     <ul
       ref={rowRef}
@@ -113,7 +118,7 @@ export default function ReadinessBar({
       <section aria-label="Who is ready" className="flex flex-col gap-2">
         <div className="flex items-baseline justify-between">
           <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-accent-text">
-            Between battles
+            {turn}
           </span>
           <span className="font-display text-[17px] font-semibold text-head">{heading}</span>
         </div>
@@ -126,7 +131,7 @@ export default function ReadinessBar({
     <section aria-label="Who is ready" className="flex min-w-0 flex-1 items-center gap-x-4">
       <div className="flex shrink-0 items-baseline gap-3">
         <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-accent-text">
-          Between battles
+          {turn}
         </span>
         <span className="whitespace-nowrap font-display text-xl font-semibold text-head">
           {heading}

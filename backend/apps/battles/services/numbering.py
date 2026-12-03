@@ -11,8 +11,10 @@ whatever later battles do. Migration `0008_backfill_battle_number` numbered the 
 """
 
 from collections.abc import Iterable
+from typing import Any
 
-from django.db.models import Count, Q
+from django.db.models import Count, Q, QuerySet, Subquery
+from django.db.models.functions import Coalesce, Greatest
 
 from ..models import Battle, BattleParticipant
 
@@ -21,17 +23,31 @@ PLAYED = Q(battle__flow_type=Battle.FLOW_TYPE_NORMAL, battle__started_at__isnull
 )
 
 
-def games_played(warband_ids: Iterable[int], *, excluding: int | None = None) -> dict[int, int]:
-    """How many games each warband has played (one query); a warband with none is left out."""
-    rows = (
-        BattleParticipant.objects.filter(PLAYED, warband_id__in=list(warband_ids), removed_from_record=False)
+def _games(rows: QuerySet[BattleParticipant]) -> QuerySet:
+    """Each warband's games among these places: (warband_id, games) rows."""
+    counted = (
+        rows.filter(PLAYED, removed_from_record=False)
         .exclude(status__in=BattleParticipant.LEFT_STATUSES)
         .exclude(battle__status=Battle.STATUS_CANCELED)
     )
+    return counted.order_by().values_list("warband_id").annotate(games=Count("battle_id", distinct=True))
+
+
+def games_played(warband_ids: Iterable[int], *, excluding: int | None = None) -> dict[int, int]:
+    """How many games each warband has played (one query); a warband with none is left out."""
+    rows = BattleParticipant.objects.filter(warband_id__in=list(warband_ids))
     if excluding is not None:
         rows = rows.exclude(battle_id=excluding)
-    counted = rows.order_by().values_list("warband_id").annotate(games=Count("battle_id", distinct=True))
-    return {warband_id: games for warband_id, games in counted}
+    return {warband_id: games for warband_id, games in _games(rows)}
+
+
+def battle_turn(campaign: Any) -> Greatest:
+    """The campaign's battle turn (William, 2 Dec 2026: "We only need to know battle number which is the warband with
+    the most battles"): the most games any of its warbands has played, 1 before any. An expression to annotate a
+    Campaign query with (`campaign` its id, or `OuterRef("pk")`), so it costs no query of its own."""
+    rows = _games(BattleParticipant.objects.filter(battle__campaign_id=campaign))
+    most = rows.order_by("-games").values("games")[:1]
+    return Greatest(Coalesce(Subquery(most), 0), 1)
 
 
 def battle_number(warband_ids: Iterable[int], *, battle_id: int | None = None) -> int:

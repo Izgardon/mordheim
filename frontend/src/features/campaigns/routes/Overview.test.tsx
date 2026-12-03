@@ -282,10 +282,10 @@ describe("the overview's campaign rules link", () => {
     // the rail has a Campaign rules link of its own, so this looks only at the page's own row
     const row = await screen.findByRole("region", { name: "Campaign rules and charts" });
     const link = within(row).getByRole("link", { name: /Campaign rules/ });
-    // in the links' row with Scenarios (side by side on a phone), right under the info bar
+    // in the links' row with Scenarios (side by side on a phone), right under the header; the
+    // stats line is gone (William, 2 Dec 2026: "I think we remove the line of battles, kills etc.")
     expect(row.parentElement).toHaveAttribute("data-testid", "overview-links");
-    expect(row.parentElement?.previousElementSibling?.tagName).toBe("DL");
-    expect(row.parentElement?.previousElementSibling).toHaveTextContent("Heroes lost");
+    expect(screen.queryByText("Heroes lost")).toBeNull();
     expect(link).toHaveAttribute("href", `/campaigns/${CAMPAIGN_ID}/campaign-rules`);
     // its name on one line, nothing under it (William, 25 Nov 2026)
     expect(link).toHaveTextContent(/^Campaign rules$/);
@@ -323,17 +323,66 @@ describe("the overview's way to All battles on the web", () => {
   });
 });
 
+// William, 2 Dec 2026: "The encampments and map could be similar buttons to rules and scenarios"
+describe("the overview's Encampments and Campaign map links", () => {
+  it("lead to each page while it is on, and are left out while it is off", async () => {
+    fakeApi.on(`GET ${BASE}/`, campaignSummary({ enable_encampments: true, enable_map: true }));
+    renderApp(BASE);
+
+    const links = await screen.findByTestId("overview-links");
+    expect(await within(links).findByRole("link", { name: "Encampments" })).toHaveAttribute(
+      "href",
+      `${BASE}/encampments`
+    );
+    expect(within(links).getByRole("link", { name: "Campaign map" })).toHaveAttribute(
+      "href",
+      `${BASE}/map`
+    );
+  });
+
+  it("are left out while the pages are off", async () => {
+    renderApp(BASE);
+
+    const links = await screen.findByTestId("overview-links");
+    await within(links).findByRole("link", { name: "Scenarios" });
+    expect(within(links).queryByRole("link", { name: "Encampments" })).toBeNull();
+    expect(within(links).queryByRole("link", { name: "Campaign map" })).toBeNull();
+  });
+});
+
+describe("the overview's ⋯ menu", () => {
+  it('offers no export (William, 2 Dec 2026: "Lets also remove export campaign option for now")', async () => {
+    const user = setupUser();
+    renderApp(BASE);
+
+    await user.click(await screen.findByRole("button", { name: "More campaign actions" }));
+
+    expect(await screen.findByRole("menuitem", { name: "Campaign settings" })).toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: /Export/ })).toBeNull();
+  });
+});
+
 describe("the overview on a phone (William, 25 Nov 2026)", () => {
   afterEach(() => {
     phone = false;
   });
 
-  it("puts the campaign rules and scenarios side by side, and View full battle logs over the battles", async () => {
+  it("heads with the battle turn and who is ready", async () => {
+    phone = true;
+    renderApp(BASE);
+
+    const ready = await screen.findByRole("region", { name: "Who is ready" });
+    expect(within(ready).getByText("Battle turn 4")).toBeInTheDocument();
+    expect(within(ready).getByText("2 of 2 ready")).toBeInTheDocument();
+    expect(ready).not.toHaveTextContent("Between battles");
+  });
+
+  it("puts the links two to a row, and View full battle logs over the battles", async () => {
     phone = true;
     renderApp(BASE);
 
     const links = await screen.findByTestId("overview-links");
-    expect(links).toHaveClass("flex", "[&>*]:flex-1");
+    expect(links).toHaveClass("grid", "grid-cols-2");
     await setupUser().click(await screen.findByRole("tab", { name: "Battles" }));
     const button = await screen.findByRole("link", { name: "View full battle logs" });
     expect(button).toHaveAttribute("href", `/campaigns/${CAMPAIGN_ID}/battles`);

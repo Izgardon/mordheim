@@ -8,7 +8,7 @@ import CampaignNotice, { type NoticeLook } from "./CampaignNotice";
 
 /**
  * Every page of an archived campaign says it is read-only (decision 5); its owner gets the way to
- * restore it. In the web bar (in the overview's page, whose bar holds Between battles); in the
+ * restore it. In the web bar (in the overview's page, whose bar holds the readiness bar); in the
  * page's flow on a phone.
  */
 export default function ArchivedBanner({

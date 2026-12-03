@@ -8,7 +8,7 @@ import StartCampaignBanner from "./StartCampaignBanner";
  * notice, then Raise your warband; your battle is the bottom nav's glowing Battle instead
  * (William, 24 Nov 2026: "instead of banner up top prompting you to rejoin battle can the battle
  * nav icon be glowing and highlighted"). On the web they live in the bar (`CampaignBar`), but for
- * the overview's archived notice and Raise your warband, since its bar holds Between battles. The
+ * the overview's archived notice and Raise your warband, since its bar holds the readiness bar. The
  * overview's own, phone and web: Start the campaign while it hasn't begun.
  */
 export default function CampaignPageNotices({

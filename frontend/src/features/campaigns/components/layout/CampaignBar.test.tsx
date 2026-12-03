@@ -3,7 +3,7 @@
  * top bar on web should be permanent, its main content changes depending on page/urgency but its
  * top left slots remain Log out and Campaigns"): Campaigns and Log out always; off the overview
  * your battle, else Raise your warband, else the archived notice, else the campaign's name and
- * the page's title; on the overview Between battles, even while you are in a battle.
+ * the page's title; on the overview the readiness bar, even while you are in a battle.
  */
 import { screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -149,12 +149,12 @@ describe("the web bar off the overview", () => {
 });
 
 describe("the web bar on the overview", () => {
-  it("holds Between battles, all players, even while you are in a battle", async () => {
+  it("holds the readiness bar, all players, even while you are in a battle", async () => {
     fakeApi.on(OPEN, [IN_BATTLE]);
     renderApp(BASE);
 
     const ready = await within(await bar()).findByRole("region", { name: "Who is ready" });
-    expect(ready).toHaveTextContent("Between battles");
+    expect(ready).toHaveTextContent("Battle turn 4");
     expect(ready).toHaveTextContent("You");
     expect(ready).toHaveTextContent("Mira");
     // the way back is the overview's Start battle, which reads Rejoin

@@ -170,6 +170,7 @@ export function campaignSummary(overrides: Partial<CampaignSummary> = {}): Campa
     role: "owner",
     permissions: ALL_PERMISSION_CODES,
     in_progress: true,
+    battle_turn: 4,
     created_at: "2026-09-01T18:00:00Z",
     updated_at: "2026-10-18T18:00:00Z",
     ...overrides,

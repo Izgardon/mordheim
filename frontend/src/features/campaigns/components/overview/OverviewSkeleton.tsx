@@ -5,7 +5,6 @@ import {
   SkeletonHeading,
   SkeletonPage,
   SkeletonRows,
-  SkeletonStats,
 } from "@/components/ui/skeleton";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { cn } from "@/lib/utils";
@@ -44,8 +43,7 @@ function Chips({ count, className }: { count: number; className: string }) {
   );
 }
 
-/** The phone's overview: who is ready, the two buttons, the stats, the four tabs, the standings. */
-/** Between battles while the players load: the web bar's on the overview. */
+/** The readiness bar while the players load: the web bar's on the overview. */
 export function ReadinessBones() {
   return (
     <div className="flex min-w-0 flex-1 items-center gap-x-6 overflow-hidden" aria-hidden="true">
@@ -58,6 +56,30 @@ export function ReadinessBones() {
   );
 }
 
+/** The links row: the campaign rules and the scenarios, two to a row on a phone, one on the web. */
+function LinkBones({ isMobile }: { isMobile: boolean }) {
+  return (
+    <div
+      className={
+        isMobile
+          ? "grid grid-cols-2 gap-x-3"
+          : "grid gap-x-4 [grid-template-columns:repeat(auto-fit,minmax(180px,1fr))]"
+      }
+    >
+      {[0, 1].map((index) => (
+        <div
+          key={index}
+          className="flex min-h-[52px] items-center gap-2.5 border-y border-line px-1"
+        >
+          <Bone className="h-4 w-4 shrink-0" />
+          <Bone className="h-2.5 w-24" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** The phone's overview: who is ready, the two buttons, the links, the four tabs, the standings. */
 function PhoneOverview() {
   return (
     <SkeletonPage label="Loading the overview" className="flex flex-col gap-3 pb-6">
@@ -73,7 +95,7 @@ function PhoneOverview() {
         <Bone className="h-12" />
         <Bone className="h-12" />
       </div>
-      <SkeletonStats cells={4} />
+      <LinkBones isMobile />
       <div className="grid grid-cols-4 border-b border-line">
         {[0, 1, 2, 3].map((index) => (
           <span key={index} className="flex min-h-11 items-center justify-center">
@@ -88,7 +110,7 @@ function PhoneOverview() {
 
 /**
  * The overview while it loads (design E): the header with Start battle and Report a result (the
- * web bar holds the readiness strip's bones), the stats line, then Standings and Battles beside
+ * web bar holds the readiness strip's bones), the links, then Standings and Battles beside
  * the Chronicle and Open bounties (web), or the four tabs (phone).
  */
 export default function OverviewSkeleton() {
@@ -97,7 +119,7 @@ export default function OverviewSkeleton() {
   return (
     <SkeletonPage label="Loading the overview" className="flex flex-col gap-[26px] pb-14">
       <SkeletonHeader buttons={2} />
-      <SkeletonStats cells={5} />
+      <LinkBones isMobile={false} />
       <div className={OVERVIEW_BODY}>
         <div className={OVERVIEW_MAIN}>
           <section className="flex flex-col gap-3">

@@ -58,6 +58,8 @@ export type CampaignSummary = {
   archived_at?: string | null;
   /** Chat messages from others after your read mark (the detail only, CAMP-TWEAK-09). */
   chat_unread?: number;
+  /** The most games any warband has played, 1 before any: "Battle turn 3" (the detail only). */
+  battle_turn?: number;
   /**
    * A workshop (apps/workshop) is a player's hidden campaign holding his custom warbands, lists
    * and content, shown at `/workshop/<id>`, never as a campaign; a campaign's kind is "campaign".
@@ -162,14 +164,10 @@ export type CampaignPlayer = {
 export type CampaignBattleHistoryParticipant = {
   warband_id: number;
   warband_name: string;
-  kills: number | null;
   ooas: number | null;
   deaths: string[];
   xp_gain: number | null;
   exploration: number[];
-  /** The exploration's shards and the heroes the post-game left dead. */
-  shards?: number | null;
-  heroes_lost?: number;
 };
 
 /**
