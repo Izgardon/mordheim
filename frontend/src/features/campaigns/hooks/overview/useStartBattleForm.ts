@@ -147,6 +147,19 @@ export function useStartBattleForm({
     );
   };
 
+  /** Who plays whom's pick: these players in place of the ones ticked (one fighting a battle can't be). */
+  const pickPlayers = (userIds: number[]) => {
+    setSelectedUserIds(
+      userIds.filter(
+        (userId) =>
+          userId !== creatorUserId &&
+          Boolean(eligiblePlayerById[userId]) &&
+          !fighting(eligiblePlayerById[userId])
+      )
+    );
+    setError("");
+  };
+
   const toggleWinner = (warbandId: number) => {
     setNoWinner(false);
     setSelectedWinnerWarbandIds((prev) =>
@@ -248,6 +261,7 @@ export function useStartBattleForm({
     eligiblePlayers,
     selectedUserIds,
     toggleUser,
+    pickPlayers,
     fighting,
     // Busy players are greyed out but can be invited, with a warning (decision 1).
     busyInvitees: selectedParticipants.filter(

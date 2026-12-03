@@ -52,6 +52,8 @@ export const queryKeys = {
     permissionCatalogue: (campaignId: number) => ["campaign", campaignId, "permissions"] as const,
     /** Every member with their warband, rating and battle-busy fields (the overview's roster). */
     players: (campaignId: number) => ["campaign", campaignId, "players"] as const,
+    /** Who plays whom: suggested games for Start a battle (read when its view opens; never kept). */
+    pairings: (campaignId: number) => ["campaign", campaignId, "pairings"] as const,
     battleHistory: (campaignId: number) => ["campaign", campaignId, "battle-history"] as const,
     /** One ended battle round by round and its aftermath (the Battles page's open row). */
     battleRecord: (campaignId: number, battleId: number) =>
