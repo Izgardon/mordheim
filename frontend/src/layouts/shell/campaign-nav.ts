@@ -63,28 +63,34 @@ export const REFERENCE_SECTIONS: { title: string; links: NavLink[] }[] = [
   { title: "Rules", links: RULES_LINKS },
 ];
 
-export const OVERVIEW_LINK: NavLink = { label: "Overview", path: "", icon: LayoutGrid };
-/** The campaign's scenarios (William, 24 Nov 2026), after the overview; a phone reaches them from the overview. */
-export const SCENARIOS_LINK: NavLink = {
-  label: "Scenarios",
-  path: "scenarios",
-  icon: BookOpenText,
-};
 /** Search everything's page, the field at the head of References opens. */
 const SEARCH_PATH = "search";
 
 /**
- * "My warband": the warband, the Encampments page, the campaign map (William, 30 Nov 2026) and
- * the campaign's Trade locations page (William, 7 Nov 2026: "clicking locations in nav takes you
- * there"; named Trade locations on 23 Nov), the last three when the campaign has them switched on.
+ * "Campaign": the overview, the scenarios (William, 24 Nov 2026), then the Encampments page and
+ * the campaign map (William, 30 Nov 2026) while the campaign has them switched on, campaign pages
+ * and not the warband's (William, 2 Dec 2026: "encampments and map should be a campaign page not
+ * warband page link"); a phone reaches all but the overview from the overview.
  */
-export function warbandLinks(campaign: CampaignNavFlags): NavLink[] {
+export function campaignLinks(campaign: CampaignNavFlags): NavLink[] {
   return [
-    { label: "Warband", path: "warband", icon: GiBrutalHelm },
+    { label: "Overview", path: "", icon: LayoutGrid },
+    { label: "Scenarios", path: "scenarios", icon: BookOpenText },
     ...(campaign.enable_encampments
       ? [{ label: "Encampments", path: "encampments", icon: Tent }]
       : []),
     ...(campaign.enable_map ? [{ label: "Campaign map", path: "map", icon: MapPinned }] : []),
+  ];
+}
+
+/**
+ * "My warband": the warband and the campaign's Trade locations page (William, 7 Nov 2026:
+ * "clicking locations in nav takes you there"; named Trade locations on 23 Nov), the last when
+ * the campaign has it switched on.
+ */
+export function warbandLinks(campaign: CampaignNavFlags): NavLink[] {
+  return [
+    { label: "Warband", path: "warband", icon: GiBrutalHelm },
     ...(campaign.enable_locations
       ? [{ label: "Trade locations", path: "locations", icon: Map }]
       : []),
@@ -138,8 +144,7 @@ export function mobileNavActiveId(pathname: string): MobileNavId {
   // A battle and the Battles page (where Battle leads with none to rejoin).
   if (current === "battles") return "battle";
   if (current === "settings" || current === "account") return "settings";
-  if (["warband", "warbands", "encampments", "map", "locations"].includes(current))
-    return "warband";
+  if (["warband", "warbands", "locations"].includes(current)) return "warband";
   if (current === SEARCH_PATH) return "reference";
   if (REFERENCE_SECTIONS.some(({ links }) => links.some((link) => link.path === current)))
     return "reference";

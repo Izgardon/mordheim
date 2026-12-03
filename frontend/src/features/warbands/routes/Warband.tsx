@@ -45,7 +45,6 @@ export default function Warband() {
   const panel = searchParams.get("panel") as WarbandPanel | null;
   const [loadoutFor, setLoadoutFor] = useState<RosterUnit | null>(null);
   const [advancing, setAdvancing] = useState<RosterUnit | null>(null);
-  const [breakdownOpen, setBreakdownOpen] = useState(false);
   const [tradeInviteOpen, setTradeInviteOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [store, setStore] = useState<StoreOpening>({});
@@ -129,8 +128,6 @@ export default function Warband() {
           code={workshop ? <CopyCode code={workshop.share_code} label="share code" /> : null}
           stashCount={stashCount}
           showLocations={!workshop && Boolean(campaign?.enable_locations)}
-          showEncampment={!workshop && isMobile && Boolean(campaign?.enable_encampments)}
-          showMap={!workshop && isMobile && Boolean(campaign?.enable_map)}
           onOpen={(next) => (next === "store" ? openStore({}) : setPanel(next))}
           menu={[
             ...(capabilities.trade
@@ -139,12 +136,9 @@ export default function Warband() {
             ...(warband.warband_link
               ? [{ label: "Warband sheet", href: warband.warband_link }]
               : []),
-            // a workshop's warband plays no battles: its rating is plain, with no breakdown
-            ...(workshop
-              ? canEdit
-                ? [{ label: "Settings", onSelect: () => setSettingsOpen(true) }]
-                : []
-              : [{ label: "Rating breakdown", onSelect: () => setBreakdownOpen(true) }]),
+            ...(workshop && canEdit
+              ? [{ label: "Settings", onSelect: () => setSettingsOpen(true) }]
+              : []),
             // the printable roster (feature idea 3), which prints itself once it has loaded
             {
               label: "Print",
@@ -183,8 +177,6 @@ export default function Warband() {
               warband={warband}
               sheet={sheet}
               canEdit={canEdit}
-              breakdownOpen={breakdownOpen}
-              setBreakdownOpen={setBreakdownOpen}
               onLoadout={setLoadoutFor}
               onSettings={workshop && canEdit ? () => setSettingsOpen(true) : undefined}
               onHire={hire}

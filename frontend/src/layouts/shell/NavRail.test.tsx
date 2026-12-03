@@ -17,11 +17,11 @@ function Where({ seen }: { seen: { pathname: string; search: string } }) {
   return null;
 }
 
-const renderRail = (path: string) => {
+const renderRail = (path: string, campaign = campaignSummary()) => {
   const seen = { pathname: path, search: "" };
   render(
     <MemoryRouter initialEntries={[path]}>
-      <NavRail campaign={campaignSummary()} userName="Raider" tools={null} />
+      <NavRail campaign={campaign} userName="Raider" tools={null} />
       <Where seen={seen} />
     </MemoryRouter>
   );
@@ -82,10 +82,32 @@ describe("the rail's Campaign section", () => {
 
     const campaign = screen.getByRole("group", { name: "Campaign" });
     expect(links(campaign)).toEqual(["Overview", "Scenarios"]);
+    expect(links(screen.getByRole("group", { name: "My warband" }))).toEqual(["Warband"]);
     expect(screen.queryByRole("link", { name: "Battles" })).toBeNull();
     expect(within(campaign).getByRole("link", { name: "Scenarios" })).toHaveAttribute(
       "aria-current",
       "page"
     );
+  });
+});
+
+// William, 2 Dec 2026: "encampments and map should be a campaign page not warband page link"
+describe("the rail's encampments and campaign map", () => {
+  it("are campaign pages, after the scenarios, with My warband keeping the warband and Trade locations", () => {
+    renderRail(
+      `${BASE}/map`,
+      campaignSummary({ enable_encampments: true, enable_map: true, enable_locations: true })
+    );
+
+    const campaign = screen.getByRole("group", { name: "Campaign" });
+    expect(links(campaign)).toEqual(["Overview", "Scenarios", "Encampments", "Campaign map"]);
+    expect(within(campaign).getByRole("link", { name: "Campaign map" })).toHaveAttribute(
+      "aria-current",
+      "page"
+    );
+    expect(links(screen.getByRole("group", { name: "My warband" }))).toEqual([
+      "Warband",
+      "Trade locations",
+    ]);
   });
 });

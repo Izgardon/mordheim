@@ -22,15 +22,13 @@ type WarbandStatsProps = {
   heroes: WarbandHero[];
   hirelings: WarbandHireling[];
   henchmenGroups: HenchmenGroup[];
-  breakdownOpen: boolean;
-  setBreakdownOpen: (open: boolean) => void;
   /** Shows the Treasury tab (the Gold window's link). */
   onTreasury: () => void;
   /** A workshop's warband: its running cost in place of its gold and record. */
   workshop?: { cost: number } | null;
 };
 
-type Window = "gold" | "units" | "record";
+type Window = "rating" | "gold" | "units" | "record";
 
 type Total = {
   label: string;
@@ -82,7 +80,7 @@ function StatValue({ label, value, unit, hint, onClick }: Total) {
  * icon, and each opening a window on what makes it up (William, 22 Nov 2026).
  */
 export default function WarbandStats(props: WarbandStatsProps) {
-  const { warband, heroes, hirelings, henchmenGroups, breakdownOpen, setBreakdownOpen } = props;
+  const { warband, heroes, hirelings, henchmenGroups } = props;
   const [shown, setShown] = useState<Window | null>(null);
   const rating = shownWarbandRating(warband, heroes, hirelings, henchmenGroups);
   const units = warband.unit_count ?? getWarbandUnitCount(heroes, hirelings, henchmenGroups);
@@ -94,7 +92,7 @@ export default function WarbandStats(props: WarbandStatsProps) {
       icon: "rating",
       value: rating,
       hint: "see the breakdown",
-      onClick: () => setBreakdownOpen(true),
+      onClick: () => setShown("rating"),
     },
     {
       label: "Gold",
@@ -162,8 +160,8 @@ export default function WarbandStats(props: WarbandStatsProps) {
       </dl>
       {workshop ? null : (
         <RatingWindow
-          open={breakdownOpen}
-          onOpenChange={setBreakdownOpen}
+          open={shown === "rating"}
+          onOpenChange={opener("rating")}
           warbandName={warband.name}
           rating={rating}
           rows={rows}

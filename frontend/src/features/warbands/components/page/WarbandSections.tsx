@@ -25,8 +25,6 @@ type WarbandSectionsProps = {
   warband: Warband;
   sheet: ReturnType<typeof useWarbandSheet>;
   canEdit: boolean;
-  breakdownOpen: boolean;
-  setBreakdownOpen: (open: boolean) => void;
   onLoadout: (entry: RosterUnit) => void;
   onHire: () => void;
   onAdvance: (entry: RosterUnit) => void;
@@ -72,8 +70,6 @@ export default function WarbandSections(props: WarbandSectionsProps) {
               heroes={sheet.heroes}
               hirelings={sheet.hirelings}
               henchmenGroups={sheet.henchmenGroups}
-              breakdownOpen={props.breakdownOpen}
-              setBreakdownOpen={props.setBreakdownOpen}
               canEdit={canEdit}
               pricing={{ table: campaign?.wyrdstone_prices, band: warband.size_band ?? 0 }}
               onTreasury={() => show("Treasury")}

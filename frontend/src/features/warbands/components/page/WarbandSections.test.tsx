@@ -65,8 +65,6 @@ const show = (shown = sheet) =>
         warband={warband}
         sheet={shown}
         canEdit
-        breakdownOpen={false}
-        setBreakdownOpen={vi.fn()}
         onLoadout={vi.fn()}
         onHire={vi.fn()}
         onAdvance={vi.fn()}

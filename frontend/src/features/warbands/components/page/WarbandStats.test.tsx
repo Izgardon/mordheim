@@ -4,7 +4,6 @@
  * battles, each linking to its record. A workshop's warband shows its cost and a plain rating,
  * with no breakdown (it plays no battles).
  */
-import { useState } from "react";
 import { MemoryRouter } from "react-router-dom";
 import { screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -80,33 +79,18 @@ type Workshop = { cost: number } | null;
 function renderStats(onTreasury = vi.fn(), workshop: Workshop = null) {
   renderWithQueryClient(
     <MemoryRouter>
-      <WarbandStatsHost onTreasury={onTreasury} workshop={workshop} />
+      <WarbandStats
+        workshop={workshop}
+        campaignId={7}
+        warband={warband}
+        heroes={[]}
+        hirelings={[]}
+        henchmenGroups={[]}
+        onTreasury={onTreasury}
+      />
     </MemoryRouter>
   );
   return { user: setupUser(), onTreasury };
-}
-
-function WarbandStatsHost({
-  onTreasury,
-  workshop,
-}: {
-  onTreasury: () => void;
-  workshop: Workshop;
-}) {
-  const [open, setOpen] = useState(false);
-  return (
-    <WarbandStats
-      workshop={workshop}
-      campaignId={7}
-      warband={warband}
-      heroes={[]}
-      hirelings={[]}
-      henchmenGroups={[]}
-      breakdownOpen={open}
-      setBreakdownOpen={setOpen}
-      onTreasury={onTreasury}
-    />
-  );
 }
 
 describe("The header's windows", () => {

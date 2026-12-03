@@ -25,8 +25,6 @@ export default function WarbandInfo({
   heroes,
   hirelings,
   henchmenGroups,
-  breakdownOpen,
-  setBreakdownOpen,
   canEdit,
   pricing,
   onTreasury,
@@ -40,8 +38,6 @@ export default function WarbandInfo({
   heroes: WarbandHero[];
   hirelings: WarbandHireling[];
   henchmenGroups: HenchmenGroup[];
-  breakdownOpen: boolean;
-  setBreakdownOpen: (open: boolean) => void;
   canEdit: boolean;
   pricing: SalePricing;
   /** Shows the Treasury tab (the Gold window's link). */
@@ -59,8 +55,6 @@ export default function WarbandInfo({
         heroes={heroes}
         hirelings={hirelings}
         henchmenGroups={henchmenGroups}
-        breakdownOpen={breakdownOpen}
-        setBreakdownOpen={setBreakdownOpen}
         onTreasury={onTreasury}
         workshop={workshop}
       />

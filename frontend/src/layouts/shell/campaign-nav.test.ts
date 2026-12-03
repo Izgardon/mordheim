@@ -4,6 +4,7 @@ import {
   REFERENCE_LINKS,
   REFERENCE_SECTIONS,
   RULES_LINKS,
+  campaignLinks,
   campaignSectionTitle,
   isBattlePath,
   mobileNavActiveId,
@@ -61,15 +62,33 @@ describe("My warband's links", () => {
     });
     expect(links.map((link) => [link.label, link.path])).toEqual([
       ["Warband", "warband"],
-      ["Encampments", "encampments"],
-      ["Campaign map", "map"],
       ["Trade locations", "locations"],
     ]);
-    expect(mobileNavActiveId("/campaigns/1/map")).toBe("warband");
-    expect(campaignSectionTitle("/campaigns/1/map")).toBe("Campaign map");
     expect(mobileNavActiveId("/campaigns/1/locations")).toBe("warband");
     expect(campaignSectionTitle("/campaigns/1/locations")).toBe("Trade locations");
     expect(warbandLinks({ enable_encampments: false, enable_locations: false })).toHaveLength(1);
+  });
+});
+
+// William, 2 Dec 2026: "encampments and map should be a campaign page not warband page link"
+describe("The campaign's links", () => {
+  it("are the overview and the scenarios, then the encampments and the map while they are on", () => {
+    const links = campaignLinks({
+      enable_encampments: true,
+      enable_map: true,
+      enable_locations: true,
+    });
+    expect(links.map((link) => [link.label, link.path])).toEqual([
+      ["Overview", ""],
+      ["Scenarios", "scenarios"],
+      ["Encampments", "encampments"],
+      ["Campaign map", "map"],
+    ]);
+    expect(campaignLinks({ enable_encampments: false, enable_map: false })).toHaveLength(2);
+    expect(mobileNavActiveId("/campaigns/1/encampments")).toBe("campaign");
+    expect(mobileNavActiveId("/campaigns/1/map")).toBe("campaign");
+    expect(campaignSectionTitle("/campaigns/1/map")).toBe("Campaign map");
+    expect(campaignSectionTitle("/campaigns/1/encampments")).toBe("Encampments");
   });
 });
 

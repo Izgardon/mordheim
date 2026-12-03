@@ -2,7 +2,7 @@
  * The warband page's workshop parts (apps/workshop): my own warband in a campaign offers Copy to
  * my workshop, which opens the copy there; a workshop's warband shows its code and its running cost
  * alone (no budget: William, 27 Nov 2026), offers no copy and no rating breakdown, and Settings:
- * its name, type and most warriors.
+ * its name, type and most warriors. The menu holds none of the campaign's pages.
  */
 import { screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -24,7 +24,8 @@ vi.mock("@/lib/api-client", async (importOriginal) => ({
   apiRequest: (await import("@/test/fake-api")).fakeApi.apiRequest,
 }));
 vi.mock("@/lib/realtime/client", async () => (await import("@/test/fake-realtime")).fakeClient);
-vi.mock("@/lib/use-media-query", () => ({ useMediaQuery: () => false }));
+const media = vi.hoisted(() => ({ phone: false }));
+vi.mock("@/lib/use-media-query", () => ({ useMediaQuery: () => media.phone }));
 
 const WORKSHOP_ID = 90;
 
@@ -55,6 +56,7 @@ const openMenu = async (user: ReturnType<typeof setupUser>) =>
   user.click(await screen.findByRole("button", { name: "More warband actions" }));
 
 beforeEach(() => {
+  media.phone = false;
   localStorage.clear();
   fakeApi.reset();
   fakeRealtime.reset();
@@ -99,6 +101,35 @@ describe("the warband page and the workshop", () => {
     );
     expect(await screen.findByText("VLTR2345")).toBeInTheDocument();
   });
+
+  // William, 2 Dec 2026: "This menu is too busy": the rating's breakdown opens from its stat,
+  // and "encampments and map should be a campaign page not warband page link"
+  it.each([
+    ["a phone", true],
+    ["the web", false],
+  ])(
+    "keeps the rating breakdown, the encampments and the map out of the menu on %s",
+    async (_on, phone) => {
+      media.phone = phone;
+      fakeApi.on(
+        `GET /campaigns/${CAMPAIGN_ID}/`,
+        campaignSummary({ enable_encampments: true, enable_map: true })
+      );
+      const user = setupUser();
+      renderApp(`/campaigns/${CAMPAIGN_ID}/warbands/9`);
+
+      await openMenu(user);
+      const menu = await screen.findByRole("menu");
+      expect(
+        within(menu)
+          .getAllByRole("menuitem")
+          .map((item) => item.textContent)
+      ).toEqual(["Print", "Copy to my workshop"]);
+      await user.keyboard("{Escape}");
+      await user.click(screen.getByRole("button", { name: /^Rating 0/ }));
+      expect(await screen.findByRole("dialog", { name: "Warband rating" })).toBeInTheDocument();
+    }
+  );
 
   // William, 2 Dec 2026, feature idea 3: the printable roster, from the menu, phone and web
   it.each([

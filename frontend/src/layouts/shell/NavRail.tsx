@@ -7,10 +7,9 @@ import SearchEverythingField from "@/features/search/components/SearchEverything
 import { cn } from "@/lib/utils";
 
 import {
+  campaignLinks,
   isAftermathPath,
-  OVERVIEW_LINK,
   REFERENCE_SECTIONS,
-  SCENARIOS_LINK,
   warbandLinks,
   type NavLink,
 } from "./campaign-nav";
@@ -97,18 +96,15 @@ export default function NavRail({ campaign, userName, tools }: NavRailProps) {
       </div>
 
       <RailSection title="Campaign">
-        <RailLink
-          to={base}
-          label={OVERVIEW_LINK.label}
-          icon={OVERVIEW_LINK.icon}
-          current={isCurrent("")}
-        />
-        <RailLink
-          to={to(SCENARIOS_LINK)}
-          label={SCENARIOS_LINK.label}
-          icon={SCENARIOS_LINK.icon}
-          current={isCurrent(SCENARIOS_LINK.path)}
-        />
+        {campaignLinks(campaign).map((link) => (
+          <RailLink
+            key={link.path}
+            to={to(link)}
+            label={link.label}
+            icon={link.icon}
+            current={isCurrent(link.path)}
+          />
+        ))}
       </RailSection>
 
       <RailSection title="My warband">
