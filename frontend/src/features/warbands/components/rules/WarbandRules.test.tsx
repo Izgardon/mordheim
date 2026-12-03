@@ -6,7 +6,7 @@
  */
 import { useQuery } from "@tanstack/react-query";
 import { screen, waitFor, within } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { queryKeys } from "@/lib/query-keys";
 import { fakeApi } from "@/test/fake-api";
@@ -49,6 +49,7 @@ beforeEach(() => {
   fakeApi.reset();
   media.phone = false;
 });
+afterEach(() => vi.restoreAllMocks());
 
 describe("WarbandRules", () => {
   it("shows a pill per rule, and a pill opens the modal at its rule", async () => {
@@ -96,6 +97,42 @@ describe("WarbandRules", () => {
       expect(line).not.toHaveClass("overflow-x-auto");
       unmount();
     }
+  });
+
+  // William, 2 Dec 2026: "please just put as many as can fit in line with dropdown not behind it"
+  it("shows only the pills that fit whole beside the arrow, the arrow showing every one", async () => {
+    const user = setupUser();
+    const crowd: WarbandRule = { id: 3, title: "Hard to kill", description: "" };
+    // a line 150 px wide, each pill 60 px: two fit, the third would be cut
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(function (
+      this: HTMLElement
+    ) {
+      return this.classList.contains("[contain:inline-size]") ? 150 : 0;
+    });
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+      this: HTMLElement
+    ) {
+      return { width: this.hasAttribute("aria-pressed") ? 60 : 0 } as DOMRect;
+    });
+    renderRules([hatred, burn, crowd], false);
+
+    const section = screen.getByRole("region", { name: "Warband rules" });
+    expect(within(section).getByRole("button", { name: "Hatred" })).toBeVisible();
+    expect(within(section).getByRole("button", { name: "Burn the witch" })).toBeVisible();
+    expect(within(section).queryByRole("button", { name: "Hard to kill" })).toBeNull();
+
+    await user.click(within(section).getByRole("button", { name: "Show every rule" }));
+
+    expect(within(section).getByRole("button", { name: "Hard to kill" })).toBeVisible();
+    await user.click(within(section).getByRole("button", { name: "Show fewer rules" }));
+    expect(within(section).queryByRole("button", { name: "Hard to kill" })).toBeNull();
+  });
+
+  it("has no arrow when every pill fits", () => {
+    renderRules([hatred, burn], false);
+
+    expect(screen.getByRole("button", { name: "Burn the witch" })).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Show every rule" })).toBeNull();
   });
 
   it("is left out for a viewer when there are none", () => {

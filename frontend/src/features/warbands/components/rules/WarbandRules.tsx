@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 
 import { Chip } from "@/components/ui/chip";
@@ -8,30 +8,15 @@ import { cn } from "@/lib/utils";
 import type { WarbandRule } from "../../types/warband-types";
 import { SECTION_TITLE } from "../page/warband-layout";
 import AddRuleDialog from "./AddRuleDialog";
+import { useFittingChips } from "./fitting-chips";
 import WarbandRulesDialog, { type RulesOpening } from "./WarbandRulesDialog";
-
-/** Whether the pills' one line holds them all, measured whenever the rules or the width change. */
-function useOverflows(rules: WarbandRule[]) {
-  const line = useRef<HTMLDivElement>(null);
-  const [overflows, setOverflows] = useState(false);
-  useLayoutEffect(() => {
-    const element = line.current;
-    if (!element) return;
-    const measure = () => setOverflows(element.scrollWidth > element.clientWidth + 1);
-    measure();
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [rules]);
-  return { line, overflows };
-}
 
 /**
  * The warband's own rules on its sheet, laid out as Resources is (William, 22 Nov 2026): the
  * section's title with Add rule across from it, then one line of the rules' pills, an arrow
  * showing the rest when they don't all fit (William, 24 Nov 2026: no sideways scroll, "it has the
- * dropdown"). The line never widens what holds it: its pills are measured out of its size. A
+ * dropdown"), and only the pills that fit whole shown beside it (2 Dec 2026). The line never
+ * widens what holds it: its pills are measured out of its size. A
  * pill opens the modal at its rule; Add rule opens a form of its own (AddRuleDialog). Left out for
  * a viewer when there are none.
  */
@@ -55,7 +40,8 @@ export default function WarbandRules({
   const [adding, setAdding] = useState(false);
   const editable = canEdit && warbandId !== undefined;
   const [opening, setOpening] = useState<RulesOpening>({});
-  const { line, overflows } = useOverflows(rules);
+  const { line, count } = useFittingChips<HTMLDivElement>(rules.length, [rules]);
+  const overflows = count < rules.length;
   const show = (next: RulesOpening) => {
     setOpening(next);
     setOpen(true);
@@ -86,9 +72,15 @@ export default function WarbandRules({
               expanded ? "flex-wrap" : "overflow-hidden"
             )}
           >
-            {rules.map((rule) => (
-              <Chip key={rule.id} className="shrink-0" onClick={() => show({ ruleId: rule.id })}>
-                {rule.title}
+            {rules.map((rule, index) => (
+              <Chip
+                key={rule.id}
+                className="max-w-full shrink-0"
+                // one past the line stays laid out, to be measured, but is neither seen nor reached
+                style={!expanded && index >= count ? { visibility: "hidden" } : undefined}
+                onClick={() => show({ ruleId: rule.id })}
+              >
+                <span className="truncate">{rule.title}</span>
               </Chip>
             ))}
           </div>
