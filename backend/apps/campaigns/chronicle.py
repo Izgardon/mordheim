@@ -8,7 +8,9 @@ stay off it (William); they live in the battle rows' moments:
   swords' other advances are left out);
 - `buy`: items bought (the log's "loadout" entries with a price; gifts are left out);
 - `trade`: completed trades (the log writes one entry per side; the chronicle shows one);
-- `bounty`: bounties posted (`bounty_posted`) and paid (`bounty_claimed`), from the bounty table.
+- `bounty`: bounties posted (`bounty_posted`) and paid (`bounty_claimed`), from the bounty table;
+- `accolade`: every accolade a unit earned (apps/accolades; William, 3 Dec 2026), "Aldric earned Giant Slayer at
+  Battle 7.", from the accolade table (a Seasoned Veteran later took the place of is still told).
 """
 
 from datetime import datetime
@@ -18,12 +20,21 @@ from django.db.models import Q
 from django.db.models.functions import Coalesce, Greatest
 from django.utils import timezone
 
+from apps.accolades.models import UnitAccolade
+from apps.accolades.rules import name_of
 from apps.battles.models import Battle, BattleParticipant
 from apps.bounties.models import PAID, WITHDRAWN, Bounty
 from apps.users.names import display_name
 from apps.warbands.models import WarbandLog
 
-KINDS = ("death", "level", "buy", "trade", "bounty")  # no kills (William: "lets take kills off the chronicle")
+KINDS = (
+    "death",
+    "level",
+    "buy",
+    "trade",
+    "bounty",
+    "accolade",
+)  # no kills (William: "lets take kills off the chronicle")
 LIMIT = 40
 PURCHASES = ("hero_item", "henchmen_item", "hireling_item", "stash_item")
 LOG_KINDS = {
@@ -174,6 +185,23 @@ def _bounties(campaign_id: int) -> list[dict[str, Any]]:
     return rows
 
 
+def accolade_text(accolade: UnitAccolade) -> str:
+    """ "Aldric earned Giant Slayer at Battle 7.", "Aldric earned Gilded." when it names no battle."""
+    battle = accolade.battle
+    at = f" at Battle {battle.number}" if battle is not None and battle.number else ""
+    return f"{accolade.unit_name or 'A unit'} earned {name_of(accolade.code)}{at}."
+
+
+def _accolades(campaign_id: int) -> list[dict[str, Any]]:
+    rows = (
+        UnitAccolade.objects.filter(campaign_id=campaign_id)
+        .select_related("battle", "warband")
+        .only("unit_name", "code", "earned_at", "battle__number", "warband__name")
+        .order_by("-earned_at", "-id")[:LIMIT]
+    )
+    return [_entry("accolade", accolade_text(row), row.warband.name, row.earned_at) for row in rows]
+
+
 def chronicle(campaign_id: int, kind: str | None = None) -> list[dict[str, Any]]:
     """The newest LIMIT entries of one kind (or of every kind), each `{kind, text, meta, at}`."""
     kinds = [kind] if kind in KINDS else list(KINDS)
@@ -184,5 +212,7 @@ def chronicle(campaign_id: int, kind: str | None = None) -> list[dict[str, Any]]
         entries += _logs(campaign_id, log_kinds)
     if "bounty" in kinds:
         entries += _bounties(campaign_id)
+    if "accolade" in kinds:
+        entries += _accolades(campaign_id)
     entries.sort(key=lambda entry: entry["at"], reverse=True)
     return entries[:LIMIT]

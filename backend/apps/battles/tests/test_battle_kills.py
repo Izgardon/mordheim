@@ -93,15 +93,16 @@ class PostbattleKillTests(BattleTestCase):
     def test_a_kill_added_after_the_battle_ended_tells_its_pivotal_moments(self):
         # William, 29 Nov 2026: the battle ends before the aftermaths, so a kill added in one writes the moments again
         battle_id = self.to_postbattle({self.player: [self.a], self.viewer: [self.r]})
-        carried = PivotalMoment.objects.filter(battle_id=battle_id, kind="carried_the_fight")
-        self.ok(self.kill(self.player, battle_id, self.a, self.r, source="postbattle"), 201)
-        self.assertFalse(carried.exists())
+        rampage = PivotalMoment.objects.filter(battle_id=battle_id, kind="rampage")
+        for _ in range(2):
+            self.ok(self.kill(self.player, battle_id, self.a, self.r, source="postbattle"), 201)
+        self.assertFalse(rampage.exists())
 
         data = self.ok(self.kill(self.player, battle_id, self.a, self.r, source="postbattle"), 201).data
 
-        self.assertTrue(carried.exists())  # two of her warband's two kills
+        self.assertTrue(rampage.exists())  # her third enemy taken out (apps/accolades)
         self.ok(self.post_as(self.player, self.url(battle_id, f"events/{data['events'][0]['id']}/void")))
-        self.assertFalse(carried.exists())
+        self.assertFalse(rampage.exists())
 
     def test_a_kill_added_in_postbattle_counts_even_for_a_unit_taken_out(self):
         battle_id = self.to_active({self.player: [self.a], self.viewer: [self.r]})

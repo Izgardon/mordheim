@@ -2,66 +2,52 @@
 Battles page's battle rows (ordinary kills stay in the chronicle).
 
 Battle only, never the post-game: built from the battle's live kills (battle_kill) and its out-of-action data (each
-participant's selected units, and which were out of action when the fight ended), with the declared ratings. A kill
+participant's selected units, and which were out of action when the fight ended), with the starting ratings. A kill
 moment carries its kill's round and points at it (`source_kill`); result moments come last, with no round. A battle's
 moments are written when it ends, in fight order (by round, then kill order; kills logged after the fight after
 those), and `regenerate_pivotal_moments` writes them again (its management command, for dev data or after a rules
 change: the same battle always gives the same moments).
 
-Kill moments:
-- First Blood: the fight's first kill;
+The moments that are also battle accolades (William, 3 Dec 2026: "the pivotal moments take the accolades' rules
+and names") are the accolades the fight earned (apps/accolades/battle.py: First Blood in the first turn, Rampage or
+Massacre, Sharpshooter or Deadeye, Spellslinger or Battlemage, Whirlwind, Volley, Spellstorm, Shot and Steel, Giant
+Slayer, Kingslayer, Spellbreaker, Champion, Last One Standing and Against All Odds), each a moment of its own kind
+that its accolade rides on, enemies only. The rest stay moments only:
+
 - Hero Slayer: a henchman takes out a hero;
-- I don't believe in fairies: a Wizard or Priest taken out;
-- Giant Slayer: a large victim;
 - There can be only one: a leader takes out a leader (once per warband);
 - Monster Hunter: a third-party creature slain (once per unit, at its first);
-- Sharpshooter and Spellslinger: a unit's second shooting or magic kill;
 - Bloody Martyr: a unit with 2+ kills taken out of action, at the kill that took him out (a result moment when no
-  recorded kill did).
-
-Result moments, warband by warband: Carried the Fight (a unit with 2+ kills and at least half of its warband's),
-Bloody Martyr, Last One Standing (a winner whose other selected units all ended out of action), Untouched Triumph,
-Pyrrhic Victory, Wiped Out, and Underdog (a winner whose declared rating was at least 10% under an opponent's).
+  recorded kill did);
+- warband by warband, Untouched Triumph, Pyrrhic Victory and Wiped Out.
 """
 
 from collections import Counter
-from collections.abc import Iterable
 
 from django.db import transaction
 from django.db.models import QuerySet
 
-from apps.accolades.battle import battle_awards
+from apps.accolades.battle import Award, battle_awards
+from apps.accolades.rules import ACCOLADES, BATTLE
 from apps.accolades.services.awarding import rebuild_battle_accolades
 from apps.battles.models import Battle, BattleKill, BattleParticipant
-from apps.battles.models.kill import CREATURE, FIGHT, HENCHMAN, HERO, KILLER_KINDS
+from apps.battles.models.kill import CREATURE, HENCHMAN, HERO, KILLER_KINDS
 from apps.battles.services.fighters import Fighter, Unit, fight_order, killer, unit_id
 from apps.battles.services.kills import live_kills
 
 from .models import PivotalMoment
 
 HEADLINES = {
-    "first_blood": "First Blood",
     "hero_slayer": "Hero Slayer",
-    "no_fairies": "I don't believe in fairies",
-    "giant_slayer": "Giant Slayer",
     "there_can_be_only_one": "There can be only one",
     "monster_hunter": "Monster Hunter",
-    "sharpshooter": "Sharpshooter",
-    "spellslinger": "Spellslinger",
     "bloody_martyr": "Bloody Martyr",
-    "carried_the_fight": "Carried the Fight",
-    "last_one_standing": "Last One Standing",
     "untouched_triumph": "Untouched Triumph",
     "pyrrhic_victory": "Pyrrhic Victory",
     "wiped_out": "Wiped Out",
-    "underdog": "Underdog",
+    **{accolade.code: accolade.name for accolade in ACCOLADES if accolade.group == BATTLE},
 }
 BOUNTY_CLAIMED = "bounty_claimed"  # a bounty paid for a kill in the battle (apps/bounties/services/payment.py)
-UNDERDOG_MARGIN = (11, 10)  # the opponent's declared rating is at least 10% over the winner's
-
-
-def _plural(count: int, noun: str) -> str:
-    return f"{count} {noun}{'' if count == 1 else 's'}"
 
 
 class Moments:
@@ -72,23 +58,25 @@ class Moments:
         self.warbands = {fighter.participant.warband_id for fighter in fighters}
         self.rows: list[PivotalMoment] = []
 
-    def add(self, warband_id: int, kind: str, detail: str, *, unit: Unit | None = None, kill: BattleKill | None = None):
+    def add(
+        self, warband_id: int, kind: str, detail: str, *, unit: Unit | None = None, kill: BattleKill | None = None
+    ) -> PivotalMoment | None:
         if warband_id not in self.warbands:  # a warband that left before the fight
-            return
-        self.rows.append(
-            PivotalMoment(
-                campaign_id=self.battle.campaign_id,
-                battle_id=self.battle.id,
-                warband_id=warband_id,
-                source_kill=kill,
-                round=kill.round if kill else None,
-                kind=kind,
-                headline=HEADLINES[kind],
-                detail=detail,
-                battle_ended_at=self.battle.ended_at or self.battle.created_at,
-                **(unit.columns() if unit else {}),
-            )
+            return None
+        row = PivotalMoment(
+            campaign_id=self.battle.campaign_id,
+            battle_id=self.battle.id,
+            warband_id=warband_id,
+            source_kill=kill,
+            round=kill.round if kill else None,
+            kind=kind,
+            headline=HEADLINES[kind],
+            detail=detail,
+            battle_ended_at=self.battle.ended_at or self.battle.created_at,
+            **(unit.columns() if unit else {}),
         )
+        self.rows.append(row)
+        return row
 
 
 def _taken_out_by(kills: list[BattleKill], martyrs: dict[str, int]) -> dict[int, list[str]]:
@@ -106,12 +94,9 @@ def _taken_out_by(kills: list[BattleKill], martyrs: dict[str, int]) -> dict[int,
 
 def _kill_moments(moments: Moments, kills: list[BattleKill], martyrs: dict[str, tuple[Unit, int, int]]) -> set[str]:
     """Each kill's moments, in fight order; the martyrs placed at the kill that took them out (returned)."""
-    totals = {how: Counter(unit_id(kill) for kill in kills if kill.how == how) for how in ("shooting", "magic")}
     creatures = Counter(unit_id(kill) for kill in kills if kill.victim_kind == CREATURE)
     taken_out = _taken_out_by(kills, {key: warband for key, (_unit, warband, _count) in martyrs.items()})
-    first = next((kill for kill in kills if kill.phase == FIGHT), None)
     leaders: set[int] = set()
-    scored: dict[str, Counter[str]] = {"shooting": Counter(), "magic": Counter()}
     hunters: set[str] = set()
     for kill in kills:
         name, victim, unit, warband, who = (
@@ -125,14 +110,8 @@ def _kill_moments(moments: Moments, kills: list[BattleKill], martyrs: dict[str, 
         def add(kind: str, detail: str) -> None:
             moments.add(warband, kind, detail, unit=unit, kill=kill)  # noqa: B023 (used at once)
 
-        if kill is first:
-            add("first_blood", f"{name} drew first blood against {victim}.")
         if kill.killer_kind == HENCHMAN and kill.victim_kind == HERO:
             add("hero_slayer", f"{name} took {victim} out of action.")
-        if kill.victim_caster:
-            add("no_fairies", f"{name} brought down caster {victim}.")
-        if kill.victim_large:
-            add("giant_slayer", f"{name} slew large target {victim}.")
         if kill.killer_leader and kill.victim_leader and warband not in leaders:
             leaders.add(warband)
             add("there_can_be_only_one", f"{name} slew the enemy leader {victim}.")
@@ -141,11 +120,6 @@ def _kill_moments(moments: Moments, kills: list[BattleKill], martyrs: dict[str, 
             count = creatures[who]
             more = f", the first of {count} creatures" if count > 1 else ""
             add("monster_hunter", f"{name} slew {victim}{more}.")
-        for how, kind, phrase in (("shooting", "sharpshooter", "shooting"), ("magic", "spellslinger", "magic")):
-            if kill.how == how:
-                scored[how][who] += 1
-                if scored[how][who] == 2:
-                    add(kind, f"{name} scored {_plural(totals[how][who], f'{phrase} kill')}.")
         for key in taken_out.get(kill.id, []):
             martyr, martyr_warband, count = martyrs[key]
             moments.add(martyr_warband, "bloody_martyr", _martyr(martyr, count), unit=martyr, kill=kill)
@@ -170,49 +144,20 @@ def _outcome(fighter: Fighter, won: bool) -> tuple[str, str] | None:
     return None
 
 
-def _underdog(fighter: Fighter, losers: list[Fighter]) -> str | None:
-    rating = fighter.participant.declared_rating
-    rated = [entry for entry in losers if entry.participant.declared_rating is not None]
-    if not rating or not rated:
-        return None
-    strongest = max(rated, key=lambda entry: entry.participant.declared_rating or 0)
-    theirs = strongest.participant.declared_rating or 0
-    if theirs * UNDERDOG_MARGIN[1] < rating * UNDERDOG_MARGIN[0]:
-        return None
-    return f"{fighter.name} (rating {rating}) beat {strongest.name} (rating {theirs})."
-
-
 def _result_moments(
     moments: Moments,
     battle: Battle,
     fighters: list[Fighter],
-    kills: list[BattleKill],
     martyrs: dict[str, tuple[Unit, int, int]],
 ) -> None:
     winners = set(battle.winner_warband_ids_json or [])
-    losers = [fighter for fighter in fighters if fighter.participant.warband_id not in winners]
     for fighter in fighters:
         warband = fighter.participant.warband_id
-        theirs = [kill for kill in kills if kill.killer_warband_id == warband]
-        counts = Counter(unit_id(kill) for kill in theirs)
-        units = {unit_id(kill): killer(kill) for kill in theirs}
-        for key, count in counts.items():
-            if count >= 2 and count * 2 >= len(theirs):
-                detail = f"{units[key].name} scored {count} of {len(theirs)} recorded kills."
-                moments.add(warband, "carried_the_fight", detail, unit=units[key])
         for martyr, martyr_warband, count in martyrs.values():
             if martyr_warband == warband:
                 moments.add(warband, "bloody_martyr", _martyr(martyr, count), unit=martyr)
-        won = warband in winners
-        standing = [key for key in fighter.selected if key not in fighter.out]
-        if won and len(fighter.selected) >= 2 and len(standing) == 1:
-            survivor = fighter.unit(standing[0])
-            detail = f"{survivor.name} was the last of {fighter.name} standing."
-            moments.add(warband, "last_one_standing", detail, unit=survivor)
-        if outcome := _outcome(fighter, won):
+        if outcome := _outcome(fighter, warband in winners):
             moments.add(warband, *outcome)
-        if won and (underdog := _underdog(fighter, losers)):
-            moments.add(warband, "underdog", underdog)
 
 
 def _martyrs(fighters: list[Fighter], kills: list[BattleKill]) -> dict[str, tuple[Unit, int, int]]:
@@ -230,17 +175,20 @@ def _martyrs(fighters: list[Fighter], kills: list[BattleKill]) -> dict[str, tupl
 
 
 def build_moments(
-    battle: Battle, participants: Iterable[BattleParticipant], kills: Iterable[BattleKill]
-) -> list[PivotalMoment]:
-    """The battle's moments, in order (participants read with their warbands; the live kills)."""
-    fighters = [Fighter.of(participant) for participant in participants]
-    ordered = sorted(kills, key=fight_order)
+    battle: Battle, fighters: list[Fighter], kills: list[BattleKill], awards: list[Award]
+) -> tuple[list[PivotalMoment], dict[int, PivotalMoment]]:
+    """The battle's moments (its fighters; its live kills in fight order; the accolades they earned), and each
+    accolade's moment by its place among the awards."""
     moments = Moments(battle, fighters)
-    martyrs = _martyrs(fighters, ordered)
-    placed = _kill_moments(moments, ordered, martyrs)
+    ridden: dict[int, PivotalMoment] = {}
+    for index, award in enumerate(awards):  # first, so an accolade leads its take-down's moments
+        if row := moments.add(award.warband_id, award.code, award.detail, unit=award.unit, kill=award.kill):
+            ridden[index] = row
+    martyrs = _martyrs(fighters, kills)
+    placed = _kill_moments(moments, kills, martyrs)
     unplaced = {key: martyr for key, martyr in martyrs.items() if key not in placed}
-    _result_moments(moments, battle, fighters, ordered, unplaced)
-    return moments.rows
+    _result_moments(moments, battle, fighters, unplaced)
+    return moments.rows, ridden
 
 
 def _read_fight(battle: Battle) -> tuple[list[BattleParticipant], list[BattleKill]]:
@@ -266,10 +214,12 @@ def _fight_moments(battle: Battle) -> QuerySet[PivotalMoment]:
 def _write(battle: Battle) -> int:
     """The battle's moments and its accolades (apps/accolades), written from what it holds now: how many moments."""
     participants, kills = _read_fight(battle) if _counts(battle) else ([], [])
-    rows = build_moments(battle, participants, kills)
-    PivotalMoment.objects.bulk_create(rows)
     fighters = [Fighter.of(participant) for participant in participants]
-    rebuild_battle_accolades(battle, battle_awards(battle, fighters, sorted(kills, key=fight_order)))
+    ordered = sorted(kills, key=fight_order)
+    awards = battle_awards(battle, fighters, ordered)
+    rows, ridden = build_moments(battle, fighters, ordered, awards)
+    PivotalMoment.objects.bulk_create(rows)
+    rebuild_battle_accolades(battle, awards, ridden)
     return len(rows)
 
 

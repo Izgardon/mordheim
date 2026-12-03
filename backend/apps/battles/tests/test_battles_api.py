@@ -1943,7 +1943,7 @@ class BattleApiTests(APITestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["battle"]["status"], "ended")  # the End decides the winner
-        self.assertEqual(PivotalMoment.objects.filter(battle_id=battle_id).count(), 4)  # written at the End
+        self.assertEqual(PivotalMoment.objects.filter(battle_id=battle_id).count(), 3)  # written at the End
 
         self.client.force_authenticate(user=self.player)
         response = self.client.post(
@@ -1974,7 +1974,7 @@ class BattleApiTests(APITestCase):
 
         self.assertSetEqual(
             set(PivotalMoment.objects.filter(battle_id=battle_id).values_list("kind", flat=True)),
-            {"first_blood", "carried_the_fight", "untouched_triumph", "wiped_out"},  # the moments of next step 9
+            {"first_blood", "untouched_triumph", "wiped_out"},  # the moments of next step 9, accolades' rules (3 Dec)
         )
 
         response = self.client.post(
@@ -1982,7 +1982,7 @@ class BattleApiTests(APITestCase):
             format="json",
         )
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(PivotalMoment.objects.filter(battle_id=battle_id).count(), 4)
+        self.assertEqual(PivotalMoment.objects.filter(battle_id=battle_id).count(), 3)
 
     def test_pivotal_moments_include_giant_slayer_when_large_target_is_killed(self):
         data = self._create_battle()

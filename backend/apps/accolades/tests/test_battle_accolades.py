@@ -148,3 +148,38 @@ class BattleAccoladeTests(AccoladeTestCase):
                 self.kill(battle, self.gorg, self.brute, round=1, how="melee")
                 regenerate_pivotal_moments(battle)
                 self.assertEqual(self.awards(), [])
+
+
+class AccoladeMomentTests(AccoladeTestCase):
+    """Each battle accolade is a pivotal moment of its name, its accolade riding on it, and a chronicle line."""
+
+    def test_the_accolade_rides_its_moment_and_the_chronicle_tells_it(self):
+        battle = self.battle([])
+        self.fighter(battle, self.player, self.warband, [f"hireling:{self.gorg.id}"], [])
+        self.fighter(battle, self.rival, self.rival_warband, [f"hero:{self.brute.id}"], [f"hero:{self.brute.id}"])
+        kill = self.kill(battle, self.gorg, self.brute, round=2, how="melee")
+        regenerate_pivotal_moments(battle)
+
+        accolade = UnitAccolade.objects.get(code="giant_slayer")
+        moment = accolade.moment
+        assert moment is not None
+        self.assertEqual(
+            (moment.kind, moment.headline, moment.source_kill_id), ("giant_slayer", "Giant Slayer", kill.id)
+        )
+        self.client.force_authenticate(user=self.player)
+        chronicle = self.client.get(f"/api/campaigns/{self.campaign.id}/chronicle/?kind=accolade").json()
+        self.assertEqual(
+            [(entry["kind"], entry["text"], entry["meta"]) for entry in chronicle],
+            [("accolade", "Gorg earned Giant Slayer at Battle 1.", "Monks")],
+        )
+
+    def test_with_accolades_off_the_moment_stays_and_nobody_earns_it(self):
+        CampaignSettings.objects.filter(campaign=self.campaign).update(accolades=False)
+        battle = self.battle([])
+        self.fighter(battle, self.player, self.warband, [f"hireling:{self.gorg.id}"], [])
+        self.fighter(battle, self.rival, self.rival_warband, [f"hero:{self.brute.id}"], [])
+        self.kill(battle, self.gorg, self.brute, round=2, how="melee")
+        regenerate_pivotal_moments(battle)
+
+        self.assertEqual([moment["kind"] for moment in self.moments(battle)], ["giant_slayer"])
+        self.assertFalse(UnitAccolade.objects.exists())

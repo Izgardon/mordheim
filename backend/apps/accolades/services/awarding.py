@@ -15,7 +15,6 @@ from apps.campaigns.models import Campaign, PivotalMoment
 
 from ..battle import Award
 from ..models import HENCHMAN, HERO, HIRELING, UnitAccolade
-from ..rules import BATTLE_CODES
 
 
 def campaign_awarding(battle: Battle) -> Campaign | None:
@@ -55,15 +54,15 @@ def rebuild_battle_accolades(
     battle: Battle, awards: list[Award], moments: dict[int, PivotalMoment] | None = None
 ) -> int:
     """The battle's accolades written again from its awards (`moments`: each award's moment, by its place in the
-    list), none when it may award none: how many. The caller holds the transaction."""
-    UnitAccolade.objects.filter(battle_id=battle.id, code__in=BATTLE_CODES).delete()
+    list), none when it may award none: how many. The battle's old ones went with its old moments (each rides one,
+    and goes with it), and the caller holds the transaction."""
     campaign = campaign_awarding(battle) if awards else None
     if campaign is None or not counts(campaign, battle):
         return 0
     rows = []
     for index, award in enumerate(awards):
         columns, moment = unit_columns(award.unit), (moments or {}).get(index)
-        if columns is None:
+        if columns is None or moment is None:
             continue
         rows.append(
             UnitAccolade(

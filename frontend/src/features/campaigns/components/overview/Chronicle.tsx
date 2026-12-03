@@ -17,6 +17,7 @@ const FILTERS: { id: CampaignChronicleFilter | "all"; label: string }[] = [
   { id: "buy", label: "Purchases" },
   { id: "trade", label: "Trades" },
   { id: "bounty", label: "Bounties" },
+  { id: "accolade", label: "Accolades" },
 ];
 
 const KIND: Record<CampaignChronicleKind, { label: string; text: string; bar: string }> = {
@@ -26,6 +27,7 @@ const KIND: Record<CampaignChronicleKind, { label: string; text: string; bar: st
   trade: { label: "Trade", text: "text-text2", bar: "bg-strong" },
   bounty_posted: { label: "Bounty posted", text: "text-accent-hi", bar: "bg-accent-line" },
   bounty_claimed: { label: "Bounty claimed", text: "text-good", bar: "bg-good-line" },
+  accolade: { label: "Accolade", text: "text-boon", bar: "bg-metal-gold" },
 };
 
 /** On the web the entries scroll inside this height (about nine), under the fixed filters. */
@@ -33,7 +35,7 @@ const CHRONICLE_SCROLL = "max-h-[720px] overflow-y-auto overscroll-contain borde
 
 /**
  * The chronicle (design E): the campaign's latest deaths, level-ups (heroes' and the lad's
- * got talent), purchases, trades and bounties (posted and claimed), filtered by kind on the
+ * got talent), purchases, trades, bounties (posted and claimed) and accolades, filtered by kind on the
  * server. On the web its entries scroll in their own box, so the page stays short; on a phone
  * (its own tab) the page scrolls.
  */

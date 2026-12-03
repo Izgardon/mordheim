@@ -235,10 +235,11 @@ export type CampaignChronicleKind =
   | "buy"
   | "trade"
   | "bounty_posted"
-  | "bounty_claimed";
+  | "bounty_claimed"
+  | "accolade";
 
 /** A chronicle filter: one kind, or a bounty's two ("bounty": posted and claimed). */
-export type CampaignChronicleFilter = "death" | "level" | "buy" | "trade" | "bounty";
+export type CampaignChronicleFilter = "death" | "level" | "buy" | "trade" | "bounty" | "accolade";
 
 /** One chronicle entry (GET chronicle/): what happened, where, and when. */
 export type CampaignChronicleEntry = {

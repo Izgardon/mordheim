@@ -130,13 +130,12 @@ class BattleQueryBudgetTests(BattleTestCase):
         last, _ = self.count(self.viewer, "post", self.url(battle_id, "finish-mine"), {"result": "lost"})
         self.within("finish_mine_last", last, 21)  # +1: the items he used are used up at his finish
         results, _ = self.count(self.viewer, "post", self.url(battle_id, "results"), {"winners": [self.warband.id]})
-        # +6: the accolades the end earned (apps/accolades): the battle's written afresh, and the campaign's, read in
-        # five queries however long the campaign
-        self.within("results", results, 31)  # +9: the end
+        # +5: the campaign accolades the end earned, read in five queries however long the campaign (apps/accolades)
+        self.within("results", results, 30)  # +9: the end
         manager_end = self.to_active({self.player: self.fixture.keys, self.viewer: [self.r]})
         end, _ = self.count(self.campaign_owner, "post", self.url(manager_end, "finish"), {"winners": []})
-        # +1: every player's item uses read at once; +7: the end; +6: the accolades it earned
-        self.within("finish_manager", end, 34)
+        # +1: every player's item uses read at once; +7: the end; +5: the campaign accolades it earned
+        self.within("finish_manager", end, 33)
 
     def test_writes_leave_presence_alone(self):
         # PERF-35: no write updates the writer's presence (an UPDATE each); only reads do, at most once a minute

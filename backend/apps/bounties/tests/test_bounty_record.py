@@ -29,7 +29,7 @@ class CandidateTests(BountyTestCase):
 
     def test_his_kills_and_out_of_actions_of_the_target_since_it_was_posted_are_suggested(self):
         street = self.battle(self.crows, self.rival_warband)
-        shot = self.kill(street, self.kreech, self.seer)
+        shot = self.kill(street, self.kreech, self.seer, round=1)  # First Blood, the fight's own moment
         self.kill(street, self.kreech, self.seer, voided=True)  # undone: not on record
         self.kill(street, self.kreech, self.skrit)  # another hero
         earlier = self.kill(self.battle(self.crows, self.rival_warband), self.kreech, self.seer)
@@ -56,7 +56,7 @@ class CandidateTests(BountyTestCase):
 
     def test_a_kill_alone_names_its_killer_and_its_battle(self):
         street = self.battle(self.crows, self.rival_warband)
-        shot = self.kill(street, self.kreech, self.seer)
+        shot = self.kill(street, self.kreech, self.seer, round=1)  # First Blood, the fight's own moment
 
         response = self.claim(self.admin, self.bounty, {"kill_id": shot.id})
 
@@ -81,7 +81,7 @@ class MomentTests(BountyTestCase):
     def test_a_paid_claim_tied_to_a_battle_shows_in_its_moments_and_regenerating_keeps_it(self):
         bounty = self.posted()
         street = self.battle(self.crows, self.rival_warband)
-        shot = self.kill(street, self.kreech, self.seer)
+        shot = self.kill(street, self.kreech, self.seer, round=1)  # First Blood, the fight's own moment
         self.answer(self.player, self.claimed(self.admin, bounty, {"kill_id": shot.id}), "accept")
 
         regenerate_pivotal_moments(street)
@@ -94,7 +94,7 @@ class MomentTests(BountyTestCase):
                 (moment["tag"], moment["headline"], moment["detail"], moment["warband_name"])
                 for moment in bounty_moments
             ],
-            [("Turn 2", "Bounty claimed", "Kreech collected the 40 gc bounty Monks put on Grey Seer.", "Crows")],
+            [("Turn 1", "Bounty claimed", "Kreech collected the 40 gc bounty Monks put on Grey Seer.", "Crows")],
         )
         self.assertEqual(bounty_moments[0]["unit"], {"kind": "hero", "id": self.kreech.id, "name": "Kreech"})
         self.assertTrue(any(moment["kind"] != "bounty_claimed" for moment in row["moments"]))  # the fight's own too

@@ -115,7 +115,7 @@ class MomentRuleTests(MomentTestCase):
         self.kill(battle, self.ana, {"victim_kind": "someone_else", "victim_name": "Straggler"}, round=None)
         self.kill(battle, self.ana, self.rat, voided_at=datetime(2026, 3, 24, tzinfo=UTC))  # undone: counts nowhere
 
-        self.assertEqual(regenerate_pivotal_moments(battle), 12)
+        self.assertEqual(regenerate_pivotal_moments(battle), 11)
 
         group = {"kind": "henchmen_group", "id": self.sisters.id, "name": "Ana"}
         gorg = {"kind": "hireling", "id": self.gorg.id, "name": "Gorg"}
@@ -125,11 +125,12 @@ class MomentRuleTests(MomentTestCase):
             [(m["tag"], m["headline"], m["detail"], m["warband_name"], m["unit"]) for m in self.moments(battle)],
             [
                 ("Turn 1", "First Blood", "Ana drew first blood against Rat.", "Monks", group),
+                ("Turn 1", "Spellbreaker", "Ana brought down caster Rat.", "Monks", group),
                 ("Turn 1", "Hero Slayer", "Ana took Rat out of action.", "Monks", group),
-                ("Turn 1", "I don't believe in fairies", "Ana brought down caster Rat.", "Monks", group),
-                ("Turn 1", "Monster Hunter", "Gorg slew Zombie 2.", "Monks", gorg),
-                ("Turn 2", "Giant Slayer", "Gorg slew large target Brute.", "Monks", gorg),
-                ("Turn 2", "Sharpshooter", "Gorg scored 2 shooting kills.", "Monks", gorg),
+                ("Turn 1", "Monster Hunter", "Gorg slew Zombie 2.", "Monks", gorg),  # a creature: no accolade
+                ("Turn 2", "Giant Slayer", "Gorg took large target Brute out of action.", "Monks", gorg),
+                ("Turn 3", "Spellslinger", "Abbess took 2 enemies out of action with magic.", "Monks", abbess),
+                ("Turn 3", "Kingslayer", "Abbess took the enemy leader Skritch out of action.", "Monks", abbess),
                 ("Turn 3", "There can be only one", "Abbess slew the enemy leader Skritch.", "Monks", abbess),
                 (
                     "Turn 3",
@@ -138,9 +139,13 @@ class MomentRuleTests(MomentTestCase):
                     "Rats",
                     skritch,
                 ),
-                ("Turn 3", "Spellslinger", "Abbess scored 2 magic kills.", "Monks", abbess),
-                ("Result", "Underdog", "Monks (rating 120) beat Rats (rating 150).", "Monks", None),
-                ("Result", "Carried the Fight", "Skritch scored 2 of 2 recorded kills.", "Rats", skritch),
+                (
+                    "Turn 3",
+                    "Spellstorm",
+                    "Abbess took Skritch and a Youngblood out of action with magic.",
+                    "Monks",
+                    abbess,
+                ),
                 ("Result", "Wiped Out", "Rats lost 4 of 4 selected units.", "Rats", None),
             ],
         )
@@ -166,11 +171,10 @@ class MomentRuleTests(MomentTestCase):
             [(row.kind, row.round, row.source_kill_id) for row in rows],
             [
                 ("first_blood", 1, first.id),
-                ("no_fairies", 1, first.id),
+                ("spellbreaker", 1, first.id),
                 ("giant_slayer", None, after.id),  # logged after the fight: no round
-                ("carried_the_fight", None, None),
-                ("bloody_martyr", None, None),  # out of action, but no recorded kill took him out
                 ("last_one_standing", None, None),
+                ("bloody_martyr", None, None),  # out of action, but no recorded kill took him out
                 ("pyrrhic_victory", None, None),
             ],
         )
@@ -214,6 +218,6 @@ class MomentGenerationTests(MomentTestCase):
             return [(row.battle_id, row.kind, row.detail, row.round) for row in rows]
 
         first = run()
-        self.assertEqual([row[1] for row in first], ["first_blood", "no_fairies", "untouched_triumph", "wiped_out"])
+        self.assertEqual([row[1] for row in first], ["first_blood", "spellbreaker", "untouched_triumph", "wiped_out"])
         self.assertEqual(run(), first)
         self.assertFalse(PivotalMoment.objects.filter(battle=open_battle).exists())

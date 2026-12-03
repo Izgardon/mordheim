@@ -40,7 +40,7 @@ BUDGETS: dict[str, tuple[str, str, int]] = {
     "players": ("player", "players/", 6),  # the member check reads the list it returns (PERF-41)
     "completed trades": ("player", "trade-requests/?status=completed", 2),
     "battle history": ("player", "battle-history/", 4),  # + each battle's pivotal moments (step 9)
-    "chronicle": ("player", "chronicle/", 4),  # deaths, the log, the bounties (steps 5, 9; no kills)
+    "chronicle": ("player", "chronicle/", 5),  # deaths, the log, the bounties, the accolades (steps 5, 9; no kills)
     "search": ("player", "search/?q=se", 5),  # the membership, then warbands, heroes, groups, hired swords (7a)
     "top killers": ("player", "top-killers/", 2),
     "members": ("admin", "members/", 4),
