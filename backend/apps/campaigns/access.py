@@ -161,6 +161,11 @@ def holds_district_or_manages(access: CampaignAccess, obj: Any = None) -> bool:
     return holder is not None and holder.user_id == access.user_id
 
 
+def plays_battles(access: CampaignAccess, obj: Any = None) -> bool:
+    """A campaign whose members may start battles: never a workshop (it holds none), nor an archived one (read only)."""
+    return not access.workshop and not access.archived
+
+
 ROLE_RULES: Mapping[str, Rule] = {
     "edit_settings": owner,  # PATCH with any settings field
     "start": staff,  # PATCH with in_progress alone (decision 2, BUG-13)
@@ -211,6 +216,9 @@ CAMPAIGN_RULES: Mapping[str, Rule] = {
     "change_holding": holds_or_manages,  # raze it or give it up (object rule)
     "take_district": takes_district_for,  # a map district, for a warband (object rule)
     "give_up_district": holds_district_or_manages,  # a map district (object rule)
+    # who plays whom, for the Start a battle dialog (William, 3 Dec 2026): any member who may start a battle; no flag,
+    # as only that dialog asks, and the campaign detail's `start_battle` opens it
+    "suggest_pairings": plays_battles,
 }
 CAPABILITIES: tuple[str, ...] = (
     *ROLE_RULES,

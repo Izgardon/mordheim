@@ -14,6 +14,7 @@ from .combat import (
 from .finishing import CampaignBattleFinishMineView, CampaignBattleFinishView, CampaignBattleResultsView
 from .happenings import CampaignBattleChartRollView
 from .invites import CampaignBattleDeclineView
+from .pairings import CampaignPairingsView
 from .postbattle import (
     CampaignBattleFinalizePostbattleView,
     CampaignBattlePostbattleSaveView,
@@ -38,6 +39,7 @@ from .setup import (
 from .undo import CampaignBattleEventVoidView
 
 __all__ = [
+    "CampaignPairingsView",
     "CampaignBattleChartRollView",
     "CampaignBattleChangeResultView",
     "CampaignBattlePostbattleStepView",

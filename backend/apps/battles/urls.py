@@ -34,6 +34,7 @@ from .views import (
     CampaignBattleUnitKillView,
     CampaignBattleUnitOoaView,
     CampaignBattleWithdrawResultView,
+    CampaignPairingsView,
     CampaignPendingResultsView,
 )
 
@@ -52,6 +53,11 @@ urlpatterns = [
         "campaigns/<int:campaign_id>/battles/pending-results/",
         CampaignPendingResultsView.as_view(),
         name="campaigns-battles-pending-results",
+    ),
+    path(  # who plays whom: suggested games for the Start a battle dialog (William, 3 Dec 2026)
+        "campaigns/<int:campaign_id>/battles/pairings/",
+        CampaignPairingsView.as_view(),
+        name="campaigns-battles-pairings",
     ),
     path(
         "campaigns/<int:campaign_id>/battles/<int:battle_id>/withdraw-result/",
