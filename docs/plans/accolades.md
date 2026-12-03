@@ -53,7 +53,7 @@ Checked when a battle ends (after each player's post battle settles the kills th
 | **Battle-scarred** | Carries 3 injuries at once | `GiBandageRoll` | Bronze | Once |
 | **Bounty Hunter** | His take-down earned a bounty | `GiWantedReward` | Silver | Once per bounty |
 | **Wanted** | 3 battles with a bounty on his head without being taken out of action | `GiTargeted` | Silver | Once per bounty |
-| **Gilded** | His kit is worth 500 gc or more, by what was paid for it (checked when a battle ends) | `GiOpenTreasureChest` | Gold | Once |
+| **Gilded** | His kit is worth 500 gc or more at the items' prices, never what was paid (checked when a battle ends) | `GiOpenTreasureChest` | Gold | Once |
 
 Dropped since the first list: Risen from the Ranks, and the old Defied Death (Survives Against the Odds). Survivor took the name Defied Death.
 
@@ -103,8 +103,11 @@ Some moments share an accolade's name but not its rule. Proposal: a moment that 
 - Whirlwind gets a shooting one (Volley) and a magic one (Spellstorm), and there's one for a take-down by shooting and another in melee in the same round (Shot and Steel).
 - The pivotal moments take the accolades' rules and names, once the above is in.
 
-## Still open
+## William's third round (3 Dec 2026)
 
-1. **Repeats:** are the "Repeats" column's answers right?
-2. **Champion:** keep it?
-3. **The look:** pick from the medal designs.
+- **The look is A, struck medals:** cast metal with a raised rim and an embossed icon; battle accolades round, campaign accolades shields, bronze, silver or gold by tier (the mock-up: https://claude.ai/artifact/WV2Vtwki8QD5pjwa9nXbhr).
+- **Champion and Whirlwind stay.**
+- **The Repeats column stands.**
+- **Gilded counts the items' prices, not what was paid** ("gilded should just be the items price not paid for price"): each item at its usual store price (its common row's cost, a dice part left out), a henchman's share of his group's kit counted for him.
+
+Nothing is left open; the plan is ready to build.
