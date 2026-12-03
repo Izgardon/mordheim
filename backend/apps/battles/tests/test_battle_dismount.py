@@ -87,6 +87,7 @@ class DismountTests(BattleTestCase):
         battle_id = self.to_prebattle()
         self.select(self.player, battle_id, [self.a])
         self.assertEqual(self.dismount(battle_id, self.a).data, status_changed("Battle is not active", "prebattle"))
+        self.cancel(battle_id)  # one open battle at a time (test_battle_one_battle.py)
         battle_id = self.active()
         self.ok(self.post_as(self.player, self.url(battle_id, "unit-ooa"), {"unit_key": self.a, "out_of_action": True}), 201)  # fmt: skip
 

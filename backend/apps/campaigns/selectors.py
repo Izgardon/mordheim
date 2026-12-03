@@ -24,6 +24,7 @@ from django.utils import timezone
 
 from apps.battles.models import Battle, BattleParticipant
 from apps.battles.services.numbering import battle_turn
+from apps.battles.services.one_battle import has_open_battle
 from apps.battles.services.setup import busy_participations
 from apps.battles.services.taken_out import taken_out_count
 from apps.users.names import display_name
@@ -66,8 +67,9 @@ def campaign_for_user(campaign_id: int, user: Any) -> Campaign | None:
 
 def campaign_detail_for_user(campaign_id: int, user: Any) -> Campaign | None:
     """The campaign as its detail shows it to the user, with `chat_unread`: the messages after his read mark that
-    aren't his and weren't removed (CAMP-TWEAK-09), and its `battle_turn` (battles/services/numbering.py), all in the
-    same query."""
+    aren't his and weren't removed (CAMP-TWEAK-09), its `battle_turn` (battles/services/numbering.py) and whether he
+    has a battle open (`has_open_battle`: he starts no other, battles/services/one_battle.py), all in the same
+    query."""
     rows = campaigns_for_user(user).annotate(chat_last_read=F("membership_for_user__chat_last_read_id"))
     unread = (
         CampaignMessage.objects.filter(campaign_id=OuterRef("pk"), id__gt=OuterRef("chat_last_read"), removed_at=None)
@@ -80,6 +82,7 @@ def campaign_detail_for_user(campaign_id: int, user: Any) -> Campaign | None:
     rows = rows.annotate(
         chat_unread=Coalesce(Subquery(unread), 0),
         battle_turn=battle_turn(OuterRef("pk")),
+        has_open_battle=has_open_battle(OuterRef("pk"), user.id),
     )
     return rows.filter(id=campaign_id).first()
 

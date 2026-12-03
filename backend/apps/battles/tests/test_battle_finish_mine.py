@@ -156,6 +156,7 @@ class FinishMineTests(BattleTestCase):
         battle_id = self.to_prebattle()
         response = self.finish_mine(self.player, battle_id, "won")
         self.assertEqual((response.status_code, response.data), (400, status_changed("Battle has not started", "prebattle")))  # fmt: skip
+        self.cancel(battle_id)  # one open battle at a time (test_battle_one_battle.py)
 
         battle_id = self.active()
         for result in (None, "draw", ""):

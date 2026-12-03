@@ -130,6 +130,7 @@ export default function Overview() {
         campaign={campaign}
         isMobile={isMobile}
         battle={yourBattle}
+        canStartBattle={capabilities.start_battle}
         onStartBattle={() => openBattleDialog("start_battle")}
         onReportResult={() => openBattleDialog("report_result")}
       />

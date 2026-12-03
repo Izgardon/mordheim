@@ -287,7 +287,8 @@ class CapabilityTruthTests(CampaignAccessFixture):
     def test_capabilities_match_what_the_server_allows(self):
         for actor in MEMBERS:
             capabilities = self.get_as(getattr(self, actor), self.url()).json()["capabilities"]
-            self.assertEqual(list(capabilities), list(CAPABILITIES))
+            # and start_battle, which reads his battles (battles/tests/test_battle_one_battle.py)
+            self.assertEqual(list(capabilities), [*CAPABILITIES, "start_battle"])
             for name, (method, template, body) in REPRESENTATIVE.items():
                 with self.subTest(actor=actor, capability=name):
                     allowed = 200 <= self.status_of(getattr(self, actor), method, template, body) < 300

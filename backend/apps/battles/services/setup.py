@@ -1,7 +1,8 @@
 """Setting a battle up: create it and invite the players, then join, ready, leave and start.
 
 Busy players (already in an unfinished battle) are warned about, never refused (decision 1, BATL-TWEAK-01), except a
-player fighting a battle: a new battle with him in it is refused (William, 3 Nov 2026: services/one_battle.py). Any
+player fighting a battle: a new battle with him in it is refused (William, 3 Nov 2026: services/one_battle.py), and a
+creator with a battle open, who starts no other (William, 2 Dec 2026: services/one_battle.py). Any
 participant still in starts once everyone is ready (decision 4); `start/` stores each roster as it stands (BUG-73).
 """
 
@@ -21,7 +22,7 @@ from ..models import Battle, BattleEvent, BattleParticipant
 from .errors import Refused
 from .events import append_event, notify_user
 from .numbering import battle_number
-from .one_battle import fighting_refusal
+from .one_battle import fighting_refusal, open_battle_refusal
 from .scenario_pick import picked_scenario
 from .timing import invite_deadline
 from .unfinished import FIGHTING, UNFINISHED, page_for
@@ -156,6 +157,8 @@ def new_battle(data, campaign_id: int, creator) -> NewBattle:
     user_ids = participant_user_ids(data.get("participant_user_ids"), campaign_id, creator.id)
     warbands = players_warbands(campaign_id, user_ids)
     if refusal := fighting_refusal(campaign_id, user_ids, you=creator.id):  # one battle at a time (one_battle.py)
+        raise refusal
+    if refusal := open_battle_refusal(campaign_id, creator.id):  # nor a second of his own (one_battle.py)
         raise refusal
     warnings = busy_player_warnings(campaign_id, user_ids, creator.id)
     ratings = participant_ratings(data.get("participant_ratings", {}), user_ids)

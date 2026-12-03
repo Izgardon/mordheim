@@ -3,22 +3,28 @@ real, only muliple pre battles. as soon as you accept one all other pre battles 
 
 A player fighting a battle (active, still in_battle) can't be put in another: a new battle with him in it is refused,
 and so is his joining another (accepting, or coming back to a pre-battle or a fight he left), with `player_in_battle`.
-Several pre-battles (and a post-game) stay allowed, with decision 1's warning. Accepting an invitation, or a start for
+Several invitations (and a post-game) stay allowed, with decision 1's warning. Accepting an invitation, or a start for
 everyone in it, clears the players' other pre-battles at once: their own are cancelled, in the others they decline or
 leave (services/one_battle.py).
+
+A player starts no battle while he has one open (William, 2 Dec 2026: "Why does it let me start another battle, it
+shouldnt give me that option, I must cancel mine or refuse the first invite"): `battle_open`, and the campaign
+detail's `capabilities.start_battle` is off.
 """
 
+from datetime import timedelta
 from typing import Any
 
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
+from django.utils import timezone
 
 from apps.battles.models import Battle, BattleParticipant
 from apps.battles.services.locks import lock_rank
 from apps.notifications.models import Notification
 from apps.warbands.models import Warband
 
-from .battle_support import BattleTestCase
+from .battle_support import BattleTestCase, open_battles_allowed
 from .test_battle_lock_order import locks_per_transaction
 
 FORD = "Ford"
@@ -112,15 +118,13 @@ class FightingRefusalTests(OneBattleCase):
         self.assertEqual((response.status_code, response.data["code"]), (400, "not_in_battle"))
         self.assertEqual(self.participant(battle_id, self.viewer).status, "canceled_prebattle")
 
-    def test_several_pre_battles_stay_allowed(self):
+    def test_several_invitations_stay_allowed(self):
         first = self.create_battle([self.viewer])
         second = self.ok(self.new_battle(self.manager, [self.viewer]), 201).data
-        own = self.ok(self.new_battle(self.viewer, [self.admin]), 201).data  # his own, while invited to two
 
         self.assertEqual([warning["code"] for warning in second["warnings"]], ["player_busy"])
-        self.assertEqual([warning["code"] for warning in own["warnings"]], ["player_busy"])
         places = BattleParticipant.objects.filter(user=self.viewer).order_by("battle_id")
-        self.assertEqual(list(places.values_list("battle_id", "status")), [(first, "invited"), (second["battle"]["id"], "invited"), (own["battle"]["id"], "accepted")])  # fmt: skip
+        self.assertEqual(list(places.values_list("battle_id", "status")), [(first, "invited"), (second["battle"]["id"], "invited")])  # fmt: skip
 
     def test_the_players_list_says_who_is_fighting(self):
         fight = self.to_active()
@@ -140,12 +144,13 @@ class AcceptClearsTests(OneBattleCase):
         super().setUp()
         Warband.objects.create(campaign=self.campaign, user=self.campaign_owner, name="Kites")
         # the viewer had accepted the owner's battle (W), then was asked to the player's (X) and the manager's (Z),
-        # and called his own (Y)
-        self.joined = self.create_battle([self.viewer], creator=self.campaign_owner)
-        self.ok(self.post_as(self.viewer, self.url(self.joined, "join")))
-        self.accepting = self.create_battle([self.viewer])
-        self.own = self.create_battle([self.admin], creator=self.viewer)
-        self.invited = self.create_battle([self.viewer, self.admin], creator=self.manager)
+        # and called his own (Y), as he could before he was kept to one open battle
+        with open_battles_allowed():
+            self.joined = self.create_battle([self.viewer], creator=self.campaign_owner)
+            self.ok(self.post_as(self.viewer, self.url(self.joined, "join")))
+            self.accepting = self.create_battle([self.viewer])
+            self.own = self.create_battle([self.admin], creator=self.viewer)
+            self.invited = self.create_battle([self.viewer, self.admin], creator=self.manager)
 
     def test_the_list_says_what_accepting_each_invitation_clears(self):
         rows = self.ok(self.get_as(self.viewer, self.battles_url() + "?open=1")).data
@@ -206,7 +211,8 @@ class AcceptClearsTests(OneBattleCase):
 class StartClearsTests(OneBattleCase):
     def test_the_start_clears_every_players_other_pre_battles(self):
         battle_id = self.to_prebattle()  # the player's, with the viewer
-        own = self.create_battle([self.admin])  # the player's own
+        with open_battles_allowed():  # as he could before he was kept to one open battle
+            own = self.create_battle([self.admin])  # the player's own
         invited = self.create_battle([self.viewer, self.admin], creator=self.manager)  # the viewer's invitation
         for user in (self.player, self.viewer):
             self.ok(self.post_as(user, self.url(battle_id, "ready"), {"ready": True}))
@@ -228,3 +234,58 @@ class StartClearsTests(OneBattleCase):
         locks = locks_per_transaction(captured)[0]
         ranks = [lock_rank(table) for table in locks]
         self.assertEqual((locks[:2], ranks), (["battle", "battle"], sorted(ranks)))
+
+
+class OpenBattleTests(OneBattleCase):
+    """A player starts no battle while he has one open, a battle he is invited to included (William, 2 Dec 2026); his
+    post-game after the battle ended is no open battle. Others may still invite him."""
+
+    def blocked(self, user: Any, detail: str, battle_id: int, page: str) -> None:
+        response = self.new_battle(user, [self.admin])
+        self.assertEqual(
+            (response.status_code, response.data),
+            (400, {"detail": detail, "code": "battle_open", "battle_id": battle_id, "page": page}),
+        )
+
+    def can_start(self, user: Any) -> bool:
+        detail = self.ok(self.get_as(user, f"/api/campaigns/{self.campaign.id}/")).data
+        return bool(detail["capabilities"]["start_battle"])
+
+    def test_his_own_battle_or_an_invitation_he_hasnt_answered_refuses_a_new_one(self):
+        battle_id = self.create_battle()  # the player's, the viewer invited
+
+        self.blocked(self.player, "You've started Battle 1 (Bridge) already. Cancel it before starting another battle.", battle_id, "prebattle")  # fmt: skip
+        self.blocked(self.viewer, "You're invited to Battle 1 (Bridge). Decline it before starting another battle.", battle_id, "prebattle")  # fmt: skip
+        self.ok(self.post_as(self.viewer, self.url(battle_id, "join")))
+        self.blocked(self.viewer, "You're in Battle 1 (Bridge). Leave it before starting another battle.", battle_id, "prebattle")  # fmt: skip
+        self.assertEqual(Battle.objects.count(), 1)
+        self.assertEqual((self.can_start(self.player), self.can_start(self.viewer)), (False, False))
+        self.assertTrue(self.can_start(self.manager))
+        self.ok(self.new_battle(self.manager, [self.viewer]), 201)  # he may still be invited (decision 1 warns)
+
+    def test_a_battle_not_ended_refuses_one_until_it_ends(self):
+        fight = self.to_active()
+        self.ok(self.finish_mine(self.player, fight, "won"))  # his post-game, the viewer still fighting
+
+        self.blocked(self.player, "You're still in Battle 1 (Bridge). Start another battle once it has ended.", fight, "postbattle")  # fmt: skip
+        self.assertFalse(self.can_start(self.player))
+        self.finish(fight, [self.warband])  # ended: his aftermath goes on, and is no open battle
+        self.assertTrue(self.can_start(self.player))
+        self.ok(self.new_battle(self.player, [self.admin]), 201)
+
+    def test_a_declined_cancelled_or_overdue_battle_is_no_longer_open(self):
+        declined = self.create_battle()
+        self.ok(self.post_as(self.viewer, self.url(declined, "decline")))
+        cancelled = self.create_battle([self.admin], creator=self.manager)
+        self.ok(self.post_as(self.manager, self.url(cancelled, "cancel-battle")))
+        self.assertEqual([self.can_start(user) for user in (self.player, self.viewer, self.manager, self.admin)], [True] * 4)  # fmt: skip
+
+        overdue = self.create_battle([self.admin], creator=self.viewer)
+        Battle.objects.filter(id=overdue).update(closes_at=timezone.now() - timedelta(hours=1))
+        self.ok(self.new_battle(self.viewer, [self.manager]), 201)  # settled first: cancelled, its 72 hours gone
+        self.assertEqual(self.battle(overdue).status, "canceled")
+
+    def test_an_archived_campaign_starts_none(self):
+        self.campaign.archived_at = self.campaign.created_at
+        self.campaign.save(update_fields=["archived_at"])
+        self.assertFalse(self.can_start(self.player))

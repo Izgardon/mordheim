@@ -12,12 +12,17 @@ real, only muliple pre battles. as soon as you accept one all other pre battles 
   on without him. Each battle cleared is broadcast after commit as its own write.
 - The other battles are locked with this one, in id order, before any participant row (services/locks.py): the view
   names them first (`BattleScopedView.battles_also_written`, from `other_prebattles`).
+- A player starts no battle while he has one open (William, 2 Dec 2026: "Why does it let me start another battle, it
+  shouldnt give me that option, I must cancel mine or refuse the first invite"): one he created or joined that hasn't
+  ended or been cancelled, an invitation he hasn't answered included (`unfinished.OPEN`; his post-game after the battle
+  ended is not one). `POST battles/` refuses it with `battle_open` (`open_battle_refusal`), and the campaign detail's
+  `capabilities.start_battle` says so (`has_open_battle`, read with the detail). Others may still invite him (a pre-battle warns).
 """
 
 from collections.abc import Collection, Iterable
 from typing import Any
 
-from django.db.models import QuerySet
+from django.db.models import Exists, QuerySet
 
 from apps.users.names import display_name
 
@@ -25,12 +30,12 @@ from ..models import Battle, BattleParticipant
 from ..serializers import battle_snapshot
 from .broadcast import ALL, bump_state_version, publish
 from .errors import Refused
-from .expiry import settle_during_write
+from .expiry import expire_overdue, settle_during_write
 from .invites import decline_invitation
 from .lifecycle import cancel_battle
 from .locks import locked
 from .prebattle import leave
-from .unfinished import FIGHTING
+from .unfinished import FIGHTING, OPEN, page_for
 
 PREBATTLE_STATUSES = (Battle.STATUS_INVITING, Battle.STATUS_PREBATTLE)
 PLAYER_IN_BATTLE = "player_in_battle"
@@ -72,6 +77,45 @@ def fighting_refusal(campaign_id: int, user_ids, *, you: int, besides: int | Non
         for entry in ordered
     ]
     return Refused(_fighting_message(ordered, you), code=PLAYER_IN_BATTLE, extra={"players": players})
+
+
+BATTLE_OPEN = "battle_open"
+
+
+def _open_places(campaign_id: int, user_id: int) -> QuerySet[BattleParticipant]:
+    rows = BattleParticipant.objects.filter(OPEN, user_id=user_id, battle__campaign_id=campaign_id)
+    return rows.order_by("-battle__created_at", "-battle_id")
+
+
+def has_open_battle(campaign: Any, user_id: int) -> Exists:
+    """Whether the player has a battle of the campaign open, so he can't start another: an expression to annotate a
+    Campaign query with (`campaign` its id, or `OuterRef("pk")`), costing no query of its own."""
+    return Exists(BattleParticipant.objects.filter(OPEN, user_id=user_id, battle__campaign_id=campaign))
+
+
+def _open_message(place: BattleParticipant, user_id: int) -> str:
+    battle = place.battle
+    named = f"{_where(battle)} ({battle.scenario})" if battle.scenario else _where(battle)
+    if place.status == BattleParticipant.STATUS_INVITED:
+        return f"You're invited to {named}. Decline it before starting another battle."
+    if battle.status in PREBATTLE_STATUSES and battle.created_by_user_id == user_id:
+        return f"You've started {named} already. Cancel it before starting another battle."
+    if battle.status in PREBATTLE_STATUSES:
+        return f"You're in {named}. Leave it before starting another battle."
+    return f"You're still in {named}. Start another battle once it has ended."
+
+
+def open_battle_refusal(campaign_id: int, user_id: int) -> Refused | None:
+    """`battle_open` naming the player's open battle of the campaign (his latest) and what to do about it; None when he
+    has none. One past its deadline is settled first (decision 2), so it no longer counts."""
+    places = list(_open_places(campaign_id, user_id).select_related("battle"))
+    if places and expire_overdue([place.battle for place in places]):
+        places = list(_open_places(campaign_id, user_id).select_related("battle"))
+    if not places:
+        return None
+    place = places[0]
+    extra = {"battle_id": place.battle_id, "page": page_for(place.battle, place)}
+    return Refused(_open_message(place, user_id), code=BATTLE_OPEN, extra=extra)
 
 
 def enters(battle: Battle, participant: BattleParticipant) -> bool:

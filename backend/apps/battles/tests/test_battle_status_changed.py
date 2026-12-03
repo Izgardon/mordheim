@@ -31,6 +31,7 @@ class BattleStatusChangedTests(BattleTestCase):
             with self.subTest(action=action):
                 response = self.post_as(self.player, self.url(battle_id, action))
                 self.assertEqual(response.data, status_changed("Battle is not in postbattle", "prebattle"))
+        self.cancel(battle_id)  # one open battle at a time (test_battle_one_battle.py)
         battle_id = self.to_active()
         response = self.post_as(self.player, self.url(battle_id, "close-postbattle"))
         self.assertEqual(response.data, status_changed("Battle is not in postbattle", "active"))

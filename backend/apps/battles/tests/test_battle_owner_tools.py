@@ -9,7 +9,7 @@ from typing import Any
 
 from apps.warbands.models import Warband
 
-from .battle_support import BattleTestCase, draft
+from .battle_support import BattleTestCase, draft, open_battles_allowed
 
 NO_TOOLS = {"end": False, "confirm_results": False, "close_postbattle": False, "cancel": False}
 
@@ -22,11 +22,13 @@ class OwnerToolTests(BattleTestCase):
     def test_each_battle_says_which_tools_apply_and_how_long_it_has_been_idle(self):
         for user, name in ((self.manager, "Crows"), (self.admin, "Owls"), (self.campaign_owner, "Kites")):
             Warband.objects.create(campaign=self.campaign, user=user, name=name)
-        # one battle at a time: a fight clears its players' pre-battles, so others fill those
-        inviting = self.create_battle([self.admin], creator=self.manager)
-        prebattle = self.create_battle([self.campaign_owner], creator=self.manager)
-        self.ok(self.post_as(self.campaign_owner, self.url(prebattle, "join")))
-        postbattle, active = self.to_results_pending(), self.to_active()
+        # one battle at a time: a fight clears its players' pre-battles, so others fill those (and one creator makes
+        # them all, as he no longer could)
+        with open_battles_allowed():
+            inviting = self.create_battle([self.admin], creator=self.manager)
+            prebattle = self.create_battle([self.campaign_owner], creator=self.manager)
+            self.ok(self.post_as(self.campaign_owner, self.url(prebattle, "join")))
+            postbattle, active = self.to_results_pending(), self.to_active()
 
         listing = self.listing()
 

@@ -130,11 +130,11 @@ class BattleCreateTests(BattleTestCase):
                 Battle.objects.filter(scenario="Bridge").delete()
                 old.delete()
 
-        mine = self._open_battle(Battle.STATUS_POSTBATTLE, BattleParticipant.STATUS_FINISHED_BATTLE)
+        # the creator's own: only his post-game after its battle ended, as one still open refuses (William, 2 Dec
+        # 2026: test_battle_one_battle.py)
+        mine = self._open_battle(Battle.STATUS_ENDED, BattleParticipant.STATUS_FINISHED_BATTLE)
         data = self.ok(self.post_as(self.viewer, self.battles_url(), {"participant_user_ids": [self.player.id], "scenario": "Ford"}), 201).data  # fmt: skip
-        self.assertEqual(
-            data["warnings"][0]["message"], f"You already have an unfinished battle (#{mine.id}, postbattle)."
-        )
+        self.assertEqual(data["warnings"][0]["message"], f"You already have an unfinished battle (#{mine.id}, ended).")
 
     def test_finished_cancelled_and_reported_battles_do_not_make_a_player_busy(self):
         self._open_battle(Battle.STATUS_POSTBATTLE, BattleParticipant.STATUS_CONFIRMED_POSTBATTLE)

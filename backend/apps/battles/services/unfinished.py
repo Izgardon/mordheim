@@ -36,10 +36,19 @@ BUSY_PARTICIPANT_STATUSES = (
     BattleParticipant.STATUS_FINISHED_BATTLE,
 )
 DONE_FIGHTING = (BattleParticipant.STATUS_FINISHED_BATTLE, BattleParticipant.STATUS_CONFIRMED_POSTBATTLE)
+# A BattleParticipant filter: his places in open battles, not ended or cancelled, that he is still in (invited and not
+# answered, in its pre-battle, fighting, or in his post-game before it ends). He starts no battle while he has one
+# (William, 2 Dec 2026: services/one_battle.py); his post-game after the battle ended doesn't count.
+OPEN = Q(
+    battle__flow_type=Battle.FLOW_TYPE_NORMAL,
+    battle__status__in=BUSY_BATTLE_STATUSES,
+    status__in=BUSY_PARTICIPANT_STATUSES,
+)
 # A BattleParticipant filter: his places in unfinished battles, an aftermath still open after its battle ended too.
-UNFINISHED = Q(battle__flow_type=Battle.FLOW_TYPE_NORMAL) & (
-    Q(battle__status__in=BUSY_BATTLE_STATUSES, status__in=BUSY_PARTICIPANT_STATUSES)
-    | Q(battle__status=Battle.STATUS_ENDED, status=BattleParticipant.STATUS_FINISHED_BATTLE)
+UNFINISHED = OPEN | Q(
+    battle__flow_type=Battle.FLOW_TYPE_NORMAL,
+    battle__status=Battle.STATUS_ENDED,
+    status=BattleParticipant.STATUS_FINISHED_BATTLE,
 )
 
 

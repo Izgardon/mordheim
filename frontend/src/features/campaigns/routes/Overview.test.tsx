@@ -1,9 +1,9 @@
 /**
  * The overview's Start battle and Report a result, on the real routes over the fake API server:
  * they open the one dialog the campaign layout holds, with the campaign's players to pick from.
- * While you are in a battle, Start battle reads Rejoin and goes there (William), and Start a
- * battle stays in the ⋯ menu unless you are fighting it; a player fighting a battle can't be
- * picked (one battle at a time).
+ * While you are in a battle, Start battle reads Rejoin and goes there (William), and no other
+ * battle is offered while one of yours is open (William, 2 Dec 2026: the server's
+ * `capabilities.start_battle`); a player fighting a battle can't be picked (one battle at a time).
  */
 import { screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -93,8 +93,13 @@ const IN_BATTLE = {
   viewer: { participant_status: "in_battle", unfinished: true, page: "active" },
 };
 
+/** The campaign as the server answers it while a battle of yours is open: no other battle. */
+const BATTLE_OPEN = () =>
+  campaignSummary({ capabilities: { ...campaignSummary().capabilities, start_battle: false } });
+
 describe("the overview's Start battle while you are in a battle", () => {
   beforeEach(() => {
+    fakeApi.on(`GET ${BASE}/`, BATTLE_OPEN());
     fakeApi.on(`GET ${BASE}/battles/?open=1`, [IN_BATTLE]);
   });
 
@@ -124,23 +129,67 @@ describe("the overview's Start battle while you are in a battle", () => {
   });
 });
 
-describe("the overview's Start battle while you are in a pre-battle", () => {
-  it("keeps Start a battle in reach from the ⋯ menu", async () => {
-    const prebattle = {
-      ...IN_BATTLE,
-      battle: { ...IN_BATTLE.battle, status: "prebattle" },
-      participants: [{ user: { id: RAIDER.id }, status: "joined_prebattle" }],
-      viewer: { participant_status: "joined_prebattle", unfinished: true, page: "prebattle" },
-    };
-    fakeApi.on(`GET ${BASE}/battles/?open=1`, [prebattle]);
+// William, 2 Dec 2026: "Why does it let me start another battle, it shouldnt give me that option, I
+// must cancel mine or refuse the first invite"
+describe("the overview's Start battle while you have a battle open", () => {
+  const invited = {
+    ...IN_BATTLE,
+    battle: { ...IN_BATTLE.battle, status: "inviting" },
+    participants: [{ user: { id: RAIDER.id }, status: "invited" }],
+    viewer: { participant_status: "invited", unfinished: true, page: "prebattle" },
+  };
+
+  it("offers no other battle while you are invited to one", async () => {
+    fakeApi.on(`GET ${BASE}/`, BATTLE_OPEN());
+    fakeApi.on(`GET ${BASE}/battles/?open=1`, [invited]);
     const user = setupUser();
     renderApp(BASE);
-    await screen.findByRole("link", { name: "Open pre-battle" });
+    await screen.findByRole("link", { name: "Answer the invitation" });
+
+    await user.click(screen.getByRole("button", { name: "More campaign actions" }));
+
+    expect(await screen.findByRole("menuitem", { name: "Campaign settings" })).toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: "Start another battle" })).toBeNull();
+  });
+
+  it("keeps Start another battle in reach from a post battle whose battle has ended", async () => {
+    const postgame = {
+      ...IN_BATTLE,
+      battle: { ...IN_BATTLE.battle, status: "ended" },
+      participants: [{ user: { id: RAIDER.id }, status: "finished_battle" }],
+      viewer: { participant_status: "finished_battle", unfinished: true, page: "postbattle" },
+    };
+    fakeApi.on(`GET ${BASE}/battles/?open=1`, [postgame]);
+    const user = setupUser();
+    renderApp(BASE);
+    await screen.findByRole("link", { name: "To the post battle" });
 
     await user.click(screen.getByRole("button", { name: "More campaign actions" }));
     await user.click(await screen.findByRole("menuitem", { name: "Start another battle" }));
 
     expect(await screen.findByRole("dialog", { name: "Start a battle" })).toBeInTheDocument();
+  });
+
+  it("shows the server's refusal and reads your battles again", async () => {
+    const detail =
+      "You're invited to Battle 6 (Street Fight). Decline it before starting another battle.";
+    fakeApi.fail(
+      `POST ${BASE}/battles/`,
+      new ApiError(detail, 400, { detail, code: "battle_open" })
+    );
+    const user = setupUser();
+    renderApp(BASE);
+    await user.click(await screen.findByRole("button", { name: "Start battle" }));
+    const dialog = await screen.findByRole("dialog", { name: "Start a battle" });
+    await user.type(within(dialog).getByRole("combobox", { name: "Scenario" }), "Ambush");
+    await user.click(within(dialog).getByText("Mira · Night Razors"));
+    const reads = fakeApi.countOf(`GET ${BASE}/battles/?open=1`);
+    fakeApi.on(`GET ${BASE}/battles/?open=1`, [invited]);
+
+    await user.click(within(dialog).getByRole("button", { name: "Start battle" }));
+
+    expect(await within(dialog).findByText(detail)).toBeInTheDocument();
+    await waitFor(() => expect(fakeApi.countOf(`GET ${BASE}/battles/?open=1`)).toBe(reads + 1));
   });
 });
 

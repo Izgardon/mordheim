@@ -56,7 +56,9 @@ def detail_payload(view: CampaignScopedView, campaign_id: int) -> dict:
     # Pages read the caller's permissions from here (there is no separate read of them), and gate their
     # controls on the capabilities (design 0.29): what the server lets him do, from the same read
     data["permissions"] = view.access.codes
-    data["capabilities"] = view.capabilities()
+    # no battle while he has one open (William, 2 Dec 2026), nor in an archived campaign or a workshop
+    start_battle = not (view.access.archived or view.access.workshop or getattr(campaign, "has_open_battle", True))
+    data["capabilities"] = {**view.capabilities(), "start_battle": start_battle}
     data["chat_unread"] = getattr(campaign, "chat_unread", 0)  # never his own messages (CAMP-TWEAK-09)
     data["battle_turn"] = getattr(campaign, "battle_turn", 1)  # the overview's "Battle turn 3" (William, 2 Dec 2026)
     return data

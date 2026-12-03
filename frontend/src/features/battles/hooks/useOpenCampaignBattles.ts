@@ -38,7 +38,8 @@ export function useYourOpenBattles(campaignId: number, { enabled = true } = {}) 
 /**
  * Marks a campaign's open battles stale after a battle changed (a realtime event or the caller's
  * own action); screens showing them refetch. Replaces the old window "battle:*" event bus. The
- * campaign detail goes with them: its battle turn follows the battles.
+ * campaign detail goes with them: its battle turn and `capabilities.start_battle` (no battle while
+ * one is open) follow the battles.
  */
 export function invalidateOpenBattles(queryClient: QueryClient, campaignId: number) {
   if (!isCampaignId(campaignId)) {

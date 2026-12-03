@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 
 // api
 import { createBattle, reportBattleResult } from "@/features/battles/api/battles-api";
+import { invalidateOpenBattles } from "@/features/battles/hooks/useOpenCampaignBattles";
 
 // other
 import { toastBattleWarnings } from "@/features/battles/utils/battle-warnings";
@@ -208,9 +209,14 @@ export function useStartBattleForm({
       const fallback =
         mode === "report_result" ? "Unable to report battle result" : "Unable to create battle";
       setError(getErrorMessage(errorResponse, fallback));
-      if (apiErrorCode(errorResponse) === "player_in_battle") {
+      const code = apiErrorCode(errorResponse);
+      if (code === "player_in_battle") {
         // someone's fight began since the list was read: read it again, so he shows as fighting
         void queryClient.invalidateQueries({ queryKey: queryKeys.campaign.players(campaignId) });
+      }
+      if (code === "battle_open") {
+        // you have a battle open (one battle at a time): your battles are read again, to lead you to it
+        void invalidateOpenBattles(queryClient, campaignId);
       }
     } finally {
       setIsSubmitting(false);

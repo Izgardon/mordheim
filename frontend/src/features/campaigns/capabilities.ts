@@ -46,6 +46,8 @@ export const CAMPAIGN_CAPABILITIES = [
   // add, remove and weight the campaign's scenarios (William, 24 Nov 2026)
   "manage_scenarios",
   "manage_battles",
+  // no new battle while you have one open, nor in an archived campaign (William, 2 Dec 2026)
+  "start_battle",
 ] as const;
 
 export type CampaignCapability = (typeof CAMPAIGN_CAPABILITIES)[number];

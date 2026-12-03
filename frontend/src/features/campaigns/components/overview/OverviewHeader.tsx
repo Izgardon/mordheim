@@ -18,6 +18,8 @@ type OverviewHeaderProps = {
   isMobile: boolean;
   /** Your battle that needs you most: the Start battle button goes there instead. */
   battle: YourOpenBattle | null;
+  /** The server's `capabilities.start_battle`: you have no battle open. */
+  canStartBattle: boolean;
   onStartBattle: () => void;
   onReportResult: () => void;
 };
@@ -71,8 +73,9 @@ function InviteDialog({
  * The overview's header (design E): the campaign's name, Start battle and Report a result (the
  * same size), and the ⋯ menu: Invite a player and Campaign settings (Start the campaign is the
  * page's own banner, `StartCampaignBanner`). While you have a battle, Start battle takes you there
- * (Rejoin and the like) and the menu gains Start another battle, unless you are fighting it. An
- * archived campaign takes no new battles.
+ * (Rejoin and the like); you start no other while one is open (William, 2 Dec 2026), so the menu
+ * gains Start another battle only for a post battle whose battle has ended. An archived campaign
+ * takes no new battles.
  */
 export default function OverviewHeader(props: OverviewHeaderProps) {
   const { campaign, isMobile } = props;
@@ -81,9 +84,8 @@ export default function OverviewHeader(props: OverviewHeaderProps) {
   const archived = isArchived(campaign);
   const menu: MoreMenuEntry[] = [
     ...(archived ? [] : [{ label: "Invite a player", onSelect: () => setInviteOpen(true) }]),
-    // a player may be in several pre-battles and post-games (warned), but fight only one: Start
-    // battle stays in reach until he fights (his fight comes first: `yourOpenBattles`)
-    ...(props.battle && props.battle.phase !== "fight" && !archived
+    // the server's word: none while a battle of his is open (its post battle after it ended isn't)
+    ...(props.battle && props.canStartBattle
       ? [{ label: "Start another battle", onSelect: props.onStartBattle }]
       : []),
     { label: "Campaign settings", onSelect: () => navigate(`/campaigns/${campaign.id}/settings`) },

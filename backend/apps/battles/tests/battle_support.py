@@ -6,6 +6,8 @@ them and PR B splits `battles/views/shared.py`. Known bugs are pinned with their
 which decision.
 """
 
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import Any
 from unittest import mock
@@ -113,6 +115,14 @@ def catalogue_item(name: str, cost: int | None, **fields: Any) -> Item:
     return item
 
 
+@contextmanager
+def open_battles_allowed() -> Iterator[None]:
+    """Battles made as before William's rule of 2 Dec 2026 (a player starts no battle while he has one open,
+    services/one_battle.py): for a test that needs a creator in several at once, which he can no longer make."""
+    with mock.patch("apps.battles.services.setup.open_battle_refusal", return_value=None):
+        yield
+
+
 @override_settings(RATE_LIMIT_ENABLED=False)  # battle writes are throttled at 60 a minute per user, 240 per IP
 class BattleTestCase(RosterTestCase):
     """RosterTestCase's campaign at war: `player` (warband "Monks") fights `viewer` (warband "Rats").
@@ -214,6 +224,10 @@ class BattleTestCase(RosterTestCase):
         their own battle with finish-mine/, decision 4)."""
         body = {"winners": [warband.id for warband in winners]}
         return self.ok(self.post_as(self.campaign_owner, self.url(battle_id, "finish"), body))
+
+    def cancel(self, battle_id: int) -> Any:
+        """The player cancels his battle (before it ends), so he may start another."""
+        return self.ok(self.post_as(self.player, self.url(battle_id, "cancel-battle")))
 
     def finish_mine(self, user: Any, battle_id: int, result: str = "undecided") -> Any:
         return self.post_as(user, self.url(battle_id, "finish-mine"), {"result": result})

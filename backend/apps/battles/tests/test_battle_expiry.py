@@ -98,7 +98,9 @@ class BattleExpiryTests(BattleTestCase):
         self.assertEqual(self.battle(battle_id).status, "inviting")
 
     def test_one_read_settles_a_few_and_costs_nothing_when_none_is_due(self):
-        battles = [self.create_battle() for _ in range(2)]
+        Warband.objects.create(campaign=self.campaign, user=self.manager, name="Crows")
+        # one open battle for each creator; the player is in both
+        battles = [self.create_battle(), self.create_battle([self.player], creator=self.manager)]
         self.client.force_authenticate(user=self.player)
         with CaptureQueriesContext(connection) as captured:
             self.ok(self.client.get(f"{self.battles_url()}?open=1"))

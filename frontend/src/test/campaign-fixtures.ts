@@ -129,6 +129,7 @@ export function capabilitiesFor(
     manage_map: Boolean(campaign.enable_map) && holds("manage_map"),
     manage_scenarios: holds("manage_scenarios"),
     manage_battles: holds("manage_battles"),
+    start_battle: true,
   };
   if (!campaign.archived_at) {
     return flags;
