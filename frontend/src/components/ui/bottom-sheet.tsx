@@ -5,6 +5,7 @@ import { X } from "lucide-react";
 import { closeListFirst, DialogKicker, keepOpenForPortals } from "@/components/ui/dialog";
 import { IconButton } from "@/components/ui/icon-button";
 import { useSheetDrag } from "@/components/ui/use-sheet-drag";
+import { useStackHeight } from "@/components/ui/use-stack-height";
 import { keyboardSheetStyle, useKeyboardFrame } from "@/lib/use-keyboard-frame";
 import { cn } from "@/lib/utils";
 
@@ -43,6 +44,20 @@ export function BottomSheet({
 }: BottomSheetProps) {
   const dragRef = useSheetDrag(() => onOpenChange(false));
   const keyboard = useKeyboardFrame(open);
+  const [stackRef, under] = useStackHeight("sheet");
+  const contentRef = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      dragRef(node);
+      stackRef(node);
+    },
+    [dragRef, stackRef]
+  );
+  // with the keyboard up it fits what the keyboard leaves, which a min-height would override
+  const style = keyboard
+    ? keyboardSheetStyle(keyboard)
+    : under
+      ? { minHeight: `${under}px` }
+      : undefined;
 
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
@@ -51,12 +66,13 @@ export function BottomSheet({
             no clicks: iOS's delayed ghost clicks can't land on it and close the next sheet. */}
         <DialogPrimitive.Overlay className="pointer-events-none fixed inset-0 z-50 bg-scrim data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
         <DialogPrimitive.Content
-          ref={dragRef}
+          ref={contentRef}
+          data-stack="sheet"
           {...(description ? {} : { "aria-describedby": undefined })}
           onInteractOutside={keepOpenForPortals}
           onEscapeKeyDown={closeListFirst}
           onOpenAutoFocus={(event) => event.preventDefault()}
-          style={keyboardSheetStyle(keyboard)}
+          style={style}
           className={cn(
             // full height but for the status bar, so the handle and the × stay reachable
             // (William, 20 Nov 2026: "should be able to go full height as we need the space")

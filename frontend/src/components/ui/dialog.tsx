@@ -9,6 +9,7 @@ import { useMediaQuery } from "@/lib/use-media-query";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Tooltip } from "@components/tooltip";
 import { useSheetDrag } from "@/components/ui/use-sheet-drag";
+import { useStackHeight } from "@/components/ui/use-stack-height";
 import { keyboardSheetStyle, useKeyboardFrame } from "@/lib/use-keyboard-frame";
 
 /**
@@ -96,13 +97,16 @@ const DialogContent = React.forwardRef<
     // a phone's dialog is a bottom sheet, dragged down to close through its own Close
     const closeRef = React.useRef<HTMLButtonElement>(null);
     const dragRef = useSheetDrag(() => closeRef.current?.click(), isMobile);
+    // one opened over another of its kind is at least as tall as it
+    const [stackRef, under] = useStackHeight(isMobile ? "sheet" : "modal");
     const contentRef = React.useCallback(
       (node: HTMLDivElement | null) => {
         dragRef(node);
+        stackRef(node);
         if (typeof ref === "function") ref(node);
         else if (ref) ref.current = node;
       },
-      [dragRef, ref]
+      [dragRef, stackRef, ref]
     );
     // a phone's dialog sits on the keyboard while it is up, as tall as what it leaves
     const keyboard = useKeyboardFrame(isMobile);
@@ -142,6 +146,7 @@ const DialogContent = React.forwardRef<
         )}
         <DialogPrimitive.Content
           ref={contentRef}
+          data-stack={isMobile ? "sheet" : "modal"}
           className={cn(
             // overflow visible: a field's list floats out past the edge (useFloating); the body scrolls inside
             "fixed inset-x-0 bottom-0 z-[60] w-full max-h-[calc(100dvh-env(safe-area-inset-top,0px))] overflow-visible overscroll-x-none border-t border-accent-line bg-panel shadow-[0_-16px_40px_var(--color-shadow)] duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
@@ -159,7 +164,13 @@ const DialogContent = React.forwardRef<
               "pointer-events-auto relative flex max-h-[calc(100dvh-env(safe-area-inset-top,0px))] flex-col overflow-x-hidden pb-[calc(env(safe-area-inset-bottom,0px)+1.25rem)] pt-4 text-[15px] text-ink min-[960px]:max-h-[90vh] min-[960px]:py-8",
               innerClassName
             )}
-            style={keyboardStyle ? { maxHeight: keyboardStyle.maxHeight } : undefined}
+            style={
+              keyboardStyle
+                ? { maxHeight: keyboardStyle.maxHeight }
+                : under
+                  ? { minHeight: `${under}px` }
+                  : undefined
+            }
           >
             <div className="mb-3 flex justify-center min-[960px]:hidden">
               <span className="h-1 w-10 bg-strong" />
@@ -215,7 +226,7 @@ DialogHeader.displayName = "DialogHeader";
  * sight. It spans the body's side gutter, so the content passes under it and not beside it.
  */
 const STICKY_FOOTER =
-  "sticky bottom-0 z-10 -mx-4 border-t border-line bg-panel px-4 pt-3.5 min-[960px]:-mx-8 min-[960px]:px-8 min-[960px]:pt-4";
+  "sticky bottom-0 mt-auto z-10 -mx-4 border-t border-line bg-panel px-4 pt-3.5 min-[960px]:-mx-8 min-[960px]:px-8 min-[960px]:pt-4";
 
 /**
  * A dialog's buttons. On a phone they share the width, each a thumb-sized 48 px, as the bottom
