@@ -28,7 +28,9 @@ function worker(windows: { url: string; navigate: ReturnType<typeof vi.fn> }[] =
 }
 
 describe("the worker's push handlers", () => {
-  it("shows the server's words with the app's icon, its page kept for the tap", async () => {
+  // William, 3 Dec 2026: "i cant see the icon in the notificaiton bar, just a white square":
+  // Android draws the badge from its alpha alone, so it is the shard's silhouette, not the icon
+  it("shows the server's words with the app's icon and its silhouette badge, its page kept for the tap", async () => {
     const sw = worker();
     const data = {
       title: "Trade offer",
@@ -43,7 +45,7 @@ describe("the worker's push handlers", () => {
       body: "Bruno wants to trade.",
       tag: "t-1",
       icon: "/icon-192.png",
-      badge: "/icon-192.png",
+      badge: "/badge-96.png",
       data: { url: "/campaigns/4" },
     });
   });
