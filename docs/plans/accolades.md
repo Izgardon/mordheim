@@ -22,15 +22,20 @@ At most one of each per unit per battle. Where two are tiers of one feat, the hi
 | **First Blood** | The battle's first enemy taken out of action, in round 1 (one unit per battle at most) | `GiBloodySword` | Bronze |
 | **Rampage** | 3 enemies out of action in one battle, any means | `GiSwordsPower` | Silver |
 | **Massacre** | 5 enemies out of action in one battle (replaces Rampage) | `GiTripleSkulls` | Gold |
-| **Deadeye** | 4 enemies out of action by shooting in one battle | `GiArcheryTarget` | Gold |
-| **Battlemage** | 3 enemies out of action by magic in one battle | `GiFireball` | Gold |
-| **Whirlwind** (new) | 2 enemies out of action in melee in the same round | `GiWhirlwind` | Silver |
+| **Sharpshooter** | 2 enemies out of action by shooting in one battle | `GiArcheryTarget` | Silver |
+| **Deadeye** | 4 enemies out of action by shooting in one battle (replaces Sharpshooter) | `GiBullseye` | Gold |
+| **Spellslinger** | An enemy out of action by magic | `GiMagicSwirl` | Bronze |
+| **Battlemage** | 3 enemies out of action by magic in one battle (replaces Spellslinger) | `GiFireball` | Gold |
+| **Whirlwind** | 2 enemies out of action in melee in the same round | `GiWhirlwind` | Silver |
+| **Volley** | 2 enemies out of action by shooting in the same round | `GiArrowCluster` | Silver |
+| **Spellstorm** | 2 enemies out of action by magic in the same round | `GiLightningTrio` | Gold |
+| **Shot and Steel** | One enemy out of action by shooting and another in melee, in the same round | `GiStrikingArrows` | Silver |
 | **Giant Slayer** | A Large enemy out of action | `GiGiant` | Silver |
 | **Kingslayer** | The enemy warband's leader out of action | `GiCrownedSkull` | Silver |
-| **Spellbreaker** | An enemy wizard or priest out of action | `GiMagicSwirl` | Bronze |
+| **Spellbreaker** | An enemy wizard or priest out of action | `GiSpellBook` | Bronze |
 | **Champion** (new, from the Carried the Fight moment) | 3+ enemies out of action and at least half of his warband's | `GiLaurelsTrophy` | Gold |
 | **Last One Standing** | His warband won and he was its only unit not out of action at the end | `GiFlagObjective` | Gold |
-| **Against All Odds** | Fought in a win where his warband earned the underdog bonus (51+ rating behind) | `GiSlingshot` | Silver |
+| **Against All Odds** | The warband's leader, when his warband beat a warband rated 100 or more above it (ratings as the battle started) | `GiSlingshot` | Gold |
 
 ## Campaign accolades
 
@@ -47,8 +52,8 @@ Checked when a battle ends (after each player's post battle settles the kills th
 | **Defied Death** | Lived through 3 serious injury rolls | `GiHeartBeats` | Silver | Once |
 | **Battle-scarred** | Carries 3 injuries at once | `GiBandageRoll` | Bronze | Once |
 | **Bounty Hunter** | His take-down earned a bounty | `GiWantedReward` | Silver | Once per bounty |
-| **Wanted** | Survived 3 battles with a bounty on his head | `GiTargeted` | Silver | Once per bounty |
-| **Gilded** | The richest unit in the campaign: his kit worth the most, by what was paid for it | `GiOpenTreasureChest` | Gold | A title (see questions) |
+| **Wanted** | 3 battles with a bounty on his head without being taken out of action | `GiTargeted` | Silver | Once per bounty |
+| **Gilded** | His kit is worth 500 gc or more, by what was paid for it (checked when a battle ends) | `GiOpenTreasureChest` | Gold | Once |
 
 Dropped since the first list: Risen from the Ranks, and the old Defied Death (Survives Against the Odds). Survivor took the name Defied Death.
 
@@ -83,17 +88,23 @@ Some moments share an accolade's name but not its rule. Proposal: a moment that 
 | First Blood (the fight's first kill, any round) | First Blood, round 1 only |
 | Giant Slayer | Giant Slayer (unchanged) |
 | I don't believe in fairies (a wizard or priest taken out) | Spellbreaker |
-| Sharpshooter / Spellslinger (a unit's 2nd shooting or magic kill) | Deadeye (4) / Battlemage (3) |
+| Sharpshooter / Spellslinger (a unit's 2nd shooting or magic kill) | Sharpshooter (2 shooting) then Deadeye (4); Spellslinger (1 magic) then Battlemage (3) |
 | Carried the Fight | Champion (3+ and half his warband's) |
 | Last One Standing | Last One Standing (unchanged) |
-| Underdog (a winner 10% under on rating) | Against All Odds (the underdog XP's 51+ gap) |
+| Underdog (a winner 10% under on rating) | Against All Odds (the leader, beating a warband rated 100+ above) |
 | Hero Slayer, Monster Hunter, Bloody Martyr, Untouched Triumph, Pyrrhic Victory, Wiped Out | Stay moments only |
 
-## Questions for William
+## William's second round (3 Dec 2026)
 
-1. **Wanted:** 2 battles or 3 with a bounty on his head? The plan says 3, to keep it rare.
-2. **Gilded:** a title that moves to whoever is richest after each battle, or a badge kept once earned? And is "worth" what was paid for his kit, as the plan says?
-3. **The moments above:** take the accolade's rule where the two share a name (First Blood in round 1 only, Spellbreaker in place of "I don't believe in fairies", and so on)?
-4. **Repeats:** are the "Repeats" column's answers right?
-5. **The new ones:** keep Whirlwind and Champion?
-6. **The look:** do round medals for battle and shields for campaign, in bronze, silver and gold, suit?
+- Deadeye and Battlemage get two levels rather than harder thresholds: Sharpshooter (2 shooting) then Deadeye (4); Spellslinger (1 magic) then Battlemage (3).
+- Against All Odds is the leader's alone, when his warband beats one rated 100 or more above it.
+- Wanted counts battles without being taken out of action, not battles survived.
+- Gilded is kit worth 500 gc.
+- Whirlwind gets a shooting one (Volley) and a magic one (Spellstorm), and there's one for a take-down by shooting and another in melee in the same round (Shot and Steel).
+- The pivotal moments take the accolades' rules and names, once the above is in.
+
+## Still open
+
+1. **Repeats:** are the "Repeats" column's answers right?
+2. **Champion:** keep it?
+3. **The look:** pick from the medal designs.
