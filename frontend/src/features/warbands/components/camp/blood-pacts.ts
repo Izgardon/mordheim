@@ -26,10 +26,16 @@ export type PactLine = {
 
 /**
  * The hired swords the post-game offers a roll for: those the server says could still swear one
- * (a living hired sword without a pact; a dramatis persona never does).
+ * (a living hired sword without a pact; a dramatis persona never does) and who fought in this
+ * battle (William, 4 Dec 2026: "blood pacts should only be available for hired swords that were in
+ * that battle"), by the units the player brought to it.
  */
 export function pactLines(camp: OpenCamp): PactLine[] {
-  return camp.hirelings.filter(canPact).map((sword) => ({
+  const fought = new Set(camp.me.selected_unit_keys_json ?? []);
+  const lines = camp.hirelings.filter(
+    (sword) => canPact(sword) && fought.has(`hireling:${sword.id}`)
+  );
+  return lines.map((sword) => ({
     id: sword.id,
     name: sword.name?.trim() || sword.unit_type?.trim() || `Hired Sword ${sword.id}`,
     bonus: sword.blood_pact_bonus ?? 0,

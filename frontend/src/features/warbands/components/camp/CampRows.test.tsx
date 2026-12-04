@@ -30,6 +30,7 @@ const show = (camp: Partial<OpenCamp> = {}) => {
           bought: false,
           focus: null,
           isMobile: false,
+          me: { selected_unit_keys_json: ["hireling:4", "hireling:5"] },
           ...camp,
         } as unknown as OpenCamp
       }

@@ -12,7 +12,8 @@ const sword = (id: number, fields: Record<string, unknown> = {}) => ({
   ...fields,
 });
 
-const camp = (hirelings: unknown[]) => ({ hirelings }) as unknown as OpenCamp;
+const camp = (hirelings: unknown[], brought = ["hireling:1", "hireling:2", "hireling:3"]) =>
+  ({ hirelings, me: { selected_unit_keys_json: brought } }) as unknown as OpenCamp;
 
 describe("pactLines", () => {
   it("offers only the hired swords the server says could still swear one", () => {
@@ -25,6 +26,13 @@ describe("pactLines", () => {
     );
 
     expect(lines).toEqual([{ id: 1, name: "Sword 1", bonus: 2 }]);
+  });
+
+  // William, 4 Dec 2026: "blood pacts should only be available for hired swords that were in that battle"
+  it("offers only the hired swords brought to this battle", () => {
+    const lines = pactLines(camp([sword(1), sword(4), sword(5)], ["hero:2", "hireling:4"]));
+
+    expect(lines.map((line) => line.id)).toEqual([4]);
   });
 
   it("falls back to his type when he has no name", () => {
