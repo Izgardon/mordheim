@@ -217,7 +217,8 @@ def injury_outcome(result: dict[str, Any], unit_name: str) -> InjuryOutcome:
 def injury_special(name: str, campaign_id: int) -> Special:
     """The special an injury grants: the book's general special of that name typed "Injury" (or the campaign's
     version of it, CAT-TWEAK-03), else the campaign's own, created the first time (an injury, a bane unless the
-    book's classification says otherwise). Never a warband's, hired sword's or dramatis persona's own rule of the
+    book's classification says otherwise) with the table's line, which an own row left without one is given too
+    (William, 4 Dec 2026: a Leg Wound "doesnt have any description" where the book's weren't seeded). Never a warband's, hired sword's or dramatis persona's own rule of the
     name (the Hochland Bandits' Hardened, the Blood Sister's), and never another general rule of it either: the
     shared Trait Hardened the hired swords link is a different rule (William, 13 Nov 2026). One query to find it."""
     named = Q(name__iexact=name) & (Q(campaign__isnull=True) | Q(campaign_id=campaign_id))
@@ -230,7 +231,13 @@ def injury_special(name: str, campaign_id: int) -> Special:
     if book is not None:
         return next((row for row in rows if row.replaces_id == book.id), book)
     own = next((row for row in rows if row.campaign_id is not None and row.name.lower() == name.lower()), None)
+    text = special_texts().get(name.casefold(), "")
     if own is not None:
+        if not own.description and text:
+            # a campaign that rolled the injury before the book's specials were seeded got a row with no text
+            own.description = text
+            own.save(update_fields=["description"])
+            catalogue_cache.bump(campaign_id, "specials")
         return own
     special = Special.objects.create(
         campaign_id=campaign_id,
@@ -238,6 +245,7 @@ def injury_special(name: str, campaign_id: int) -> Special:
         type=INJURY,
         kind=book_kind(name, BANE),
         category=book_category(name, INJURY),
+        description=text,
     )
     catalogue_cache.bump(campaign_id, "specials")  # its specials list shows it (PERF-13, BUG-80)
     return special
@@ -277,6 +285,19 @@ def book_texts() -> dict[tuple[int, int], str]:
 def d100_texts() -> dict[tuple[int, int], str]:
     """William's line for each D100 result, by its roll range (the import's `out/serious-injuries-d100.json`)."""
     return {(row["low"], row["high"]): row["text"] for row in read_json_list(IMPORT_OUT / "serious-injuries-d100.json")}
+
+
+@cache
+def special_texts() -> dict[str, str]:
+    """The line of each special the tables grant, by its name folded: the D66 result's (the book's) where it has one,
+    else the D100's (William's: Big City Shakes, Blind in One Eye, the -1 Movement Smashed Leg)."""
+    tables = injury_tables()
+    return {
+        row["effect"]["special"].casefold(): row["text"]
+        for roll in ("d100", "d66")
+        for row in tables[roll]
+        if row["effect"].get("special") and row["text"]
+    }
 
 
 def _rows(

@@ -16,7 +16,7 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
 
-from apps.battles.services.injuries import granted_specials, injury_tables
+from apps.battles.services.injuries import granted_specials, special_texts
 from apps.campaigns.models import CampaignType
 from apps.core.book_lookups import lookup_key
 from apps.core.catalogue.cache import bump
@@ -112,13 +112,7 @@ class Command(BaseCommand):
         name, else the D100 table's (William's: Big City Shakes, Blind in One Eye, its -1 Movement Smashed Leg). A name
         neither table has is left to
         the campaign's own special (injuries.py: injury_special), with a warning."""
-        tables = injury_tables()  # the line of the result that grants it: the D66's first, a D100's where only it does
-        texts = {
-            row["effect"]["special"].casefold(): row["text"]
-            for roll in ("d100", "d66")
-            for row in tables[roll]
-            if row["effect"].get("special") and row["text"]
-        }
+        texts = special_texts()  # the line of the result that grants it: the D66's first, a D100's where only it does
         created = updated = 0
         for name in granted_specials():
             text = texts.get(name.casefold())
