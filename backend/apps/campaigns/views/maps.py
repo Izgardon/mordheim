@@ -68,18 +68,19 @@ class MapView(CampaignScopedView):
 
 
 class CampaignMapView(MapView):
-    """GET: the map whole: its picture, districts, roads and the warbands the reader may take one for. PATCH: the
-    picture behind it (`background`)."""
+    """GET: the map whole: its picture, its own rules, districts, roads and the warbands the reader may take one for.
+    PATCH: the picture behind it (`background`)."""
 
     rules = {"GET": "view", "PATCH": WRITE}
 
     def get(self, request, campaign_id):
-        found = maps.map_of(self.access.campaign)
+        found, rules = maps.read_map(self.access.campaign)
         context = self.context()
         districts = maps.listed_districts(campaign_id)
         return Response(
             {
                 "map": map_payload(found),
+                "rules": rules,
                 "districts": MapDistrictSerializer(districts, many=True, context=context).data,
                 "connections": MapConnectionSerializer(maps.listed_connections(campaign_id), many=True).data,
                 "takers": [
@@ -98,7 +99,8 @@ class CampaignMapView(MapView):
 
 
 class MapResetView(MapView):
-    """POST: back to the default layout: every district comes off (nobody holds them now) and the layout's come in."""
+    """POST: back to the default layout: the map's rules and every district come off (nobody holds them now) and the
+    layout's come in."""
 
     rules = {"POST": WRITE}
 

@@ -4,7 +4,7 @@ the warband holding each.
 A campaign has at most one map, made the first time the map is switched on, when the default layout (the city of
 Mordheim, `catalogue_import/sources/campaign-maps/`) is copied in; from then on it is the campaign's to edit. A
 **district** is a name, its place on the map (`x` and `y`, percentages of the picture's width and height, so a
-picture of any size keeps them), its rules as titled lines the player reads ("Advantage", "Hard Fought"), an optional
+picture of any size keeps them), its rules as titled lines the player reads ("Advantage", "Hard fought"), an optional
 colour for its marker, and who holds it: a warband, or nobody. A **connection** is one road between two districts,
 either way (stored with the lower id first). Districts are soft deleted; a connection is a link row and goes when it
 is taken off (or stops being listed when either end is removed).

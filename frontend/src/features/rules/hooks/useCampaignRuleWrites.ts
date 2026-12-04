@@ -8,7 +8,7 @@ import {
   orderCampaignRules,
   updateCampaignRule,
 } from "../api/campaign-rules-api";
-import type { CampaignRule, CampaignRulePayload } from "../types/rule-types";
+import type { CampaignRule, CampaignRulePayload, OwnPageRuleKind } from "../types/rule-types";
 
 /** The ids with `id` moved one place up (-1) or down (1); unchanged at either end. */
 export function movedIds(rows: { id: number }[], id: number, by: -1 | 1): number[] {
@@ -20,11 +20,11 @@ export function movedIds(rows: { id: number }[], id: number, by: -1 | 1): number
   return ids;
 }
 
-/** The cached list a rule's answer goes into: the Rules page's, or the Encampments page's rules. */
+/** The cached list a rule's answer goes into: the Rules page's, or the Encampments page's or the map's rules. */
 export type RuleStore = {
   write: (update: (rules: CampaignRule[]) => CampaignRule[]) => void;
-  /** The list a reorder orders (the encampment rules order on their own). */
-  kind?: "encampment";
+  /** The list a reorder orders (the encampment rules and the map rules order on their own). */
+  kind?: OwnPageRuleKind;
 };
 
 /**

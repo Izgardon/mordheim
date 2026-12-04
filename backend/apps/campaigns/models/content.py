@@ -76,9 +76,14 @@ MAX_CAMPAIGN_RULE_TEXT = 8000  # as a warband rule's (warbands/models/warband.py
 # (the weather, the ground, an encounter being triggered); a campaign rule is about the campaign between games. Both
 # are the same thing to write, read and order, so they are one table and one set of code, told apart by this. An
 # encampment rule is how encampments are held (William, 24 Nov 2026): the Encampments page shows it, the Rules page
-# never does.
-CAMPAIGN_RULE_KINDS = (("campaign", "Campaign rule"), ("battle", "Battle rule"), ("encampment", "Encampment rule"))
+# never does. A map rule is the campaign map's own (William, 3 Dec 2026: "the generic rules as pills above the map"),
+# copied from the map's layout, never from a preset: the map page shows it, the Rules page never does.
+PRESET_RULE_KINDS = (("campaign", "Campaign rule"), ("battle", "Battle rule"), ("encampment", "Encampment rule"))
+CAMPAIGN_RULE_KINDS = (*PRESET_RULE_KINDS, ("map", "Map rule"))
 ENCAMPMENT_RULE = "encampment"
+MAP_RULE = "map"
+# the kinds another page shows and orders on its own, which the Rules page leaves out
+OWN_PAGE_RULES = (ENCAMPMENT_RULE, MAP_RULE)
 RULE_KIND_LENGTH = 10
 
 

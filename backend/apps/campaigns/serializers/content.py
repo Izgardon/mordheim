@@ -6,12 +6,15 @@ from ..effects import EFFECT_KEYS
 from ..models import (
     CAMPAIGN_RULE_KINDS,
     CHART_DICE,
+    MAP_RULE,
     MAX_CAMPAIGN_RULE_TEXT,
     CampaignHouseRule,
     CampaignMessage,
     CampaignRule,
 )
 from .charts import MAX_ROWS, CampaignChartRowSerializer
+
+MAP_RULE_TABLE = "A map rule has no table."
 
 
 class CampaignHouseRuleSerializer(serializers.ModelSerializer):
@@ -72,6 +75,13 @@ class CampaignRuleSerializer(serializers.ModelSerializer):
         fields = ("id", "campaign_id", "kind", "title", "body", "umbrella", "order", "chart")
         read_only_fields = ("order",)
 
+    def validate(self, attrs):
+        """A map rule is read on the map, which shows no table: one sent for it is refused."""
+        kind = attrs.get("kind", self.instance.kind if self.instance else "campaign")
+        if kind == MAP_RULE and attrs.get("chart"):
+            raise serializers.ValidationError({"chart": [MAP_RULE_TABLE]})
+        return attrs
+
     def to_representation(self, instance):
         """The rule with its own table, from the rows already read (no query)."""
         data = super().to_representation(instance)
@@ -92,8 +102,8 @@ class CampaignRuleSerializer(serializers.ModelSerializer):
 
 
 class CampaignRuleOrderSerializer(serializers.Serializer):
-    """PUT campaign-rules/order/: every rule's id on one list, in its new order; `kind` encampment names the
-    encampment rules' list, else the Rules page's."""
+    """PUT campaign-rules/order/: every rule's id on one list, in its new order; `kind` encampment or map names that
+    kind's list, else the Rules page's."""
 
     ids = serializers.ListField(child=serializers.IntegerField(), max_length=500)
     kind = serializers.ChoiceField(choices=CAMPAIGN_RULE_KINDS, required=False)

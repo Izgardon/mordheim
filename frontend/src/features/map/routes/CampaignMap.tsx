@@ -9,8 +9,8 @@ import MapExplorer from "../components/MapExplorer";
 
 /**
  * The campaign map (`/campaigns/:id/map`; William, 30 Nov 2026): the city's districts on its
- * picture, the roads between them and who holds each. Every member reads it and takes districts
- * for his warband; those with `manage_map` edit it.
+ * picture, the map's own rules above it, the roads between them and who holds each. Every member
+ * reads it and takes districts for his warband; those with `manage_map` edit it.
  */
 export default function CampaignMap() {
   const { campaign } = useOutletContext<CampaignLayoutContext>();
@@ -34,6 +34,7 @@ export default function CampaignMap() {
         <MapExplorer
           campaignId={campaign.id}
           canManage={campaignCapabilities(campaign).manage_map}
+          canManageRules={campaignCapabilities(campaign).manage_campaign_rules}
           isMobile={isMobile}
         />
       ) : (

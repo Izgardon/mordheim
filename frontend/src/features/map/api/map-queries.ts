@@ -3,6 +3,8 @@ import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tansta
 
 import { CAMPAIGN_LIST_STALE_TIME_MS } from "@/features/campaigns/api/campaign-queries";
 import { isCampaignId } from "@/features/campaigns/hooks/useCampaignQuery";
+import type { RuleStore } from "@/features/rules/hooks/useCampaignRuleWrites";
+import type { CampaignRule } from "@/features/rules/types/rule-types";
 import { markLedgerStale } from "@/features/warbands/api/warband-cache";
 import { queryKeys } from "@/lib/query-keys";
 
@@ -67,6 +69,16 @@ function writePage(
     queryKeys.campaign.map(campaignId),
     (page?: CampaignMapPage) => (page ? update(page) : page)
   );
+}
+
+/** The map's own rules' answers go into the map's cache (and reorder as their own list). */
+export function useMapRuleStore(campaignId: number): RuleStore {
+  const queryClient = useQueryClient();
+  return {
+    kind: "map",
+    write: (update: (rules: CampaignRule[]) => CampaignRule[]) =>
+      writePage(queryClient, campaignId, (page) => ({ ...page, rules: update(page.rules) })),
+  };
 }
 
 /** The managers' writes (`manage_map`), each answer written into the map. */

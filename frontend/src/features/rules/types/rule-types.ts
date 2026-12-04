@@ -48,10 +48,14 @@ export type CampaignChartRow = {
 };
 
 /**
- * What a rule is about: the campaign between games, a game being set up and played, or how its
- * encampments are held (the Encampments page's, never the Rules page's).
+ * What a rule is about: the campaign between games, a game being set up and played, how its
+ * encampments are held (the Encampments page's), or the campaign map's own (the map page's pills);
+ * the last two are never the Rules page's.
  */
-export type CampaignRuleKind = "campaign" | "battle" | "encampment";
+export type CampaignRuleKind = "campaign" | "battle" | "encampment" | "map";
+
+/** The kinds another page shows and orders on its own. */
+export type OwnPageRuleKind = "encampment" | "map";
 
 /**
  * One of the campaign's own rules, not a house rule (William, 7 Nov 2026: "more flavourful rulings

@@ -1,4 +1,6 @@
 """A campaign's map (William, 30 Nov 2026): read whole, and its picture, districts and roads written one at a time.
+Its own rules (campaign rules of kind `map`, the legend's: William, 3 Dec 2026) are read with it and written through
+the campaign rules' endpoints.
 
 Every member reads it while the map is switched on; `manage_map` (owners and admins hold it) moves, adds, edits and
 removes districts, joins and parts them, and picks or uploads the picture. A removed district is a soft delete: it
@@ -7,12 +9,14 @@ leaves the map and its roads stop being listed. Who holds one changes only throu
 
 from typing import Any
 
+from django.contrib.postgres.expressions import ArraySubquery
 from django.db import IntegrityError, transaction
-from django.db.models import QuerySet
+from django.db.models import OuterRef, QuerySet
+from django.db.models.functions import JSONObject
 from django.utils import timezone
 
 from ..errors import CampaignError
-from ..models import IMAGE, Campaign, CampaignMap, CampaignMapConnection, CampaignMapDistrict
+from ..models import IMAGE, MAP_RULE, Campaign, CampaignMap, CampaignMapConnection, CampaignMapDistrict, CampaignRule
 from .map_layout import ensure_map
 
 UNKNOWN_DISTRICT = "Pick two districts on this map."
@@ -38,6 +42,26 @@ def map_of(campaign: Campaign) -> CampaignMap:
     when it exists)."""
     found = CampaignMap.objects.filter(campaign=campaign).first()
     return found if found is not None else ensure_map(campaign)
+
+
+# a map rule as the campaign rules' endpoints answer it; a map rule never has a table (serializers/content.py)
+RULE_COLUMNS = ("id", "campaign_id", "kind", "title", "body", "umbrella", "order")
+
+
+def _rules_column() -> ArraySubquery:
+    rows = CampaignRule.objects.filter(campaign_id=OuterRef("campaign_id"), kind=MAP_RULE).order_by("order", "id")
+    return ArraySubquery(rows.values(entry=JSONObject(**{column: column for column in RULE_COLUMNS})))
+
+
+def read_map(campaign: Campaign) -> tuple[CampaignMap, list[dict[str, Any]]]:
+    """The campaign's map and its own rules in their order, read together in one query (the rules as one JSON array
+    on the map's row); the default layout is copied in first when the map was switched on before it had one."""
+    rows = CampaignMap.objects.filter(campaign=campaign).annotate(map_rules=_rules_column())
+    found = rows.first()
+    if found is None:
+        ensure_map(campaign)
+        found = rows.get()
+    return found, [{**rule, "chart": None} for rule in getattr(found, "map_rules", None) or []]
 
 
 def district_of(campaign_id: int, district_id: int) -> CampaignMapDistrict | None:

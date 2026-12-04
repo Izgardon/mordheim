@@ -1,6 +1,6 @@
 import { apiRequest } from "@/lib/api-client";
 
-import type { CampaignRule, CampaignRulePayload } from "../types/rule-types";
+import type { CampaignRule, CampaignRulePayload, OwnPageRuleKind } from "../types/rule-types";
 
 const base = (campaignId: number) => `/campaigns/${campaignId}/campaign-rules/`;
 
@@ -29,10 +29,10 @@ export function deleteCampaignRule(campaignId: number, ruleId: number) {
 }
 
 /**
- * Every rule's id on one list in its new order: the Rules page's, or with `kind` encampment the
- * encampment rules. The answer is that list as it now stands.
+ * Every rule's id on one list in its new order: the Rules page's, or with `kind` encampment or map
+ * that kind's rules. The answer is that list as it now stands.
  */
-export function orderCampaignRules(campaignId: number, ids: number[], kind?: "encampment") {
+export function orderCampaignRules(campaignId: number, ids: number[], kind?: OwnPageRuleKind) {
   return apiRequest<CampaignRule[]>(`${base(campaignId)}order/`, {
     method: "PUT",
     body: kind ? { ids, kind } : { ids },

@@ -127,8 +127,8 @@ export default function MapEditBar({
         title="Reset the map"
         description={
           <p className="m-0 text-ink">
-            Every district, its rules and its roads are replaced by the default map of Mordheim, and
-            nobody holds any district. The picture stays as it is.
+            The map&apos;s rules, and every district with its rules and roads, are replaced by the
+            default map of Mordheim, and nobody holds any district. The picture stays as it is.
           </p>
         }
         confirmText="Reset"

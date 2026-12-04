@@ -6,7 +6,7 @@ same for a warband), so changing preset, or adding its rules again after editing
 
 from django.db.models import Max
 
-from apps.campaigns.models import Campaign, CampaignChart, CampaignChartRow, CampaignRule
+from apps.campaigns.models import MAP_RULE, Campaign, CampaignChart, CampaignChartRow, CampaignRule
 
 from ..models import CampaignPreset, CampaignPresetRule
 
@@ -14,7 +14,9 @@ from ..models import CampaignPreset, CampaignPresetRule
 def _titles_held(campaign_id: int) -> set[str]:
     return {
         title.strip().lower()
-        for title in CampaignRule.objects.filter(campaign_id=campaign_id).values_list("title", flat=True)
+        for title in CampaignRule.objects.filter(campaign_id=campaign_id)
+        .exclude(kind=MAP_RULE)
+        .values_list("title", flat=True)
     }
 
 

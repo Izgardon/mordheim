@@ -1,6 +1,36 @@
 {
   "name": "The city of Mordheim",
   "background": "mordheim",
+  "rules": [
+    {
+      "title": "Campaign rules",
+      "text": "The warbands are created with a base value of 500 gold crowns, as indicated in the rulebook. The campaign begins just after the fall of the comet; all districts in Mordheim are hence still unexplored."
+    },
+    {
+      "title": "Explore the districts",
+      "text": "Each battle takes place in one of the districts of Mordheim, circled on the map. At the start of the battle, the warbands arrive from surrounding encampments, entering via one of The Gates of Mordheim. New players starting their first game must battle at one of the gates, with the new player deciding which gate. If both players are playing their first game, roll off to decide.\n\nSubsequent battles can only take place in a district that can be reached by at least one of the warbands. This warband must be able to connect a path from any gate to the district the battle is in via the districts they have already explored.\n\nOpponents should agree on which district to battle over. If they cannot, they should each propose one district which they can reach and roll off. Players can determine the location ahead of time, so any thematic terrain can be arranged.\n\nPlayers who have fought in a district are considered to have explored that district and can now reach its neighbouring districts. Mark the map to show which warbands have explored which district."
+    },
+    {
+      "title": "The advantages of districts",
+      "text": "A warband which wins a battle in a district gains a foothold in that district, with the defeated warband losing its foothold if it has one. Make a note on the map for all to see. While only one warband has a foothold in a district they are also considered to control it.\n\nWarbands who have a foothold in a district gain the benefits and advantages of that district as noted in its rules; some are specific to the controlling warband only (see Hard fought district). When applying a half price bonus always round down; you still need to roll for rare items' availability.\n\nAs warbands vie for control over a district, the following rules apply.\n\nFighting in a district where one participating warband controls it: a warband attempts to seize control of the district from another warband. Play scenario 9: Surprise Attack. The defender is the warband currently controlling the district. If the defender wins, the leader gains +1 Ld for all battles that occur in that district.\n\nFighting in a district where both warbands have a foothold: both warbands wrestle for control over the district. Play scenario 1: Defend the Find. The winning warband gains +1 extra Experience for its leader, a Hero or a Henchman group."
+    },
+    {
+      "title": "Abundance of Wyrdstone",
+      "text": "Districts which feature the twin-tailed comet symbol are particularly rich in wyrdstone. The winner of a battle taking place in one of these districts gains 1D3 additional wyrdstone shards."
+    },
+    {
+      "title": "Hard fought district",
+      "text": "Districts marked with the dead fish symbol are constantly fought over. Only the warband who controls those districts can gain the benefits from them. This does not affect Abundance of Wyrdstone."
+    },
+    {
+      "title": "The Gates of Mordheim",
+      "text": "1/2 price to hire Luthor Wollenbaum. A hero sent to look for Luthor automatically finds him.\n\nThe four gates are the entrances to Mordheim, marked on the map with a skull. Players who do not have a foothold at a gate and wish to battle in another district via that gate have to pay 5 gc before the game begins."
+    },
+    {
+      "title": "Winning the campaign",
+      "text": "Before the start of the campaign, participating players or a Games Master should determine the winning objectives, campaign length, and which optional rules from the rulebook to use.\n\nThe campaign's length could be a fixed number of months, or limited to a certain amount of games per player. Alternatively, the campaign could end once one warband achieves a set objective, such as reaching a particular warband rating, gaining control over a number of districts, or collecting a certain amount of wyrdstone.\n\nPlayers are encouraged to come up with a narrative behind their warband achieving this objective and what will happen once they do, playing suitable scenarios both during and at the climax of the campaign."
+    }
+  ],
   "districts": [
     {
       "name": "Sigmar Haven",
@@ -12,55 +42,116 @@
       "name": "River Gate",
       "x": 53.1,
       "y": 16.0,
-      "rules": []
+      "rules": [
+        {
+          "title": "The Gates of Mordheim",
+          "text": "1/2 price to hire Luthor Wollenbaum. A hero sent to look for Luthor automatically finds him.\n\nA warband without a foothold at this gate that wishes to battle in another district through it pays 5 gc before the game begins."
+        }
+      ]
     },
     {
       "name": "Statue of Count Gotthard",
       "x": 38.8,
       "y": 21.4,
-      "rules": []
+      "rules": [
+        {
+          "title": "Advantage",
+          "text": "The warband's leader gains +1 Ld."
+        },
+        {
+          "title": "Hard fought",
+          "text": "Only the warband that controls this district gains its advantages. This does not affect Abundance of Wyrdstone."
+        }
+      ]
     },
     {
       "name": "Raven Barracks",
       "x": 23.6,
       "y": 20.5,
-      "rules": []
+      "rules": [
+        {
+          "title": "Advantage",
+          "text": "1/2 price to hire Ogre Bodyguard.\n\nYou can resell your weapons and armour at their purchase price."
+        }
+      ]
     },
     {
       "name": "Quayside",
       "x": 50.6,
       "y": 29.9,
-      "rules": []
+      "rules": [
+        {
+          "title": "Advantage",
+          "text": "Roll 3D6 for experience when recruiting for existing human Henchmen groups."
+        }
+      ]
     },
     {
       "name": "The Great Library",
       "x": 69.2,
       "y": 24.1,
-      "rules": []
+      "rules": [
+        {
+          "title": "Advantage",
+          "text": "1/2 price Halfling Cookbook, Holy Tome, Mordheim Map and Tome of Magic."
+        }
+      ]
     },
     {
       "name": "Little Moot",
       "x": 80.4,
       "y": 27.2,
-      "rules": []
+      "rules": [
+        {
+          "title": "Advantage",
+          "text": "1/2 price to hire Halfling Scout.\n\n1/2 price Halfling Cookbook."
+        }
+      ]
     },
     {
       "name": "Rich Quarter",
       "x": 30.3,
       "y": 33.5,
-      "rules": []
+      "rules": [
+        {
+          "title": "Advantage",
+          "text": "Always find the maximum amount of gold or equipment at a location on the Exploration Chart."
+        },
+        {
+          "title": "Abundance of Wyrdstone",
+          "text": "The winner of a battle here gains 1D3 additional wyrdstone shards."
+        },
+        {
+          "title": "Hard fought",
+          "text": "Only the warband that controls this district gains its advantages. This does not affect Abundance of Wyrdstone."
+        }
+      ]
     },
     {
       "name": "Fence Alley",
       "x": 61.0,
       "y": 35.8,
-      "rules": []
+      "rules": [
+        {
+          "title": "Advantage",
+          "text": "1/2 price Poisons and Drugs."
+        },
+        {
+          "title": "Hard fought",
+          "text": "Only the warband that controls this district gains its advantages. This does not affect Abundance of Wyrdstone."
+        }
+      ]
     },
     {
       "name": "West Gate",
       "x": 11.2,
       "y": 35.8,
-      "rules": []
+      "rules": [
+        {
+          "title": "The Gates of Mordheim",
+          "text": "1/2 price to hire Luthor Wollenbaum. A hero sent to look for Luthor automatically finds him.\n\nA warband without a foothold at this gate that wishes to battle in another district through it pays 5 gc before the game begins."
+        }
+      ]
     },
     {
       "name": "Cutthroat's Den",
@@ -72,7 +163,12 @@
       "name": "Memorial Gardens",
       "x": 21.1,
       "y": 40.8,
-      "rules": []
+      "rules": [
+        {
+          "title": "Advantage",
+          "text": "Roll 3D6 for experience when recruiting for existing, non-human, Henchmen groups."
+        }
+      ]
     },
     {
       "name": "Middle Bridge",
@@ -88,8 +184,8 @@
           "text": "The winner of a battle here gains 1D3 additional wyrdstone shards."
         },
         {
-          "title": "Hard Fought",
-          "text": "A warband must control this district in order to gain its advantages."
+          "title": "Hard fought",
+          "text": "Only the warband that controls this district gains its advantages. This does not affect Abundance of Wyrdstone."
         }
       ]
     },
@@ -97,61 +193,127 @@
       "name": "Merchants' Quarter",
       "x": 50.0,
       "y": 44.4,
-      "rules": []
+      "rules": [
+        {
+          "title": "Advantage",
+          "text": "1/2 price to hire Elf Ranger.\n\n1/2 price Elf Bow, Elven Cloak, Ithilmar Armour and Ithilmar Weapon."
+        },
+        {
+          "title": "Abundance of Wyrdstone",
+          "text": "The winner of a battle here gains 1D3 additional wyrdstone shards."
+        }
+      ]
     },
     {
       "name": "Market Square",
       "x": 63.5,
       "y": 48.4,
-      "rules": []
+      "rules": [
+        {
+          "title": "Advantage",
+          "text": "Add +2 on the rare items roll."
+        },
+        {
+          "title": "Abundance of Wyrdstone",
+          "text": "The winner of a battle here gains 1D3 additional wyrdstone shards."
+        },
+        {
+          "title": "Hard fought",
+          "text": "Only the warband that controls this district gains its advantages. This does not affect Abundance of Wyrdstone."
+        }
+      ]
     },
     {
       "name": "City Hall",
       "x": 72.2,
       "y": 47.0,
-      "rules": []
+      "rules": [
+        {
+          "title": "Advantage",
+          "text": "During the Exploration Procedure, you may modify one dice by +1 or -1."
+        }
+      ]
     },
     {
       "name": "Temple of Sigmar",
       "x": 80.4,
       "y": 43.5,
-      "rules": []
+      "rules": [
+        {
+          "title": "Advantage",
+          "text": "If a Hero's injury result is 22-35 on the Heroes' Serious Injuries Chart, roll a D6. On a 5+, the result becomes 41-55 Full Recovery instead."
+        }
+      ]
     },
     {
       "name": "Count Steinhardt's Palace",
       "x": 29.2,
       "y": 50.2,
-      "rules": []
+      "rules": [
+        {
+          "title": "Advantage",
+          "text": "1/2 price to hire Freelancer.\n\n1/2 price Horse, Warhorse and Wardog."
+        },
+        {
+          "title": "Abundance of Wyrdstone",
+          "text": "The winner of a battle here gains 1D3 additional wyrdstone shards."
+        }
+      ]
     },
     {
       "name": "Dwarven District",
       "x": 11.2,
       "y": 52.0,
-      "rules": []
+      "rules": [
+        {
+          "title": "Advantage",
+          "text": "1/2 price to hire Dwarf Troll Slayer.\n\n1/2 price Bugman's Ale, Gromril Armour and Gromril Weapons."
+        }
+      ]
     },
     {
       "name": "Artisan Quarter",
       "x": 18.0,
       "y": 55.1,
-      "rules": []
+      "rules": [
+        {
+          "title": "Advantage",
+          "text": "1/2 price Cathayan Silk Clothes, Hunting Arrows, Lantern, Net, Rope & Hook, Superior Black Powder."
+        }
+      ]
     },
     {
       "name": "Amphitheatre",
       "x": 51.2,
       "y": 61.5,
-      "rules": []
+      "rules": [
+        {
+          "title": "Advantage",
+          "text": "1/2 price to hire Pit Fighter.\n\n1/2 price Net.\n\nIf a Hero's injury result is 65 Sold to the Pits on the Heroes' Serious Injuries Chart, they automatically win the fight."
+        }
+      ]
     },
     {
       "name": "East Gate",
       "x": 82.7,
       "y": 61.5,
-      "rules": []
+      "rules": [
+        {
+          "title": "The Gates of Mordheim",
+          "text": "1/2 price to hire Luthor Wollenbaum. A hero sent to look for Luthor automatically finds him.\n\nA warband without a foothold at this gate that wishes to battle in another district through it pays 5 gc before the game begins."
+        }
+      ]
     },
     {
       "name": "Sage's Hall",
       "x": 76.5,
       "y": 62.4,
-      "rules": []
+      "rules": [
+        {
+          "title": "Advantage",
+          "text": "1/2 price to hire Warlock.\n\n1/2 price Tome of Magic. You may choose a spell rather than randomly generating it."
+        }
+      ]
     },
     {
       "name": "Brigandsburg",
@@ -163,55 +325,148 @@
       "name": "Executioner's Square",
       "x": 26.7,
       "y": 65.0,
-      "rules": []
+      "rules": [
+        {
+          "title": "Advantage",
+          "text": "Roll one extra dice in the Exploration Procedure."
+        },
+        {
+          "title": "Abundance of Wyrdstone",
+          "text": "The winner of a battle here gains 1D3 additional wyrdstone shards."
+        },
+        {
+          "title": "Hard fought",
+          "text": "Only the warband that controls this district gains its advantages. This does not affect Abundance of Wyrdstone."
+        }
+      ]
     },
     {
       "name": "The Gaol",
       "x": 14.0,
       "y": 66.8,
-      "rules": []
+      "rules": [
+        {
+          "title": "Advantage",
+          "text": "1/2 price to hire Gaoler.\n\nIf a Hero's injury result is 61 Captured on the Heroes' Serious Injuries Chart, the result becomes 41-55 Full Recovery instead."
+        },
+        {
+          "title": "Abundance of Wyrdstone",
+          "text": "The winner of a battle here gains 1D3 additional wyrdstone shards."
+        },
+        {
+          "title": "Hard fought",
+          "text": "Only the warband that controls this district gains its advantages. This does not affect Abundance of Wyrdstone."
+        }
+      ]
     },
     {
       "name": "The Pit",
       "x": 63.0,
       "y": 66.4,
-      "rules": []
+      "rules": [
+        {
+          "title": "Advantage",
+          "text": "During the Exploration Procedure, if a location is found, you may change the result to The Pit instead. However, Heroes are devoured on a roll of 1 or 2. Cult of the Possessed Heroes always return with the maximum amount of wyrdstone shards."
+        },
+        {
+          "title": "Abundance of Wyrdstone",
+          "text": "The winner of a battle here gains 1D3 additional wyrdstone shards."
+        },
+        {
+          "title": "Hard fought",
+          "text": "Only the warband that controls this district gains its advantages. This does not affect Abundance of Wyrdstone."
+        }
+      ]
     },
     {
       "name": "The Rock",
       "x": 40.5,
       "y": 72.7,
-      "rules": []
+      "rules": [
+        {
+          "title": "Advantage",
+          "text": "The Sisters of Sigmar wish to hide wyrdstone deep beneath Sigmar's Rock. When selling wyrdstone gain 20% more gold, always rounding down."
+        },
+        {
+          "title": "Abundance of Wyrdstone",
+          "text": "The winner of a battle here gains 1D3 additional wyrdstone shards."
+        }
+      ]
     },
     {
       "name": "Clock Tower",
       "x": 70.8,
       "y": 78.5,
-      "rules": []
+      "rules": [
+        {
+          "title": "Advantage",
+          "text": "Always find the maximum amount of gold or equipment at a location on the Exploration Chart."
+        },
+        {
+          "title": "Abundance of Wyrdstone",
+          "text": "The winner of a battle here gains 1D3 additional wyrdstone shards."
+        },
+        {
+          "title": "Hard fought",
+          "text": "Only the warband that controls this district gains its advantages. This does not affect Abundance of Wyrdstone."
+        }
+      ]
     },
     {
       "name": "The Cemetery",
       "x": 21.1,
       "y": 80.8,
-      "rules": []
+      "rules": [
+        {
+          "title": "Advantage",
+          "text": "Undead warband: Zombies cost 10 gc to hire and Ghouls cost 30 gc to hire.\n\nOther warbands: the warband is immune to Fear, and Terror is treated as Fear."
+        },
+        {
+          "title": "Abundance of Wyrdstone",
+          "text": "The winner of a battle here gains 1D3 additional wyrdstone shards."
+        },
+        {
+          "title": "Hard fought",
+          "text": "Only the warband that controls this district gains its advantages. This does not affect Abundance of Wyrdstone."
+        }
+      ]
     },
     {
       "name": "Temple of Morr",
       "x": 27.2,
       "y": 83.5,
-      "rules": []
+      "rules": [
+        {
+          "title": "Advantage",
+          "text": "If a Hero's injury result is 11-15 Dead on the Heroes' Serious Injuries Chart, roll a D6. On a 5+, the result becomes 41-55 Full Recovery instead."
+        }
+      ]
     },
     {
       "name": "Poor Quarter",
       "x": 59.0,
       "y": 82.6,
-      "rules": []
+      "rules": [
+        {
+          "title": "Advantage",
+          "text": "Roll one extra dice in the Exploration Procedure."
+        },
+        {
+          "title": "Hard fought",
+          "text": "Only the warband that controls this district gains its advantages. This does not affect Abundance of Wyrdstone."
+        }
+      ]
     },
     {
       "name": "South Gate",
       "x": 47.8,
       "y": 85.8,
-      "rules": []
+      "rules": [
+        {
+          "title": "The Gates of Mordheim",
+          "text": "1/2 price to hire Luthor Wollenbaum. A hero sent to look for Luthor automatically finds him.\n\nA warband without a foothold at this gate that wishes to battle in another district through it pays 5 gc before the game begins."
+        }
+      ]
     },
     {
       "name": "Black Pit Settlement",

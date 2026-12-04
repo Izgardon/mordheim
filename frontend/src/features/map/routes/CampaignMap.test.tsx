@@ -12,7 +12,7 @@ import { cleanupApps, renderApp } from "@/test/app-routes";
 import { CAMPAIGN_ID, campaignFor } from "@/test/campaign-fixtures";
 import { fakeApi } from "@/test/fake-api";
 import { fakeRealtime } from "@/test/fake-realtime";
-import { makeDistrict, makeMapPage } from "@/test/map-fixtures";
+import { makeDistrict, makeMapPage, makeMapRule } from "@/test/map-fixtures";
 import { setupUser } from "@/test/user-event";
 
 import "@/features/campaigns/routes/CampaignLayout";
@@ -155,5 +155,73 @@ describe("The campaign map", () => {
     expect(
       await screen.findByText("The map is switched off for this campaign.")
     ).toBeInTheDocument();
+  });
+});
+
+describe("The map's own rules", () => {
+  const rules = [
+    makeMapRule({
+      id: 21,
+      title: "Explore the districts",
+      body: "Each battle takes place.\n\nNext.",
+    }),
+    makeMapRule({ id: 22, title: "The Gates of Mordheim", body: "1/2 price to hire Luthor." }),
+  ];
+
+  it("shows them as pills above the map, in order, each opening its own modal", async () => {
+    const user = setupUser();
+    fakeApi.on(`GET ${MAP}`, makeMapPage({ rules }));
+    openAs("player");
+
+    const line = await screen.findByRole("region", { name: "Map rules" });
+    expect(
+      within(line)
+        .getAllByRole("button")
+        .map((pill) => pill.textContent)
+    ).toEqual(["Explore the districts", "The Gates of Mordheim"]);
+
+    await user.click(within(line).getByRole("button", { name: "The Gates of Mordheim" }));
+    const modal = screen.getByRole("dialog", { name: "The Gates of Mordheim" });
+    expect(within(modal).getByText("1/2 price to hire Luthor.")).toBeInTheDocument();
+    expect(within(modal).queryByRole("button", { name: "Edit" })).toBeNull();
+  });
+
+  it("shows no pills when the map has no rules", async () => {
+    openAs("player");
+
+    expect(await screen.findByRole("button", { name: "Middle Bridge" })).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Map rules" })).toBeNull();
+  });
+
+  it("lets a manager add a rule while editing the map, and move one", async () => {
+    const user = setupUser();
+    fakeApi.on(`GET ${MAP}`, makeMapPage({ rules }));
+    fakeApi.on(`POST /campaigns/${CAMPAIGN_ID}/campaign-rules/`, (body: object) =>
+      makeMapRule({ id: 23, ...body })
+    );
+    fakeApi.on(`PUT /campaigns/${CAMPAIGN_ID}/campaign-rules/order/`, () => [rules[1], rules[0]]);
+    openAs("owner");
+
+    await user.click(await screen.findByRole("button", { name: "Edit map" }));
+    await user.click(screen.getByRole("button", { name: "Add rule" }));
+    await user.type(screen.getByRole("textbox", { name: "Title" }), "Fog");
+    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Add rule" }));
+
+    expect(fakeApi.bodyOf(`POST /campaigns/${CAMPAIGN_ID}/campaign-rules/`)).toEqual({
+      title: "Fog",
+      body: "",
+      umbrella: "",
+      kind: "map",
+    });
+    expect(await screen.findByRole("dialog", { name: "Fog" })).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+
+    const line = screen.getByRole("region", { name: "Map rules" });
+    await user.click(within(line).getByRole("button", { name: "Explore the districts" }));
+    await user.click(screen.getByRole("button", { name: "Move right" }));
+    expect(fakeApi.bodyOf(`PUT /campaigns/${CAMPAIGN_ID}/campaign-rules/order/`)).toEqual({
+      ids: [22, 21, 23],
+      kind: "map",
+    });
   });
 });

@@ -86,9 +86,9 @@ class MapLayoutTests(MapTestCase):
         )
         bridge = self.named(page, "Middle Bridge")
         self.assertEqual(
-            [rule["title"] for rule in bridge["rules"]], ["Advantage", "Abundance of Wyrdstone", "Hard Fought"]
+            [rule["title"] for rule in bridge["rules"]], ["Advantage", "Abundance of Wyrdstone", "Hard fought"]
         )
-        self.assertEqual(self.named(page, "The Rock")["rules"], [])
+        self.assertEqual(self.named(page, "Sigmar Haven")["rules"], [])
         # off and on again: the campaign's own map stays as it was edited
         self.patch_as(self.owner, self.district_url(self.bridge), {"name": "Old Bridge"})
         self.switch(False)
@@ -148,7 +148,7 @@ class MapReadTests(MapTestCase):
 
     def test_the_read_takes_five_queries(self):
         self.client.force_authenticate(user=self.player)
-        # his access, the map, the warbands he takes for, the districts with their holders, the roads
+        # his access, the map with its own rules, the warbands he takes for, the districts with their holders, the roads
         with self.assertNumQueries(5):
             self.client.get(self.url("map/"))
 

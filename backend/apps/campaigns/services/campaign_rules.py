@@ -1,7 +1,7 @@
 """The campaign's own rules (William, 7 Nov 2026: "campaign wide rules that are not house rules, kind of like warband
 rules"), in their order: a new one goes last, and a reorder sends every rule's id in its new order. The Rules page
 lists the campaign and battle rules; the encampment rules are the Encampments page's (services/encampments.py) and
-are reordered on their own."""
+the map rules the map page's (services/maps.py), and each of those is reordered on its own."""
 
 from typing import Any
 
@@ -9,7 +9,7 @@ from django.db import transaction
 from django.db.models import Max, QuerySet
 
 from ..errors import CampaignError
-from ..models import ENCAMPMENT_RULE, CampaignChart, CampaignChartRow, CampaignRule
+from ..models import OWN_PAGE_RULES, CampaignChart, CampaignChartRow, CampaignRule
 
 ORDER_REFUSED = "Send every rule's id on the list once, in its new order."
 
@@ -20,14 +20,14 @@ def campaign_rules(campaign_id: int) -> "QuerySet[CampaignRule]":
 
 
 def rules_page(campaign_id: int) -> "QuerySet[CampaignRule]":
-    """The rules the campaign's Rules page lists: every kind but the encampment rules."""
-    return campaign_rules(campaign_id).exclude(kind=ENCAMPMENT_RULE)
+    """The rules the campaign's Rules page lists: every kind but the encampment and map rules."""
+    return campaign_rules(campaign_id).exclude(kind__in=OWN_PAGE_RULES)
 
 
-def rule_list(campaign_id: int, encampments: bool) -> "QuerySet[CampaignRule]":
-    """One list a reorder orders: the encampment rules, or the Rules page's."""
-    if encampments:
-        return campaign_rules(campaign_id).filter(kind=ENCAMPMENT_RULE)
+def rule_list(campaign_id: int, kind: str | None) -> "QuerySet[CampaignRule]":
+    """One list a reorder orders: the encampment rules or the map rules (`kind`), else the Rules page's."""
+    if kind in OWN_PAGE_RULES:
+        return campaign_rules(campaign_id).filter(kind=kind)
     return rules_page(campaign_id)
 
 
@@ -72,11 +72,11 @@ def write_table(rule: CampaignRule, table: dict[str, Any] | None) -> None:
     )
 
 
-def reorder(campaign_id: int, ids: list[int], encampments: bool = False) -> list[CampaignRule]:
+def reorder(campaign_id: int, ids: list[int], kind: str | None = None) -> list[CampaignRule]:
     """Give each rule of one list (`rule_list`) its place in `ids`, which names each of them once; the list in that
     order."""
     with transaction.atomic():
-        rules = list(rule_list(campaign_id, encampments).select_for_update())
+        rules = list(rule_list(campaign_id, kind).select_for_update())
         if len(set(ids)) != len(ids) or set(ids) != {rule.id for rule in rules}:
             raise CampaignError(ORDER_REFUSED, code="campaign_rules_order", fields={"ids": [ORDER_REFUSED]})
         place = {rule_id: index for index, rule_id in enumerate(ids)}

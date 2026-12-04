@@ -20,6 +20,7 @@ published campaign's group word for word and every location it lists goes too. E
 from typing import Any
 
 from apps.campaigns.models import (
+    MAP_RULE,
     Campaign,
     CampaignChart,
     CampaignEncampment,
@@ -76,7 +77,7 @@ def removable(campaign: Campaign, preset: CampaignPreset | None) -> tuple[list[i
     theirs = {_rule_print(r, r.text) for r in every_rule if preset is None or r.preset_id != preset.pk}
     rules = [
         rule.pk
-        for rule in CampaignRule.objects.filter(campaign=campaign).prefetch_related(*RULE_TABLES)
+        for rule in CampaignRule.objects.filter(campaign=campaign).exclude(kind=MAP_RULE).prefetch_related(*RULE_TABLES)
         if (print_ := _rule_print(rule, rule.body)) in theirs and print_ not in mine
     ]
     every_chart = list(

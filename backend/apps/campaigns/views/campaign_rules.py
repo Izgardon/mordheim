@@ -4,7 +4,6 @@ member reads them; its owner and admins (`manage_campaign_rules`) add, edit, reo
 from rest_framework import status
 from rest_framework.response import Response
 
-from ..models import ENCAMPMENT_RULE
 from ..serializers.content import CampaignRuleOrderSerializer, CampaignRuleSerializer
 from ..services import campaign_rules
 from .base import CampaignScopedView
@@ -13,8 +12,8 @@ WRITE = "manage_campaign_rules"
 
 
 class CampaignRulesView(CampaignScopedView):
-    """GET: the Rules page's rules (every kind but the encampment rules, which the Encampments page reads) in their
-    order. POST: add one of any kind, last."""
+    """GET: the Rules page's rules (every kind but the encampment and map rules, which the Encampments page and the
+    map read) in their order. POST: add one of any kind, last."""
 
     rules = {"GET": "view", "POST": WRITE}
 
@@ -49,14 +48,15 @@ class CampaignRuleDetailView(CampaignScopedView):
 
 
 class CampaignRuleOrderView(CampaignScopedView):
-    """PUT {ids, kind}: every rule's id on one list in its new order, the Rules page's, or with `kind` encampment the
-    encampment rules; the answer is that list as it now stands."""
+    """PUT {ids, kind}: every rule's id on one list in its new order, the Rules page's, or with `kind` encampment or
+    map that kind's rules; the answer is that list as it now stands."""
 
     rules = {"PUT": WRITE}
 
     def put(self, request, campaign_id):
         serializer = CampaignRuleOrderSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        encampments = serializer.validated_data.get("kind") == ENCAMPMENT_RULE
-        rules = campaign_rules.reorder(campaign_id, serializer.validated_data["ids"], encampments)
+        rules = campaign_rules.reorder(
+            campaign_id, serializer.validated_data["ids"], serializer.validated_data.get("kind")
+        )
         return Response(CampaignRuleSerializer(rules, many=True).data)

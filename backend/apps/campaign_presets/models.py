@@ -20,13 +20,13 @@ from django.db import models
 
 from apps.campaigns.models import (
     BATTLE_ROLL_CHOICES,
-    CAMPAIGN_RULE_KINDS,
     CHART_DICE,
     HERO_DEATH_ROLL_CHOICES,
     MAX_CAMPAIGN_RULE_TEXT,
     MAX_CHART_ROW_TEXT,
     MAX_ENCAMPMENT_TEXT,
     MAX_LOCATION_RULES_TEXT,
+    PRESET_RULE_KINDS,
     RULE_KIND_LENGTH,
 )
 from apps.warbands.models.warband import MAX_RULE_TEXT
@@ -82,7 +82,7 @@ class CampaignPresetRule(models.Model):
 
     preset = models.ForeignKey(CampaignPreset, related_name="rules", on_delete=models.CASCADE)
     order = models.PositiveIntegerField(default=0)
-    kind = models.CharField(max_length=RULE_KIND_LENGTH, choices=CAMPAIGN_RULE_KINDS, default="campaign")
+    kind = models.CharField(max_length=RULE_KIND_LENGTH, choices=PRESET_RULE_KINDS, default="campaign")
     title = models.CharField(max_length=160)
     text = models.TextField(max_length=MAX_CAMPAIGN_RULE_TEXT, blank=True, default="")
     umbrella = models.CharField(max_length=120, blank=True, default="")

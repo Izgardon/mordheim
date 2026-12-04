@@ -23,6 +23,7 @@ const KICKERS: Record<CampaignRuleKind, string> = {
   campaign: "Campaign rules",
   battle: "Battle rules",
   encampment: "Encampment rules",
+  map: "Map rules",
 };
 
 /** Edit a campaign rule's title and body, or delete it (after a confirm). */
@@ -97,7 +98,10 @@ export default function EditCampaignRuleDialog({
           <DialogTitle>Edit the rule</DialogTitle>
         </DialogHeader>
         <CampaignRuleFields value={form} onChange={setForm} />
-        <RuleTableField value={form.chart} onChange={(chart) => setForm({ ...form, chart })} />
+        {/* the map shows no table, and the server refuses one for a map rule */}
+        {rule.kind === "map" ? null : (
+          <RuleTableField value={form.chart} onChange={(chart) => setForm({ ...form, chart })} />
+        )}
         {error ? (
           <p role="alert" className="text-sm text-danger">
             {error}

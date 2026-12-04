@@ -2,9 +2,11 @@
 place.
 
 A campaign is given its map the first time the map is switched on (at creation, by its settings, or by a preset that
-dictates it): the default layout's districts, their rules and the roads between them are copied in, and from then on
-they are the campaign's to edit. A manager may reset the map to the layout again (`reset_map`), which takes every
-district off the map (a soft delete, its holder with it) and copies the layout in afresh.
+dictates it): the default layout's own rules (the map's legend: William, 3 Dec 2026, "the generic rules as pills above
+the map", as campaign rules of kind `map`), its districts with their rules and the roads between them are copied in,
+and from then on they are the campaign's to edit. A manager may reset the map to the layout again (`reset_map`), which
+takes every district off the map (a soft delete, its holder with it), deletes the map's rules (rules are deleted, as
+the campaign rules' DELETE does) and copies the layout in afresh.
 """
 
 import json
@@ -18,6 +20,8 @@ from django.utils import timezone
 
 from ..models import (
     MAP_BACKGROUNDS,
+    MAP_RULE,
+    MAX_CAMPAIGN_RULE_TEXT,
     MAX_DISTRICT_RULE_TEXT,
     MAX_DISTRICT_RULE_TITLE,
     MAX_DISTRICT_RULES,
@@ -25,6 +29,7 @@ from ..models import (
     CampaignMap,
     CampaignMapConnection,
     CampaignMapDistrict,
+    CampaignRule,
 )
 
 LAYOUTS = Path(django_settings.BASE_DIR) / "catalogue_import" / "sources" / "campaign-maps"
@@ -46,6 +51,20 @@ def _rules(name: str, rows: Any) -> list[dict[str, str]]:
             raise LayoutError(f"{name}: a rule line needs a title or a text, within their lengths.")
         lines.append({"title": title, "text": text})
     return lines
+
+
+def _map_rules(rows: Any) -> list[dict[str, str]]:
+    """The map's own rules: each a title (as a campaign rule's, at most 160), its text and an optional umbrella."""
+    if not isinstance(rows, list):
+        raise LayoutError("The map's rules should be a list.")
+    rules = []
+    for row in rows:
+        title, text = str(row.get("title", "")).strip(), str(row.get("text", "")).strip()
+        umbrella = str(row.get("umbrella", "")).strip()
+        if not title or len(title) > 160 or len(text) > MAX_CAMPAIGN_RULE_TEXT or len(umbrella) > 120:
+            raise LayoutError(f"A map rule needs a title, within its lengths ({title or 'a blank one'}).")
+        rules.append({"title": title, "body": text, "umbrella": umbrella})
+    return rules
 
 
 def check_layout(data: Any) -> dict[str, Any]:
@@ -71,7 +90,12 @@ def check_layout(data: Any) -> dict[str, Any]:
         if road in roads:
             raise LayoutError(f"{road[0]} and {road[1]} are connected twice.")
         roads.add(road)
-    return {"background": data.get("background", "mordheim"), "districts": districts, "connections": sorted(roads)}
+    return {
+        "background": data.get("background", "mordheim"),
+        "rules": _map_rules(data.get("rules", [])),
+        "districts": districts,
+        "connections": sorted(roads),
+    }
 
 
 @lru_cache(maxsize=4)
@@ -82,6 +106,12 @@ def read_layout(name: str = DEFAULT_LAYOUT, folder: Path = LAYOUTS) -> dict[str,
 
 
 def _copy_layout(campaign_id: int, layout: dict[str, Any]) -> None:
+    CampaignRule.objects.bulk_create(
+        [
+            CampaignRule(campaign_id=campaign_id, kind=MAP_RULE, order=place, **rule)
+            for place, rule in enumerate(layout["rules"])
+        ]
+    )
     made = CampaignMapDistrict.objects.bulk_create(
         [CampaignMapDistrict(campaign_id=campaign_id, **district) for district in layout["districts"]]
     )
@@ -106,9 +136,11 @@ def ensure_map(campaign: Campaign) -> CampaignMap:
 
 
 def reset_map(campaign_id: int, by: Any) -> None:
-    """Back to the default layout: every listed district is taken off (a soft delete: nobody holds it now, and its roads go) and the layout
-    is copied in afresh. The picture behind it is left as it is."""
+    """Back to the default layout: the map's rules are deleted, every listed district is taken off (a soft delete:
+    nobody holds it now, and its roads go) and the layout is copied in afresh. The picture behind it is left as it
+    is."""
     with transaction.atomic():
+        CampaignRule.objects.filter(campaign_id=campaign_id, kind=MAP_RULE).delete()
         CampaignMapDistrict.objects.filter(campaign_id=campaign_id, removed_at__isnull=True).update(
             removed_at=timezone.now(), removed_by=by
         )

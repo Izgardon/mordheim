@@ -17,6 +17,7 @@ import DistrictPanel from "./DistrictPanel";
 import DistrictSearch from "./DistrictSearch";
 import MapCanvas from "./MapCanvas";
 import MapEditBar from "./MapEditBar";
+import MapRules from "./MapRules";
 import MapZoomControls from "./MapZoomControls";
 
 /** The web's panel covers the map's right side: a district is brought to the middle of the rest. */
@@ -29,18 +30,20 @@ export function worldOf(page: CampaignMapPage | undefined) {
 }
 
 /**
- * The campaign map (William, 30 Nov 2026): the picture to pan and zoom, its districts and roads,
- * Find a district, and an open district's panel (its holder, rules and connected districts). Those
- * with `manage_map` switch Edit map on to move, add, edit, join and part districts and change the
- * picture.
+ * The campaign map (William, 30 Nov 2026): the map's own rules as pills, the picture to pan and
+ * zoom, its districts and roads, Find a district, and an open district's panel (its holder, rules
+ * and connected districts). Those with `manage_map` switch Edit map on to move, add, edit, join
+ * and part districts and change the picture; those with `manage_campaign_rules` write its rules.
  */
 export default function MapExplorer({
   campaignId,
   canManage,
+  canManageRules,
   isMobile,
 }: {
   campaignId: number;
   canManage: boolean;
+  canManageRules: boolean;
   isMobile: boolean;
 }) {
   const query = useCampaignMap(campaignId);
@@ -113,12 +116,23 @@ export default function MapExplorer({
   if (query.isError && !page) {
     return <ErrorState message="Couldn't load the map." onRetry={() => void query.refetch()} />;
   }
-  const frameHeight = isMobile
-    ? "h-[calc(100dvh-230px)] min-h-[360px]"
-    : "h-[calc(100dvh-230px)] min-h-[480px]";
+  // the map's rules take a line of pills above it, which the frame leaves room for
+  const pills = Boolean(page?.rules.length) || (canManageRules && editing);
+  const frameHeight = cn(
+    pills ? "h-[calc(100dvh-276px)]" : "h-[calc(100dvh-230px)]",
+    isMobile ? "min-h-[360px]" : "min-h-[480px]"
+  );
 
   return (
     <div className="flex flex-col gap-3">
+      {page ? (
+        <MapRules
+          campaignId={campaignId}
+          rules={page.rules}
+          canManage={canManageRules}
+          editing={editing}
+        />
+      ) : null}
       <div className="flex flex-wrap items-center gap-2">
         {page ? (
           <DistrictSearch

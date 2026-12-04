@@ -1,4 +1,6 @@
-/** One titled line of a district's rules ("Advantage", "Hard Fought"); either part may be blank. */
+import type { CampaignRule } from "@/features/rules/types/rule-types";
+
+/** One titled line of a district's rules ("Advantage", "Hard fought"); either part may be blank. */
 export type DistrictRule = { title: string; text: string };
 
 /** The warband holding a district, with its player's name and its colour (its dice colour). */
@@ -32,9 +34,10 @@ export type MapPicture = { background: MapBackground; image: MapImage | null };
 /** A warband you may take a district for: yours, or any for one who manages the map. */
 export type MapTaker = { id: number; name: string; mine: boolean };
 
-/** The map whole, as `GET campaigns/<id>/map/` answers it. */
+/** The map whole, as `GET campaigns/<id>/map/` answers it; `rules` are its own (kind `map`). */
 export type CampaignMapPage = {
   map: MapPicture;
+  rules: CampaignRule[];
   districts: MapDistrict[];
   connections: MapConnection[];
   takers: MapTaker[];
