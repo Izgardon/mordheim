@@ -52,27 +52,48 @@ const camp = {
   isMobile: false,
 } as unknown as OpenCamp;
 
+const show = (over: Partial<OpenCamp> = {}) =>
+  renderWithQueryClient(
+    <MemoryRouter>
+      <AfterBattle camp={{ ...camp, ...over }} />
+    </MemoryRouter>
+  );
+
 describe("AfterBattle", () => {
   afterEach(() => window.localStorage.clear());
 
-  // William, 29 Nov 2026: collapsible, with the exploration result to refer back to
-  it("shows the exploration result and camp, folds away and is dismissed", async () => {
+  // William, 4 Dec 2026: "it shouldnt be minimisable on web ... lets remove the 'after the battle'
+  // line. explore section should just show the dice boxes with a button or dropdown that shows what
+  // that result was"
+  it("on the web heads with the battle alone, never folds, and shows explore's dice with its result on demand", async () => {
     const user = setupUser();
-    renderWithQueryClient(
-      <MemoryRouter>
-        <AfterBattle camp={camp} />
-      </MemoryRouter>
-    );
+    show();
 
-    expect(screen.getByText("8 Wyrdstone, 20 gc and 1 item: Rope")).toBeVisible();
+    expect(screen.queryByText("After the battle")).toBeNull();
+    expect(screen.getByText("Street Fight, Battle 3")).toBeVisible();
+    expect(screen.queryByRole("button", { name: /fold away/ })).toBeNull();
+    expect(screen.getByRole("link", { name: "Open the post battle" })).toHaveAttribute(
+      "href",
+      "/campaigns/1/battles/41/postbattle"
+    );
     expect(screen.getByLabelText("Exploration dice")).toHaveTextContent("35");
+    expect(screen.queryByText("8 Wyrdstone, 20 gc and 1 item: Rope")).toBeNull();
     expect(screen.getByText("Buy items")).toBeVisible();
 
-    await user.click(screen.getByRole("button", { name: /After the battle/ }));
-    expect(screen.queryByText("Buy items")).toBeNull();
-    expect(screen.getByText("Street Fight, Battle 3")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Result" }));
+    expect(screen.getByText("8 Wyrdstone, 20 gc and 1 item: Rope")).toBeVisible();
 
     await user.click(screen.getByRole("button", { name: "Dismiss" }));
     expect(screen.queryByRole("region", { name: "After the battle" })).toBeNull();
+  });
+
+  it("folds away on a phone", async () => {
+    const user = setupUser();
+    show({ isMobile: true });
+
+    expect(screen.getByText("Buy items")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: /fold away/ }));
+    expect(screen.queryByText("Buy items")).toBeNull();
+    expect(screen.getByText("Street Fight, Battle 3")).toBeVisible();
   });
 });

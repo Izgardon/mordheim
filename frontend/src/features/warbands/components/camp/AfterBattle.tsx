@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ChevronDown, X } from "lucide-react";
+import { ArrowUpRight, ChevronDown, X } from "lucide-react";
 
 import { IconButton } from "@/components/ui/icon-button";
 import PlaceRollPanel from "@/features/battles/components/aftermath/PlaceRollPanel";
@@ -23,7 +23,10 @@ const label = "text-[10px] font-bold uppercase tracking-[0.12em] text-faint";
  * make the section collapsible ... step 3 is visible as well as that has the exploration result
  * that they might need to refer back to"): the injuries still to do, the exploration result,
  * then camp's rows as a checklist. It stays until his next battle starts (the server's `viewer.after_battle`) or he
- * dismisses it; open, closed or dismissed is remembered per battle in this browser.
+ * dismisses it; open, closed or dismissed is remembered per battle in this browser. It folds on a
+ * phone only (William, 4 Dec 2026: "it shouldnt be minimisable on web"), its head the battle and
+ * its result alone, with a way to the post battle beside them ("lets remove the 'after the
+ * battle' line").
  */
 export default function AfterBattle({ camp }: { camp: OpenCamp }) {
   const battleId = camp.battleState.battle.id;
@@ -35,38 +38,49 @@ export default function AfterBattle({ camp }: { camp: OpenCamp }) {
     open: false,
   });
   if (view === "dismissed") return null;
-  const open = view === "open";
+  const folds = camp.isMobile;
+  const open = !folds || view === "open";
+  const heading = (
+    <span className="flex min-w-0 flex-col gap-0.5">
+      <span className="truncate text-[15px] font-semibold text-head">{camp.title}</span>
+      <span className="truncate text-[13px] text-muted-foreground">{camp.subtitle}</span>
+    </span>
+  );
 
   return (
     <section
       aria-label="After the battle"
       className="flex flex-col border border-accent-line bg-panel"
     >
-      <div className="flex items-center gap-1 pr-1">
-        <button
-          type="button"
-          aria-expanded={open}
-          onClick={() => change(open ? "closed" : "open")}
-          className="flex min-h-12 min-w-0 flex-1 items-center gap-2 px-3 text-left"
-        >
-          <ChevronDown
-            className={cn("h-4 w-4 shrink-0 text-accent-text", !open && "-rotate-90")}
-            aria-hidden="true"
-          />
-          <span className="flex min-w-0 flex-col">
-            <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-accent-text">
-              After the battle
-            </span>
-            <span className="truncate text-sm font-semibold text-head">{camp.title}</span>
-            <span className="truncate text-xs text-muted-foreground">{camp.subtitle}</span>
-          </span>
-        </button>
+      <div className="flex items-center gap-1 py-1.5 pl-4 pr-1.5">
+        {folds ? (
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-label={`${camp.title}, ${open ? "fold away" : "open"}`}
+            onClick={() => change(open ? "closed" : "open")}
+            className="-ml-2 flex min-h-12 min-w-0 flex-1 items-center gap-2 pl-2 text-left"
+          >
+            <ChevronDown
+              className={cn("h-4 w-4 shrink-0 text-accent-text", !open && "-rotate-90")}
+              aria-hidden="true"
+            />
+            {heading}
+          </button>
+        ) : (
+          <div className="flex min-h-12 min-w-0 flex-1 items-center">{heading}</div>
+        )}
+        <IconButton asChild aria-label="Open the post battle" look="plain">
+          <Link to={camp.aftermathPath}>
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </IconButton>
         <IconButton aria-label="Dismiss" look="plain" onClick={() => change("dismissed")}>
           <X className="h-4 w-4" aria-hidden="true" />
         </IconButton>
       </div>
       {open ? (
-        <div className="flex flex-col gap-3 border-t border-line p-3">
+        <div className="flex flex-col gap-4 border-t border-line p-4">
           <StillToDo campaignId={camp.campaignId} warbandId={camp.warbandId} battleId={battleId} />
           {camp.postgame.locks.explore ? (
             <div className="flex flex-col gap-2">
@@ -78,12 +92,6 @@ export default function AfterBattle({ camp }: { camp: OpenCamp }) {
               />
             </div>
           ) : null}
-          <Link
-            to={camp.aftermathPath}
-            className="-my-2.5 flex min-h-10 items-center self-start text-[13px] font-semibold text-accent-text hover:text-accent-hi"
-          >
-            View the post battle
-          </Link>
           <div className="flex flex-col border border-border bg-surface">
             <span className={cn(label, "px-2.5 pb-1 pt-2")}>Camp</span>
             <CampRows
