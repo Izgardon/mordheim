@@ -78,14 +78,37 @@ describe("the kill sheet's victims", () => {
     show();
 
     expect(rows()).toEqual([
-      ["hero", "Captain WolfCaptain · hero"],
-      ["hero", "RolfChampion · hero"],
-      ["hired", "Ogre BodyguardOgre · hired sword"],
+      ["hero", "Captain WolfCaptain · standing"],
+      ["hero", "RolfChampion · standing"],
+      ["hired", "Ogre BodyguardOgre · standing"],
     ]);
     const group = screen.getByRole("button", { name: /Youngbloods/ });
     expect(group).toHaveTextContent("YoungbloodsYoungblood · 1 of 1 standing");
     expect(group.querySelector("[data-marker]")?.getAttribute("data-marker")).toBe("henchmen");
     expect(screen.queryByText(/^A /)).toBeNull();
+  });
+
+  // William, 4 Dec 2026: "Under the hired sword it should say their type which is bearman bodyguard"
+  it("gives a hired sword named for his type that type, then his status", () => {
+    const rosters = battleRosters();
+    const sword = rosters[String(ME.id)].hirelings[0];
+    rosters[String(ME.id)].hirelings[0] = {
+      ...sword,
+      displayName: "Bearman Bodyguard",
+      unitType: "Bearman Bodyguard",
+    };
+    const participants = toParticipantRosters(rosters);
+    const mine = battleSides(
+      [myParticipant(), opponentParticipant()],
+      participants,
+      [],
+      OPPONENT.id
+    ).find((side) => side.kind !== "neutral" && side.participant.user.id === ME.id);
+    if (!mine) throw new Error("my side is missing");
+    const options = victimOptions(mine, participants);
+    expect(options.find((option) => option.name === "Bearman Bodyguard")?.detail).toBe(
+      "Bearman Bodyguard · standing"
+    );
   });
 
   it("opens a henchmen group to its members, one of whom is the victim", async () => {

@@ -329,16 +329,21 @@ export function victimOptions(
       }));
   }
   const sections = battleSections(side.participant, rosters[side.participant.user.id]);
-  const single = (entry: BattleUnitView, kind: string, marker: UnitMarker): VictimOption => ({
+  // his type, even where it is his name (a hired sword hired as "Bearman Bodyguard"), then how he
+  // stands; never his kind (William, 4 Dec 2026: "none of these need their unit type like hero or
+  // hired sword, just their status like standing")
+  const single = (entry: BattleUnitView, marker: UnitMarker): VictimOption => ({
     id: entry.unit.key,
     name: entry.unit.displayName,
-    detail: [distinctType(entry.unit), kind].filter(Boolean).join(" · "),
+    detail: [entry.unit.unitType, STATUS_LABEL[entry.status].toLowerCase()]
+      .filter(Boolean)
+      .join(" · "),
     marker,
     unitKey: entry.unit.key,
   });
   const standing = (entry: BattleUnitView) => entry.status !== "out_of_action";
   return [
-    ...sections.heroes.filter(standing).map((entry) => single(entry, "hero", "hero")),
+    ...sections.heroes.filter(standing).map((entry) => single(entry, "hero")),
     ...sections.groups.flatMap(({ group, members }) => {
       const up = members.filter(standing);
       return up.length
@@ -364,8 +369,8 @@ export function victimOptions(
           ]
         : [];
     }),
-    ...sections.swords.filter(standing).map((entry) => single(entry, "hired sword", "hired")),
-    ...sections.pets.filter(standing).map((entry) => single(entry, "animal", "animal")),
-    ...sections.temporary.filter(standing).map((entry) => single(entry, "temporary", "henchmen")),
+    ...sections.swords.filter(standing).map((entry) => single(entry, "hired")),
+    ...sections.pets.filter(standing).map((entry) => single(entry, "animal")),
+    ...sections.temporary.filter(standing).map((entry) => single(entry, "henchmen")),
   ];
 }
