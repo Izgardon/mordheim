@@ -22,6 +22,7 @@ import { cn } from "@/lib/utils";
 
 import BattleFeed from "./BattleFeed";
 import BattleHappenings from "./BattleHappenings";
+import RoutTest from "./RoutTest";
 import BattleMenuSheet, { type BattleMenuPart } from "./BattleMenuSheet";
 import { battleMenu } from "./battle-menu";
 import BattleRulesSheet from "./BattleRulesSheet";
@@ -270,8 +271,18 @@ export default function BattleScreen({ screen, isMobile }: { screen: Screen; isM
       className={isMobile ? "max-h-[118px]" : "h-[min(60vh,560px)]"}
     />
   );
+  const myWarband = sides.find((entry) => entry.id === mySide);
   const happenings = (
-    <BattleHappenings happenings={screen.happenings} round={round} canAct={canAct} />
+    <>
+      <BattleHappenings happenings={screen.happenings} round={round} canAct={canAct} />
+      <RoutTest
+        battleId={battleId}
+        side={myWarband?.kind === "warband" && myWarband.mine ? myWarband : undefined}
+        heroes={sections?.heroes ?? []}
+        round={round}
+        canAct={canAct}
+      />
+    </>
   );
   const strip = (
     <SideStrip
