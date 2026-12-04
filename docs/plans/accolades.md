@@ -118,6 +118,14 @@ Nothing is left open; the plan is ready to build.
 - **A, struck medals with ribbons, aged**, slightly smaller than the first mock-up: the metal gives the tier; a ribbon above each says what it is for, its `theme` in the registry: kills red, shooting green, magic blue, endurance near-black, coin and bounties purple, each with a pale centre stripe. Tarnished gradients, grime and blotches, fine scratches, a rim worn bright, verdigris on bronze, the ribbon faded with a fraying notch, and blood on some, seeded by the accolade and its unit.
 - **Collapsed card:** the small medals overlap in a stack, gold first, the first six then "+N". **Open card:** each medal with its name.
 
+## William's fifth round: calmer, and hung from the card (4 Dec 2026)
+
+"can we move the accolade badges on a simple unit profile so they kind of drape down from the top, they can be made smaller. also they are a bit too intense in terms of design, can we bring it back a bit as they look pixelated instead of clean, remove the blood and most scratches, just keep them slightly weathered"
+
+- **Clean, slightly weathered:** no SVG filters (their noise was the pixelation), no blood, no grime. Shapes and gradients only: a soft tarnish at the edge, a rim worn bright in places, a faint verdigris on bronze, and one faint scratch on about half of them, still seeded by the accolade and its unit.
+- **Collapsed card:** the medals hang on long ribbons from the card's top edge, in its head between the name and the buttons, smaller and overlapping a little, gold first, six then "+N", one button opening them all. Under Advance ready, which sits across that edge, they hang just below it. A henchmen group's hangs its members' together.
+- **Open card** ("And when unit card expanded can we show all medals in a line which are clickable which opens the bottom modal with title and description and number of times with history"): every medal in a line, no "+N", each opening its own sheet (a popover on the web): the accolade's name, its line, "Earned 3 times" and each time's battle, linked, and date. A henchman's line in an open group, and a memorial, show the same.
+
 ## Readings the build settled
 
 Where the plan left room, the build took the reading closest to William's words. Each is a question he may want to answer.

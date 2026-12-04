@@ -1,6 +1,6 @@
 import { formatDate } from "@/lib/dates";
 
-import { AccoladeShelf } from "../roster/AccoladeMedals";
+import { AccoladeLine } from "../roster/AccoladeMedals";
 import type { FallenUnit } from "../../types/fallen-types";
 import { formatXp } from "../roster/unit-view";
 
@@ -65,7 +65,7 @@ export default function FallenMemorial({
       <p className="m-0 text-sm text-ink">{unit.death}</p>
       <Facts unit={unit} />
       {accolades ? (
-        <AccoladeShelf
+        <AccoladeLine
           accolades={unit.accolades}
           name={unit.name}
           seed={unit.key}

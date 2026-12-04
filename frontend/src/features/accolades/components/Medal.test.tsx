@@ -1,7 +1,7 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { METALS, RIBBONS } from "../medal-art";
+import { METALS, RIBBONS, VERDIGRIS } from "../medal-art";
 import Medal from "./Medal";
 
 describe("Medal", () => {
@@ -21,14 +21,30 @@ describe("Medal", () => {
       <Medal tier="bronze" theme="kills" icon="GiGiant" seed="giant_slayer:hero:1" count={3} />
     );
     expect(container.textContent).toContain("×3");
-    expect(container.querySelector('[filter="url(#medal-verdigris)"]')).not.toBeNull();
+  });
+
+  it("is drawn in shapes and gradients alone, with only bronze touched by verdigris", () => {
+    const draw = (tier: "bronze" | "gold") =>
+      render(<Medal tier={tier} theme="kills" icon="GiGiant" seed="giant_slayer:hero:1" />)
+        .container;
+    const bronze = draw("bronze");
+    expect(bronze.querySelector("filter, [filter]")).toBeNull();
+    expect(bronze.querySelector(`stop[stop-color="${VERDIGRIS}"]`)).not.toBeNull();
+    expect(draw("gold").querySelector(`stop[stop-color="${VERDIGRIS}"]`)).toBeNull();
+  });
+
+  it("hangs lower on a long ribbon", () => {
+    const { container } = render(
+      <Medal tier="gold" theme="coin" icon="GiTargeted" seed="gilded:hero:1" ribbon="long" />
+    );
+    expect(container.querySelector("svg")!.getAttribute("viewBox")).toBe("0 0 100 168");
   });
 
   it("wears the same way each time it is drawn", () => {
     const draw = () =>
       render(
         <Medal tier="silver" theme="coin" icon="GiTargeted" seed="wanted:hero:4" />
-      ).container.innerHTML.replace(/id="[^"]*"|url\(#[^)]*a\)|url\(#[^)]*b\)/g, "");
+      ).container.innerHTML.replace(/id="[^"]*"|url\(#[^)]*\)/g, "");
     expect(draw()).toEqual(draw());
   });
 });

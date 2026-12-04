@@ -196,6 +196,7 @@ export default function UnitCard(props: UnitCardProps) {
           <div className="min-w-28 flex-1">
             <UnitTitle entry={entry} open={open} countText={countText} onToggle={props.onToggle} />
           </div>
+          {open ? null : <UnitAccolades entry={entry} campaign={campaign} />}
           <div className="flex flex-wrap items-center justify-end gap-1.5">
             {badgesAt === "head" ? badges : null}
             {buttons}
@@ -227,7 +228,7 @@ export default function UnitCard(props: UnitCardProps) {
             <div className="flex flex-wrap items-center gap-1.5">{badges}</div>
           </div>
         ) : null}
-        <UnitAccolades entry={entry} open={open} campaign={campaign} />
+        {open ? <UnitAccolades entry={entry} open campaign={campaign} /> : null}
         <UnitProfile
           values={stats.values}
           highlighted={stats.highlighted}

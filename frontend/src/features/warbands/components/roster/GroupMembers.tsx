@@ -9,7 +9,7 @@ import { gapLine, memberGaps, memberShare, sitsOut, type MemberGap } from "../..
 import { isMissing, missingGamesOf, missingLabel } from "../../units/missing-games";
 import { isCreatureGroup } from "../../utils/companions";
 import type { HenchmenGroup } from "../../types/warband-types";
-import { AccoladeStack } from "./AccoladeMedals";
+import { AccoladeLine } from "./AccoladeMedals";
 import UnitOutOfActions from "./UnitOutOfActions";
 import { liveMembers } from "./unit-view";
 
@@ -94,7 +94,8 @@ export default function GroupMembers({
                 member={{ id: member.id, name: member.name, takenOut: member.taken_out ?? 0 }}
               />
               {accolades ? (
-                <AccoladeStack
+                <AccoladeLine
+                  heading={false}
                   accolades={member.accolades}
                   name={member.name}
                   seed={`henchman:${member.id}`}

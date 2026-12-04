@@ -16,12 +16,13 @@ describe("a medal's wear", () => {
     expect(draws.every((value) => value >= 0 && value < 1)).toBe(true);
   });
 
-  it("leaves some medals clean and bloodies others", () => {
+  it("weathers lightly: at most one faint scratch, and half of them none", () => {
     const wears = Array.from({ length: 40 }, (_, index) => medalWear(`rampage:hero:${index}`));
-    expect(wears.some((wear) => wear.blood === null)).toBe(true);
-    expect(wears.some((wear) => wear.blood !== null)).toBe(true);
-    const bloody = wears.find((wear) => wear.blood)!.blood!;
-    expect(bloody.splat).toMatch(/^M[\d.-]+ [\d.-]+( L[\d.-]+ [\d.-]+)+ Z$/);
-    expect(bloody.drops).toHaveLength(6);
+    expect(wears.some((wear) => wear.scratch === null)).toBe(true);
+    const scratched = wears.filter((wear) => wear.scratch);
+    expect(scratched.length).toBeGreaterThan(0);
+    for (const wear of scratched)
+      expect(wear.scratch).toMatch(/^M[\d.-]+ [\d.-]+ l[\d.-]+ [\d.-]+$/);
+    expect(wears.every((wear) => !("blood" in wear))).toBe(true);
   });
 });

@@ -8,12 +8,19 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import type { CampaignSummary } from "@/features/campaigns/types/campaign-types";
+import { ACCOLADE_REGISTRY, held } from "@/test/accolade-fixtures";
+import { fakeApi } from "@/test/fake-api";
 import { renderWithQueryClient } from "@/test/query-test-utils";
 import { makeHero, makeItem, makeVeteranHenchmenGroup } from "@/test/warband-fixtures";
 
 import type { WarbandHireling } from "../../types/warband-types";
 import UnitCard from "./UnitCard";
 import type { RosterUnit } from "./unit-view";
+
+vi.mock("@/lib/api-client", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/api-client")>()),
+  apiRequest: (await import("@/test/fake-api")).fakeApi.apiRequest,
+}));
 
 const hired = (fields: Partial<WarbandHireling>) =>
   ({ ...makeHero({ id: 3 }), ...fields }) as WarbandHireling;
@@ -370,5 +377,37 @@ describe("A unit's warnings", () => {
   it("says nothing when the server warns of nothing", () => {
     renderCard({ kind: "hero", unit: makeHero({ warnings: [] }) });
     expect(screen.queryByRole("alert")).toBeNull();
+  });
+});
+
+describe("A unit's accolades on his card", () => {
+  const campaign = { id: 7, accolades: true } as CampaignSummary;
+  const hero = () =>
+    ({
+      kind: "hero",
+      unit: makeHero({ name: "Aldric", accolades: [held("massacre", 4), held("veteran", 9)] }),
+    }) as RosterUnit;
+
+  it("hangs them in the closed card's head, after his name and before its buttons", async () => {
+    fakeApi.reset();
+    fakeApi.on("GET /accolades/", ACCOLADE_REGISTRY);
+    renderCard(hero(), false, campaign);
+
+    const medals = await screen.findByRole("button", { name: "Accolades: Massacre, Veteran" });
+    const drape = medals.closest("[data-medal-drape]")!;
+    const name = screen.getByText("Aldric");
+    const open = screen.getByRole("button", { name: "Open Aldric" });
+    expect(name.compareDocumentPosition(drape) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(drape.compareDocumentPosition(open) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(drape.parentElement).toBe(open.closest("div.flex.items-start"));
+  });
+
+  it("names them below the head of an open card, with nothing hung from its edge", async () => {
+    fakeApi.reset();
+    fakeApi.on("GET /accolades/", ACCOLADE_REGISTRY);
+    renderCard(hero(), true, campaign);
+
+    await screen.findByRole("region", { name: "Accolades of Aldric" });
+    expect(document.querySelector("[data-medal-drape]")).toBeNull();
   });
 });

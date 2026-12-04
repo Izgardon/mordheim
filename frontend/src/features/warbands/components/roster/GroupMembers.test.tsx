@@ -4,9 +4,10 @@
  * which turns that one member back into the creature's item in the stash.
  */
 import { MemoryRouter } from "react-router-dom";
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { ACCOLADE_REGISTRY, held } from "@/test/accolade-fixtures";
 import { fakeApi } from "@/test/fake-api";
 import { renderWithQueryClient } from "@/test/query-test-utils";
 import { setupUser } from "@/test/user-event";
@@ -60,5 +61,31 @@ describe("An open group's member rows", () => {
     expect(fakeApi.bodyOf("POST /warbands/9/henchmen-groups/21/back-to-item/")).toEqual({
       member_ids: [62],
     });
+  });
+
+  it("line up each member's own medals, one opening its sheet", async () => {
+    const user = setupUser();
+    fakeApi.on("GET /accolades/", ACCOLADE_REGISTRY);
+    const group = makeVeteranHenchmenGroup();
+    group.henchmen[0] = {
+      ...group.henchmen[0],
+      accolades: [held("massacre", 4), held("kingslayer", 3, 5)],
+    };
+    renderMembers(group);
+
+    const line = await screen.findByRole("region", {
+      name: `Accolades of ${group.henchmen[0].name}`,
+    });
+    expect(
+      within(line)
+        .getAllByRole("button")
+        .map((button) => button.getAttribute("aria-label"))
+    ).toEqual(["Massacre", "Kingslayer ×2"]);
+
+    await user.click(within(line).getByRole("button", { name: "Kingslayer ×2" }));
+
+    const sheet = screen.getByRole("dialog", { name: "Kingslayer" });
+    expect(within(sheet).getByText("Earned 2 times")).toBeInTheDocument();
+    expect(within(sheet).getByRole("link", { name: "Battle 5" })).toBeInTheDocument();
   });
 });

@@ -67,9 +67,7 @@ describe("the warband's Fallen tab", () => {
     await user.click(await screen.findByRole("button", { name: /Aldric/ }));
 
     const shelf = await screen.findByRole("region", { name: "Accolades of Aldric" });
-    expect(
-      within(shelf).getByRole("button", { name: "Kingslayer: what it is" })
-    ).toBeInTheDocument();
+    expect(within(shelf).getByRole("button", { name: "Kingslayer" })).toBeInTheDocument();
   });
 
   it("lists the dead in the server's order, each with what he was and how he died", async () => {

@@ -19,6 +19,7 @@ export default function BadgePopover({
   align = "end",
   badge,
   bare = false,
+  titled = false,
   children,
 }: {
   /** What the list is: "Kills", "Advances". */
@@ -31,6 +32,8 @@ export default function BadgePopover({
   align?: "start" | "end";
   badge: ReactNode;
   bare?: boolean;
+  /** `name` is what it opens, not whose: the web popover heads with it too (one accolade's sheet). */
+  titled?: boolean;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -77,15 +80,22 @@ export default function BadgePopover({
       ) : open ? (
         <div
           role="dialog"
-          aria-label={`${kicker} of ${name}`}
+          aria-label={titled ? name : `${kicker} of ${name}`}
           className={cn(
             "absolute top-full z-30 mt-1 flex w-[min(24rem,80vw)] flex-col gap-2 border border-accent-line bg-panel p-3 text-left shadow-[0_16px_40px_var(--color-shadow)]",
             align === "start" ? "left-0" : "right-0"
           )}
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-faint">
-              {kicker}
+            <span className="flex min-w-0 flex-col gap-0.5">
+              <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-faint">
+                {kicker}
+              </span>
+              {titled ? (
+                <span className="font-display text-[17px] font-semibold leading-tight text-head">
+                  {name}
+                </span>
+              ) : null}
             </span>
             <IconButton
               aria-label="Close"
