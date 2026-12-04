@@ -168,7 +168,8 @@ describe("The map's own rules", () => {
     makeMapRule({ id: 22, title: "The Gates of Mordheim", body: "1/2 price to hire Luthor." }),
   ];
 
-  it("shows them as pills above the map, in order, each opening its own modal", async () => {
+  // William, 4 Dec 2026: "opens with the selected one highlighted but it shows them all there"
+  it("shows them as pills above the map, each opening every rule at its own", async () => {
     const user = setupUser();
     fakeApi.on(`GET ${MAP}`, makeMapPage({ rules }));
     openAs("player");
@@ -181,8 +182,15 @@ describe("The map's own rules", () => {
     ).toEqual(["Explore the districts", "The Gates of Mordheim"]);
 
     await user.click(within(line).getByRole("button", { name: "The Gates of Mordheim" }));
-    const modal = screen.getByRole("dialog", { name: "The Gates of Mordheim" });
-    expect(within(modal).getByText("1/2 price to hire Luthor.")).toBeInTheDocument();
+    const modal = screen.getByRole("dialog", { name: "Map rules" });
+    const articles = within(modal).getAllByRole("article");
+    expect(articles.map((article) => article.getAttribute("aria-label"))).toEqual([
+      "Explore the districts",
+      "The Gates of Mordheim",
+    ]);
+    expect(articles[1]).toHaveAttribute("data-opened");
+    expect(articles[0]).not.toHaveAttribute("data-opened");
+    expect(within(articles[1]).getByText("1/2 price to hire Luthor.")).toBeInTheDocument();
     expect(within(modal).queryByRole("button", { name: "Edit" })).toBeNull();
   });
 
@@ -213,12 +221,14 @@ describe("The map's own rules", () => {
       umbrella: "",
       kind: "map",
     });
-    expect(await screen.findByRole("dialog", { name: "Fog" })).toBeInTheDocument();
+    const added = await screen.findByRole("article", { name: "Fog" });
+    expect(added).toHaveAttribute("data-opened");
     await user.keyboard("{Escape}");
 
     const line = screen.getByRole("region", { name: "Map rules" });
     await user.click(within(line).getByRole("button", { name: "Explore the districts" }));
-    await user.click(screen.getByRole("button", { name: "Move right" }));
+    const first = screen.getByRole("article", { name: "Explore the districts" });
+    await user.click(within(first).getByRole("button", { name: "Move right" }));
     expect(fakeApi.bodyOf(`PUT /campaigns/${CAMPAIGN_ID}/campaign-rules/order/`)).toEqual({
       ids: [22, 21, 23],
       kind: "map",

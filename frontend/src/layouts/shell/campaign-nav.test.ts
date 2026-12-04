@@ -79,7 +79,7 @@ describe("The campaign's links", () => {
       enable_locations: true,
     });
     expect(links.map((link) => [link.label, link.path])).toEqual([
-      ["Overview", ""],
+      ["Campaign", ""],
       ["Scenarios", "scenarios"],
       ["Encampments", "encampments"],
       ["Campaign map", "map"],

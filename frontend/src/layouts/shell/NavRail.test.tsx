@@ -81,7 +81,7 @@ describe("the rail's Campaign section", () => {
     renderRail(`${BASE}/scenarios`);
 
     const campaign = screen.getByRole("group", { name: "Campaign" });
-    expect(links(campaign)).toEqual(["Overview", "Scenarios"]);
+    expect(links(campaign)).toEqual(["Campaign", "Scenarios"]);
     expect(links(screen.getByRole("group", { name: "My warband" }))).toEqual(["Warband"]);
     expect(screen.queryByRole("link", { name: "Battles" })).toBeNull();
     expect(within(campaign).getByRole("link", { name: "Scenarios" })).toHaveAttribute(
@@ -100,7 +100,7 @@ describe("the rail's encampments and campaign map", () => {
     );
 
     const campaign = screen.getByRole("group", { name: "Campaign" });
-    expect(links(campaign)).toEqual(["Overview", "Scenarios", "Encampments", "Campaign map"]);
+    expect(links(campaign)).toEqual(["Campaign", "Scenarios", "Encampments", "Campaign map"]);
     expect(within(campaign).getByRole("link", { name: "Campaign map" })).toHaveAttribute(
       "aria-current",
       "page"

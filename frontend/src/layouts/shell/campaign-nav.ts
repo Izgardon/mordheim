@@ -67,14 +67,15 @@ export const REFERENCE_SECTIONS: { title: string; links: NavLink[] }[] = [
 const SEARCH_PATH = "search";
 
 /**
- * "Campaign": the overview, the scenarios (William, 24 Nov 2026), then the Encampments page and
+ * "Campaign": the overview (its link named Campaign: William, 4 Dec 2026, "can overview nav item
+ * just be called Campaign"), the scenarios (William, 24 Nov 2026), then the Encampments page and
  * the campaign map (William, 30 Nov 2026) while the campaign has them switched on, campaign pages
  * and not the warband's (William, 2 Dec 2026: "encampments and map should be a campaign page not
  * warband page link"); a phone reaches all but the overview from the overview.
  */
 export function campaignLinks(campaign: CampaignNavFlags): NavLink[] {
   return [
-    { label: "Overview", path: "", icon: LayoutGrid },
+    { label: "Campaign", path: "", icon: LayoutGrid },
     { label: "Scenarios", path: "scenarios", icon: BookOpenText },
     ...(campaign.enable_encampments
       ? [{ label: "Encampments", path: "encampments", icon: Tent }]
@@ -132,7 +133,7 @@ export const isAftermathPath = (pathname: string) => /\/battles\/\d+\/postbattle
 /** The phone's top-bar title for a campaign path (`/campaigns/:id/<section>/...`). */
 export function campaignSectionTitle(pathname: string) {
   if (isBattlesPage(pathname)) return "Battles";
-  return SECTION_TITLES[section(pathname)] ?? "Overview";
+  return SECTION_TITLES[section(pathname)] ?? "Campaign";
 }
 
 export type MobileNavId = "campaign" | "warband" | "battle" | "reference" | "settings";

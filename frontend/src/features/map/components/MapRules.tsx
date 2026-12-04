@@ -6,7 +6,6 @@ import { Chip } from "@/components/ui/chip";
 import { IconButton } from "@/components/ui/icon-button";
 import { ruleRowKey, ruleRows } from "@/features/rules/campaign-rule-rows";
 import AddCampaignRuleDialog from "@/features/rules/components/AddCampaignRuleDialog";
-import CampaignRulesModal from "@/features/rules/components/CampaignRulesModal";
 import RuleActions from "@/features/rules/components/RuleActions";
 import { useCampaignRuleWrites } from "@/features/rules/hooks/useCampaignRuleWrites";
 import type { CampaignRule } from "@/features/rules/types/rule-types";
@@ -15,12 +14,14 @@ import { getErrorMessage } from "@/lib/get-error-message";
 import { cn } from "@/lib/utils";
 
 import { useMapRuleStore } from "../api/map-queries";
+import MapRulesModal from "./MapRulesModal";
 
 const KICKER = "Map rules";
 
 /**
  * The map's own rules above it (William, 3 Dec 2026: "the generic rules as pills above the map"):
- * one line of pills in order, a rule's umbrella one pill, each opening its own modal. As the
+ * one line of pills in order, a rule's umbrella one pill, each opening the map rules' modal at
+ * its own (`MapRulesModal`). As the
  * warband rules' line, only the pills that fit whole show, with an arrow showing the rest (no
  * sideways scroll). Its owner and admins (`manage_campaign_rules`) edit and move a rule from its
  * modal, and add one while the map is being edited. Left out when there are none to show.
@@ -45,7 +46,6 @@ export default function MapRules({
   const { line, count } = useFittingChips<HTMLDivElement>(rows.length, [rows.length, rules]);
   const overflows = count < rows.length;
   const addable = canManage && editing;
-  const open = rows.find((row) => row.key === openKey) ?? null;
   if (!rows.length && !addable) return null;
 
   return (
@@ -92,9 +92,9 @@ export default function MapRules({
           Add rule
         </button>
       ) : null}
-      <CampaignRulesModal
-        row={open}
-        kicker={KICKER}
+      <MapRulesModal
+        rows={rows}
+        openKey={rows.some((row) => row.key === openKey) ? openKey : null}
         onClose={() => setOpenKey(null)}
         actions={
           canManage
