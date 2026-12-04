@@ -9,11 +9,10 @@ import { matchesSearchQuery } from "@/lib/matches-search-query";
 
 import { ruleRowKey, ruleRowSub, ruleRowWords, ruleRows } from "../campaign-rule-rows";
 import type { useCampaignRuleWrites } from "../hooks/useCampaignRuleWrites";
-import { movedIds } from "../hooks/useCampaignRuleWrites";
 import type { CampaignRule, CampaignRuleKind, CampaignRulePayload } from "../types/rule-types";
 import CampaignRuleFields from "./CampaignRuleFields";
 import CampaignRulesModal from "./CampaignRulesModal";
-import EditCampaignRuleDialog from "./EditCampaignRuleDialog";
+import RuleActions from "./RuleActions";
 import RuleOpenRow from "./RuleOpenRow";
 
 const BLANK: CampaignRulePayload = { title: "", body: "", umbrella: "" };
@@ -57,7 +56,6 @@ export default function RulesSection({
     (row) => row.key === openKey || matchesSearchQuery(query, ...ruleRowWords(row))
   );
   const open = all.find((row) => row.key === openKey) ?? null;
-  const ordered = rules.filter((rule) => rule.kind === kind);
   const onError = (fallback: string) => (failure: unknown) =>
     setError(getErrorMessage(failure, fallback));
   const add = () => {
@@ -75,10 +73,6 @@ export default function RulesSection({
       }
     );
   };
-  const move = (ruleId: number, by: -1 | 1) =>
-    writes.reorder.mutate(movedIds(rules, ruleId, by), {
-      onError: onError("Couldn't move the rule."),
-    });
 
   return (
     <section className="flex flex-col gap-3">
@@ -135,32 +129,16 @@ export default function RulesSection({
         onClose={onClose}
         actions={
           canManage
-            ? (ruleId) => {
-                const rule = ordered.find((entry) => entry.id === ruleId);
-                const place = rules.findIndex((entry) => entry.id === ruleId);
-                if (!rule) return null;
-                return (
-                  <>
-                    <EditCampaignRuleDialog rule={rule} writes={writes} onDeleted={onClose} />
-                    <Button
-                      variant="ghost"
-                      className="min-h-10"
-                      disabled={place <= 0 || writes.reorder.isPending}
-                      onClick={() => move(ruleId, -1)}
-                    >
-                      Move up
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      className="min-h-10"
-                      disabled={place >= rules.length - 1 || writes.reorder.isPending}
-                      onClick={() => move(ruleId, 1)}
-                    >
-                      Move down
-                    </Button>
-                  </>
-                );
-              }
+            ? (ruleId) => (
+                <RuleActions
+                  ruleId={ruleId}
+                  rules={rules}
+                  kind={kind}
+                  writes={writes}
+                  onDeleted={onClose}
+                  onError={onError("Couldn't move the rule.")}
+                />
+              )
             : undefined
         }
       />
