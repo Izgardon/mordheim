@@ -74,13 +74,14 @@ export function hasBadges(entry: RosterUnit) {
 }
 
 /**
- * A hero's trading action, off the badge row and on a line of its own under the head (William, 12
- * Nov 2026: "trading actions are especially space-consuming"); `start` sits opposite it (his
- * badges and the open card's kills). Shown on an open card only (William, 22 Nov 2026: "Hide trading
- * action on simple unit card too, already shows where it matters"): closed, the line holds his
- * badges, and is left out when he has none.
+ * The row under a card's head (every kind but a henchmen group): `start` holds his badges and, open,
+ * his out of actions and advances (William, 5 Dec 2026: "all cards have this structure where the
+ * kills and level ups live there"), and a hero's open card holds his trading action opposite, off
+ * the badge row (William, 12 Nov 2026: "trading actions are especially space-consuming"; 22 Nov
+ * 2026: "Hide trading action on simple unit card too, already shows where it matters"). Left out
+ * when it holds nothing.
  */
-export function UnitTradingAction({
+export function UnitBadgeRow({
   entry,
   canEdit,
   onTradingAction,
@@ -93,11 +94,12 @@ export function UnitTradingAction({
   onTradingAction?: (on: boolean) => void;
   start?: ReactNode;
 }) {
-  if (entry.kind !== "hero" || (!open && !start)) return null;
+  const trading = open && entry.kind === "hero";
+  if (!trading && !start) return null;
   return (
     <div className="flex items-center justify-between gap-2">
       <div className="flex min-w-0 flex-wrap items-center gap-1.5">{start}</div>
-      {open ? (
+      {trading ? (
         <Switch
           look="plain"
           className="min-h-[30px] text-xs"

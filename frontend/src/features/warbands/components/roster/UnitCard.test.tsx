@@ -319,12 +319,14 @@ describe("A card's top row", () => {
     expect(screen.queryByRole("button", { name: /^Kills: 3/ })).toBeNull();
   });
 
-  it("leaves a hired sword's out of actions in the head, beside his buttons", () => {
+  // William, 5 Dec 2026: "all cards have this structure where the kills and level ups live there"
+  it("puts a hired sword's out of actions on the row under his head, as a hero's", () => {
     renderCard({ kind: "hireling", unit: hired({ name: "Grukk", taken_out: 2 }) }, true);
 
     expect(
       screen.getByRole("button", { name: /^Kills: 2/ }).closest("div.flex-wrap")
-    ).toContainElement(screen.getByRole("button", { name: "Close Grukk" }));
+    ).not.toContainElement(screen.getByRole("button", { name: "Close Grukk" }));
+    expect(screen.queryByRole("switch", { name: "Trading action" })).toBeNull();
   });
 });
 

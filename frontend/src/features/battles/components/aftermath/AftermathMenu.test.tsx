@@ -25,10 +25,13 @@ vi.mock("@/stores/app-store", () => ({
 
 const SKIP = `POST /campaigns/${CAMPAIGN_ID}/battles/${BATTLE_ID}/skip-postbattle/`;
 
-const show = (applied: ("injuries" | "xp" | "explore")[] = []) => {
+const show = (
+  applied: ("injuries" | "xp" | "explore")[] = [],
+  status: "finished_battle" | "confirmed_postbattle" = "finished_battle"
+) => {
   const state = battleState({ status: "postbattle" });
   const participant = myParticipant({
-    status: "finished_battle",
+    status,
     postbattle_json: {
       exploration: { dice_values: [], resource_id: null },
       finds: { gold_crowns: 0, items: [] },
@@ -52,6 +55,13 @@ beforeEach(() => {
 });
 
 describe("The Aftermath's menu", () => {
+  // William, 5 Dec 2026: "when post battle is completed can we get rid of the menu button"
+  it("is gone once his post battle is finished", () => {
+    show(["injuries", "xp", "explore"], "confirmed_postbattle");
+
+    expect(screen.queryByRole("button", { name: "More post-battle actions" })).toBeNull();
+  });
+
   it("offers Skip aftermath and never closes anyone else's post-battle", async () => {
     show();
 

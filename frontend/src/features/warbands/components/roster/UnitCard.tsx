@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 import { useItemLabel } from "../../hooks/units/useItemLabel";
 import UnitAccolades from "./UnitAccolades";
-import UnitBadges, { hasBadges, UnitTradingAction } from "./UnitBadges";
+import UnitBadges, { hasBadges, UnitBadgeRow } from "./UnitBadges";
 import UnitLines from "./UnitLines";
 import UnitProfile from "./UnitProfile";
 import UnitRecordBadges from "./UnitRecordBadges";
@@ -116,21 +116,23 @@ export default function UnitCard(props: UnitCardProps) {
 
   const name = unit.name;
   // the badges and (open) out of actions sit on the row under the head (William, 22 Nov 2026):
-  // opposite a hero's trading action, beside a group's members; a hired sword's stay in the head,
-  // his picks to choose under it. Closed, no out of actions; open, no picks (the boxes show them).
-  const badgesAt = entry.kind === "hero" ? "trading" : members.length ? "members" : "head";
+  // a hero's opposite his trading action, and a hired sword's and dramatis persona's on that same
+  // row (William, 5 Dec 2026: "all cards have this structure where the kills and level ups live
+  // there"); a group's beside its members. Closed, no out of actions; open, no picks (the boxes
+  // show them).
+  const badgesAt = !isGroup(entry) ? "row" : members.length ? "members" : "head";
   const picks = open ? null : (
     <UnitPendingPicks
       entry={entry}
       campaignId={campaign?.id ?? 0}
-      line={badgesAt !== "trading"}
+      line={badgesAt !== "row"}
       onPick={canEdit ? props.onPendingPick : undefined}
     />
   );
   const badges = (
     <>
       <UnitBadges entry={entry} canEdit={canEdit} onRide={props.onRide} />
-      {badgesAt === "trading" ? picks : null}
+      {badgesAt === "row" ? picks : null}
       {open ? (
         <UnitRecordBadges
           campaignId={campaign?.id ?? 0}
@@ -202,13 +204,13 @@ export default function UnitCard(props: UnitCardProps) {
             {buttons}
           </div>
         </div>
-        {badgesAt === "trading" ? null : picks}
-        <UnitTradingAction
+        {badgesAt === "row" ? null : picks}
+        <UnitBadgeRow
           entry={entry}
           canEdit={canEdit}
           onTradingAction={props.onTradingAction}
           open={open}
-          start={badgesAt === "trading" && (open || hasBadges(entry)) ? badges : null}
+          start={badgesAt === "row" && (open || hasBadges(entry)) ? badges : null}
         />
         {members.length ? (
           <div className="flex flex-wrap items-center justify-between gap-1.5">
