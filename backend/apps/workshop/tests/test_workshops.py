@@ -152,6 +152,16 @@ class MakingTests(WorkshopTestCase):
         self.assertEqual(back.status_code, 200, back.data)
         self.assertEqual(self.warband_of(by_type).template_id, self.made.template.id)
 
+    def test_a_workshop_warband_raises_its_banner_as_a_campaigns_does(self) -> None:
+        row = self.make_warband()
+        made = self.get_as(self.player, f"/api/warbands/{row['id']}/").data
+        self.assertEqual((made["banner"], made["sigil"], made["sigil_color"]), ("", "", ""))
+        raised = {"banner": "forked", "sigil": "comet", "sigil_color": "#ffffff"}
+        picked = self.patch_as(self.player, f"/api/warbands/{row['id']}/", raised)
+        self.assertEqual(picked.status_code, 200, picked.data)
+        sheet = self.get_as(self.player, f"/api/warbands/{row['id']}/sheet/").data["warband"]
+        self.assertEqual({key: sheet[key] for key in raised}, raised)
+
 
 class ListingTests(WorkshopTestCase):
     def test_my_workshop_lists_its_warbands_and_lists_and_never_shows_as_a_campaign(self) -> None:

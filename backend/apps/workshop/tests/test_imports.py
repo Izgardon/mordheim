@@ -94,7 +94,14 @@ class ImportTestCase(WorkshopTestCase):
             "special": self.large,
         }
         kit_out(warband, human=self.human, spell=self.lifestealer[0], **kit)
-        Warband.objects.filter(pk=warband.pk).update(backstory="Born in the Reik.", dice_color="#123456", max_units=12)
+        Warband.objects.filter(pk=warband.pk).update(
+            backstory="Born in the Reik.",
+            dice_color="#123456",
+            banner="tattered",
+            sigil="rat",
+            sigil_color="#e6d8b5",
+            max_units=12,
+        )
         warband.counts_as.set([self.mercenaries])
         made: dict[str, Any] = row
         return made
@@ -116,6 +123,7 @@ class CampaignWarbandImportTests(ImportTestCase):
             {name: getattr(source, name) for name in WARBAND_FIELDS},
         )
         self.assertEqual(list(copy.counts_as.all()), [self.mercenaries])
+        self.assertEqual((copy.banner, copy.sigil, copy.sigil_color), ("tattered", "rat", "#e6d8b5"))  # its heraldry
         self.assertEqual(roster(copy), roster(source))
         self.assertEqual(copy.heroes.count(), 1)  # the dead hero stayed behind
         ledger = list(
@@ -262,6 +270,9 @@ class IntoMyWorkshopTests(ImportTestCase):
         copy = Warband.objects.get(pk=copied.data["id"])
         self.assertEqual(
             (copy.user_id, copy.in_workshop, copy.template_id), (self.outsider.id, True, self.made.template.id)
+        )
+        self.assertEqual(
+            (copy.dice_color, copy.banner, copy.sigil, copy.sigil_color), ("#123456", "tattered", "rat", "#e6d8b5")
         )
         self.assertEqual(roster(copy), roster(self.warband_of(row)))
         listed = self.make_list(copy_of_template_id=self.made.template.id)

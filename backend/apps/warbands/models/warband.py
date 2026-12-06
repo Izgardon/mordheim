@@ -6,6 +6,7 @@ from django.db import models
 
 from apps.core.share_codes import SHARE_CODE_LENGTH
 from apps.items.materials import MAX_MATERIAL, MAX_SHOWN_AS
+from apps.warbands.heraldry import MAX_HERALDRY, Banner, Sigil
 
 DEFAULT_DICE_COLOR = "#2e8555"
 HEX_COLOR_REGEX = r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
@@ -32,6 +33,11 @@ class Warband(models.Model):
         default=DEFAULT_DICE_COLOR,
         validators=[HEX_COLOR_VALIDATOR],
     )
+    # its heraldry (apps/warbands/heraldry.py): its banner's shape (blank: none raised yet) and the sigil on it, on a
+    # field of its dice colour, the sigil in its own colour (blank: bone)
+    banner = models.CharField(max_length=MAX_HERALDRY, choices=Banner.choices, blank=True, default="")
+    sigil = models.CharField(max_length=MAX_HERALDRY, choices=Sigil.choices, blank=True, default="")
+    sigil_color = models.CharField(max_length=9, blank=True, default="", validators=[HEX_COLOR_VALIDATOR])
     wins = models.PositiveSmallIntegerField(null=True, blank=True)
     losses = models.PositiveSmallIntegerField(null=True, blank=True)
     backstory = models.TextField(max_length=5000, null=True, blank=True)

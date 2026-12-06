@@ -2,7 +2,7 @@
 imported into a campaign or another player's workshop, or a campaign's copied into its owner's workshop), owned by
 the importer, in its exact state.
 
-Copied: the warband's own fields (name, type and what it counts as, variant, dice colour, backstory, link, most
+Copied: the warband's own fields (name, type and what it counts as, variant, dice colour and heraldry, backstory, link, most
 warriors, the mobile loadout switch), its rules (not a plot's: those are written from the plot it follows), its stash,
 and every unit still on its roster (heroes, henchmen groups and their members still in them, hired swords) with
 everything each holds: kit (a mount or pet switched on stays so), a group's loadout rows and its members' gaps,
@@ -65,6 +65,9 @@ WARBAND_FIELDS = (
     "name",
     "warband_type_id",
     "dice_color",
+    "banner",
+    "sigil",
+    "sigil_color",
     "backstory",
     "warband_link",
     "max_units",

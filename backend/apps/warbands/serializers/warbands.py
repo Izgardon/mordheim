@@ -3,6 +3,7 @@ from typing import Any
 from rest_framework import serializers
 
 from apps.items.materials import copy_name
+from apps.warbands.heraldry import NO_BANNER, NO_COLOUR, NO_SIGIL, Banner, Sigil
 from apps.warbands.models import Warband, WarbandResource, WarbandRule
 from apps.warbands.models.warband import MAX_RULE_TEXT
 from apps.warbands.services.ledger import MAX_TRADE_PRICE
@@ -57,6 +58,9 @@ class WarbandSerializer(serializers.ModelSerializer):
             "plot_id",
             "campaign_points",
             "dice_color",
+            "banner",
+            "sigil",
+            "sigil_color",
             "show_loadout_on_mobile",
             "created_at",
             "updated_at",
@@ -211,6 +215,16 @@ class WarbandCreateSerializer(serializers.ModelSerializer):
 
 class WarbandUpdateSerializer(serializers.ModelSerializer):
     dice_color = serializers.RegexField(regex=HEX_COLOR_REGEX, required=False)
+    # its heraldry (apps/warbands/heraldry.py): blank takes the banner down, or leaves the sigil bone
+    banner = serializers.ChoiceField(
+        Banner.choices, required=False, allow_blank=True, error_messages={"invalid_choice": NO_BANNER}
+    )
+    sigil = serializers.ChoiceField(
+        Sigil.choices, required=False, allow_blank=True, error_messages={"invalid_choice": NO_SIGIL}
+    )
+    sigil_color = serializers.RegexField(
+        regex=HEX_COLOR_REGEX, required=False, allow_blank=True, error_messages={"invalid": NO_COLOUR}
+    )
     warband_type_id = serializers.IntegerField(min_value=1, required=False)  # never cleared: a warband has a type
     counts_as_ids = serializers.ListField(child=serializers.IntegerField(min_value=1), required=False)  # replaces
     # its plot (apps/plots): changed for nothing, as often as the player likes (William: "editable for free"); null
@@ -228,6 +242,9 @@ class WarbandUpdateSerializer(serializers.ModelSerializer):
             "backstory",
             "max_units",
             "dice_color",
+            "banner",
+            "sigil",
+            "sigil_color",
             "show_loadout_on_mobile",
             "warband_link",
             "template_variant",
