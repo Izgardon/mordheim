@@ -16,6 +16,7 @@ import type {
   WarbandRosterCounts,
   WarbandTypeBrief,
 } from "../../types/warband-types";
+import type { SigilName } from "../../heraldry/heraldry";
 import { ROSTER_HEROES, ROSTER_SECTIONS } from "../page/warband-layout";
 import RecruitForm from "./RecruitForm";
 import RosterSection from "./RosterSection";
@@ -46,6 +47,8 @@ type RosterSectionsProps = {
   onAdvance: (entry: RosterUnit) => void;
   /** Buy again on a carried item: the store for that unit with the item open. */
   onBuyAgain: (entry: RosterUnit, item: Item) => void;
+  /** The raised banner's sigil, marking each section's heading. */
+  sigil?: SigilName | null;
 };
 
 /** The roster tab: heroes, henchmen and hired swords as cards in one grid shape (design E). */
@@ -155,6 +158,7 @@ export default function RosterSections(props: RosterSectionsProps) {
         meta={`${props.counts?.hero_count ?? heroes.length}${maxHeroes ? ` of ${maxHeroes}` : ""}`}
         add={canEdit ? "Add hero" : undefined}
         phone={phone}
+        sigil={props.sigil}
         onAdd={() => cards.setRecruiting("hero")}
         form={recruitForm("hero", heroes)}
         extra={makeTemplate}
@@ -168,6 +172,7 @@ export default function RosterSections(props: RosterSectionsProps) {
         add={canEdit ? "Add group" : undefined}
         addName="Add henchmen group"
         phone={phone}
+        sigil={props.sigil}
         divided
         onAdd={() => cards.setRecruiting("henchmen_group")}
         form={recruitForm("henchmen_group", groups)}
@@ -182,6 +187,7 @@ export default function RosterSections(props: RosterSectionsProps) {
         add={canEdit ? "Hire" : undefined}
         addName="Hire a hired sword"
         phone={phone}
+        sigil={props.sigil}
         divided
         onAdd={props.onHire}
       >

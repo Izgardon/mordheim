@@ -5,7 +5,8 @@ import { IconButton } from "@/components/ui/icon-button";
 import { SectionTitle } from "@/components/ui/section-title";
 import { cn } from "@/lib/utils";
 
-import { SectionMark } from "../../heraldry/trim";
+import type { SigilName } from "../../heraldry/heraldry";
+import { SectionMark } from "../../heraldry/SectionMark";
 import { ROSTER_DIVIDED } from "../page/warband-layout";
 
 type RosterSectionProps = {
@@ -27,6 +28,8 @@ type RosterSectionProps = {
   form?: ReactNode;
   /** Beside the add button: the heroes' Make a list for a type with none. */
   extra?: ReactNode;
+  /** The raised banner's sigil, which marks the heading in place of the lozenge. */
+  sigil?: SigilName | null;
   children: ReactNode;
 };
 
@@ -64,10 +67,14 @@ export default function RosterSection(props: RosterSectionProps) {
  * The section's name and count on one line: smaller and closer set on a phone, where "Hired swords"
  * and "1 of 3" once wrapped (William, 6 Dec 2026), and the count never breaks.
  */
-function TitleAndMeta({ title, meta }: { title: string; meta: string }) {
+function TitleAndMeta({
+  title,
+  meta,
+  sigil,
+}: Pick<RosterSectionProps, "title" | "meta" | "sigil">) {
   return (
     <div className="flex min-w-0 items-baseline gap-2.5 max-[960px]:gap-2">
-      <SectionMark />
+      <SectionMark sigil={sigil} />
       <SectionTitle className="min-w-0 truncate text-[18px] uppercase tracking-[0.14em] text-head max-[960px]:text-[14px] max-[960px]:tracking-[0.08em]">
         {title}
       </SectionTitle>
@@ -76,10 +83,10 @@ function TitleAndMeta({ title, meta }: { title: string; meta: string }) {
   );
 }
 
-function WebHead({ title, meta, add, onAdd, form, extra }: RosterSectionProps) {
+function WebHead({ title, meta, sigil, add, onAdd, form, extra }: RosterSectionProps) {
   return (
     <div className="flex items-baseline justify-between gap-3">
-      <TitleAndMeta title={title} meta={meta} />
+      <TitleAndMeta title={title} meta={meta} sigil={sigil} />
       <div className="flex flex-wrap items-baseline justify-end gap-1">
         {extra}
         {add && !form ? (
@@ -100,6 +107,7 @@ function WebHead({ title, meta, add, onAdd, form, extra }: RosterSectionProps) {
 function PhoneHead({
   title,
   meta,
+  sigil,
   add,
   addName,
   onAdd,
@@ -111,7 +119,7 @@ function PhoneHead({
   return (
     <div className="flex flex-col gap-1">
       <div className="flex items-center justify-between gap-2">
-        <TitleAndMeta title={title} meta={meta} />
+        <TitleAndMeta title={title} meta={meta} sigil={sigil} />
         <div className="flex shrink-0 items-center gap-1">
           {add ? (
             <IconButton aria-label={addName ?? add} onClick={onAdd} className="text-accent-text">

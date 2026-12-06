@@ -4,6 +4,7 @@ import { accoladesOn } from "@/features/accolades/accolade-view";
 import type { CampaignSummary } from "@/features/campaigns/types/campaign-types";
 import type { Item } from "@/features/items/types/item-types";
 
+import { heraldryOf } from "../../heraldry/heraldry";
 import type { useWarbandSheet } from "../../hooks/warband/useWarbandSheet";
 import type { Warband } from "../../types/warband-types";
 import EditUnitForm from "../roster/EditUnitForm";
@@ -110,6 +111,7 @@ export default function WarbandSections(props: WarbandSectionsProps) {
               onHire={props.onHire}
               onAdvance={props.onAdvance}
               onBuyAgain={props.onBuyAgain}
+              sigil={heraldryOf(warband)?.sigil}
               renderEdit={(entry, close) => (
                 <EditUnitForm
                   entry={entry}

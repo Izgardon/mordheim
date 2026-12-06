@@ -1,7 +1,8 @@
 /**
- * Heraldry on the warband page (William, 6 Dec 2026, "Banner + tinted trim"): the header's three
- * states (no banner for a reader, Raise your banner for its editors, a raised banner hung beside the
- * title, small on a phone), and the page's trim and roster sigils once raised.
+ * Heraldry on the warband page (William, 6 Dec 2026): the header's three states (no banner for a
+ * reader, Raise your banner for its editors, a raised banner hung beside the title, small on a
+ * phone), and the roster headings' sigil, in brass: the warband's colours are the banner's alone
+ * ("lets also drop the heraldry colour from other places for now, just keep it on banner").
  */
 import { screen, within } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
@@ -14,7 +15,7 @@ import { fakeApi } from "@/test/fake-api";
 import { renderWithQueryClient } from "@/test/query-test-utils";
 import { setupUser } from "@/test/user-event";
 
-import { WarbandTrim } from "./trim";
+import { heraldryOf } from "./heraldry";
 import { WarbandBanner } from "./WarbandBanner";
 
 vi.mock("@/lib/api-client", async (importOriginal) => ({
@@ -42,7 +43,7 @@ const base: Warband = {
 function showPage(warband: Partial<Warband>, canEdit: boolean) {
   const shown = { ...base, ...warband };
   const page = (
-    <WarbandTrim warband={shown}>
+    <>
       <WarbandHeader
         kicker="Reiklanders"
         name={shown.name}
@@ -52,10 +53,15 @@ function showPage(warband: Partial<Warband>, canEdit: boolean) {
         menu={[]}
         banner={<WarbandBanner warband={shown} canEdit={canEdit} onSaved={() => undefined} />}
       />
-      <RosterSection title="Heroes" meta="2 of 6" onAdd={() => undefined}>
+      <RosterSection
+        title="Heroes"
+        meta="2 of 6"
+        onAdd={() => undefined}
+        sigil={heraldryOf(shown)?.sigil}
+      >
         <div />
       </RosterSection>
-    </WarbandTrim>
+    </>
   );
   const router = createMemoryRouter([{ path: "/", element: page }]);
   return renderWithQueryClient(<RouterProvider router={router} />);
@@ -69,11 +75,10 @@ describe("heraldry on the warband page", () => {
     fakeApi.reset();
   });
 
-  it("shows a reader no banner, no trim and the plain lozenge until one is raised", () => {
+  it("shows a reader no banner and the plain lozenge until one is raised", () => {
     const { container } = showPage({}, false);
     expect(header().querySelector("[data-warband-banner]")).toBeNull();
     expect(within(header()).queryByRole("button", { name: "Raise your banner" })).toBeNull();
-    expect(container.querySelector("[data-warband-trim]")).toBeNull();
     expect(container.querySelector("[data-section-sigil]")).toBeNull();
   });
 
@@ -85,17 +90,17 @@ describe("heraldry on the warband page", () => {
     expect(screen.getByRole("radiogroup", { name: "Shape" })).toBeInTheDocument();
   });
 
-  it("hangs a raised banner, trims the page in its colour and marks the sections with its sigil", async () => {
+  it("hangs a raised banner and marks the sections with its sigil in brass, not its colours", async () => {
     const user = setupUser();
     const raised = { banner: "oriflamme", sigil: "wolf", sigil_color: "#d4a73c" } as const;
     const { container, unmount } = showPage(raised, false);
     const banner = within(header()).getByRole("img", { name: "The Black Eagles's banner" });
     expect(banner).toHaveAttribute("data-banner", "oriflamme");
-    const trim = container.querySelector<HTMLElement>("[data-warband-trim]");
-    expect(trim?.style.getPropertyValue("--warband-colour")).toBe("#1f3a93");
+    expect(container.querySelector("[style*='--warband-colour']")).toBeNull();
     const heroes = screen.getByRole("region", { name: "Heroes" });
     const mark = heroes.querySelector<HTMLElement>('[data-section-sigil="wolf"]');
-    expect(mark).toHaveStyle({ color: "#d4a73c" });
+    expect(mark).toHaveClass("text-brass");
+    expect(mark?.getAttribute("style")).toBeNull();
     unmount();
 
     media.mobile = true;

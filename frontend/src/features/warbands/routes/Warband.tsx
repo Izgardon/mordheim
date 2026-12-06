@@ -26,7 +26,6 @@ import { useUnitActions } from "../hooks/units/useUnitActions";
 import { useMyWarbandWriter } from "../hooks/warband/useMyWarbandStore";
 import { useWarbandSheet } from "../hooks/warband/useWarbandSheet";
 import { HeraldryDialog } from "../heraldry/editor/HeraldryDialog";
-import { WarbandTrim } from "../heraldry/trim";
 import { WarbandBanner } from "../heraldry/WarbandBanner";
 import { PurseContext, type Purse } from "../purse";
 
@@ -126,7 +125,7 @@ export default function Warband() {
 
   return (
     <PurseContext.Provider value={workshop ? { kind: "cost", cost: workshop.cost } : GOLD}>
-      <WarbandTrim warband={warband}>
+      <div className="flex flex-col gap-6">
         <WarbandHeader
           kicker={[warband.warband_type?.name, mine ? user?.name : null]
             .filter(Boolean)
@@ -245,7 +244,7 @@ export default function Warband() {
           maxHeroes={campaign?.max_heroes ?? null}
           onClose={() => setAdvancing(null)}
         />
-      </WarbandTrim>
+      </div>
     </PurseContext.Provider>
   );
 }
