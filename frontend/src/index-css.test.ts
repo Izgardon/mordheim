@@ -49,9 +49,18 @@ describe("global stylesheet", () => {
     const grounds = ["page", "rail", "bar", "panel", "surface", "raised"].map((name) =>
       token(`--color-${name}`)
     );
-    const texts = ["ink", "head", "text2", "muted", "faint", "accent-text", "danger"].map((name) =>
-      token(`--color-${name}`)
-    );
+    const texts = [
+      "ink",
+      "head",
+      "text2",
+      "muted",
+      "faint",
+      "accent-text",
+      "danger",
+      "title",
+      "subtitle",
+      "prose",
+    ].map((name) => token(`--color-${name}`));
 
     for (const ground of grounds) {
       expect(ground).toMatch(/^#/);

@@ -60,14 +60,18 @@ export default function RosterSection(props: RosterSectionProps) {
   );
 }
 
+/**
+ * The section's name and count on one line: smaller and closer set on a phone, where "Hired swords"
+ * and "1 of 3" once wrapped (William, 6 Dec 2026), and the count never breaks.
+ */
 function TitleAndMeta({ title, meta }: { title: string; meta: string }) {
   return (
-    <div className="flex items-baseline gap-2.5">
+    <div className="flex min-w-0 items-baseline gap-2.5 max-[960px]:gap-2">
       <SectionMark />
-      <SectionTitle className="text-[18px] uppercase tracking-[0.14em] text-head">
+      <SectionTitle className="min-w-0 truncate text-[18px] uppercase tracking-[0.14em] text-head max-[960px]:text-[14px] max-[960px]:tracking-[0.08em]">
         {title}
       </SectionTitle>
-      <span className="text-[13px] text-faint">{meta}</span>
+      <span className="shrink-0 whitespace-nowrap text-[13px] text-faint">{meta}</span>
     </div>
   );
 }
@@ -106,7 +110,7 @@ function PhoneHead({
 }: RosterSectionProps & { expanded: boolean; listId: string; onToggle: (open: boolean) => void }) {
   return (
     <div className="flex flex-col gap-1">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex items-center justify-between gap-2">
         <TitleAndMeta title={title} meta={meta} />
         <div className="flex shrink-0 items-center gap-1">
           {add ? (

@@ -111,6 +111,9 @@ module.exports = {
         head: "var(--color-head)",
         text2: "var(--color-text2)",
         faint: "var(--color-faint)",
+        title: "var(--color-title)",
+        subtitle: "var(--color-subtitle)",
+        prose: "var(--color-prose)",
         "on-accent": "var(--color-on-accent)",
         danger: {
           DEFAULT: "var(--color-danger)",

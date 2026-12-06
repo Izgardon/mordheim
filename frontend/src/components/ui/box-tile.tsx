@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 /**
+ * Its name in the entry's title colour and the line under it in brass italic (components/ui/entry-text.ts),
  * item, skill, special and spell: each with its own colour on its icon (William, 25 Nov 2026), set in a dark well
  * on an iron box (Forge);
  * beast: a mount, creature or pet in item form (accent; William, 25 Nov 2026: creatures and pets "stand out like the
@@ -15,8 +16,8 @@ const KIND_STYLES: Record<BoxTileKind, { box: string; name: string; type: string
   {
     item: {
       box: "border-[#332c25] bg-fill-iron",
-      name: "text-ink",
-      type: "text-muted-foreground",
+      name: "text-title",
+      type: "italic text-subtitle",
       icon: "text-kind-item",
     },
     beast: {
@@ -27,20 +28,20 @@ const KIND_STYLES: Record<BoxTileKind, { box: string; name: string; type: string
     },
     skill: {
       box: "border-[#332c25] bg-fill-iron",
-      name: "text-ink",
-      type: "text-muted-foreground",
+      name: "text-title",
+      type: "italic text-subtitle",
       icon: "text-kind-skill",
     },
     special: {
       box: "border-[#332c25] bg-fill-iron",
-      name: "text-ink",
-      type: "text-muted-foreground",
+      name: "text-title",
+      type: "italic text-subtitle",
       icon: "text-kind-special",
     },
     spell: {
       box: "border-[#332c25] bg-fill-iron",
-      name: "text-ink",
-      type: "text-muted-foreground",
+      name: "text-title",
+      type: "italic text-subtitle",
       icon: "text-kind-spell",
     },
     pending: {
@@ -51,8 +52,8 @@ const KIND_STYLES: Record<BoxTileKind, { box: string; name: string; type: string
     },
     quiet: {
       box: "border-[#332c25] bg-fill-iron",
-      name: "text-ink",
-      type: "text-muted-foreground",
+      name: "text-title",
+      type: "italic text-subtitle",
       icon: "text-muted-foreground",
     },
   };
@@ -120,7 +121,7 @@ export function BoxTile({
         <span
           title={name}
           className={cn(
-            "truncate font-display text-[13px] font-bold tracking-[0.02em]",
+            "truncate font-display text-[13px] font-semibold tracking-[0.02em]",
             styles.name
           )}
         >

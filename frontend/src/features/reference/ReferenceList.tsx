@@ -2,6 +2,7 @@ import { createContext, useContext, useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { ENTRY_SUB, ENTRY_TITLE } from "@/components/ui/entry-text";
 import { Lozenge } from "@/components/ui/gem";
 import { cn } from "@/lib/utils";
 
@@ -140,10 +141,10 @@ export function ReferenceRow(props: ReferenceRowProps) {
         />
       ) : null}
       <span className="flex min-w-0 flex-1 flex-col gap-px">
-        <span className={cn("text-[16px] font-bold", props.dim ? "text-text2" : "text-head")}>
+        <span className={cn("text-[16px]", props.dim ? "font-semibold text-text2" : ENTRY_TITLE)}>
           {props.name}
         </span>
-        {props.sub ? <span className="text-xs text-muted-foreground">{props.sub}</span> : null}
+        {props.sub ? <span className={cn("text-[13px]", ENTRY_SUB)}>{props.sub}</span> : null}
         {props.warn ? (
           <span className="text-xs font-semibold text-danger">{props.warn}</span>
         ) : null}

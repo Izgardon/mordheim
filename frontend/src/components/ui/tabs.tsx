@@ -37,7 +37,7 @@ export const Tab = React.forwardRef<HTMLButtonElement, TabProps>(
       role="tab"
       aria-selected={selected}
       className={cn(
-        "-mb-px inline-flex min-h-10 shrink-0 items-center justify-center gap-[7px] border px-3 font-display text-[11.5px] font-semibold uppercase tracking-[0.12em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-[960px]:px-2.5 max-[960px]:text-[11px]",
+        "-mb-px inline-flex min-h-10 shrink-0 items-center justify-center gap-[7px] border px-3 font-display text-[11.5px] font-semibold uppercase tracking-[0.12em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-[960px]:min-h-11 max-[960px]:px-2.5 max-[960px]:text-[11px] max-[960px]:tracking-[0.06em]",
         selected
           ? "border-brass-dim border-b-page bg-fill-tab-on text-head shadow-[inset_0_1px_0_rgba(227,196,141,0.25)]"
           : "border-line border-b-transparent bg-fill-tab text-faint hover:text-text2",

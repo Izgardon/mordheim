@@ -45,7 +45,7 @@ export default function UnitTitle({
         {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}
       />
       <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-display text-[19px] font-semibold leading-tight text-head">
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-display text-[19px] font-semibold leading-tight text-head max-[960px]:text-[17px]">
           {entry.unit.name}
           {isCreature(entry) ? (
             // its paw is the marker already

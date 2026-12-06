@@ -38,3 +38,17 @@ describe("a reference row's aside", () => {
     expect(aside?.className).not.toContain("whitespace-nowrap");
   });
 });
+
+// William, 6 Dec 2026: the name, the line under it and the text read apart at a glance
+describe("a reference row's name and line", () => {
+  it("sets the name ivory and semibold, the line under it in brass italic", () => {
+    render(
+      <ReferenceList isEmpty={false}>
+        <ReferenceRow id="1" open={false} onToggle={() => undefined} name="Halberd" sub="Melee" />
+      </ReferenceList>
+    );
+
+    expect(screen.getByText("Halberd")).toHaveClass("text-title", "font-semibold");
+    expect(screen.getByText("Melee")).toHaveClass("italic", "text-subtitle");
+  });
+});

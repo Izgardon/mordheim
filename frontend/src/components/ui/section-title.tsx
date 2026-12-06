@@ -6,7 +6,8 @@ import { cn } from "@/lib/utils";
  * A section's title on a page (design E): the overview's, the Battles page's, the warband page's
  * and the settings and account cards'. One size and style everywhere.
  */
-export const SECTION_TITLE = "m-0 font-display text-[22px] font-semibold leading-tight text-head";
+export const SECTION_TITLE =
+  "m-0 font-display text-[22px] font-semibold leading-tight text-head max-[960px]:text-[19px]";
 
 /** A part's title inside a section (Home's Workshop: its Warbands, Warband lists, My content). */
 const SUBSECTION_TITLE = "m-0 text-xs font-bold uppercase tracking-[0.12em] text-brass";

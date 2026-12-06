@@ -1,6 +1,7 @@
 import { useParams } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
+import { ENTRY_BODY } from "@/components/ui/entry-text";
 import { SpecialIcon } from "@/components/ui/game-icons";
 import { useSettingsById } from "@/features/campaigns/api/settings-queries";
 import { canEditEntry, useCampaignCapabilities } from "@/features/campaigns/capabilities";
@@ -22,6 +23,7 @@ import { useReferenceParams } from "@/features/reference/useReferenceParams";
 import PsychologyRuleLink from "@/features/rules/components/PsychologyRuleLink";
 import { useCatalogue } from "@/lib/catalogue-queries";
 import { useMediaQuery } from "@/lib/use-media-query";
+import { cn } from "@/lib/utils";
 
 import SpecialFormDialog from "../components/SpecialFormDialog";
 import {
@@ -175,7 +177,7 @@ export default function BoonsBanes() {
                   ]}
                 />
                 {special.description ? (
-                  <p className="m-0 max-w-[72ch] whitespace-pre-line text-sm leading-relaxed text-text2">
+                  <p className={cn("m-0 max-w-[72ch] whitespace-pre-line text-sm", ENTRY_BODY)}>
                     {special.description}
                   </p>
                 ) : null}

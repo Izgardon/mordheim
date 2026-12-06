@@ -5,8 +5,12 @@ import { cn } from "@/lib/utils";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 
-/** Carved capitals (Forge: `uppercase` is Cinzel's), spaced. */
-const CARVED = "font-semibold uppercase tracking-[0.1em] max-[960px]:tracking-[0.05em]";
+/**
+ * Carved capitals (Forge: `uppercase` is Cinzel's), spaced; on a phone 12 px and closer set (William,
+ * 6 Dec 2026, from his phone: "font size still seems too high on most buttons and tabs").
+ */
+const CARVED =
+  "font-semibold uppercase tracking-[0.1em] max-[960px]:text-[12px] max-[960px]:tracking-[0.06em]";
 
 /**
  * Buttons (Forge): primary is a brass key, lit on its top edge and stepping off the iron; secondary
@@ -31,9 +35,10 @@ const buttonVariants = cva(
         danger: cn(CARVED, "border-danger-line bg-transparent text-danger hover:bg-danger-bg"),
       },
       size: {
-        default: "h-10 px-4 max-[960px]:px-3 max-[960px]:text-[13px]",
+        // a phone's button is a 44 px tap target, never less
+        default: "h-10 px-4 max-[960px]:h-11 max-[960px]:px-3",
         sm: "h-8 px-3 text-xs",
-        lg: "h-11 px-5 max-[960px]:px-4 max-[960px]:text-[13px]",
+        lg: "h-11 px-5 max-[960px]:px-3.5",
         icon: "h-11 w-11 p-0 [&_svg]:size-[18px]",
       },
     },

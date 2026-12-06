@@ -53,7 +53,10 @@ export function SectionMark() {
   if (!mark) return <Lozenge className="self-center" />;
   return (
     <span className="self-center" style={{ color: mark.colour }} data-section-sigil={mark.sigil}>
-      <Sigil sigil={mark.sigil} className="h-[22px] w-[22px] -translate-y-px" />
+      <Sigil
+        sigil={mark.sigil}
+        className="h-[22px] w-[22px] -translate-y-px max-[960px]:h-[18px] max-[960px]:w-[18px]"
+      />
     </span>
   );
 }

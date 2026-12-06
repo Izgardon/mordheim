@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { ENTRY_BODY, ENTRY_SUB, ENTRY_TITLE } from "@/components/ui/entry-text";
 import { useSettingsById } from "@/features/campaigns/api/settings-queries";
 import { entrySettingName } from "@/features/reference/in-play";
 import { ReferenceDetail } from "@/features/reference/ReferenceDetail";
@@ -60,14 +61,14 @@ export default function GroupSkills({
                 key={key}
                 id={linked ? rowDomId(key) : undefined}
                 className={cn(
-                  "flex scroll-mt-24 flex-col gap-1 border-t border-line pt-3 first:border-t-0 first:pt-0",
+                  "flex scroll-mt-24 flex-col gap-1.5 border-t border-line pt-3 first:border-t-0 first:pt-0",
                   linked && "border-l-2 border-l-accent pl-3"
                 )}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex flex-wrap items-baseline gap-x-2.5 pt-1">
-                    <h3 className="m-0 text-[15px] font-bold text-head">{skill.name}</h3>
-                    <span className="text-xs text-muted-foreground">
+                    <h3 className={cn("m-0 text-[15px]", ENTRY_TITLE)}>{skill.name}</h3>
+                    <span className={cn("text-[13px]", ENTRY_SUB)}>
                       {entrySettingName(skill, settings, own)}
                     </span>
                   </div>
@@ -84,7 +85,7 @@ export default function GroupSkills({
                   ) : null}
                 </div>
                 {skill.description ? (
-                  <p className="m-0 whitespace-pre-line text-sm leading-relaxed text-text2">
+                  <p className={cn("m-0 whitespace-pre-line text-sm", ENTRY_BODY)}>
                     {skill.description}
                   </p>
                 ) : null}

@@ -1,5 +1,6 @@
+/* the rulebook's text in the entries' three levels: titles ivory, the text parchment grey */
 .rules-content {
-  color: var(--color-ink);
+  color: var(--color-prose);
   font-size: var(--text-base);
   line-height: 1.7;
   overflow-x: auto;
@@ -15,6 +16,7 @@
 .rules-content h3,
 .rules-content h4 {
   margin-top: 1.5rem;
+  color: var(--color-title);
 }
 
 .rules-content h2:first-child,

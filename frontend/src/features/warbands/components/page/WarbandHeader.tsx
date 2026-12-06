@@ -57,10 +57,10 @@ export default function WarbandHeader(props: WarbandHeaderProps) {
       <div className="flex min-w-0 items-end gap-5 max-[960px]:flex-col max-[960px]:items-start max-[960px]:gap-3">
         {props.banner}
         <div className="flex min-w-0 flex-col gap-1.5">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-brass">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-brass max-[960px]:text-[10px] max-[960px]:tracking-[0.16em]">
             {props.kicker}
           </span>
-          <h1 className="font-display text-[30px] font-bold leading-tight text-head min-[960px]:text-[40px]">
+          <h1 className="font-display text-[26px] font-bold leading-tight text-head min-[960px]:text-[40px]">
             {props.name}
           </h1>
           <TitleRule />

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { ENTRY_BODY, ENTRY_SUB, ENTRY_TITLE } from "@/components/ui/entry-text";
 import { SpecialIcon, type SpecialCategory, type SpecialKind } from "@/components/ui/game-icons";
 import { cn } from "@/lib/utils";
 
@@ -34,10 +35,10 @@ export function ReferenceDetail({ title, kind, isMobile, aside, children }: Refe
       >
         {!isMobile && title ? (
           <div className="flex flex-wrap items-baseline gap-x-3.5 gap-y-1.5">
-            <h2 className="m-0 font-display text-[26px] font-semibold leading-tight text-head">
+            <h2 className={cn("m-0 font-display text-[26px] leading-tight", ENTRY_TITLE)}>
               {title}
             </h2>
-            {kind ? <span className="text-[13px] text-muted-foreground">{kind}</span> : null}
+            {kind ? <span className={cn("text-[15px]", ENTRY_SUB)}>{kind}</span> : null}
           </div>
         ) : null}
         {children}
@@ -56,10 +57,10 @@ export function ReferenceDetail({ title, kind, isMobile, aside, children }: Refe
   );
 }
 
-/** The italic fluff line under a heading. */
+/** The italic fluff line under a heading: the book serif's italic, never the carved capitals. */
 export function Flavour({ children }: { children: ReactNode }) {
   return (
-    <p className="m-0 max-w-[68ch] whitespace-pre-line font-display text-[15px] italic leading-normal text-text2">
+    <p className="m-0 max-w-[68ch] whitespace-pre-line font-sans text-[15px] italic leading-normal text-prose">
       {children}
     </p>
   );
@@ -100,15 +101,13 @@ export function RuleBlock({
   children?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-1 border-t border-line pt-2.5 first:border-t-0 first:pt-0">
-      <h3 className="m-0 flex items-center gap-1.5 text-[15px] font-bold text-head">
+    <div className="flex flex-col gap-1.5 border-t border-line pt-2.5 first:border-t-0 first:pt-0">
+      <h3 className={cn("m-0 flex items-center gap-1.5 text-[15px]", ENTRY_TITLE)}>
         {kind ? <SpecialIcon category={category} kind={kind} /> : null}
         {name}
       </h3>
       {children ? (
-        <div className="max-w-[72ch] whitespace-pre-line text-sm leading-relaxed text-text2">
-          {children}
-        </div>
+        <div className={cn("max-w-[72ch] whitespace-pre-line text-sm", ENTRY_BODY)}>{children}</div>
       ) : null}
     </div>
   );

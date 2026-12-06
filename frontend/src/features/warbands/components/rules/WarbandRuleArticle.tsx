@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { ENTRY_BODY, ENTRY_TITLE } from "@/components/ui/entry-text";
 import { cn } from "@/lib/utils";
 
 import type { WarbandRule } from "../../types/warband-types";
@@ -27,18 +28,16 @@ export default function WarbandRuleArticle({
       data-opened={opened || undefined}
       // a fading brass rule between rules, as a printed book parts them
       className={cn(
-        "flex flex-col gap-1 bg-[linear-gradient(90deg,rgba(184,138,78,0.35),transparent)] bg-[length:70%_1px] bg-left-top bg-no-repeat px-3 py-3.5 first:bg-none",
+        "flex flex-col gap-1.5 bg-[linear-gradient(90deg,rgba(184,138,78,0.35),transparent)] bg-[length:70%_1px] bg-left-top bg-no-repeat px-3 py-3.5 first:bg-none",
         opened && "bg-accent-soft"
       )}
     >
       <div className="flex items-start justify-between gap-3">
-        <h3 className="m-0 text-[17px] font-bold text-[#d9b77a]">{rule.title}</h3>
+        <h3 className={cn("m-0 text-[17px]", ENTRY_TITLE)}>{rule.title}</h3>
         {action}
       </div>
       {rule.description ? (
-        <p className="m-0 whitespace-pre-line text-base leading-relaxed text-text2">
-          {rule.description}
-        </p>
+        <p className={cn("m-0 whitespace-pre-line text-base", ENTRY_BODY)}>{rule.description}</p>
       ) : null}
     </article>
   );

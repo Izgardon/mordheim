@@ -21,11 +21,11 @@ export default function OverviewLink({
     <section aria-label={region}>
       <Link
         to={to}
-        className="flex min-h-[52px] items-center gap-2.5 border-y border-line px-1 text-left no-underline"
+        className="flex min-h-[52px] items-center gap-2.5 border-y border-line px-1 text-left no-underline max-[960px]:min-h-11 max-[960px]:gap-2"
       >
         <Icon aria-hidden="true" className="h-4 w-4 shrink-0 text-accent-text" />
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="whitespace-nowrap text-[10px] font-bold uppercase tracking-[0.08em] text-accent-text max-[359px]:whitespace-normal">
+          <span className="whitespace-nowrap text-[10px] font-bold uppercase tracking-[0.08em] text-accent-text max-[960px]:tracking-[0.06em] max-[359px]:whitespace-normal">
             {label}
           </span>
         </span>

@@ -2,8 +2,9 @@ import * as React from "react";
 
 import { cn } from "@/lib/utils";
 
+/** On a phone a little closer in (William, 6 Dec 2026); the serif's size there is index.css's. */
 const CHIP_BASE =
-  "inline-flex min-h-[34px] items-center gap-1.5 border px-3 text-[13px] font-semibold transition-colors";
+  "inline-flex min-h-[34px] items-center gap-1.5 border px-3 text-[13px] font-semibold transition-colors max-[960px]:px-2.5";
 const PRESSED = "border-brass bg-accent-soft text-head";
 
 export type ChipProps = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "aria-pressed"> & {

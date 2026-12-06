@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { ENTRY_BODY, ENTRY_SUB, ENTRY_TITLE } from "@/components/ui/entry-text";
 import { cn } from "@/lib/utils";
 
 import type { ChartRow, RuleRow } from "../campaign-rule-rows";
@@ -27,21 +28,21 @@ export function RuleRowBody({
       {row.rules.map((rule, index) => (
         <section key={rule.id} className={cn("flex flex-col gap-1.5", between(index))}>
           {row.umbrella ? (
-            <h3 className="m-0 text-[15px] font-bold text-head">{rule.title}</h3>
+            <h3 className={cn("m-0 text-[15px]", ENTRY_TITLE)}>{rule.title}</h3>
           ) : null}
           {rule.body ? (
-            <p className="m-0 whitespace-pre-line text-[13px] text-text2">{rule.body}</p>
+            <p className={cn("m-0 whitespace-pre-line text-[13px]", ENTRY_BODY)}>{rule.body}</p>
           ) : null}
           {rule.chart ? (
             <>
               {rule.chart.description ? (
-                <p className="m-0 whitespace-pre-line text-[13px] text-text2">
+                <p className={cn("m-0 whitespace-pre-line text-[13px]", ENTRY_BODY)}>
                   {rule.chart.description}
                 </p>
               ) : null}
               <ChartTable rows={rule.chart.rows} dice={rule.chart.dice} />
               {rule.chart.note ? (
-                <p className="m-0 whitespace-pre-line text-xs text-muted-foreground">
+                <p className={cn("m-0 whitespace-pre-line text-xs", ENTRY_SUB)}>
                   {rule.chart.note}
                 </p>
               ) : null}

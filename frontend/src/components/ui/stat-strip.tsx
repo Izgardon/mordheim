@@ -43,7 +43,7 @@ export function StatStrip({ values, highlighted = [], className }: StatStripProp
                 "m-0 max-w-full truncate font-mono font-bold leading-tight [font-size-adjust:none]",
                 String(shown).length > 3
                   ? "text-[13px] leading-[23px]"
-                  : "text-[19px] max-[960px]:text-[17px]",
+                  : "text-[19px] max-[960px]:text-[15px]",
                 on ? "text-accent-hi" : "text-head"
               )}
             >

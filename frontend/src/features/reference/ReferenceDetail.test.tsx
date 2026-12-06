@@ -7,7 +7,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { ReferenceDetail } from "./ReferenceDetail";
+import { Flavour, ReferenceDetail, RuleBlock } from "./ReferenceDetail";
 
 function renderDetail(isMobile: boolean) {
   const { container } = render(
@@ -42,5 +42,38 @@ describe("ReferenceDetail", () => {
     expect(main).toHaveClass("flex-[999_1_520px]");
     expect(main).not.toHaveClass("w-full");
     expect(aside).toHaveClass("flex-[1_1_300px]");
+  });
+});
+
+/**
+ * William, 6 Dec 2026: "hard to discern title with subtitle and then main description quickly".
+ * An entry's name, the line about it and its rules read as three levels by colour too.
+ */
+describe("an entry's three levels of text", () => {
+  it("sets the open row's name ivory and its kind in brass italic", () => {
+    render(
+      <ReferenceDetail title="Halberd" kind="Melee" isMobile={false}>
+        <p>Two-handed</p>
+      </ReferenceDetail>
+    );
+
+    expect(screen.getByRole("heading", { name: "Halberd" })).toHaveClass("text-title");
+    expect(screen.getByText("Melee")).toHaveClass("italic", "text-subtitle");
+  });
+
+  it("sets a rule's name ivory over its text in parchment grey", () => {
+    render(<RuleBlock name="Two-handed">A model armed with this weapon</RuleBlock>);
+
+    expect(screen.getByRole("heading", { name: "Two-handed" })).toHaveClass("text-title");
+    expect(screen.getByText("A model armed with this weapon")).toHaveClass("text-prose");
+  });
+
+  // Forge set the fluff line in Cinzel's italic, a paragraph of carved capitals
+  it("sets the fluff line in the book serif's italic, not the carved capitals", () => {
+    render(<Flavour>The halberd&apos;s heavy blade</Flavour>);
+
+    const line = screen.getByText("The halberd's heavy blade");
+    expect(line).toHaveClass("italic", "font-sans");
+    expect(line).not.toHaveClass("font-display");
   });
 });

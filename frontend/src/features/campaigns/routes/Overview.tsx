@@ -163,12 +163,18 @@ export default function Overview() {
       </div>
       {isMobile ? (
         <>
-          <TabList ref={tabs.barRef} aria-label="Campaign" className="grid grid-cols-4 gap-1">
+          {/* each tab as wide as its name and a share of what is left, so Chronicle with its gem
+              fits a 360 px phone (William, 6 Dec 2026: it ran out of its tab) */}
+          <TabList
+            ref={tabs.barRef}
+            aria-label="Campaign"
+            className="scrollbar-hidden gap-1 overflow-x-auto"
+          >
             {TABS.map((entry) => (
               <Tab
                 key={entry.id}
                 selected={tab === entry.id}
-                className="min-h-11 gap-1 px-1 text-[10.5px] tracking-[0.04em]"
+                className="flex-auto gap-1 max-[960px]:px-1.5 max-[960px]:tracking-[0.04em]"
                 onClick={() => {
                   tabs.pick();
                   setTab(entry.id);

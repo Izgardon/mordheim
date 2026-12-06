@@ -1,6 +1,7 @@
 import { useId, useState, type ReactNode } from "react";
 import { X } from "lucide-react";
 
+import { ENTRY_SUB, ENTRY_TITLE } from "@/components/ui/entry-text";
 import { IconButton } from "@/components/ui/icon-button";
 import { FactLine } from "@/features/reference/ReferenceDetail";
 import { useCatalogue } from "@/lib/catalogue-queries";
@@ -34,7 +35,7 @@ export default function ItemInfo({ item, availability, onClose, actions }: ItemI
     <section aria-labelledby={heading} className="flex flex-col gap-3">
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col">
-          <h3 className="m-0 font-display text-lg font-semibold leading-tight text-head">
+          <h3 className={cn("m-0 font-display text-lg leading-tight", ENTRY_TITLE)}>
             <button
               type="button"
               aria-label={`Close ${itemName(item)}`}
@@ -44,7 +45,7 @@ export default function ItemInfo({ item, availability, onClose, actions }: ItemI
               <span id={heading}>{itemName(item)}</span>
             </button>
           </h3>
-          <span className="text-xs text-muted-foreground">{itemSubtype(item)}</span>
+          <span className={cn("text-[13px]", ENTRY_SUB)}>{itemSubtype(item)}</span>
         </div>
         <IconButton aria-label="Close details" look="plain" className="h-8 w-8" onClick={onClose}>
           <X aria-hidden="true" />

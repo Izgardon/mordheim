@@ -1,3 +1,6 @@
+import { ENTRY_BODY, ENTRY_SUB, ENTRY_TITLE } from "@/components/ui/entry-text";
+import { cn } from "@/lib/utils";
+
 import type { CampaignChart } from "../types/rule-types";
 import ChartTable from "./ChartTable";
 
@@ -13,13 +16,13 @@ export default function CampaignChartView({
 }) {
   return (
     <section className="flex flex-col gap-2">
-      {heading ? <h3 className="m-0 text-[15px] font-bold text-head">{chart.title}</h3> : null}
+      {heading ? <h3 className={cn("m-0 text-[15px]", ENTRY_TITLE)}>{chart.title}</h3> : null}
       {chart.description ? (
-        <p className="m-0 whitespace-pre-line text-[13px] text-text2">{chart.description}</p>
+        <p className={cn("m-0 whitespace-pre-line text-[13px]", ENTRY_BODY)}>{chart.description}</p>
       ) : null}
       {chart.rows.length ? <ChartTable rows={chart.rows} dice={chart.dice} /> : null}
       {chart.note ? (
-        <p className="m-0 whitespace-pre-line text-xs text-muted-foreground">{chart.note}</p>
+        <p className={cn("m-0 whitespace-pre-line text-xs", ENTRY_SUB)}>{chart.note}</p>
       ) : null}
     </section>
   );

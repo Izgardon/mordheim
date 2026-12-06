@@ -96,6 +96,16 @@ describe("The roster's sections on a phone", () => {
     expect(screen.queryByText(/models/)).toBeNull();
   });
 
+  // William, 6 Dec 2026, from his phone: "Hired swords 1 of 3" wrapped onto two lines each
+  it("keeps a section's name and count on one line, the count never breaking", () => {
+    renderRoster();
+    const count = within(section("Hired swords")).getByText("0");
+    expect(count).toHaveClass("whitespace-nowrap", "shrink-0");
+    expect(
+      within(section("Hired swords")).getByRole("heading", { name: "Hired swords" })
+    ).toHaveClass("max-[960px]:text-[14px]", "truncate");
+  });
+
   it("counts groups in the plural", () => {
     renderRoster({
       groups: [makeHenchmenGroup({ id: 21 }), makeHenchmenGroup({ id: 22, name: "Rats" })],
