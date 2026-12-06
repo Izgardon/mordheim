@@ -5,7 +5,7 @@
  * and the ember key the screen's one main action.
  */
 
-/** A band's ember edge down its left side over a faint warm tint fading out (After the battle's head). */
+/** A band's ember edge down its left side over a faint warm tint fading out (After the battle, the whole card). */
 export const ATTENTION_BAND =
   "bg-[linear-gradient(90deg,var(--ember-tint),transparent_80%)] shadow-[inset_3px_0_0_var(--ember)]";
 

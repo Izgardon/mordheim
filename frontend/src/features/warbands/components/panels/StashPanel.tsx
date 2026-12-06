@@ -118,41 +118,43 @@ export function StashList({
             </ItemRowButton>
             {canEdit ? (
               <div className="ml-auto flex items-center gap-1.5">
-                {forUnit ? (
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={() => {
-                      const to = { type: forUnit.kind, id: forUnit.unit.id };
-                      const copies = copiesFor([forUnit], to, item.quantity ?? 1);
-                      onMove(item.id, to, copies, item.material ?? "");
-                    }}
-                  >
-                    Equip
-                  </Button>
-                ) : (
-                  <SectionedSelect
-                    {...ROW_SELECT}
-                    aria-label={`Equip ${item.material_name || item.name}`}
-                    placeholder="Equip…"
-                    value=""
-                    sections={unitSections(units)}
-                    onValueChange={(value) => {
-                      const to = placeOf(value);
-                      if (to) {
-                        onMove(
-                          item.id,
-                          to,
-                          copiesFor(units, to, item.quantity ?? 1),
-                          item.material
-                        );
-                      }
-                    }}
-                  />
-                )}
                 <SellControl
                   suggested={item.suggested_sale_price ?? 0}
                   onSell={(price) => onSell(item, price)}
+                  others={
+                    forUnit ? (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => {
+                          const to = { type: forUnit.kind, id: forUnit.unit.id };
+                          const copies = copiesFor([forUnit], to, item.quantity ?? 1);
+                          onMove(item.id, to, copies, item.material ?? "");
+                        }}
+                      >
+                        Equip
+                      </Button>
+                    ) : (
+                      <SectionedSelect
+                        {...ROW_SELECT}
+                        aria-label={`Equip ${item.material_name || item.name}`}
+                        placeholder="Equip…"
+                        value=""
+                        sections={unitSections(units)}
+                        onValueChange={(value) => {
+                          const to = placeOf(value);
+                          if (to) {
+                            onMove(
+                              item.id,
+                              to,
+                              copiesFor(units, to, item.quantity ?? 1),
+                              item.material
+                            );
+                          }
+                        }}
+                      />
+                    )
+                  }
                 />
               </div>
             ) : null}

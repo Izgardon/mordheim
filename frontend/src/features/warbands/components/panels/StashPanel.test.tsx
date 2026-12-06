@@ -172,6 +172,25 @@ describe("Selling from the stash", () => {
 
     expect(onSell).toHaveBeenCalledWith(expect.objectContaining({ id: 102 }), 7);
   });
+
+  // William, 6 Dec 2026: "dont need to see the equip dropdown when selling but also need a way to
+  // back out of selling"
+  it("hides Equip while the sale is priced, and Cancel backs out with nothing sold", async () => {
+    const user = setupUser();
+    const onSell = vi.fn();
+    renderStash(vi.fn(), onSell);
+    const halberd = screen.getByRole("button", { name: /^Halberd/ }).closest("li")!;
+    expect(within(halberd).getByRole("combobox", { name: /^Equip/ })).toBeInTheDocument();
+
+    await user.click(within(halberd).getByRole("button", { name: "Sell" }));
+    expect(within(halberd).queryByRole("combobox", { name: /^Equip/ })).not.toBeInTheDocument();
+
+    await user.click(within(halberd).getByRole("button", { name: "Cancel sale" }));
+    expect(within(halberd).queryByLabelText("Sale price")).not.toBeInTheDocument();
+    expect(within(halberd).getByRole("combobox", { name: /^Equip/ })).toBeInTheDocument();
+    expect(within(halberd).getByRole("button", { name: "Sell" })).toBeInTheDocument();
+    expect(onSell).not.toHaveBeenCalled();
+  });
 });
 
 describe("StashPanel materials", () => {

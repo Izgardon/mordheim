@@ -52,64 +52,70 @@ export default function AfterBattle({ camp }: { camp: OpenCamp }) {
 
   return (
     <Card as="section" plate aria-label="After the battle" className="flex flex-col">
-      <div
-        data-attention="after-battle"
-        className={cn("flex items-center gap-1 py-1.5 pl-4 pr-1.5", ATTENTION_BAND)}
-      >
-        {folds ? (
-          <button
-            type="button"
-            aria-expanded={open}
-            aria-label={`${camp.title}, ${open ? "fold away" : "open"}`}
-            onClick={() => change(open ? "closed" : "open")}
-            className="-ml-2 flex min-h-12 min-w-0 flex-1 items-center gap-2 pl-2 text-left"
+      {/* the ember edge and its warm tint run down the whole card, open or folded (William, 6 Dec
+          2026: "Can the gradient on the dropdown section there carry on throughout the card when
+          expanded") */}
+      <div data-attention="after-battle" className={cn("flex flex-col", ATTENTION_BAND)}>
+        <div className="flex items-center gap-1 py-1.5 pl-4 pr-1.5">
+          {folds ? (
+            <button
+              type="button"
+              aria-expanded={open}
+              aria-label={`${camp.title}, ${open ? "fold away" : "open"}`}
+              onClick={() => change(open ? "closed" : "open")}
+              className="-ml-2 flex min-h-12 min-w-0 flex-1 items-center gap-2 pl-2 text-left"
+            >
+              <ChevronDown
+                className={cn("h-4 w-4 shrink-0", ATTENTION_TEXT, !open && "-rotate-90")}
+                aria-hidden="true"
+              />
+              {heading}
+            </button>
+          ) : (
+            <div className="flex min-h-12 min-w-0 flex-1 items-center">{heading}</div>
+          )}
+          <IconButton
+            asChild
+            aria-label="Open the post battle"
+            look="plain"
+            className={cn(ATTENTION_TEXT, "hover:text-ember-hi")}
           >
-            <ChevronDown
-              className={cn("h-4 w-4 shrink-0", ATTENTION_TEXT, !open && "-rotate-90")}
-              aria-hidden="true"
+            <Link to={camp.aftermathPath}>
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </IconButton>
+          <IconButton aria-label="Dismiss" look="plain" onClick={() => change("dismissed")}>
+            <X className="h-4 w-4" aria-hidden="true" />
+          </IconButton>
+        </div>
+        {open ? (
+          <div className="flex flex-col gap-4 border-t border-line p-4">
+            <StillToDo
+              campaignId={camp.campaignId}
+              warbandId={camp.warbandId}
+              battleId={battleId}
             />
-            {heading}
-          </button>
-        ) : (
-          <div className="flex min-h-12 min-w-0 flex-1 items-center">{heading}</div>
-        )}
-        <IconButton
-          asChild
-          aria-label="Open the post battle"
-          look="plain"
-          className={cn(ATTENTION_TEXT, "hover:text-ember-hi")}
-        >
-          <Link to={camp.aftermathPath}>
-            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-        </IconButton>
-        <IconButton aria-label="Dismiss" look="plain" onClick={() => change("dismissed")}>
-          <X className="h-4 w-4" aria-hidden="true" />
-        </IconButton>
-      </div>
-      {open ? (
-        <div className="flex flex-col gap-4 border-t border-line p-4">
-          <StillToDo campaignId={camp.campaignId} warbandId={camp.warbandId} battleId={battleId} />
-          {camp.postgame.locks.explore ? (
-            <div className="flex flex-col gap-2">
-              <span className={label}>Explore</span>
-              <ExplorationResult
+            {camp.postgame.locks.explore ? (
+              <div className="flex flex-col gap-2">
+                <span className={label}>Explore</span>
+                <ExplorationResult
+                  camp={camp}
+                  chart={chart}
+                  onReadAndRoll={(found) => setReading({ found, open: true })}
+                />
+              </div>
+            ) : null}
+            <div className="flex flex-col border border-border bg-surface">
+              <span className={cn(label, "px-2.5 pb-1 pt-2")}>Camp</span>
+              <CampRows
                 camp={camp}
-                chart={chart}
-                onReadAndRoll={(found) => setReading({ found, open: true })}
+                onSell={() => setModal("sell")}
+                onRecruit={() => setModal("recruit")}
               />
             </div>
-          ) : null}
-          <div className="flex flex-col border border-border bg-surface">
-            <span className={cn(label, "px-2.5 pb-1 pt-2")}>Camp</span>
-            <CampRows
-              camp={camp}
-              onSell={() => setModal("sell")}
-              onRecruit={() => setModal("recruit")}
-            />
           </div>
-        </div>
-      ) : null}
+        ) : null}
+      </div>
       <SellDialog camp={camp} open={modal === "sell"} onClose={() => setModal(null)} />
       <VeteransDialog camp={camp} open={modal === "recruit"} onClose={() => setModal(null)} />
       <PlaceRollPanel

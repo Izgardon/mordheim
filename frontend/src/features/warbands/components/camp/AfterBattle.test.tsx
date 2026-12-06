@@ -71,12 +71,14 @@ describe("AfterBattle", () => {
 
     expect(screen.queryByText("After the battle")).toBeNull();
     expect(screen.getByText("Street Fight, Battle 3")).toBeVisible();
-    // its head wears the ember's attention trim (William, 6 Dec 2026: "isn't as intense as it needs
-    // to be. Unsure if full orange is the answer though")
-    const head = screen
+    // the ember's attention trim runs down the whole open card, head and rows (William, 6 Dec 2026:
+    // "isn't as intense as it needs to be", then "Can the gradient on the dropdown section there
+    // carry on throughout the card when expanded")
+    const trimmed = screen
       .getByRole("region", { name: "After the battle" })
       .querySelector('[data-attention="after-battle"]');
-    expect(head).toHaveTextContent("Street Fight, Battle 3");
+    expect(trimmed).toHaveTextContent("Street Fight, Battle 3");
+    expect(trimmed).toHaveTextContent("Buy items");
     expect(screen.queryByRole("button", { name: /fold away/ })).toBeNull();
     expect(screen.getByRole("link", { name: "Open the post battle" })).toHaveAttribute(
       "href",

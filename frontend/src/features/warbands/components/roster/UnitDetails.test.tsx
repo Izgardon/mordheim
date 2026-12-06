@@ -619,7 +619,7 @@ describe("An open card's beasts and panels", () => {
           ? button.getAttribute("aria-label")
           : button.textContent
       )
-    ).toEqual(["Ride", "Move to", "Stash", "Sell", "Buy again"]);
+    ).toEqual(["Ride", "Move to", "Stash", "Buy again", "Sell"]);
     const rule = screen.getByText(/What a Warhorse does\./);
     expect(row.compareDocumentPosition(rule) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
