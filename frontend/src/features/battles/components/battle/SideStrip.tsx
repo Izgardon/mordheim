@@ -55,7 +55,7 @@ export default function SideStrip({
             aria-selected={on}
             onClick={() => onSelect(side.id)}
             // a small iron plate bound at its corners; the side you look at brass-edged, your own
-            // with its gem
+            // with its ember
             data-metal="plate"
             className={cn(
               "relative m-1 flex min-h-[52px] w-[150px] shrink-0 flex-col gap-[3px] border bg-fill-iron px-2.5 py-1.5 text-left shadow-[var(--shadow-bevel),0_2px_0_#000,0_4px_10px_rgba(0,0,0,0.35)] [--plate-size:14px]",

@@ -44,7 +44,7 @@ export default function UnitXp({
             </IconButton>
           ) : null}
           <div className="flex min-w-40 flex-1 flex-col gap-1">
-            <XpTrack xp={xp.xp} thresholds={xp.thresholds} />
+            <XpTrack xp={xp.xp} thresholds={xp.thresholds} ready={xp.advanceReady} />
             <span className="font-mono text-xs text-muted-foreground">{xp.text}</span>
           </div>
           {canEdit ? (

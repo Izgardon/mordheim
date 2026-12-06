@@ -20,10 +20,12 @@ export default function FeeSettled({
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 border border-accent-line bg-accent-soft p-2.5">
       <span className="min-w-40 flex-1 text-[13px] text-ink">{settle}</span>
+      {/* iron either way, pressed in brass with its tick: the dialog's Hire is the ember */}
       <Button
         size="sm"
-        variant={paid ? "primary" : "secondary"}
+        variant="secondary"
         aria-pressed={paid}
+        className={paid ? "border-brass text-head" : undefined}
         onClick={() => onChange(!paid)}
       >
         {paid ? <Check aria-hidden="true" /> : null}

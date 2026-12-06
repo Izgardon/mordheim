@@ -58,8 +58,10 @@ export default function AddToBasket(props: AddToBasketProps) {
   const picked =
     unit ?? props.recipients.find((recipient) => recipient.key === key) ?? props.recipients[0];
   if (!picked) return null;
+  // iron: the basket's Buy all is the store's one ember (William, 6 Dec 2026)
   const button = (
     <Button
+      variant="secondary"
       disabled={!props.enabled}
       onClick={() => props.onAdd(picked)}
       className={cn("w-full", props.isMobile && "h-12")}

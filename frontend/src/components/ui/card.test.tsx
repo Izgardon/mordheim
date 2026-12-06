@@ -15,7 +15,7 @@ describe("Card", () => {
     expect(card.querySelector("[data-gem]")).toBeNull();
   });
 
-  it("open, is plated and brass-edged with a wyrdstone at its crown", () => {
+  it("open, is plated and brass-edged with an ember at its crown", () => {
     render(<Card aria-label="Card" expanded />);
     const card = screen.getByLabelText("Card");
 

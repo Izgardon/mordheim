@@ -39,6 +39,7 @@ export default function ItemActionRow({
       {actions.ride ? (
         <Button
           size="sm"
+          variant="secondary"
           className={SMALL}
           onClick={() => actions.ride?.onRide(!actions.ride.riding)}
         >
@@ -46,7 +47,7 @@ export default function ItemActionRow({
         </Button>
       ) : null}
       {actions.onMakeHenchmen ? (
-        <Button size="sm" className={SMALL} onClick={actions.onMakeHenchmen}>
+        <Button size="sm" variant="secondary" className={SMALL} onClick={actions.onMakeHenchmen}>
           Recruit
         </Button>
       ) : null}

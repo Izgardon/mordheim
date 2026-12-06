@@ -27,7 +27,7 @@ type TabProps = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "role" | "ar
 
 /**
  * One tab: carved capitals on leather; the chosen one brass-edged, open to the page below it, with
- * its wyrdstone.
+ * its ember.
  */
 export const Tab = React.forwardRef<HTMLButtonElement, TabProps>(
   ({ selected, className, children, type = "button", ...props }, ref) => (

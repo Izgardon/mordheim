@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import stylesheet from "@/index.css?raw";
+import forge from "@/styles/forge/forge.css?raw";
 import manifest from "../public/manifest.webmanifest?raw";
 import indexHtml from "../index.html?raw";
 
@@ -69,6 +70,38 @@ describe("global stylesheet", () => {
       }
       expect(contrast(token("--color-strong"), ground)).toBeGreaterThanOrEqual(3);
     }
+  });
+
+  // William, 6 Dec 2026: "Go with b, forge ember ... let's drop the green too for it"
+  it("letters the ember key AA on every stop of its fills, and the cold one too", () => {
+    const stops = (fill: string) =>
+      stylesheet.match(new RegExp(`${fill}: ([\\s\\S]*?);`))?.[1].match(/#[0-9a-f]{6}/g) ?? [];
+    const ember = ["--fill-ember", "--fill-ember-hover", "--fill-ember-press"].flatMap(stops);
+
+    expect(ember.length).toBeGreaterThanOrEqual(8);
+    for (const stop of ember) {
+      expect(contrast(token("--color-on-ember"), stop)).toBeGreaterThanOrEqual(4.5);
+    }
+    const cold = stops("--fill-cold");
+    expect(cold).toHaveLength(2);
+    for (const stop of cold) {
+      expect(contrast(token("--color-muted"), stop)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it("stands the ember (the focus ring, the selected mark) 3:1 from every ground", () => {
+    for (const name of ["page", "rail", "bar", "panel", "surface", "raised"]) {
+      expect(contrast(token("--ember"), token(`--color-${name}`))).toBeGreaterThanOrEqual(3);
+    }
+    expect(block(":root")).toMatch(/--ring: 26 70% 51%; \/\* ember/);
+  });
+
+  it("holds no green: the selection mark is the ember", () => {
+    const greens = (`${stylesheet}${forge}`.match(/#[0-9a-f]{6}/gi) ?? []).filter((hex) => {
+      const [r, g, b] = channels(hex.toLowerCase());
+      return g > r + 0.08 && g > b + 0.08;
+    });
+    expect(greens).toEqual([]);
   });
 
   it("colours the browser bar, the first paint and the installed app with the page's one colour", () => {

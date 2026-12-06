@@ -111,7 +111,7 @@ export default function ExploreTab({
               dice={`${exploration.diceCount}D6`}
               onFaces={take}
               button={(roll) => (
-                <Button disabled={exploration.diceCount <= 0} onClick={roll}>
+                <Button variant="secondary" disabled={exploration.diceCount <= 0} onClick={roll}>
                   Roll {exploration.diceCount}D6
                 </Button>
               )}

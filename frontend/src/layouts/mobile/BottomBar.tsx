@@ -14,12 +14,13 @@ const itemClass = (current: boolean) =>
   cn(
     ITEM,
     current
-      ? "font-bold text-head bg-[linear-gradient(90deg,rgba(184,138,78,0.16),transparent_80%)] shadow-[inset_2px_0_0_var(--brass)]"
+      ? "font-bold text-head bg-[linear-gradient(90deg,rgba(184,138,78,0.16),transparent_80%)] shadow-[inset_2px_0_0_var(--ember)]"
       : "font-semibold text-muted-foreground"
   );
 
 /**
- * The phone's five-item bar (Forge: an iron rail, the current item brass-lit from its edge): the
+ * The phone's five-item bar (Forge: an iron rail, the current item brass-lit with an ember bar on
+ * its edge): the
  * bottom nav and the battle tools share it.
  */
 export function BottomBar({ label, children }: { label: string; children: ReactNode }) {

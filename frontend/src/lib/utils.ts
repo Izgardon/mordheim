@@ -9,7 +9,11 @@ const twMerge = extendTailwindMerge({
   extend: {
     classGroups: {
       "bg-image": [{ bg: [(value: string) => value.startsWith("fill-")] }],
-      shadow: [{ shadow: ["bevel", "lift", "plate", "key", "press", "well", "float"] }],
+      shadow: [
+        {
+          shadow: ["bevel", "lift", "plate", "key", "ember-key", "ember-press", "well", "float"],
+        },
+      ],
     },
   },
 });

@@ -30,7 +30,12 @@ export default function ListsSection({ level }: { level?: 2 | 3 }) {
       actions={
         <>
           <ImportIntoWorkshop />
-          <Button className={SECTION_BUTTON} onClick={() => setMaking(true)}>
+          {/* the workshop page's one main action; iron on Home, where Create a campaign is */}
+          <Button
+            variant={level === 3 ? "secondary" : "primary"}
+            className={SECTION_BUTTON}
+            onClick={() => setMaking(true)}
+          >
             New list
           </Button>
           <NewListDialog open={making} onOpenChange={setMaking} />

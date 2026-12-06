@@ -428,13 +428,14 @@ table tbody tr:nth-child(even) {
 
 /*
  * Theme tokens: Forge (William, 6 Dec 2026). Warm charcoal and carved stone, iron and brass; brass
- * and gold the accent, red for warnings and danger only, and wyrdstone green only as the small gem
- * on the one selected thing (components/ui/gem.tsx). Every colour in the app should come from
- * these: the --color-* tokens directly, Tailwind's names for them (rail, raised, text2,
- * accent-line...), or the shadcn variables below, which are the same tokens as HSL triplets so
- * `bg-card/70`-style opacity keeps working. The metal (--brass-*, --iron-*), the fills and the
- * shadows are Tailwind's `brass`, `iron`, `bg-fill-*` and `shadow-*` (tailwind.config.cjs); the
- * ornaments drawn over them are styles/forge/forge.css.
+ * and gold the accent, red for warnings and danger only, and the forge's ember for the few hot
+ * things: the primary button, the small ember on the one selected thing (components/ui/gem.tsx),
+ * the current nav item's edge, a ready advance's XP bar and the focus ring. No green. Every colour
+ * in the app should come from these: the --color-* tokens directly, Tailwind's names for them
+ * (rail, raised, text2, accent-line...), or the shadcn variables below, which are the same tokens
+ * as HSL triplets so `bg-card/70`-style opacity keeps working. The metal (--brass-*, --iron-*,
+ * --ember-*), the fills and the shadows are Tailwind's `brass`, `iron`, `ember`, `bg-fill-*` and
+ * `shadow-*` (tailwind.config.cjs); the ornaments drawn over them are styles/forge/forge.css.
  *
  * The grounds step up: the page recedes most, the chrome (rail, bar) sits a step above it, and the
  * cards (panel, surface, raised) above that. Every text token passes WCAG AA (4.5:1) on every
@@ -470,6 +471,13 @@ table tbody tr:nth-child(even) {
     --color-accent-soft: rgba(184, 138, 78, 0.14);
     --color-accent-line: #6b5233;
     --color-accent-hi: #e9c58e;
+    /* the forge's ember (William, 6 Dec 2026: "Go with b, forge ember, and use that same colour in
+       a few other highlighty trim places, let's drop the green too for it. Don't go crazy crazy"):
+       hot orange, never a glow; dark letters on it, AA on every stop of its fills */
+    --ember: #d9772b;
+    --ember-hi: #f0a35e;
+    --ember-deep: #6e3210;
+    --color-on-ember: #1c0f06;
     /* red for warnings and danger only; "good" is steel, never green */
     --color-danger-bg: #2a1310;
     --color-danger-line: #7a3528;
@@ -521,7 +529,22 @@ table tbody tr:nth-child(even) {
     --fill-iron: linear-gradient(180deg, #24201b, #16130f);
     --fill-iron-hover: linear-gradient(180deg, #2c261f, #1b1712);
     --fill-brass: linear-gradient(180deg, #9c7845, #6b5030);
-    --fill-brass-hover: linear-gradient(180deg, #b08953, #7a5c37);
+    /* the primary key: an ember, hotter at its top; a little hotter hovered, darker pressed in; a
+       disabled one a dull, cold plate whose letters still read */
+    --fill-ember: radial-gradient(
+        ellipse 80% 70% at 50% 15%,
+        rgba(255, 196, 120, 0.35),
+        transparent 70%
+      ),
+      linear-gradient(180deg, #ea8a3e 0%, #d9772b 55%, #c2651f 100%);
+    --fill-ember-hover: radial-gradient(
+        ellipse 80% 70% at 50% 15%,
+        rgba(255, 206, 140, 0.4),
+        transparent 70%
+      ),
+      linear-gradient(180deg, #f0974d 0%, #e0823a 55%, #c96c25 100%);
+    --fill-ember-press: linear-gradient(180deg, #c4661f 0%, #d06f27 100%);
+    --fill-cold: linear-gradient(180deg, #2a251f, #201c17);
     --fill-well: linear-gradient(180deg, #0e0c0a, #15120f);
     --fill-band: linear-gradient(180deg, #241f1a, #17140f);
     --fill-tab: linear-gradient(180deg, #1d1915, #151210);
@@ -532,8 +555,9 @@ table tbody tr:nth-child(even) {
     --shadow-lift: 0 10px 24px rgba(0, 0, 0, 0.5);
     --shadow-plate: inset 0 0 0 1px var(--iron-dark), var(--shadow-bevel), var(--shadow-lift);
     --shadow-key: var(--shadow-bevel), 0 2px 0 #000;
-    --shadow-press: inset 0 1px 0 rgba(255, 236, 200, 0.35), inset 0 -2px 0 rgba(0, 0, 0, 0.25),
-      0 2px 0 #000;
+    --shadow-ember-key: inset 0 1px 0 rgba(255, 220, 180, 0.55),
+      inset 0 -2px 0 rgba(90, 34, 6, 0.45), 0 2px 0 #000;
+    --shadow-ember-press: inset 0 2px 3px rgba(70, 24, 4, 0.6), 0 1px 0 #000;
     --shadow-well: inset 0 2px 4px rgba(0, 0, 0, 0.7);
     --shadow-float: var(--shadow-bevel), 0 14px 30px rgba(0, 0, 0, 0.6);
     /* two brass rivets in a card's top corners (a background layer: forge.css) */
@@ -572,7 +596,7 @@ table tbody tr:nth-child(even) {
     --destructive-foreground: 9 39% 12%; /* danger-bg */
     --border: 32 14% 21%; /* border */
     --input: 34 13% 41%; /* strong */
-    --ring: 34 42% 51%; /* accent */
+    --ring: 26 70% 51%; /* ember: the focus ring stands out from the brass */
     --chart-1: 34 42% 51%;
     --chart-2: 35 55% 64%;
     --chart-3: 37 13% 61%;

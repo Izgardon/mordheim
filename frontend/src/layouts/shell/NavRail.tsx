@@ -17,9 +17,9 @@ import {
 
 const ROW = "flex min-h-9 items-center gap-2.5 px-2.5 py-2 text-[15px] transition-colors";
 const IDLE = "text-text2 hover:bg-raised hover:text-head";
-// the current page: brass-lit from its edge, with its wyrdstone
+// the current page: brass-lit, an ember bar on its edge, with its ember
 const CURRENT =
-  "bg-[linear-gradient(90deg,rgba(184,138,78,0.16),transparent_80%)] text-head shadow-[inset_2px_0_0_var(--brass)]";
+  "bg-[linear-gradient(90deg,rgba(184,138,78,0.16),transparent_80%)] text-head shadow-[inset_2px_0_0_var(--ember)]";
 
 function RailSection({ title, children }: { title: string; children: ReactNode }) {
   return (

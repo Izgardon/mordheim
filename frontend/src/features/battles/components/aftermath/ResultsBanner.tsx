@@ -60,7 +60,7 @@ export default function ResultsBanner({
       >
         <p className="m-0 text-sm text-ink">{text}</p>
         {results.canConfirm ? (
-          <Button size="sm" onClick={() => open(true)}>
+          <Button size="sm" variant="secondary" onClick={() => open(true)}>
             Confirm results
           </Button>
         ) : null}

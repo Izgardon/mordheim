@@ -134,6 +134,16 @@ describe("Home's workshop sections", () => {
     ).toBeInTheDocument();
   });
 
+  // William, 6 Dec 2026: the ember key is the one main action of a screen, Home's Create a campaign
+  it("keeps New warband and New list iron on Home", async () => {
+    renderHome();
+
+    await screen.findByRole("article", { name: "The Gilded Wagon" });
+    for (const name of ["New warband", "New list"]) {
+      expect(screen.getByRole("button", { name })).toHaveAttribute("data-variant", "secondary");
+    }
+  });
+
   it("lists my warbands with their type under the name and my lists, each with its code", async () => {
     renderHome();
 

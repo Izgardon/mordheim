@@ -13,20 +13,25 @@ const CARVED =
   "font-semibold uppercase tracking-[0.1em] max-[960px]:text-[12px] max-[960px]:tracking-[0.06em]";
 
 /**
- * Buttons (Forge): primary is a brass key, lit on its top edge and stepping off the iron; secondary
- * an iron key; both lettered in carved capitals. Ghost has no box until hovered; danger is a lossy
- * action in danger colours. For a button that holds only an icon use `IconButton`, which requires
- * a label.
+ * The one main action of a screen (William, 6 Dec 2026: "Go with b, forge ember"): a hot ember key
+ * with dark letters, a darker rim and a faint heat at its top, never a glow; pressed in, it darkens
+ * and sinks; disabled, it is a cold plate whose letters still read. Extras on the same screen are
+ * secondary (iron).
+ */
+const EMBER =
+  "border-ember-deep bg-ember bg-fill-ember text-on-ember shadow-ember-key [text-shadow:0_1px_0_rgba(255,214,170,0.35)] hover:bg-fill-ember-hover active:translate-y-px active:bg-fill-ember-press active:shadow-ember-press disabled:border-iron-hi disabled:bg-raised disabled:bg-fill-cold disabled:text-muted-foreground disabled:opacity-100 disabled:shadow-bevel disabled:[text-shadow:none]";
+
+/**
+ * Buttons (Forge): primary is the ember key, for the one main action of a screen; secondary an iron
+ * key; both lettered in carved capitals. Ghost has no box until hovered; danger is a lossy action
+ * in danger colours. For a button that holds only an icon use `IconButton`, which requires a label.
  */
 const buttonVariants = cva(
   "inline-flex items-center justify-center gap-2 whitespace-nowrap border text-sm font-bold leading-none transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        primary: cn(
-          CARVED,
-          "border-[#c99c5e] bg-primary bg-fill-brass text-[#fff5e2] shadow-press [text-shadow:0_1px_0_rgba(0,0,0,0.5)] hover:bg-fill-brass-hover"
-        ),
+        primary: cn(CARVED, EMBER),
         secondary: cn(
           CARVED,
           "border-iron-hi bg-surface bg-fill-iron text-ink shadow-key hover:border-brass-dim hover:bg-fill-iron-hover"

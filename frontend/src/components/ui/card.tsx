@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 type CardProps = React.HTMLAttributes<HTMLElement> & {
   /** The element to render ("section", "article"...); a div by default. */
   as?: React.ElementType;
-  /** An open card (a unit shown in full): brass-edged, bound with iron corner plates, its gem. */
+  /** An open card (a unit shown in full): brass-edged, bound with iron corner plates, its ember. */
   expanded?: boolean;
   /** A big panel (After the battle, the health check): bound with iron corner plates. */
   plate?: boolean;
@@ -15,7 +15,7 @@ type CardProps = React.HTMLAttributes<HTMLElement> & {
 /**
  * A card (Forge): an iron-edged plate with a brass rivet in each top corner; a big panel's corners
  * bound with iron plates instead; open, its edge turns brass, iron plates bind its corners and a
- * wyrdstone sits at its crown (styles/forge/forge.css).
+ * small ember sits at its crown (styles/forge/forge.css).
  */
 const Card = React.forwardRef<HTMLElement, CardProps>(
   (

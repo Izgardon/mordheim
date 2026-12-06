@@ -53,7 +53,7 @@ function DeviceControl({ publicKey }: { publicKey: string | null }) {
       <AuthFormError message={toggle.error} />
       <div className="flex flex-wrap gap-2">
         <Button
-          variant={on ? "secondary" : "primary"}
+          variant="secondary"
           disabled={toggle.isPending}
           onClick={on ? toggle.turnOff : toggle.turnOn}
         >

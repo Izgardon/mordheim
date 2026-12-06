@@ -4,8 +4,8 @@ import { describe, expect, it } from "vitest";
 import { Tab, TabList } from "./tabs";
 
 describe("Tabs", () => {
-  // Forge (William, 6 Dec 2026): the wyrdstone marks the one selected thing
-  it("marks the chosen tab, and only it, with its gem", () => {
+  // Forge (William, 6 Dec 2026): the ember marks the one selected thing
+  it("marks the chosen tab, and only it, with its ember", () => {
     render(
       <TabList aria-label="Warband">
         <Tab selected>Roster</Tab>

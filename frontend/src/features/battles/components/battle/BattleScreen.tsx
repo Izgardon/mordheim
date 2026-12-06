@@ -4,6 +4,7 @@ import { ArrowRight, ChevronLeft } from "lucide-react";
 import { toast } from "sonner";
 
 import OfflineBar from "@/components/offline/OfflineBar";
+import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { IconButton } from "@/components/ui/icon-button";
 import BattleNotesSheet from "@/features/battles/components/shared/BattleNotesSheet";
@@ -252,16 +253,16 @@ export default function BattleScreen({ screen, isMobile }: { screen: Screen; isM
         .join(" · ")}
     </div>
   );
+  // the battle's one ember key (William, 6 Dec 2026: "Go with b, forge ember")
   const nextRoundButton = (
-    <button
-      type="button"
+    <Button
       disabled={!canAct}
       onClick={() => void nextRound()}
-      className="flex min-h-11 shrink-0 items-center gap-1.5 border border-accent-line bg-accent-soft px-3 text-[13px] font-bold text-accent-hi disabled:opacity-50"
+      className="min-h-11 shrink-0 gap-1.5 px-3"
     >
       Next round
       <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
-    </button>
+    </Button>
   );
   const back = () => screen.leave();
   const feedBox = (

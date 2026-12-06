@@ -111,7 +111,11 @@ export default function RollCard({
           className={isMobile ? "flex-nowrap" : undefined}
           onFaces={onFaces}
           button={(roll) => (
-            <Button className={isMobile ? "min-h-12 flex-1 text-[15px]" : ""} onClick={roll}>
+            <Button
+              variant="secondary"
+              className={isMobile ? "min-h-12 flex-1 text-[15px]" : ""}
+              onClick={roll}
+            >
               Roll {dice}
             </Button>
           )}

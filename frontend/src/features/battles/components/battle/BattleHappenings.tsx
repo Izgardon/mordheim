@@ -63,7 +63,13 @@ function HappeningCard({
           disabled={rolling}
           onFaces={onRoll}
           button={(roll) => (
-            <Button size="sm" className="h-10" disabled={rolling} onClick={roll}>
+            <Button
+              size="sm"
+              variant="secondary"
+              className="h-10"
+              disabled={rolling}
+              onClick={roll}
+            >
               <Dices aria-hidden="true" /> Roll {chart.dice}
             </Button>
           )}

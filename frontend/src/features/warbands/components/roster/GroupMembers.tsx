@@ -48,6 +48,7 @@ export default function GroupMembers({
       <div className="flex flex-wrap gap-1.5">
         <Button
           size="sm"
+          variant="secondary"
           disabled={loadout.busy}
           onClick={() => loadout.actOnGap(group, gap.id, { action: "buy", price })}
         >

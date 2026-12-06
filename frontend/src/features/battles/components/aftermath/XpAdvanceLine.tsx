@@ -85,12 +85,7 @@ export default function XpAdvanceLine({
                   total={done.rolls[2] ?? null}
                   onFaces={([face]) => put(withFollowUp(done, face))}
                   button={(roll) => (
-                    <Button
-                      size="sm"
-                      variant={waiting ? "primary" : "secondary"}
-                      className="h-9"
-                      onClick={roll}
-                    >
+                    <Button size="sm" variant="secondary" className="h-9" onClick={roll}>
                       Roll D6
                     </Button>
                   )}

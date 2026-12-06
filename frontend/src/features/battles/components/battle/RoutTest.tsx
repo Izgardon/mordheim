@@ -42,7 +42,7 @@ function RoutRoll({ heroes }: { heroes: BattleUnitView[] }) {
           dice="2D6"
           onFaces={(faces) => setTotal(faces.reduce((sum, face) => sum + face, 0))}
           button={(roll) => (
-            <Button size="sm" className="h-10" onClick={roll}>
+            <Button size="sm" variant="secondary" className="h-10" onClick={roll}>
               <Dices aria-hidden="true" /> Roll 2D6
             </Button>
           )}

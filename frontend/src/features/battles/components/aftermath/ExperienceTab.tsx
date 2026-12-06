@@ -90,7 +90,7 @@ function XpCard({
         dice="2D6"
         onFaces={(faces) => onAdvances([...row.advances, rollAdvance(row.group, at, faces)])}
         button={(roll) => (
-          <Button className={isMobile ? "min-h-11 flex-1" : ""} onClick={roll}>
+          <Button variant="secondary" className={isMobile ? "min-h-11 flex-1" : ""} onClick={roll}>
             Advance at {at} · roll 2D6
           </Button>
         )}

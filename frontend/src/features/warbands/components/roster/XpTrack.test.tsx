@@ -64,4 +64,16 @@ describe("XpTrack", () => {
     expect(fill(container)).toBe(`${(1 / 3) * 100}%`);
     expect(points(container)).toHaveLength(2);
   });
+
+  // William, 6 Dec 2026: the forge's ember "in a few other highlighty trim places"
+  it("burns in ember while an advance waits, and in brass otherwise", () => {
+    const bar = (ready: boolean) =>
+      render(<XpTrack xp={9} thresholds={HERO} ready={ready} />).container;
+    const waiting = bar(true);
+    expect(waiting.querySelector("[data-xp-ready]")).not.toBeNull();
+    expect(waiting.querySelector("[data-xp-fill]")?.className).toContain("bg-ember");
+    const calm = bar(false);
+    expect(calm.querySelector("[data-xp-ready]")).toBeNull();
+    expect(calm.querySelector("[data-xp-fill]")?.className).not.toContain("ember");
+  });
 });

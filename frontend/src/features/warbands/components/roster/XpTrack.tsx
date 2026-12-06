@@ -51,16 +51,21 @@ const reducedMotion = () =>
  * The XP bar: the current block only, with a faint line at each XP point inside it and no box at
  * its end (William: "remove the tick box on the experience bar everywhere"). Added XP grows the
  * fill; one that reaches the next advance fills the bar, which glows as a sheen sweeps across it,
- * then the bar starts again on the next block. With reduced motion it just changes.
+ * then the bar starts again on the next block. With reduced motion it just changes. While an
+ * advance waits to be taken the bar burns in ember (William, 6 Dec 2026: "use that same colour in a
+ * few other highlighty trim places").
  */
 export default function XpTrack({
   xp,
   thresholds,
+  ready = false,
   className,
 }: {
   xp: number;
   /** The kind's table: the XP each advance comes at. */
   thresholds: readonly number[];
+  /** An advance is waiting to be taken (the card's Advance ready). */
+  ready?: boolean;
   className?: string;
 }) {
   const table = thresholds.join(",");
@@ -89,8 +94,12 @@ export default function XpTrack({
     <div
       aria-hidden="true"
       data-xp-level-up={shown.levelUp || undefined}
+      data-xp-ready={ready || undefined}
       className={cn(
-        "relative h-[5px] w-full bg-[#0d0b09] shadow-[0_0_0_1px_#332c25,inset_0_1px_2px_#000]",
+        "relative h-[5px] w-full bg-[#0d0b09]",
+        ready
+          ? "shadow-[0_0_0_1px_var(--ember-deep),inset_0_1px_2px_#000]"
+          : "shadow-[0_0_0_1px_#332c25,inset_0_1px_2px_#000]",
         shown.levelUp && "xp-level-up",
         className
       )}
@@ -99,10 +108,12 @@ export default function XpTrack({
         data-xp-fill
         className={cn(
           "h-[5px]",
-          // a brass bar, darker where it began
+          // a brass bar, darker where it began; an ember one while an advance waits
           shown.levelUp
             ? "bg-accent-hi"
-            : "bg-primary bg-[linear-gradient(90deg,#6b5233,#c69a5c_80%,#e3c48d)]",
+            : ready
+              ? "bg-ember bg-[linear-gradient(90deg,var(--ember-deep),var(--ember)_80%,var(--ember-hi))]"
+              : "bg-primary bg-[linear-gradient(90deg,#6b5233,#c69a5c_80%,#e3c48d)]",
           !shown.instant &&
             "transition-[width,background-color] duration-500 ease-out motion-reduce:transition-none"
         )}

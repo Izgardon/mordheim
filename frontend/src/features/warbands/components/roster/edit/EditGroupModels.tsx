@@ -126,7 +126,11 @@ export default function EditGroupModels({
                   .join(", ") || "nothing"}
                 ):
               </span>
-              <Button size="sm" onClick={() => dismissWith(index, member.id!, "stash")}>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => dismissWith(index, member.id!, "stash")}
+              >
                 To the stash
               </Button>
               <Button

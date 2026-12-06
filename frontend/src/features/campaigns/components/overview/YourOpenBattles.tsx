@@ -71,6 +71,7 @@ function OpenBattleList({ campaignId, battles }: Props) {
                   </Button>
                   <Button
                     size="sm"
+                    variant="secondary"
                     disabled={busy !== null}
                     onClick={() => void answer(battleId, "accept")}
                   >
@@ -78,7 +79,7 @@ function OpenBattleList({ campaignId, battles }: Props) {
                   </Button>
                 </div>
               ) : (
-                <Button asChild size="sm">
+                <Button asChild size="sm" variant="secondary">
                   <Link to={href}>{PHASE_ACTION[phase]}</Link>
                 </Button>
               )}
