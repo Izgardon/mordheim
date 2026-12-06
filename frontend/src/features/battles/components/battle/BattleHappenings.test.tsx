@@ -95,9 +95,10 @@ describe("random happenings", () => {
     const user = setupUser();
     renderWithQueryClient(<Harness events={[]} />);
 
-    await user.click(
-      await screen.findByRole("button", { name: /Random happenings.*Roll for round 2/ })
-    );
+    const bar = await screen.findByRole("button", { name: /Random happenings.*Roll for round 2/ });
+    // a roll due wears the ember's attention trim (William, 6 Dec 2026)
+    expect(bar).toHaveAttribute("data-attention", "happenings");
+    await user.click(bar);
     const card = screen.getByRole("article", { name: "Seaside Situations" });
     expect(screen.queryByRole("article", { name: "Booty" })).not.toBeInTheDocument();
     await user.click(within(card).getByRole("button", { name: "Roll D66" }));
@@ -131,7 +132,9 @@ describe("random happenings", () => {
   it("shows each roll this round with its result in full, and throws another player's as it comes", async () => {
     const user = setupUser();
     const { rerender } = renderWithQueryClient(<Harness events={[rats(1, 1)]} />);
-    await user.click(await screen.findByRole("button", { name: /Random happenings.*Rats/ }));
+    const bar = await screen.findByRole("button", { name: /Random happenings.*Rats/ });
+    expect(bar).not.toHaveAttribute("data-attention");
+    await user.click(bar);
 
     const card = screen.getByRole("article", { name: "Seaside Situations" });
     expect(card).toHaveTextContent("You rolled 35: Rats");

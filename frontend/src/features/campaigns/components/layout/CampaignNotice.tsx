@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 
+import { ATTENTION_BAND, ATTENTION_TEXT } from "@/components/ui/attention";
 import { cn } from "@/lib/utils";
 
 /** In the page's flow (a phone, and the web's overview) or in the web bar's main part. */
@@ -11,7 +12,8 @@ export type NoticeLook = "page" | "bar";
  * be dismissed. In the page it is a banner heading it, an icon and a sentence; in the web bar it
  * fills the bar's main part in the readiness bar's style (William: "the in battle top bar should be
  * the same style as the between battles one"), its kicker and heading on one line (the bar is one
- * height everywhere, William), then `aside`, its action at the end.
+ * height everywhere, William), then `aside`, its action at the end. One that wants you (your
+ * battle) wears the ember's attention trim on its kicker and heading.
  */
 export default function CampaignNotice({
   look,
@@ -20,6 +22,7 @@ export default function CampaignNotice({
   kicker,
   aside,
   action,
+  attention = false,
   className,
   children,
 }: {
@@ -33,6 +36,8 @@ export default function CampaignNotice({
   /** In the bar, beside the heading (a battle's "+N more"). */
   aside?: ReactNode;
   action?: ReactNode;
+  /** It wants you: the ember trim (your battle). */
+  attention?: boolean;
   className?: string;
   /** The page's sentence; the bar's heading. */
   children: ReactNode;
@@ -44,8 +49,19 @@ export default function CampaignNotice({
         aria-label={label}
         className={cn("flex min-w-0 flex-1 items-center gap-x-6", className)}
       >
-        <div className="flex min-w-0 items-baseline gap-3">
-          <span className="shrink-0 text-[11px] font-bold uppercase tracking-[0.14em] text-accent-text">
+        <div
+          data-attention={attention ? "notice" : undefined}
+          className={cn(
+            "flex min-w-0 items-baseline gap-3",
+            attention && cn("self-stretch items-center py-2 pl-3 pr-4", ATTENTION_BAND)
+          )}
+        >
+          <span
+            className={cn(
+              "shrink-0 text-[11px] font-bold uppercase tracking-[0.14em]",
+              attention ? ATTENTION_TEXT : "text-accent-text"
+            )}
+          >
             {kicker}
           </span>
           <span className="truncate font-display text-xl font-semibold text-head">{children}</span>

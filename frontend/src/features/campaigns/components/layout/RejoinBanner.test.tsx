@@ -35,6 +35,8 @@ describe("RejoinBanner", () => {
     const banner = screen.getByRole("status", { name: "Your battle" });
     expect(banner).toHaveTextContent("In battle");
     expect(banner).toHaveTextContent("Street Fight, Battle 6");
+    // where you are and the battle wear the ember's attention trim (William, 6 Dec 2026)
+    expect(banner.querySelector('[data-attention="notice"]')).toHaveTextContent("In battle");
     expect(within(banner).getAllByRole("link")).toHaveLength(1);
     expect(within(banner).getByRole("link", { name: "Rejoin" })).toHaveAttribute(
       "href",

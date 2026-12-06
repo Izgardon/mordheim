@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ChevronRight, Dices } from "lucide-react";
 
+import { ATTENTION_CHIP } from "@/components/ui/attention";
 import { Button } from "@/components/ui/button";
 import DiceEntry from "@/components/ui/dice-entry";
 import { ModalSheet } from "@/components/ui/modal-sheet";
@@ -45,7 +46,7 @@ function HappeningCard({
       aria-label={chart.title}
       className={cn(
         "flex flex-col gap-2 border bg-surface p-3",
-        due && canAct ? "border-accent-line" : "border-border"
+        due && canAct ? "border-ember-line" : "border-border"
       )}
     >
       <h3 className="m-0 flex items-baseline justify-between gap-2 font-display text-base font-semibold text-head">
@@ -96,8 +97,9 @@ function HappeningCard({
 /**
  * Random happenings in battle (William, 2 Dec 2026): a slim bar over the feed while the campaign
  * has charts flagged for battle, saying when one is due (nothing rolled for the game yet, or not
- * by you this round), and the sheet it opens with each chart's roll and results. Rolls go to
- * every player's feed; nothing is applied to a unit.
+ * by you this round), in the ember's attention trim while one is (William, 6 Dec 2026), and the
+ * sheet it opens with each chart's roll and results. Rolls go to every player's feed; nothing is
+ * applied to a unit.
  */
 export default function BattleHappenings({
   happenings,
@@ -123,12 +125,11 @@ export default function BattleHappenings({
       <button
         type="button"
         aria-haspopup="dialog"
+        data-attention={toRoll ? "happenings" : undefined}
         onClick={() => setOpen(true)}
         className={cn(
           "flex min-h-11 w-full items-center justify-between gap-2 border px-3 text-left text-sm",
-          toRoll
-            ? "border-accent-line bg-accent-soft text-accent-hi"
-            : "border-border bg-bar text-text2"
+          toRoll ? ATTENTION_CHIP : "border-border bg-bar text-text2"
         )}
       >
         <span className="flex items-center gap-2 font-bold">

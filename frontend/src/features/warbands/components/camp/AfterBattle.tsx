@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, ChevronDown, X } from "lucide-react";
 
+import { ATTENTION_BAND, ATTENTION_TEXT } from "@/components/ui/attention";
 import { Card } from "@/components/ui/card";
 import { IconButton } from "@/components/ui/icon-button";
 import PlaceRollPanel from "@/features/battles/components/aftermath/PlaceRollPanel";
@@ -27,7 +28,8 @@ const label = "text-[10px] font-bold uppercase tracking-[0.12em] text-brass";
  * dismisses it; open, closed or dismissed is remembered per battle in this browser. It folds on a
  * phone only (William, 4 Dec 2026: "it shouldnt be minimisable on web"), its head the battle and
  * its result alone, with a way to the post battle beside them ("lets remove the 'after the
- * battle' line").
+ * battle' line"). Its head wears the ember's attention trim (William, 6 Dec 2026: "isn't as
+ * intense as it needs to be. Unsure if full orange is the answer though").
  */
 export default function AfterBattle({ camp }: { camp: OpenCamp }) {
   const battleId = camp.battleState.battle.id;
@@ -50,7 +52,10 @@ export default function AfterBattle({ camp }: { camp: OpenCamp }) {
 
   return (
     <Card as="section" plate aria-label="After the battle" className="flex flex-col">
-      <div className="flex items-center gap-1 py-1.5 pl-4 pr-1.5">
+      <div
+        data-attention="after-battle"
+        className={cn("flex items-center gap-1 py-1.5 pl-4 pr-1.5", ATTENTION_BAND)}
+      >
         {folds ? (
           <button
             type="button"
@@ -60,7 +65,7 @@ export default function AfterBattle({ camp }: { camp: OpenCamp }) {
             className="-ml-2 flex min-h-12 min-w-0 flex-1 items-center gap-2 pl-2 text-left"
           >
             <ChevronDown
-              className={cn("h-4 w-4 shrink-0 text-accent-text", !open && "-rotate-90")}
+              className={cn("h-4 w-4 shrink-0", ATTENTION_TEXT, !open && "-rotate-90")}
               aria-hidden="true"
             />
             {heading}
@@ -68,7 +73,12 @@ export default function AfterBattle({ camp }: { camp: OpenCamp }) {
         ) : (
           <div className="flex min-h-12 min-w-0 flex-1 items-center">{heading}</div>
         )}
-        <IconButton asChild aria-label="Open the post battle" look="plain">
+        <IconButton
+          asChild
+          aria-label="Open the post battle"
+          look="plain"
+          className={cn(ATTENTION_TEXT, "hover:text-ember-hi")}
+        >
           <Link to={camp.aftermathPath}>
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </Link>

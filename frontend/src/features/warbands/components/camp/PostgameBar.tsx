@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 
+import { ATTENTION_BAND } from "@/components/ui/attention";
 import { Button } from "@/components/ui/button";
 import AftermathSteps, {
   STEP_CHIP,
@@ -46,7 +47,14 @@ export default function PostgameBar({ camp }: { camp: CampState }) {
 
   return (
     <section aria-label="After the battle" className="flex min-w-0 flex-1 items-center gap-3">
-      <div className="flex min-w-[88px] max-w-[220px] flex-[0_100_auto] flex-col">
+      {/* the battle wears After the battle's ember trim, which this bar stands for on the web */}
+      <div
+        data-attention="postgame"
+        className={cn(
+          "flex min-w-[88px] max-w-[220px] flex-[0_100_auto] flex-col py-1 pl-3 pr-4",
+          ATTENTION_BAND
+        )}
+      >
         <span className="truncate text-sm font-semibold text-head">{camp.title}</span>
         <span className="truncate text-xs text-text2">{camp.subtitle}</span>
       </div>

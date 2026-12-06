@@ -1,3 +1,4 @@
+import { ATTENTION_CHIP } from "@/components/ui/attention";
 import { ChipLabel } from "@/components/ui/chip";
 import { cn } from "@/lib/utils";
 
@@ -36,7 +37,8 @@ export function pendingPicksText(entry: RosterUnit, prays = false) {
 /**
  * A closed card's badge for the picks waiting (William, 28 Nov 2026: "when a unit has a spell or
  * skill or special to choose can we make it clear on their minimised card"), the badges' chip in
- * the accent; for whoever edits the warband, pressing it opens the card at the first pick's box.
+ * the ember's attention trim (William, 6 Dec 2026); for whoever edits the warband, pressing it
+ * opens the card at the first pick's box.
  */
 export default function UnitPendingPicks({
   entry,
@@ -55,7 +57,10 @@ export default function UnitPendingPicks({
   const text = pendingPicksText(entry, prays);
   if (!text) return null;
   const chip = (
-    <ChipLabel tone="accent" className={cn(BADGE, onPick && "group-hover:border-primary")}>
+    <ChipLabel
+      data-attention="pending-picks"
+      className={cn(BADGE, ATTENTION_CHIP, onPick && "group-hover:border-ember")}
+    >
       {text}
     </ChipLabel>
   );

@@ -49,6 +49,7 @@ export default function RejoinBanner({
   return (
     <CampaignNotice
       look="bar"
+      attention
       label="Your battle"
       icon={Swords}
       kicker={BAR_KICKER[lead.phase]}

@@ -62,6 +62,9 @@ describe("PostgameBar", () => {
     show(camp([]));
     const bar = screen.getByRole("region", { name: "After the battle" });
     expect(within(bar).getByText("Powder Bridge, Battle 1")).toBeInTheDocument();
+    expect(bar.querySelector('[data-attention="postgame"]')).toHaveTextContent(
+      "Powder Bridge, Battle 1"
+    );
     expect(within(bar).getByText("Lost against Blood eaters")).toBeInTheDocument();
     expect(within(bar).getByRole("link", { name: "To the post battle" })).toHaveAttribute(
       "href",

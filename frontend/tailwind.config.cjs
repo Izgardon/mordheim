@@ -102,6 +102,8 @@ module.exports = {
           DEFAULT: "var(--ember)",
           hi: "var(--ember-hi)",
           deep: "var(--ember-deep)",
+          tint: "var(--ember-tint)",
+          line: "var(--ember-line)",
         },
         "on-ember": "var(--color-on-ember)",
         iron: {

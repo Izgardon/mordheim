@@ -86,6 +86,8 @@ describe("The picks to choose on a closed card", () => {
     ["a dramatis persona", hired({ pending_skills: 1, kind: "dramatis_persona" })],
   ])("shows on %s's closed card, and opens it at the pick", async (_, entry) => {
     const onPendingPick = renderCard(entry);
+    // in the ember's attention trim, never the accent's (William, 6 Dec 2026)
+    expect(screen.getByText("Skill to choose")).toHaveAttribute("data-attention", "pending-picks");
     await userEvent.click(screen.getByRole("button", { name: "Skill to choose" }));
     expect(onPendingPick).toHaveBeenCalledWith("skills");
   });

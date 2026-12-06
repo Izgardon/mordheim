@@ -96,6 +96,15 @@ describe("global stylesheet", () => {
     expect(block(":root")).toMatch(/--ring: 26 70% 51%; \/\* ember/);
   });
 
+  // William, 6 Dec 2026, of After the battle: "isn't as intense as it needs to be. Unsure if full
+  // orange is the answer though": the attention trims letter in ember-hi, never on an ember fill
+  it("letters what wants your attention in ember AA on every ground", () => {
+    for (const name of ["page", "rail", "bar", "panel", "surface", "raised"]) {
+      expect(contrast(token("--ember-hi"), token(`--color-${name}`))).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(token("--ember-line")).toMatch(/^#/);
+  });
+
   it("holds no green: the selection mark is the ember", () => {
     const greens = (`${stylesheet}${forge}`.match(/#[0-9a-f]{6}/gi) ?? []).filter((hex) => {
       const [r, g, b] = channels(hex.toLowerCase());

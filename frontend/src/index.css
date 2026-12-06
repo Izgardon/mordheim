@@ -478,6 +478,10 @@ table tbody tr:nth-child(even) {
     --ember-hi: #f0a35e;
     --ember-deep: #6e3210;
     --color-on-ember: #1c0f06;
+    /* the ember as a trim for what wants your attention (components/ui/attention.ts): a faint warm
+       tint and a quiet ember line, never a fill */
+    --ember-tint: rgba(217, 119, 43, 0.16);
+    --ember-line: #8a4a1f;
     /* red for warnings and danger only; "good" is steel, never green */
     --color-danger-bg: #2a1310;
     --color-danger-line: #7a3528;
