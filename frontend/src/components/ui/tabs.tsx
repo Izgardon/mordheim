@@ -1,4 +1,5 @@
 import * as React from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { Gem } from "@/components/ui/gem";
 import { cn } from "@/lib/utils";
@@ -8,16 +9,104 @@ type TabListProps = React.HTMLAttributes<HTMLDivElement> & {
   "aria-label": string;
 };
 
-/** A row of tabs on a ruled line (Forge): small leather tabs, never oversized. */
+type Overflow = { before: boolean; after: boolean };
+
+/** Which way the row has more tabs out of sight (a pixel's slack for rounding). */
+export function tabOverflow(
+  el: Pick<HTMLElement, "scrollLeft" | "scrollWidth" | "clientWidth">
+): Overflow {
+  return {
+    before: el.scrollLeft > 1,
+    after: el.scrollLeft + el.clientWidth < el.scrollWidth - 1,
+  };
+}
+
+/** Follows the row's scroll and size, so the fades show only where tabs are hidden. */
+function useOverflow(ref: React.RefObject<HTMLDivElement | null>) {
+  const [overflow, setOverflow] = React.useState<Overflow>({ before: false, after: false });
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const update = () =>
+      setOverflow((now) => {
+        const next = tabOverflow(el);
+        return now.before === next.before && now.after === next.after ? now : next;
+      });
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
+    observer?.observe(el);
+    return () => {
+      el.removeEventListener("scroll", update);
+      observer?.disconnect();
+    };
+  }, [ref]);
+  return overflow;
+}
+
+/** The edge of a row with more tabs past it: a fade to the page and a chevron that scrolls on. */
+function MoreTabs({ side, onPress }: { side: "before" | "after"; onPress: () => void }) {
+  const Icon = side === "after" ? ChevronRight : ChevronLeft;
+  return (
+    <button
+      type="button"
+      tabIndex={-1}
+      aria-label={side === "after" ? "More tabs" : "Earlier tabs"}
+      onClick={onPress}
+      className={cn(
+        "absolute bottom-px top-0 z-10 flex w-10 items-center text-brass",
+        side === "after"
+          ? "right-0 justify-end bg-gradient-to-l from-page from-40% to-transparent pr-0.5"
+          : "left-0 justify-start bg-gradient-to-r from-page from-40% to-transparent pl-0.5"
+      )}
+    >
+      <Icon className="h-4 w-4" aria-hidden="true" />
+    </button>
+  );
+}
+
+/**
+ * A row of tabs on a ruled line (Forge): small leather tabs, never oversized. A row wider than its
+ * place scrolls sideways, and says so (William, 6 Dec 2026: "Tab sections aren't clear that they
+ * keep scrolling"): the edge with more tabs past it fades into the page under a brass chevron, which
+ * scrolls the row on; the tab picked scrolls into view.
+ */
 export const TabList = React.forwardRef<HTMLDivElement, TabListProps>(
-  ({ className, ...props }, ref) => (
-    <div
-      ref={ref}
-      role="tablist"
-      className={cn("flex gap-1.5 border-b border-line", className)}
-      {...props}
-    />
-  )
+  ({ className, children, ...props }, ref) => {
+    const inner = React.useRef<HTMLDivElement | null>(null);
+    const overflow = useOverflow(inner);
+    const setRefs = (el: HTMLDivElement | null) => {
+      inner.current = el;
+      if (typeof ref === "function") ref(el);
+      else if (ref) ref.current = el;
+    };
+    const scrollBy = (direction: 1 | -1) =>
+      inner.current?.scrollBy({
+        left: direction * inner.current.clientWidth * 0.6,
+        behavior: "smooth",
+      });
+    return (
+      <div className="relative">
+        <div
+          ref={setRefs}
+          role="tablist"
+          className={cn(
+            "scrollbar-hidden flex gap-1.5 overflow-x-auto border-b border-line",
+            className
+          )}
+          onClick={(event) => {
+            const tab = (event.target as HTMLElement).closest<HTMLElement>('[role="tab"]');
+            tab?.scrollIntoView?.({ block: "nearest", inline: "nearest", behavior: "smooth" });
+          }}
+          {...props}
+        >
+          {children}
+        </div>
+        {overflow.before ? <MoreTabs side="before" onPress={() => scrollBy(-1)} /> : null}
+        {overflow.after ? <MoreTabs side="after" onPress={() => scrollBy(1)} /> : null}
+      </div>
+    );
+  }
 );
 TabList.displayName = "TabList";
 

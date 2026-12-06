@@ -165,11 +165,7 @@ export default function Overview() {
         <>
           {/* each tab as wide as its name and a share of what is left, so Chronicle with its gem
               fits a 360 px phone (William, 6 Dec 2026: it ran out of its tab) */}
-          <TabList
-            ref={tabs.barRef}
-            aria-label="Campaign"
-            className="scrollbar-hidden gap-1 overflow-x-auto"
-          >
+          <TabList ref={tabs.barRef} aria-label="Campaign" className="gap-1">
             {TABS.map((entry) => (
               <Tab
                 key={entry.id}

@@ -47,7 +47,7 @@ describe("the warband's colour in Settings", () => {
   it("reads the model's default as the theme's colour and saves a swatch as it is picked", async () => {
     const user = setupUser();
     show("#2e8555");
-    expect(screen.getByRole("region", { name: "Colour" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Dice colour" })).toBeInTheDocument();
     expect(screen.getByRole("radio", { name: "Theme colour" })).toHaveAttribute(
       "aria-checked",
       "true"
@@ -74,6 +74,6 @@ describe("the warband's colour in Settings", () => {
   it("changes nothing in an archived campaign", () => {
     show("#2e8555", false);
     expect(screen.getByRole("radio", { name: "Gold" })).toBeDisabled();
-    expect(screen.getByLabelText("Other colour")).toBeDisabled();
+    expect(screen.getByLabelText("Other dice colour")).toBeDisabled();
   });
 });

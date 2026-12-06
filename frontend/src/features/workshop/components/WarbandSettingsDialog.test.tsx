@@ -55,7 +55,7 @@ describe("a workshop warband's settings", () => {
     const key = queryKeys.campaign.warbandSheet(70, 31);
     queryClient.setQueryData(key, { warband } as unknown as WarbandSheet);
 
-    const colour = screen.getByRole("region", { name: "Colour" });
+    const colour = screen.getByRole("region", { name: "Dice colour" });
     await user.click(within(colour).getByRole("radio", { name: "Royal blue" }));
     expect(fakeApi.bodyOf("PATCH /warbands/31/")).toEqual({ dice_color: "#1f3a93" });
     expect(queryClient.getQueryData<WarbandSheet>(key)?.warband.dice_color).toBe("#1f3a93");

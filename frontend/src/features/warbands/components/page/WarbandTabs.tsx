@@ -29,7 +29,7 @@ export default function WarbandTabs({
   };
   return (
     <>
-      <TabList ref={tabs.barRef} aria-label="Warband" className="scrollbar-hidden overflow-x-auto">
+      <TabList ref={tabs.barRef} aria-label="Warband">
         {shown.map((name) => (
           <Tab
             key={name}

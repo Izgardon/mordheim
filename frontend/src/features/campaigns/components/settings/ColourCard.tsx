@@ -46,7 +46,7 @@ export default function ColourCard({
 
   return (
     <SettingsCard
-      title="Colour"
+      title="Dice colour"
       action={
         <Button
           variant="secondary"
@@ -57,7 +57,7 @@ export default function ColourCard({
       }
     >
       <Swatches
-        label="Colour"
+        label="Dice colour"
         swatches={WARBAND_COLOURS}
         value={chosen}
         shown={chosen}
