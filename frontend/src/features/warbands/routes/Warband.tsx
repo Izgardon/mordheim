@@ -119,7 +119,6 @@ export default function Warband() {
   return (
     <PurseContext.Provider value={workshop ? { kind: "cost", cost: workshop.cost } : GOLD}>
       <div className="flex flex-col gap-6">
-        {isMobile ? <PostgameSlot {...postgame} /> : null}
         <WarbandHeader
           kicker={[warband.warband_type?.name, mine ? user?.name : null]
             .filter(Boolean)
@@ -179,6 +178,7 @@ export default function Warband() {
               canEdit={canEdit}
               onLoadout={setLoadoutFor}
               onSettings={workshop && canEdit ? () => setSettingsOpen(true) : undefined}
+              rosterTop={isMobile ? <PostgameSlot {...postgame} /> : undefined}
               onHire={hire}
               onAdvance={setAdvancing}
               onBuyAgain={(entry, item) =>

@@ -4,6 +4,7 @@
  * warband rules used to sit above the tab bar, so every tab opened under them; they are now the
  * top of the Roster tab, and Treasury, Battles, Backstory and Log open with nothing above them.
  */
+import type { ReactNode } from "react";
 import { screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -56,7 +57,7 @@ const sheet = {
   showCreated: vi.fn(),
 } as unknown as Parameters<typeof WarbandSections>[0]["sheet"];
 
-const show = (shown = sheet) =>
+const show = (shown = sheet, rosterTop?: ReactNode) =>
   renderWithQueryClient(
     <MemoryRouter initialEntries={["/campaigns/7/warband"]}>
       <WarbandSections
@@ -69,6 +70,7 @@ const show = (shown = sheet) =>
         onHire={vi.fn()}
         onAdvance={vi.fn()}
         onBuyAgain={vi.fn()}
+        rosterTop={rosterTop}
       />
     </MemoryRouter>
   );
@@ -146,6 +148,26 @@ describe("the warband page's sections", () => {
     const card = screen.getByRole("region", { name: "Health check" });
     expect(card).toHaveTextContent("Konrad Adler: 1 skill to choose.");
     expect(card.compareDocumentPosition(screen.getByRole("region", { name: "Resources" }))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING
+    );
+  });
+
+  // William, 5 Dec 2026: "on mobile the post game expanded box should live underneath the title
+  // and be the first thing in the roster section"
+  it("opens the Roster tab with what it is given first, above the health check", () => {
+    show(
+      {
+        ...sheet,
+        health: [{ code: "picks_to_choose", message: "1 skill to choose.", target: {} }],
+      } as typeof sheet,
+      <section aria-label="After the battle">Battle 3</section>
+    );
+
+    const after = screen.getByRole("region", { name: "After the battle" });
+    expect(
+      after.compareDocumentPosition(screen.getByRole("region", { name: "Health check" }))
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(screen.getByRole("tablist").compareDocumentPosition(after)).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING
     );
   });

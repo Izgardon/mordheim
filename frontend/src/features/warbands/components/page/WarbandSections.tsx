@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { accoladesOn } from "@/features/accolades/accolade-view";
 import type { CampaignSummary } from "@/features/campaigns/types/campaign-types";
 import type { Item } from "@/features/items/types/item-types";
@@ -32,6 +34,12 @@ type WarbandSectionsProps = {
   onBuyAgain: (entry: RosterUnit, item: Item) => void;
   /** A workshop's warband's Settings (its most warriors), which its health check leads to. */
   onSettings?: () => void;
+  /**
+   * What opens the Roster tab, above the health check: a phone's post battle (William, 5 Dec
+   * 2026: "on mobile the post game expanded box should live underneath the title and be the first
+   * thing in the roster section").
+   */
+  rosterTop?: ReactNode;
 };
 
 /**
@@ -53,6 +61,7 @@ export default function WarbandSections(props: WarbandSectionsProps) {
       render={(tab, show) =>
         tab === "Roster" ? (
           <div className="flex flex-col gap-6">
+            {props.rosterTop}
             {canEdit ? (
               <HealthCheck
                 warbandId={warbandId}

@@ -8,7 +8,7 @@ import CampAside from "./CampAside";
 import type { PostgameSlotProps } from "./camp-types";
 import { useCampState, useFoundPostgame } from "./use-camp";
 
-/** Camp and After the battle sit in the web's sidebar beside the roster; on a phone at the top. */
+/** Camp and After the battle sit in the web's sidebar beside the roster; on a phone atop the Roster tab. */
 const inAside = (props: PostgameSlotProps, node: ReactNode) =>
   props.isMobile ? (
     node
