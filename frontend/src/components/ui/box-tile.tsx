@@ -118,17 +118,26 @@ export function BoxTile({
         </span>
       ) : null}
       <span className="flex min-w-0 flex-col gap-px">
+        {/* the book serif, not the carved capitals (William, 6 Dec 2026: "on unit cards on web, the
+            text size for things like items skills etc seems too large and or bold"), at its own
+            size whether the tile is a button (which drops the page's font-size-adjust) or not */}
         <span
           title={name}
           className={cn(
-            "truncate font-display text-[13px] font-semibold tracking-[0.02em]",
+            "truncate text-[14px] font-semibold leading-tight [font-size-adjust:none]",
             styles.name
           )}
         >
           {name}
         </span>
         {type ? (
-          <span title={type} className={cn("truncate text-[11px]", styles.type)}>
+          <span
+            title={type}
+            className={cn(
+              "truncate text-[12px] leading-tight [font-size-adjust:none]",
+              styles.type
+            )}
+          >
             {type}
           </span>
         ) : null}

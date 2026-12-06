@@ -36,6 +36,17 @@ describe("BoxTile", () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
+  // William, 6 Dec 2026: "on unit cards on web, the text size for things like items skills etc seems
+  // too large and or bold": the name in the book serif at 14 px, semibold, never the carved capitals
+  it("names it in the book serif, semibold, with a small line under it", () => {
+    render(<BoxTile name="Sword" type="Melee" />);
+    const name = screen.getByText("Sword");
+    expect(name).not.toHaveClass("font-display");
+    expect(name).not.toHaveClass("uppercase");
+    expect(name).toHaveClass("text-[14px]", "font-semibold", "text-title");
+    expect(screen.getByText("Melee")).toHaveClass("text-[12px]", "italic", "text-subtitle");
+  });
+
   it("gives each kind its own colour on its icon, items too (William, 25 Nov 2026)", () => {
     for (const kind of ["item", "skill", "special", "spell"] as const) {
       const { container, unmount } = render(<BoxTile name={kind} kind={kind} icon={<svg />} />);
