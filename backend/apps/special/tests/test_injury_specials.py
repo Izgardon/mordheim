@@ -29,7 +29,8 @@ class InjurySpecialSeedingTests(RosterTestCase):
         d100 = {
             (row["low"], row["name"]): row["text"] for row in read_json_list(IMPORT_OUT / "serious-injuries-d100.json")
         }
-        seeded = Special.objects.filter(campaign=None, type=INJURY).order_by("name")
+        # sorted here, not by the database: CI's collation puts "Blinded in One Eye" before "Blind in One Eye"
+        seeded = sorted(Special.objects.filter(campaign=None, type=INJURY), key=lambda row: row.name)
         self.assertEqual(
             [(row.name, row.kind, row.owner_kind, row.description) for row in seeded],
             [
@@ -46,7 +47,8 @@ class InjurySpecialSeedingTests(RosterTestCase):
                 ("Smashed Leg", BANE, GENERAL, d100[(21, "Smashed Leg")]),  # his -1 Movement, not the D66's roll
             ],
         )
-        self.assertTrue(seeded[5].description.startswith("The warrior survives and becomes inured"))
+        hardened = next(row for row in seeded if row.name == "Hardened")
+        self.assertTrue(hardened.description.startswith("The warrior survives and becomes inured"))
         self.assertEqual(sorted(granted_specials()), [row.name for row in seeded])
         self.assertIn("Injury specials - Created: 11, Updated: 0.", self.output.getvalue())
 
