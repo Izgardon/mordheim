@@ -1,8 +1,6 @@
 import type { CSSProperties } from "react";
 import { Toaster } from "sonner";
 
-import { useTheme } from "@/lib/theme";
-
 // Design E: a square panel with the accent line, ink text, and the danger and good tokens for
 // errors and successes (rich colours). Sonner reads these variables; the classes below square its
 // buttons, which it rounds itself.
@@ -13,8 +11,8 @@ const toasterStyle = {
   "--error-bg": "var(--color-danger-bg)",
   "--error-border": "var(--color-danger-line)",
   "--error-text": "var(--color-danger)",
-  // the token is a see-through tint in the dark theme, which let the page's titles show through a
-  // toast (William, 21 Nov 2026): mixed onto the panel it is solid in both themes
+  // the token is a see-through tint, which let the page's titles show through a
+  // toast (William, 21 Nov 2026): mixed onto the panel it is solid
   "--success-bg": "color-mix(in srgb, var(--color-good) 12%, var(--color-panel))",
   "--success-border": "var(--color-good-line)",
   "--success-text": "var(--color-good)",
@@ -38,12 +36,11 @@ const toastClassNames = {
 const BELOW_THE_NOTCH = { top: "calc(env(safe-area-inset-top, 0px) + 16px)" };
 const BELOW_THE_BAR = { top: "calc(env(safe-area-inset-top, 0px) + 24px)" };
 
-/** Mounted once at the app root; call `toast(...)` from "sonner" anywhere. Follows the theme. */
+/** Mounted once at the app root; call `toast(...)` from "sonner" anywhere. */
 export function AppToaster() {
-  const { theme } = useTheme();
   return (
     <Toaster
-      theme={theme}
+      theme="dark"
       position="top-center"
       richColors
       closeButton

@@ -8,32 +8,27 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
     />
-    <meta name="color-scheme" content="dark light" />
-    <!-- The browser bar takes the page colour; theme-init.js and lib/theme.ts switch it with the theme. -->
+    <meta name="color-scheme" content="dark" />
+    <!-- The browser bar takes the page colour: the app is dark only. -->
     <meta name="theme-color" content="#0f0c09" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <!-- Installable on Android and iPhone (William, 25 Nov 2026). An iPhone's home-screen app reads its status bar
-         style at launch: theme-init.js sets it from the stored theme, so it opens in its light or dark shade. -->
+    <!-- Installable on Android and iPhone (William, 25 Nov 2026). An iPhone's home-screen app draws the page under
+         its status bar (black-translucent), light text on the page's own colour. -->
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Chronicler" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>Mordheim Chronicler</title>
-    <!-- The page colour before the stylesheet arrives (design E's --color-page, dark and light). -->
+    <!-- The page colour before the stylesheet arrives (--color-page). -->
     <style>
       html {
         background: #0f0c09;
         color-scheme: dark;
       }
-      html[data-theme="light"] {
-        background: #e8dfd0;
-        color-scheme: light;
-      }
     </style>
-    <script src="/theme-init.js"></script>
   </head>
   <body>
     <div id="root"></div>
