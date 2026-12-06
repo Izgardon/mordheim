@@ -46,11 +46,14 @@ export default function RulesPanel({ detail, onClose, itemActions }: RulesPanelP
   return (
     <div
       data-trim={detail.boxKind ?? "item"}
-      className={cn("flex flex-col gap-2 border bg-panel p-3", BOX_TRIM[detail.boxKind ?? "item"])}
+      className={cn(
+        "flex flex-col gap-2 border bg-panel bg-[linear-gradient(180deg,#13110e,#0f0d0b)] p-3 shadow-[inset_2px_0_0_var(--brass),inset_0_0_12px_rgba(0,0,0,0.6)]",
+        BOX_TRIM[detail.boxKind ?? "item"]
+      )}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-col">
-          <span className="font-bold text-head">{detail.name}</span>
+          <span className="font-display font-bold tracking-[0.06em] text-head">{detail.name}</span>
           <span className="text-xs text-muted-foreground">{detail.kind}</span>
         </div>
         <IconButton aria-label="Close rules" look="plain" className="h-8 w-8" onClick={onClose}>
