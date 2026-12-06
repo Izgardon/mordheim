@@ -107,7 +107,7 @@ export function SkeletonTabs({ tabs, className }: { tabs: number; className?: st
   );
 }
 
-/** A section title (22 px Fraunces) with its small meta. */
+/** A section title (22 px Cinzel) with its small meta. */
 export function SkeletonHeading({ className }: { className?: string }) {
   return (
     <div className={cn("flex items-center gap-3 py-1", className)}>

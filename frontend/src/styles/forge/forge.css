@@ -1,0 +1,74 @@
+/*
+ * Forge's ornaments (William, 6 Dec 2026: "i like brass and iron"): what a token can't say. The
+ * colours, fills and shadows are index.css's tokens, used by the components through Tailwind; this
+ * file draws the pieces laid over them, each keyed on an attribute its component owns:
+ *
+ *   data-scroll-root    the page's ground (AppShell, SitePage): warm charcoal over carved stone,
+ *                       darker at its edges, runes cut faintly down both sides.
+ *   data-metal="plate"  a big panel bound with riveted iron corner plates (the facts band, the open
+ *                       unit card, dialogs, sheets and drawers, After the battle and the post-game
+ *                       cards, the health check, the battle's sides, the reference lists).
+ *   data-metal="rivets" an iron-edged card or small panel with a brass rivet in each top corner.
+ *
+ * A plated or riveted element is positioned (the components set `relative` or `fixed`) and draws
+ * its pieces in its ::after (plates) and ::before (rivets), which take no pointer.
+ */
+
+/* The ground: a lamp's warmth from above, a vignette, the stone's grain and its two rune columns. */
+[data-scroll-root] {
+  background-color: var(--color-page);
+  background-image: radial-gradient(
+      ellipse 75% 55% at 50% -5%,
+      rgba(255, 214, 160, 0.07),
+      transparent 70%
+    ),
+    radial-gradient(ellipse 110% 95% at 50% 45%, transparent 55%, rgba(0, 0, 0, 0.55) 100%),
+    url("./stone-grain.svg"), url("./runes-left.svg"), url("./runes-right.svg"),
+    linear-gradient(180deg, #1a1714, #0f0d0b 70%);
+  background-position:
+    0 0,
+    0 0,
+    0 0,
+    left 14px top 0,
+    right 14px top 200px,
+    0 0;
+  background-size:
+    auto,
+    auto,
+    auto,
+    40px auto,
+    40px auto,
+    auto;
+  background-repeat: no-repeat, no-repeat, repeat, repeat-y, repeat-y, no-repeat;
+  background-attachment: local, local, local, local, local, local;
+  background-blend-mode: normal, normal, overlay, normal, normal, normal;
+}
+
+/* The iron corner plates: one drawing of all four (iron-corners.svg), its 28 px corners laid on
+   the panel's corners, standing 4 px proud of its edge. */
+[data-metal="plate"]::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  z-index: 1;
+  pointer-events: none;
+  border: var(--plate-size, 26px) solid transparent;
+  border-image: url("./iron-corners.svg") 28 / var(--plate-size, 26px) / 0 stretch;
+}
+
+/* A brass rivet in each top corner. */
+[data-metal="rivets"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: var(--rivets);
+}
+
+/* A phone's plates are a size smaller, as its blocks are. */
+@media (max-width: 960px) {
+  [data-metal="plate"] {
+    --plate-size: 22px;
+  }
+}

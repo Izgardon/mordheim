@@ -14,20 +14,35 @@ module.exports = {
       full: "0px",
     },
     extend: {
+      // Forge (William, 6 Dec 2026): the book serif for text and every number, Cinzel's carved
+      // capitals for titles; `mono` is the serif too, its figures lining and tabular (index.css).
       fontFamily: {
-        sans: ['\"Manrope\"', '\"Segoe UI\"', '\"Helvetica Neue\"', "Arial", "sans-serif"],
-        display: ['\"Fraunces Variable\"', '\"Times New Roman\"', "serif"],
-        mono: [
-          '\"Space Mono\"',
-          "ui-monospace",
-          "SFMono-Regular",
-          "Menlo",
-          "Monaco",
-          "Consolas",
-          '\"Liberation Mono\"',
-          '\"Courier New\"',
-          "monospace",
-        ],
+        sans: ["var(--font-body)"],
+        display: ["var(--font-heading)"],
+        mono: ["var(--font-mono)"],
+      },
+      // The fills and shadows of the metal (index.css's tokens): `bg-fill-plate`, `shadow-key`...
+      backgroundImage: {
+        "fill-plate": "var(--fill-plate)",
+        "fill-open": "var(--fill-open)",
+        "fill-iron": "var(--fill-iron)",
+        "fill-iron-hover": "var(--fill-iron-hover)",
+        "fill-brass": "var(--fill-brass)",
+        "fill-brass-hover": "var(--fill-brass-hover)",
+        "fill-well": "var(--fill-well)",
+        "fill-band": "var(--fill-band)",
+        "fill-tab": "var(--fill-tab)",
+        "fill-tab-on": "var(--fill-tab-on)",
+        "fill-warning": "var(--fill-warning)",
+      },
+      boxShadow: {
+        bevel: "var(--shadow-bevel)",
+        lift: "var(--shadow-lift)",
+        plate: "var(--shadow-plate)",
+        key: "var(--shadow-key)",
+        press: "var(--shadow-press)",
+        well: "var(--shadow-well)",
+        float: "var(--shadow-float)",
       },
       colors: {
         background: "hsl(var(--background))",
@@ -60,7 +75,18 @@ module.exports = {
           line: "var(--color-accent-line)",
           hi: "var(--color-accent-hi)",
         },
-        // Design E tokens (src/index.css); each switches with the theme.
+        brass: {
+          DEFAULT: "var(--brass)",
+          hi: "var(--brass-hi)",
+          dim: "var(--brass-dim)",
+          deep: "var(--brass-deep)",
+        },
+        iron: {
+          DEFAULT: "var(--iron)",
+          hi: "var(--iron-hi)",
+          dark: "var(--iron-dark)",
+        },
+        // the theme's tokens (src/index.css)
         page: "var(--color-page)",
         rail: "var(--color-rail)",
         bar: "var(--color-bar)",
@@ -114,5 +140,26 @@ module.exports = {
       },
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  // Forge's small capitals are Cinzel's carved ones: `uppercase` sets the face as well as the case,
+  // spaced wide, so every label in capitals is carved alike (the core plugin is replaced below).
+  corePlugins: { textTransform: false },
+  plugins: [
+    require("tailwindcss-animate"),
+    function ({ addUtilities }) {
+      addUtilities({
+        ".uppercase": {
+          "text-transform": "uppercase",
+          "font-family": "var(--font-heading)",
+          "font-size-adjust": "none",
+          "font-weight": "600",
+          "letter-spacing": "0.16em",
+        },
+        // the carved face keeps its own size: the body's x-height adjustment is for the serif
+        ".font-display": { "font-size-adjust": "none", "letter-spacing": "0.03em" },
+        ".lowercase": { "text-transform": "lowercase" },
+        ".capitalize": { "text-transform": "capitalize" },
+        ".normal-case": { "text-transform": "none" },
+      });
+    },
+  ],
 };

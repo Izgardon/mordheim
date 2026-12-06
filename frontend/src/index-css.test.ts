@@ -1,9 +1,29 @@
 import { describe, expect, it } from "vitest";
 
 import stylesheet from "@/index.css?raw";
+import manifest from "../public/manifest.webmanifest?raw";
+import indexHtml from "../index.html?raw";
 
+/** A rule's body among the theme's tokens (the base layer). */
 const block = (selector: string) =>
-  stylesheet.match(new RegExp(`\\n  ${selector} \\{([\\s\\S]*?)\\n  \\}`))?.[1] ?? "";
+  stylesheet
+    .slice(stylesheet.indexOf("@layer base"))
+    .match(new RegExp(`\\n  ${selector} \\{([\\s\\S]*?)\\n  \\}`))?.[1] ?? "";
+const channels = (hex: string) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255);
+const linear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+const luminance = (hex: string) => {
+  const [r, g, b] = channels(hex).map(linear);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+/** WCAG's contrast ratio. */
+const contrast = (a: string, b: string) => {
+  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (light + 0.05) / (dark + 0.05);
+};
+/** A token's hex value among the theme's tokens. */
+const token = (name: string) =>
+  block(":root").match(new RegExp(`${name}: (#[0-9a-f]{6});`))?.[1] ?? "";
+
 describe("global stylesheet", () => {
   it("loads no font from mordheimer.net (it 404s, and its licence is unknown) (BUG-60)", () => {
     expect(stylesheet).not.toMatch(/mordheimer\.net/);
@@ -12,10 +32,43 @@ describe("global stylesheet", () => {
 
   it("loads its fonts from the build, never from Google, so an installed app has them offline", () => {
     expect(stylesheet).not.toMatch(/fonts\.googleapis\.com|fonts\.gstatic\.com/);
-    expect(stylesheet).toMatch(/@import "@fontsource-variable\/fraunces\/opsz\.css";/);
-    expect(stylesheet).toMatch(/@import "@fontsource\/manrope\/400\.css";/);
-    expect(stylesheet).toMatch(/@import "@fontsource\/space-mono\/700\.css";/);
-    expect(stylesheet).toMatch(/--font-heading: "Fraunces Variable",/);
+    expect(stylesheet).toMatch(/@import "@fontsource\/eb-garamond\/400\.css";/);
+    expect(stylesheet).toMatch(/@import "@fontsource\/cinzel\/700\.css";/);
+    expect(stylesheet).toMatch(/--font-body: "EB Garamond",/);
+    expect(stylesheet).toMatch(/--font-heading: "Cinzel",/);
+  });
+
+  // Forge (William, 6 Dec 2026): every number in the book serif's tabular figures, so stat lines
+  // and table columns line up
+  it("sets every number in lining, tabular figures", () => {
+    expect(stylesheet).toMatch(/--font-mono: var\(--font-body\);/);
+    expect(stylesheet).toMatch(/font-variant-numeric: lining-nums tabular-nums;/);
+  });
+
+  it("keeps every text token AA on every ground, and control borders 3:1", () => {
+    const grounds = ["page", "rail", "bar", "panel", "surface", "raised"].map((name) =>
+      token(`--color-${name}`)
+    );
+    const texts = ["ink", "head", "text2", "muted", "faint", "accent-text", "danger"].map((name) =>
+      token(`--color-${name}`)
+    );
+
+    for (const ground of grounds) {
+      expect(ground).toMatch(/^#/);
+      for (const text of [...texts, token("--brass")]) {
+        expect(contrast(text, ground)).toBeGreaterThanOrEqual(4.5);
+      }
+      expect(contrast(token("--color-strong"), ground)).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it("colours the browser bar, the first paint and the installed app with the page's one colour", () => {
+    const page = block(":root").match(/--color-page: (#[0-9a-f]{6});/)?.[1];
+
+    expect(page).toBeTruthy();
+    expect(indexHtml).toContain(`<meta name="theme-color" content="${page}" />`);
+    expect(indexHtml).toContain(`background: ${page};`);
+    expect(JSON.parse(manifest)).toMatchObject({ theme_color: page, background_color: page });
   });
 
   it("defines the design tokens once, dark only (there is no light theme)", () => {

@@ -1,23 +1,27 @@
 /* The fonts come with the build, not from Google, so an installed app has them offline and the CSP names no font host.
-   Each weight's file holds every script by unicode-range, as Google served them; Fraunces is variable, with optical sizes. */
-@import "@fontsource-variable/fraunces/opsz.css";
-@import "@fontsource/manrope/400.css";
-@import "@fontsource/manrope/500.css";
-@import "@fontsource/manrope/600.css";
-@import "@fontsource/manrope/700.css";
-@import "@fontsource/space-mono/400.css";
-@import "@fontsource/space-mono/700.css";
+   Each weight's file holds every script by unicode-range, as Google served them. Forge (William, 6 Dec 2026): EB Garamond,
+   a book serif, for text, labels and every number; Cinzel's carved capitals for titles and the small label capitals. */
+@import "@fontsource/eb-garamond/400.css";
+@import "@fontsource/eb-garamond/400-italic.css";
+@import "@fontsource/eb-garamond/500.css";
+@import "@fontsource/eb-garamond/600.css";
+@import "@fontsource/eb-garamond/700.css";
+@import "@fontsource/cinzel/600.css";
+@import "@fontsource/cinzel/700.css";
 @import "./features/rules/styles/rules.css";
+@import "./styles/forge/forge.css";
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --font-body: "Manrope", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  --font-heading: "Fraunces Variable", "Times New Roman", serif;
-  --font-mono: "Space Mono", ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas,
-    "Liberation Mono", "Courier New", monospace;
+  --font-body: "EB Garamond", Garamond, "Times New Roman", serif;
+  --font-heading: "Cinzel", "Times New Roman", serif;
+  /* numbers: the book serif's lining, tabular figures, so profiles and columns line up */
+  --font-mono: var(--font-body);
+  /* EB Garamond's small x-height brought up to the sizes the app is set in; a phone a touch denser */
+  --text-adjust: 0.5;
   --text-2xs: clamp(0.6rem, 0.56rem + 0.2vw, 0.7rem);
   --text-xs: clamp(0.7rem, 0.65rem + 0.2vw, 0.8rem);
   --text-sm: clamp(0.85rem, 0.8rem + 0.25vw, 0.95rem);
@@ -38,6 +42,14 @@ body {
   min-height: 100%;
   color: var(--color-ink);
   overflow: hidden;
+  font-size-adjust: var(--text-adjust);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+@media (max-width: 960px) {
+  :root {
+    --text-adjust: 0.47;
+  }
 }
 
 /*
@@ -80,7 +92,7 @@ select:not([multiple]):not([size]) {
   -webkit-appearance: none;
   appearance: none;
   padding-right: 2rem;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a8977c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ab9f8c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.75rem center;
   background-size: 1rem 1rem;
@@ -146,13 +158,26 @@ h4,
 h5,
 h6 {
   font-family: var(--font-heading);
-  letter-spacing: 0.02em;
+  font-size-adjust: none;
+  font-weight: 700;
+  letter-spacing: 0.03em;
   color: var(--color-head);
+}
+
+/* a page's title, carved: cut a little deeper into the stone */
+h1 {
+  text-shadow:
+    0 1px 0 #000,
+    0 2px 0 #000;
 }
 
 ::selection {
   background: color-mix(in srgb, var(--color-accent) 35%, transparent);
   color: var(--color-head);
+}
+
+::placeholder {
+  font-style: italic;
 }
 
 /* Desktop shell: the 232 px nav rail down the left, the whole height (design E); beside it the web
@@ -173,16 +198,18 @@ h6 {
   min-width: 0;
 }
 
+/* the rail: an iron edge with a brass hairline inside it, darker towards the page */
 .desktop-shell__rail {
   grid-column: 1;
   grid-row: 1 / -1;
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
-  background: var(--color-rail);
-  border-right: 1px solid var(--color-line);
+  background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.35)), var(--color-rail);
+  border-right: 2px solid var(--iron);
+  box-shadow: inset -1px 0 0 rgba(184, 138, 78, 0.18);
   scrollbar-width: thin;
-  scrollbar-color: var(--color-line) transparent;
+  scrollbar-color: var(--iron-hi) transparent;
 }
 
 .desktop-shell__main {
@@ -253,9 +280,10 @@ h6 {
   opacity: 1;
 }
 
-/* Table sticky header */
+/* Printed tables (charts, an item's D6 tables, the standings): iron-ruled, a sticky brass-lettered
+   heading band, every other row a shade lighter */
 table {
-  border: 1px solid var(--color-line);
+  border: 1px solid var(--iron);
 }
 
 table thead {
@@ -264,10 +292,19 @@ table thead {
   z-index: 2;
   border-bottom: 1px solid var(--color-border);
   background: var(--color-raised);
+  box-shadow: inset 0 -1px 0 var(--brass-deep);
 }
 
 table thead th {
-  background: var(--color-raised);
+  background: var(--fill-band);
+  font-family: var(--font-heading);
+  font-size-adjust: none;
+  letter-spacing: 0.1em;
+  color: var(--brass);
+}
+
+table tbody tr:nth-child(even) {
+  background: rgba(255, 240, 220, 0.02);
 }
 
 /* Animations */
@@ -388,87 +425,145 @@ table thead th {
 }
 
 /*
- * Theme tokens (design E, "Combined"), dark only. Every colour in the app
- * should come from these: the --color-* tokens directly, Tailwind's names for them (rail, raised,
- * text2, accent-line...), or the shadcn variables below, which are the same tokens as HSL
- * triplets so `bg-card/70`-style opacity keeps working.
+ * Theme tokens: Forge (William, 6 Dec 2026). Warm charcoal and carved stone, iron and brass; brass
+ * and gold the accent, red for warnings and danger only, and wyrdstone green only as the small gem
+ * on the one selected thing (components/ui/gem.tsx). Every colour in the app should come from
+ * these: the --color-* tokens directly, Tailwind's names for them (rail, raised, text2,
+ * accent-line...), or the shadcn variables below, which are the same tokens as HSL triplets so
+ * `bg-card/70`-style opacity keeps working. The metal (--brass-*, --iron-*), the fills and the
+ * shadows are Tailwind's `brass`, `iron`, `bg-fill-*` and `shadow-*` (tailwind.config.cjs); the
+ * ornaments drawn over them are styles/forge/forge.css.
  *
- * The grounds step up: the page recedes most (darkest), the chrome (rail, bar)
- * sits a step above it, and the cards (panel, surface, raised) above that. Every text token
- * passes WCAG AA (4.5:1) on every ground, and `strong`, the border of inputs and other controls,
- * stands 3:1 from every card (WCAG 1.4.11; the focus ring, the accent, more).
+ * The grounds step up: the page recedes most, the chrome (rail, bar) sits a step above it, and the
+ * cards (panel, surface, raised) above that. Every text token passes WCAG AA (4.5:1) on every
+ * ground, and `strong`, the border of inputs and other controls, stands 3:1 from every card.
  */
 @layer base {
   :root {
     color-scheme: dark;
-    --color-page: #0f0c09;
-    --color-rail: #18130e;
-    --color-bar: #1b1610;
-    --color-panel: #201911;
-    --color-surface: #221b14;
-    --color-raised: #2a2118;
-    --color-line: #382d22;
-    --color-border: #3e3226;
-    --color-strong: #82694f; /* control borders: 3:1 on panel, surface, raised */
-    --color-ink: #f2e7d2;
-    --color-head: #f8eedb;
-    --color-text2: #ddcdb2;
-    --color-muted: #b3a286;
-    --color-faint: #a8977c;
-    --color-accent: #e49a58;
-    --color-on-accent: #1c1209;
-    --color-accent-text: #f0b47e;
-    --color-accent-soft: rgba(228, 154, 88, 0.14);
-    --color-accent-line: #8c5e36;
-    --color-accent-hi: #f5bf8c;
-    --color-danger-bg: #2c140e;
+    --color-page: #121010;
+    --color-rail: #110f0d;
+    --color-bar: #141210;
+    --color-panel: #191613;
+    --color-surface: #1b1815;
+    --color-raised: #25201b;
+    --color-line: #2e2924;
+    --color-border: #3d362e;
+    --color-strong: #75695a; /* control borders: 3:1 on panel, surface, raised */
+    --color-ink: #e9e1d2;
+    --color-head: #f3ead8;
+    --color-text2: #d2c8b6;
+    --color-muted: #ab9f8c;
+    --color-faint: #9d9180;
+    /* the accent: brass */
+    --color-accent: #b88a4e;
+    --color-on-accent: #1b1209;
+    --color-accent-text: #d6ad73;
+    --color-accent-soft: rgba(184, 138, 78, 0.14);
+    --color-accent-line: #6b5233;
+    --color-accent-hi: #e9c58e;
+    /* red for warnings and danger only; "good" is steel, never green */
+    --color-danger-bg: #2a1310;
     --color-danger-line: #7a3528;
-    --color-danger: #f2a28e;
-    --color-good: #a9e3b0;
-    --color-good-bg: rgba(143, 227, 154, 0.12);
-    --color-good-line: #4f8a57;
-    /* a unit's entries by kind: the accent on a skill, special or spell box and its icon */
-    /* the unit card's kinds, heraldic with bronze items (William, 25 Nov 2026): each box's icon and stripe and its
-       opened panel's border; a boon's icon keeps its own gold (--color-boon) */
-    --color-kind-item: #cd9a5b;
-    --color-kind-skill: #93c47d;
-    --color-kind-special: #f2e7d2; /* ink: a boon's icon keeps gold, a bane's red (William, 25 Nov 2026) */
-    /* spells a muted, deeper royal blue (William, 25 Nov 2026: "a bit less intense and darker"), beside the
-       green's and bronze's weight; 5.7:1 on the panel */
-    --color-kind-spell: #7a95c4;
-    --color-boon: #d9c27e;
-    /* a roster card's trim by unit kind (its left stripe, the gem before its name, its type line):
-       heroes gold, hired swords silver, henchmen bronze; as text, AA on the card's surface */
-    --color-metal-gold: #c9a24a;
-    --color-metal-silver: #aeb4bc;
-    --color-metal-bronze: #bc7a4b;
-    --color-scrim: rgba(8, 5, 3, 0.72);
-    --color-shadow: rgba(0, 0, 0, 0.5);
+    --color-danger: #f0a08c;
+    --color-good: #c9d1c6;
+    --color-good-bg: rgba(185, 196, 190, 0.08);
+    --color-good-line: #59645e;
+    /* a unit's entries by kind, and their icons: bone, iron and dark gold, never green */
+    --color-kind-item: #b8925e;
+    --color-kind-skill: #cbbfa6;
+    --color-kind-special: #e9e1d2; /* ink: a boon's icon keeps gold, a bane's red */
+    --color-kind-spell: #aab2bf;
+    --color-boon: #c9a45c;
+    /* a roster card's trim by unit kind: heroes gold, hired swords silver, henchmen bronze */
+    --color-metal-gold: #cfa95e;
+    --color-metal-silver: #bcc1c9;
+    --color-metal-bronze: #c08156;
+    --color-scrim: rgba(6, 5, 4, 0.74);
+    --color-shadow: rgba(0, 0, 0, 0.55);
 
-    --background: 30 25% 4.7%; /* page */
-    --foreground: 39.4 55.2% 88.6%; /* ink */
-    --card: 30 25.9% 10.6%; /* surface */
-    --card-foreground: 39.4 55.2% 88.6%;
-    --popover: 32 30.6% 9.6%; /* panel */
-    --popover-foreground: 39.4 55.2% 88.6%;
-    --primary: 28.3 72.2% 62%; /* accent */
-    --primary-foreground: 28.4 51.4% 7.3%; /* on-accent */
-    --secondary: 30 27.3% 12.9%; /* raised */
-    --secondary-foreground: 39.4 55.2% 88.6%;
-    --muted: 30 27.3% 12.9%; /* raised */
-    --muted-foreground: 37.3 22.8% 61.4%; /* muted */
-    --accent: 28.4 79.2% 71.8%; /* accent-text */
-    --accent-foreground: 39.3 67.4% 91.6%; /* head */
-    --destructive: 12 79.4% 75.3%; /* danger */
-    --destructive-foreground: 12 51.7% 11.4%; /* danger-bg */
-    --border: 30 24% 19.6%; /* border */
-    --input: 30.9 24.5% 41%; /* strong */
-    --ring: 28.3 72.2% 62%; /* accent */
-    --chart-1: 28.3 72.2% 62%;
-    --chart-2: 28.4 79.2% 71.8%;
-    --chart-3: 37.3 22.8% 61.4%;
-    --chart-4: 39.4 55.2% 88.6%;
-    --chart-5: 12 79.4% 75.3%;
+    /* the metal */
+    --brass: #b88a4e;
+    --brass-hi: #e3c48d;
+    --brass-dim: #8a6c43;
+    --brass-deep: #5a4630;
+    --iron: #2f2923;
+    --iron-hi: #4a4137;
+    --iron-dark: #0b0a09;
+    /* fills, lit from above: a panel's plate, the open card's warmer one, an iron key, a brass
+       one, a recessed well (fields, profile cells), a heading band (table heads), a tab */
+    --fill-plate: radial-gradient(
+        ellipse 90% 60% at 50% 0%,
+        rgba(255, 230, 190, 0.035),
+        transparent 70%
+      ),
+      linear-gradient(180deg, #1d1a16, #161411);
+    --fill-open: radial-gradient(
+        ellipse 70% 45% at 50% 0%,
+        rgba(255, 214, 160, 0.06),
+        transparent 75%
+      ),
+      linear-gradient(180deg, #201c17, #171411);
+    --fill-iron: linear-gradient(180deg, #24201b, #16130f);
+    --fill-iron-hover: linear-gradient(180deg, #2c261f, #1b1712);
+    --fill-brass: linear-gradient(180deg, #9c7845, #6b5030);
+    --fill-brass-hover: linear-gradient(180deg, #b08953, #7a5c37);
+    --fill-well: linear-gradient(180deg, #0e0c0a, #15120f);
+    --fill-band: linear-gradient(180deg, #241f1a, #17140f);
+    --fill-tab: linear-gradient(180deg, #1d1915, #151210);
+    --fill-tab-on: linear-gradient(180deg, #2a231c, #1b1815);
+    --fill-warning: linear-gradient(90deg, rgba(194, 58, 46, 0.12), transparent 60%);
+    /* shadows: a bevel's lit top edge, a plate's lift off the stone, a key's step, a well's depth */
+    --shadow-bevel: inset 0 1px 0 rgba(255, 240, 220, 0.06);
+    --shadow-lift: 0 10px 24px rgba(0, 0, 0, 0.5);
+    --shadow-plate: inset 0 0 0 1px var(--iron-dark), var(--shadow-bevel), var(--shadow-lift);
+    --shadow-key: var(--shadow-bevel), 0 2px 0 #000;
+    --shadow-press: inset 0 1px 0 rgba(255, 236, 200, 0.35), inset 0 -2px 0 rgba(0, 0, 0, 0.25),
+      0 2px 0 #000;
+    --shadow-well: inset 0 2px 4px rgba(0, 0, 0, 0.7);
+    --shadow-float: var(--shadow-bevel), 0 14px 30px rgba(0, 0, 0, 0.6);
+    /* two brass rivets in a card's top corners (a background layer: forge.css) */
+    --rivets: radial-gradient(
+          circle at 35% 35%,
+          #d9c08f 0 1px,
+          #8a6c43 1.6px,
+          #2a2016 2.6px,
+          transparent 3px
+        )
+        left 5px top 5px / 6px 6px no-repeat,
+      radial-gradient(
+          circle at 35% 35%,
+          #d9c08f 0 1px,
+          #8a6c43 1.6px,
+          #2a2016 2.6px,
+          transparent 3px
+        )
+        right 5px top 5px / 6px 6px no-repeat;
+
+    --background: 0 6.7% 6.7%; /* page */
+    --foreground: 39 33% 87%; /* ink */
+    --card: 30 12.5% 9.4%; /* surface */
+    --popover: 30 13.6% 8.6%; /* panel */
+    --card-foreground: 39 33% 87%;
+    --popover-foreground: 39 33% 87%;
+    --primary: 34 42% 51%; /* accent */
+    --primary-foreground: 30 50% 7%; /* on-accent */
+    --secondary: 30 15.7% 12.5%; /* raised */
+    --secondary-foreground: 39 33% 87%;
+    --muted: 30 15.7% 12.5%; /* raised */
+    --muted-foreground: 37 13% 61%; /* muted */
+    --accent: 35 55% 64%; /* accent-text */
+    --accent-foreground: 40 55% 90%; /* head */
+    --destructive: 12 76% 75%; /* danger */
+    --destructive-foreground: 9 39% 12%; /* danger-bg */
+    --border: 32 14% 21%; /* border */
+    --input: 34 13% 41%; /* strong */
+    --ring: 34 42% 51%; /* accent */
+    --chart-1: 34 42% 51%;
+    --chart-2: 35 55% 64%;
+    --chart-3: 37 13% 61%;
+    --chart-4: 39 33% 87%;
+    --chart-5: 12 76% 75%;
   }
 
   * {

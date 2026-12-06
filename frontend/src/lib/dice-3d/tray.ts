@@ -79,7 +79,7 @@ async function ensureTray(host: HTMLElement) {
     maxDpr: 2,
     reducedMotion: "auto", // reduced motion: the dice appear settled, no throw
     labels: TRAY_LABELS,
-    labelFont: '"Fraunces Variable", Georgia, serif',
+    labelFont: '"EB Garamond", Georgia, serif',
   });
   if (!made.supported) {
     made.dispose();

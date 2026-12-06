@@ -70,7 +70,7 @@ describe("vercel.json", () => {
     // the hashed build files stay immutable, which the worker's precache relies on
     expect(headersFor("/assets/index-DHX6NgHg.js")["cache-control"]).toContain("immutable");
     expect(
-      headersFor("/assets/manrope-latin-600-normal-4f0koTD-.woff2")["cache-control"]
+      headersFor("/assets/eb-garamond-latin-600-normal-4f0koTD-.woff2")["cache-control"]
     ).toContain("immutable");
   });
 });
