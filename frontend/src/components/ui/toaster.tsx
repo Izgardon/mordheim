@@ -29,10 +29,15 @@ const toastClassNames = {
   description: "[&&&]:text-[13px] [&&&]:text-text2",
   closeButton:
     "[&&&]:rounded-none [&&&]:border-iron-hi [&&&]:bg-panel [&&&]:text-text2 hover:[&&&]:bg-raised hover:[&&&]:text-head",
-  // sonner's 24 px buttons are a toast's Undo at the table: tall enough to tap on a phone
+  // sonner's 24 px buttons are a toast's Undo at the table: tall enough to tap on a phone. Each is an
+  // iron key lettered in carved capitals. Sonner paints a button's text and background with rules as
+  // heavy as five classes (its dark cancel), inserted after our stylesheet, so these are written six
+  // times over; at three, Reload read as a blank bone block (its text and background both the toast's
+  // text colour).
   actionButton:
-    "[&&&]:h-9 [&&&]:rounded-none [&&&]:border [&&&]:border-[#c99c5e] [&&&]:bg-fill-brass [&&&]:px-3 [&&&]:font-display [&&&]:font-semibold [&&&]:tracking-[0.08em] [&&&]:text-[#fff5e2]",
-  cancelButton: "[&&&]:h-9 [&&&]:rounded-none [&&&]:bg-fill-iron [&&&]:px-3 [&&&]:text-ink",
+    "[&&&&&&]:h-9 [&&&&&&]:rounded-none [&&&&&&]:border [&&&&&&]:border-iron-hi [&&&&&&]:bg-surface [&&&&&&]:bg-fill-iron [&&&&&&]:px-3 [&&&&&&]:text-xs [&&&&&&]:font-semibold [&&&&&&]:uppercase [&&&&&&]:tracking-[0.08em] [&&&&&&]:text-accent-text [&&&&&&]:shadow-key hover:[&&&&&&]:border-brass-dim hover:[&&&&&&]:bg-fill-iron-hover",
+  cancelButton:
+    "[&&&&&&]:h-9 [&&&&&&]:rounded-none [&&&&&&]:border [&&&&&&]:border-iron-hi [&&&&&&]:bg-surface [&&&&&&]:bg-fill-iron [&&&&&&]:px-3 [&&&&&&]:text-xs [&&&&&&]:font-semibold [&&&&&&]:uppercase [&&&&&&]:tracking-[0.08em] [&&&&&&]:text-ink [&&&&&&]:shadow-key hover:[&&&&&&]:bg-fill-iron-hover",
 };
 
 // The installed iPhone app draws the page under the status bar (black-translucent), so a toast at
