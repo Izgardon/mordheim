@@ -1,6 +1,7 @@
 /**
  * A workshop warband's settings carry its colour and heraldry as a campaign's do (William, 6 Dec
- * 2026), each saved as it is picked and merged into the warband's sheet.
+ * 2026): the colour saved as it is picked and merged into the warband's sheet, and the heraldry
+ * editor opened by the page once Settings closes, so a phone's sheets never stack.
  */
 import { screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -40,21 +41,28 @@ describe("a workshop warband's settings", () => {
     fakeApi.on("PATCH /warbands/31/", (body: unknown) => ({ ...warband, ...(body as object) }));
   });
 
-  it("picks its colour and changes its banner", async () => {
+  it("saves its colour as picked and hands Edit banner to the page, so sheets never stack", async () => {
     const user = setupUser();
+    const onEditBanner = vi.fn();
     const { queryClient } = renderWithQueryClient(
-      <WarbandSettingsDialog open onOpenChange={() => undefined} warband={warband} />
+      <WarbandSettingsDialog
+        open
+        onOpenChange={() => undefined}
+        warband={warband}
+        onEditBanner={onEditBanner}
+      />
     );
     const key = queryKeys.campaign.warbandSheet(70, 31);
     queryClient.setQueryData(key, { warband } as unknown as WarbandSheet);
 
-    expect(screen.getByRole("region", { name: "Colour" })).toBeInTheDocument();
+    const colour = screen.getByRole("region", { name: "Colour" });
+    await user.click(within(colour).getByRole("radio", { name: "Royal blue" }));
+    expect(fakeApi.bodyOf("PATCH /warbands/31/")).toEqual({ dice_color: "#1f3a93" });
+    expect(queryClient.getQueryData<WarbandSheet>(key)?.warband.dice_color).toBe("#1f3a93");
+
     const heraldry = screen.getByRole("region", { name: "Heraldry" });
     await user.click(within(heraldry).getByRole("button", { name: "Edit banner" }));
-    await user.click(screen.getByRole("radio", { name: "Scalloped" }));
-    await user.click(screen.getByRole("button", { name: "Save" }));
-
-    expect(fakeApi.bodyOf("PATCH /warbands/31/")).toEqual({ banner: "scalloped" });
-    expect(queryClient.getQueryData<WarbandSheet>(key)?.warband.banner).toBe("scalloped");
+    expect(onEditBanner).toHaveBeenCalledOnce();
+    expect(screen.queryByRole("radiogroup", { name: "Shape" })).toBeNull();
   });
 });

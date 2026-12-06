@@ -24,6 +24,8 @@ type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   warband: Warband;
+  /** The heraldry card's editor, opened by the page once this dialog closes. */
+  onEditBanner: () => void;
 };
 
 /** A box's whole number at or above `least`, else null. */
@@ -38,7 +40,12 @@ const whole = (typed: string, least: number) => {
  * campaign's are. A new type keeps a no-list warband without a list; the server swaps a listed
  * one's rules and says so. Mounted while open, so each opening starts from the warband as it is.
  */
-export default function WarbandSettingsDialog({ open, onOpenChange, warband }: Props) {
+export default function WarbandSettingsDialog({
+  open,
+  onOpenChange,
+  warband,
+  onEditBanner,
+}: Props) {
   const queryClient = useQueryClient();
   const writer = useMyWarbandWriter(warband.campaign_id);
   const picked = (patch: Partial<Warband>) => writer.merge(warband.id, patch);
@@ -141,7 +148,7 @@ export default function WarbandSettingsDialog({ open, onOpenChange, warband }: P
       </form>
       <div className="mt-4 flex flex-col gap-4">
         <ColourCard warband={warband} canEdit onSaved={picked} />
-        <HeraldryCard warband={warband} canEdit onSaved={picked} />
+        <HeraldryCard warband={warband} canEdit onSaved={picked} onEdit={onEditBanner} />
       </div>
     </ModalSheet>
   );

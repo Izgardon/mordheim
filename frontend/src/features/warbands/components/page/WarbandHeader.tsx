@@ -17,6 +17,8 @@ type WarbandHeaderProps = {
   menu: MoreMenuEntry[];
   /** Before the buttons: a workshop's share code with Copy. */
   code?: ReactNode;
+  /** Its heraldry (`WarbandBanner`): hung beside the title on the web, a streamer above it on a phone. */
+  banner?: ReactNode;
 };
 
 const PANEL_BUTTONS: { panel: WarbandPanel; label: string; icon: GameIconName }[] = [
@@ -50,9 +52,10 @@ export default function WarbandHeader(props: WarbandHeaderProps) {
 
   return (
     <header className="flex flex-wrap items-end justify-between gap-5">
-      {/* the warband's identity: its heraldry will stand beside the title on the web and above it
-          on a phone, so the title keeps a row of its own */}
-      <div className="flex min-w-0 items-end gap-4 max-[960px]:flex-col max-[960px]:items-start">
+      {/* the warband's identity: its banner beside the title on the web, hung from above the
+          title's line, and a streamer above it on a phone, so the title keeps a row of its own */}
+      <div className="flex min-w-0 items-end gap-5 max-[960px]:flex-col max-[960px]:items-start max-[960px]:gap-3">
+        {props.banner}
         <div className="flex min-w-0 flex-col gap-1.5">
           <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-brass">
             {props.kicker}

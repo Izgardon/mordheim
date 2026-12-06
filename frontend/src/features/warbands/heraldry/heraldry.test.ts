@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { BANNER_ART, STREAMERS } from "./banner-art";
-import { bannerColour, sigilColour } from "./colours";
+import { bannerColour, markColour, sigilColour } from "./colours";
 import { BANNER_SHAPES, SIGIL_GROUPS, SIGILS, heraldryOf, isSigil, sigilArt } from "./heraldry";
 
 describe("a warband's heraldry", () => {
@@ -48,5 +48,12 @@ describe("a warband's heraldry", () => {
     expect(bannerColour("#1F3A93")).toBe("#1f3a93");
     expect(bannerColour("#2e8555")).toBe("var(--color-accent)");
     expect(bannerColour(null)).toBe("var(--color-accent)");
+  });
+
+  it("marks the roster headings in the sigil's colour unless it would vanish on the dark page", () => {
+    expect(markColour("", "#1f3a93")).toBe("#f2e7d2");
+    expect(markColour("#d4a73c", "#1f3a93")).toBe("#d4a73c");
+    expect(markColour("#1a1a1a", "#b8860b")).toBe("#b8860b");
+    expect(markColour("#1a1a1a", "#2a2a2a")).toBe("#f2e7d2");
   });
 });

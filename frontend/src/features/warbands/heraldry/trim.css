@@ -1,0 +1,47 @@
+/*
+ * The warband page's tinted trim (heraldry, William, 6 Dec 2026: "Banner + tinted trim"): once its
+ * banner is raised, the page's root carries `data-warband-trim` and `--warband-colour` (trim.tsx),
+ * and its colour runs, faintly, through Forge's iron (styles/forge/forge.css):
+ *
+ *   the plates  each big panel's riveted corner plates (data-metal="plate") take the colour's hue,
+ *               an L laid over each of the four drawn on iron-corners.svg's 28 px corners
+ *   the edges   a riveted card's sides and foot (its top stays its kind's metal)
+ *   the band    the facts band's top edge
+ */
+[data-warband-trim] {
+  --wb: var(--warband-colour, var(--brass));
+  --wb-tint: color-mix(in srgb, var(--wb) 80%, transparent);
+  --wb-edge: color-mix(in srgb, var(--wb) 38%, var(--iron));
+}
+
+[data-warband-trim] [data-metal="plate"]::before {
+  /* one 28th of the plate as drawn: the L of each corner runs 26 of them and is 9 wide, 1 in */
+  --u: calc(var(--plate-size, 26px) / 28);
+  --arm: linear-gradient(var(--wb-tint), var(--wb-tint));
+  content: "";
+  position: absolute;
+  inset: -4px;
+  z-index: 2;
+  pointer-events: none;
+  mix-blend-mode: color;
+  opacity: 0.55;
+  background:
+    var(--arm) left var(--u) top var(--u) / calc(var(--u) * 26) calc(var(--u) * 9) no-repeat,
+    var(--arm) left var(--u) top var(--u) / calc(var(--u) * 9) calc(var(--u) * 26) no-repeat,
+    var(--arm) right var(--u) top var(--u) / calc(var(--u) * 26) calc(var(--u) * 9) no-repeat,
+    var(--arm) right var(--u) top var(--u) / calc(var(--u) * 9) calc(var(--u) * 26) no-repeat,
+    var(--arm) right var(--u) bottom var(--u) / calc(var(--u) * 26) calc(var(--u) * 9) no-repeat,
+    var(--arm) right var(--u) bottom var(--u) / calc(var(--u) * 9) calc(var(--u) * 26) no-repeat,
+    var(--arm) left var(--u) bottom var(--u) / calc(var(--u) * 26) calc(var(--u) * 9) no-repeat,
+    var(--arm) left var(--u) bottom var(--u) / calc(var(--u) * 9) calc(var(--u) * 26) no-repeat;
+}
+
+[data-warband-trim] [data-metal="rivets"] {
+  border-left-color: var(--wb-edge);
+  border-right-color: var(--wb-edge);
+  border-bottom-color: var(--wb-edge);
+}
+
+[data-warband-trim] [data-warband-facts] {
+  border-top-color: color-mix(in srgb, var(--wb) 70%, var(--iron));
+}

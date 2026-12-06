@@ -52,3 +52,26 @@ export function bannerColour(diceColor: string | null | undefined) {
   const hex = hexColour(diceColor);
   return hex && hex !== DEFAULT_DICE_COLOR ? hex : "var(--color-accent)";
 }
+
+/** Relative luminance (WCAG) of a "#rrggbb". */
+function luminance(hex: string) {
+  const channel = (start: number) => {
+    const value = parseInt(hex.slice(start, start + 2), 16) / 255;
+    return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
+}
+
+/**
+ * The colour a roster heading's sigil is drawn in on the dark page: the sigil's own, unless it
+ * would vanish there (a black sigil), then the banner's field colour if that reads, else bone.
+ */
+export function markColour(
+  sigilColor: string | null | undefined,
+  diceColor: string | null | undefined
+) {
+  const own = sigilColour(sigilColor);
+  if (luminance(own) >= 0.06) return own;
+  const field = hexColour(diceColor);
+  return field && field !== DEFAULT_DICE_COLOR && luminance(field) >= 0.06 ? field : BONE;
+}

@@ -16,13 +16,18 @@ import WarbandHeader, { type WarbandPanel } from "../components/page/WarbandHead
 import WarbandPanels, { storeFor } from "../components/page/WarbandPanels";
 import WarbandSections from "../components/page/WarbandSections";
 import WarbandSkeleton from "../components/page/WarbandSkeleton";
+import { warbandMenu } from "../components/page/warband-menu";
 import PostgameSlot from "../components/camp/PostgameSlot";
 import LocationsPanel from "../components/panels/LocationsPanel";
 import AdvanceDialog from "../components/roster/AdvanceDialog";
 import WarbandTrade from "../components/trade/WarbandTrade";
 import type { RosterUnit } from "../components/roster/unit-view";
 import { useUnitActions } from "../hooks/units/useUnitActions";
+import { useMyWarbandWriter } from "../hooks/warband/useMyWarbandStore";
 import { useWarbandSheet } from "../hooks/warband/useWarbandSheet";
+import { HeraldryDialog } from "../heraldry/editor/HeraldryDialog";
+import { WarbandTrim } from "../heraldry/trim";
+import { WarbandBanner } from "../heraldry/WarbandBanner";
 import { PurseContext, type Purse } from "../purse";
 
 const GOLD: Purse = { kind: "gold" };
@@ -47,10 +52,12 @@ export default function Warband() {
   const [advancing, setAdvancing] = useState<RosterUnit | null>(null);
   const [tradeInviteOpen, setTradeInviteOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [bannerOpen, setBannerOpen] = useState(false);
   const [store, setStore] = useState<StoreOpening>({});
   const warbandId = warband?.id ?? 0;
   const actions = useUnitActions(warbandId);
   const copying = useCopyToWorkshop();
+  const writer = useMyWarbandWriter(campaignId);
   const stash = useQuery({
     ...warbandStashQuery(campaignId, warbandId),
     enabled: Boolean(warband),
@@ -105,6 +112,7 @@ export default function Warband() {
   ];
   // the hire drawer (William, 7 Nov 2026: "should open a side draw")
   const hire = () => setPanel("hire");
+  const heraldrySaved = (patch: Partial<typeof warband>) => writer.merge(warbandId, patch);
   const postgame = {
     campaignId,
     campaign,
@@ -118,45 +126,43 @@ export default function Warband() {
 
   return (
     <PurseContext.Provider value={workshop ? { kind: "cost", cost: workshop.cost } : GOLD}>
-      <div className="flex flex-col gap-6">
+      <WarbandTrim warband={warband}>
         <WarbandHeader
           kicker={[warband.warband_type?.name, mine ? user?.name : null]
             .filter(Boolean)
             .join(" · ")}
           name={warband.name}
           code={workshop ? <CopyCode code={workshop.share_code} label="share code" /> : null}
+          banner={
+            <WarbandBanner
+              warband={warband}
+              canEdit={canEdit}
+              onSaved={heraldrySaved}
+              variant={isMobile ? "streamer" : "hanging"}
+              className={isMobile ? "h-8" : "-mt-7 h-[136px]"}
+            />
+          }
           stashCount={stashCount}
           showLocations={!workshop && Boolean(campaign?.enable_locations)}
           onOpen={(next) => (next === "store" ? openStore({}) : setPanel(next))}
-          menu={[
-            ...(capabilities.trade
-              ? [{ label: "Trade with a player", onSelect: () => setTradeInviteOpen(true) }]
-              : []),
-            ...(warband.warband_link
-              ? [{ label: "Warband sheet", href: warband.warband_link }]
-              : []),
-            ...(workshop && canEdit
-              ? [{ label: "Settings", onSelect: () => setSettingsOpen(true) }]
-              : []),
-            // the printable roster (feature idea 3), which prints itself once it has loaded
+          menu={warbandMenu(
             {
-              label: "Print",
-              onSelect: () =>
+              trade: capabilities.trade,
+              link: warband.warband_link,
+              settings: Boolean(workshop && canEdit),
+              copy: mine && !workshop,
+              copying: copying.isCopying,
+            },
+            {
+              onTrade: () => setTradeInviteOpen(true),
+              onSettings: () => setSettingsOpen(true),
+              onPrint: () =>
                 navigate(
                   `/${workshop ? "workshop" : "campaigns"}/${campaignId}/warbands/${warbandId}/print?print=1`
                 ),
-            },
-            // my own warband in a campaign (archived too) copies into my workshop
-            ...(mine && !workshop
-              ? [
-                  {
-                    label: "Copy to my workshop",
-                    onSelect: () => copying.copyWarband(warbandId),
-                    disabled: copying.isCopying,
-                  },
-                ]
-              : []),
-          ]}
+              onCopy: () => copying.copyWarband(warbandId),
+            }
+          )}
         />
         {capabilities.trade ? (
           <WarbandTrade
@@ -213,7 +219,24 @@ export default function Warband() {
           placeSearch={searchParams.get("place") ?? undefined}
         />
         {workshop && settingsOpen ? (
-          <WarbandSettingsDialog open onOpenChange={setSettingsOpen} warband={warband} />
+          <WarbandSettingsDialog
+            open
+            onOpenChange={setSettingsOpen}
+            warband={warband}
+            onEditBanner={() => {
+              // one sheet at a time on a phone: Settings closes for the heraldry editor
+              setSettingsOpen(false);
+              setBannerOpen(true);
+            }}
+          />
+        ) : null}
+        {bannerOpen ? (
+          <HeraldryDialog
+            open
+            onOpenChange={setBannerOpen}
+            warband={warband}
+            onSaved={heraldrySaved}
+          />
         ) : null}
         <AdvanceDialog
           entry={advancing}
@@ -223,7 +246,7 @@ export default function Warband() {
           maxHeroes={campaign?.max_heroes ?? null}
           onClose={() => setAdvancing(null)}
         />
-      </div>
+      </WarbandTrim>
     </PurseContext.Provider>
   );
 }

@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { SIGIL_GROUPS, type SigilName, type SigilOption } from "../heraldry";
 import { Sigil } from "../Sigil";
 
-import { PICKED, TILE } from "./tiles";
+import { CAPTION, PICKED, TILE } from "./tiles";
 
 /** The groups holding what `query` finds (by name or by the words each is known by). */
 export function findSigils(query: string) {
@@ -50,9 +50,7 @@ export function SigilPicker({
       <div role="radiogroup" aria-label="Sigil" className="flex flex-col gap-3">
         {groups.map((group) => (
           <div key={group.name} className="flex flex-col gap-1.5">
-            <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-faint">
-              {group.name}
-            </span>
+            <span className={CAPTION}>{group.name}</span>
             <div className="grid grid-cols-[repeat(auto-fill,minmax(48px,1fr))] gap-2">
               {group.sigils.map((sigil) => (
                 <button

@@ -1,11 +1,11 @@
 import { useId, useState, type ReactNode } from "react";
 import { ChevronDown, Plus } from "lucide-react";
 
-import { Lozenge } from "@/components/ui/gem";
 import { IconButton } from "@/components/ui/icon-button";
 import { SectionTitle } from "@/components/ui/section-title";
 import { cn } from "@/lib/utils";
 
+import { SectionMark } from "../../heraldry/trim";
 import { ROSTER_DIVIDED } from "../page/warband-layout";
 
 type RosterSectionProps = {
@@ -63,7 +63,7 @@ export default function RosterSection(props: RosterSectionProps) {
 function TitleAndMeta({ title, meta }: { title: string; meta: string }) {
   return (
     <div className="flex items-baseline gap-2.5">
-      <Lozenge className="self-center" />
+      <SectionMark />
       <SectionTitle className="text-[18px] uppercase tracking-[0.14em] text-head">
         {title}
       </SectionTitle>

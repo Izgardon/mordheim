@@ -7,6 +7,7 @@ import type { BannerShape, SigilName } from "../heraldry";
 import { ShapePicker } from "./ShapePicker";
 import { SigilPicker } from "./SigilPicker";
 import { Swatches } from "./Swatches";
+import { CAPTION } from "./tiles";
 
 /** What the editor changes: the warband's fields as the PATCH takes them. */
 export type HeraldryDraft = {
@@ -19,7 +20,7 @@ export type HeraldryDraft = {
 function Part({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section aria-label={title} className="flex flex-col gap-2">
-      <h3 className="m-0 text-[11px] font-bold uppercase tracking-[0.12em] text-faint">{title}</h3>
+      <h3 className={CAPTION}>{title}</h3>
       {children}
     </section>
   );

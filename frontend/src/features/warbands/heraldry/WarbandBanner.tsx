@@ -14,37 +14,54 @@ type Props = {
   canEdit: boolean;
   onSaved: (patch: Partial<Warband>) => void;
   variant: "hanging" | "streamer";
+  /** Its size: a height for the hanging banner, the streamer's height. */
   className?: string;
 };
 
-/** An empty gilt rod with the banner's outline in dashes under it, or a streamer's outline. */
+const RAISE = "Raise your banner";
+
+/**
+ * Where a banner would hang: an empty gilt rod over the banner's outline in dashes (a streamer's
+ * outline on a phone), with Raise your banner written in it.
+ */
 function EmptyBanner({ variant }: { variant: Props["variant"] }) {
+  const words = (
+    <span className="absolute inset-0 grid place-items-center px-2 text-center text-[11px] font-semibold uppercase leading-tight tracking-[0.12em] text-accent-text">
+      {RAISE}
+    </span>
+  );
   if (variant === "streamer") {
     return (
-      <svg viewBox="0 0 300 40" aria-hidden="true" className="h-9 w-auto">
-        <path
-          d="M2 2H296L278 20 296 38H2Z"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeDasharray="8 6"
-        />
-      </svg>
+      <span className="relative block h-full">
+        <svg viewBox="0 0 300 40" aria-hidden="true" className="h-full w-auto text-brass-dim">
+          <path
+            d="M1.5 1.5H297L278 20 297 38.5H1.5Z"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeDasharray="7 5"
+          />
+        </svg>
+        {words}
+      </span>
     );
   }
   return (
-    <svg viewBox="-8 -14 136 234" aria-hidden="true" className="h-full w-auto">
-      <path
-        d="M6 2H114V196L60 164 6 196Z"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        strokeDasharray="9 7"
-      />
-      <rect x="-1" y="-8" width="122" height="7" rx="2" fill="#b8923f" />
-      <circle cx="-3" cy="-4.5" r="4.5" fill="#d9b86a" />
-      <circle cx="123" cy="-4.5" r="4.5" fill="#d9b86a" />
-    </svg>
+    <span className="relative block h-full">
+      <svg viewBox="-8 -14 136 234" aria-hidden="true" className="h-full w-auto text-brass-dim">
+        <path
+          d="M6 2H114V196L60 164 6 196Z"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="3"
+          strokeDasharray="10 8"
+        />
+        <rect x="-1" y="-8" width="122" height="7" fill="var(--brass)" />
+        <circle cx="-3" cy="-4.5" r="4.5" fill="var(--brass-hi)" />
+        <circle cx="123" cy="-4.5" r="4.5" fill="var(--brass-hi)" />
+      </svg>
+      {words}
+    </span>
   );
 }
 
@@ -67,26 +84,28 @@ export function WarbandBanner({ warband, canEdit, onSaved, variant, className }:
       sigilColour={raised.sigilColour}
       variant={variant}
       label={canEdit ? undefined : `${warband.name}'s banner`}
-      className="h-full w-auto"
+      className="h-full w-auto drop-shadow-[0_6px_8px_rgba(0,0,0,0.55)]"
     />
   ) : (
-    <span className="flex h-full items-center gap-2 text-faint">
-      <EmptyBanner variant={variant} />
-      <span className="text-xs font-bold uppercase tracking-[0.12em] text-accent-text">
-        Raise your banner
-      </span>
-    </span>
+    <EmptyBanner variant={variant} />
   );
-  if (!canEdit) return <div className={className}>{drawn}</div>;
+  if (!canEdit) {
+    return (
+      <div className={className} data-warband-banner="raised">
+        {drawn}
+      </div>
+    );
+  }
   return (
     <>
       <button
         type="button"
-        aria-label={raised ? "Change your banner" : "Raise your banner"}
+        aria-label={raised ? "Change your banner" : RAISE}
+        data-warband-banner={raised ? "raised" : "none"}
         onClick={() => setEditing(true)}
         className={cn(
-          "block rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-          !raised && "opacity-80 hover:opacity-100",
+          "block shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          !raised && "opacity-75 hover:opacity-100",
           className
         )}
       >

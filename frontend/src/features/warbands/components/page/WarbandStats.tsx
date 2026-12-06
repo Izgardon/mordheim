@@ -145,6 +145,7 @@ export default function WarbandStats(props: WarbandStatsProps) {
       <dl
         ref={row}
         data-metal="plate"
+        data-warband-facts=""
         className={cn(
           "relative m-0 grid border-2 border-iron bg-fill-plate px-5 shadow-plate max-[960px]:px-2.5",
           "[&>div+div]:border-l [&>div+div]:border-iron [&>div+div]:pl-[18px] max-[960px]:[&>div+div]:pl-2.5",

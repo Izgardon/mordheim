@@ -18,10 +18,13 @@ export default function HeraldryCard({
   warband,
   canEdit,
   onSaved,
+  onEdit,
 }: {
   warband: Warband;
   canEdit: boolean;
   onSaved: (patch: Partial<Warband>) => void;
+  /** Opens the editor elsewhere (a workshop's Settings closes for it, so sheets never stack). */
+  onEdit?: () => void;
 }) {
   const [editing, setEditing] = useState(false);
   const raised = heraldryOf(warband);
@@ -36,7 +39,10 @@ export default function HeraldryCard({
       title="Heraldry"
       action={
         canEdit ? (
-          <Button variant="secondary" onClick={() => setEditing(true)}>
+          <Button
+            variant={raised ? "secondary" : "primary"}
+            onClick={() => (onEdit ? onEdit() : setEditing(true))}
+          >
             {raised ? "Edit banner" : "Raise your banner"}
           </Button>
         ) : null

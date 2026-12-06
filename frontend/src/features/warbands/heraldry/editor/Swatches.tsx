@@ -44,9 +44,9 @@ export function Swatches({ label, swatches, value, shown, onPick, disabled = fal
             disabled={disabled}
             onClick={() => onPick(swatch.hex)}
             className={cn(
-              "grid h-10 w-10 place-items-center rounded-full border border-strong disabled:cursor-default",
+              "grid h-10 w-10 place-items-center border border-iron-hi shadow-key disabled:cursor-default",
               accent && "bg-accent",
-              picked && "outline outline-2 outline-offset-2 outline-ink"
+              picked && "outline outline-2 outline-offset-2 outline-brass"
             )}
             style={accent ? undefined : { backgroundColor: swatch.paint ?? swatch.hex }}
           >
@@ -58,8 +58,8 @@ export function Swatches({ label, swatches, value, shown, onPick, disabled = fal
       })}
       <label
         className={cn(
-          "relative grid h-10 min-w-10 place-items-center rounded-full border border-dashed border-strong px-3 text-xs font-bold text-accent-text",
-          !offered && "outline outline-2 outline-offset-2 outline-ink",
+          "relative grid h-10 min-w-10 place-items-center border border-dashed border-brass-dim px-3 text-xs font-bold text-accent-text",
+          !offered && "outline outline-2 outline-offset-2 outline-brass",
           disabled && "opacity-50"
         )}
         style={offered ? undefined : { backgroundColor: shown }}
