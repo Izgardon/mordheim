@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
-import { ReferenceList, ReferenceRow } from "@/features/reference/ReferenceList";
+import { NestedList, NestedRow } from "@/components/ui/nested-list";
+import { ReferenceRow, rowDomId } from "@/features/reference/ReferenceList";
 
 import { locationCount } from "../location-filter";
 import type { CampaignLocation, LocationGroup } from "../types";
@@ -73,53 +74,47 @@ export default function LocationGroupRow({
           </div>
         ) : null}
         {group.locations.length ? (
-          // edge to edge in the group (William, 23 Nov 2026: "full width of container as they have
-          // a lot of text"), on a darker ground with the accent stripe down their side, so it is
-          // clear they are the open group's, without indenting them (William, 25 Nov 2026)
-          <div
-            data-testid="group-locations"
-            className="-mx-3 border-l-[3px] border-l-accent-line bg-page"
-          >
-            <ReferenceList isEmpty={false}>
-              {group.locations.map((place) => (
-                <ReferenceRow
-                  key={place.id}
-                  id={`l${place.id}`}
-                  open={isOpen(place.id)}
-                  onToggle={() => onToggleLocation(place.id)}
-                  name={place.name}
-                  sub={place.heroes_text}
-                >
-                  <LocationDetail
-                    campaignId={campaignId}
-                    location={place}
-                    visit={visit}
-                    actions={
-                      manage ? (
-                        <>
-                          <Button
-                            size="sm"
-                            variant="secondary"
-                            onClick={() => manage.editLocation(place)}
-                          >
-                            Edit
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            className="text-danger"
-                            onClick={() => manage.removeLocation(place)}
-                          >
-                            Remove
-                          </Button>
-                        </>
-                      ) : null
-                    }
-                  />
-                </ReferenceRow>
-              ))}
-            </ReferenceList>
-          </div>
+          // the group's children, in a well inside it (the shared nested style: William, 6 Dec
+          // 2026, "this isn't very clear that these are children of the Marketplace")
+          <NestedList testId="group-locations" label={`${group.name} locations`}>
+            {group.locations.map((place) => (
+              <NestedRow
+                key={place.id}
+                id={rowDomId(`l${place.id}`)}
+                open={isOpen(place.id)}
+                onToggle={() => onToggleLocation(place.id)}
+                name={place.name}
+                sub={place.heroes_text}
+              >
+                <LocationDetail
+                  campaignId={campaignId}
+                  location={place}
+                  visit={visit}
+                  actions={
+                    manage ? (
+                      <>
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          onClick={() => manage.editLocation(place)}
+                        >
+                          Edit
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="text-danger"
+                          onClick={() => manage.removeLocation(place)}
+                        >
+                          Remove
+                        </Button>
+                      </>
+                    ) : null
+                  }
+                />
+              </NestedRow>
+            ))}
+          </NestedList>
         ) : null}
       </div>
     </ReferenceRow>

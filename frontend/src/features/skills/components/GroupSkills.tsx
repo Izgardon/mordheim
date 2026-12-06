@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
-import { ENTRY_BODY, ENTRY_SUB, ENTRY_TITLE } from "@/components/ui/entry-text";
+import { ENTRY_BODY } from "@/components/ui/entry-text";
+import { NESTED_NAME, NESTED_SUB, NestedItem, NestedList } from "@/components/ui/nested-list";
 import { useSettingsById } from "@/features/campaigns/api/settings-queries";
 import { entrySettingName } from "@/features/reference/in-play";
 import { ReferenceDetail } from "@/features/reference/ReferenceDetail";
@@ -50,27 +51,21 @@ export default function GroupSkills({
       {row.skills.length === 0 ? (
         <p className="m-0 text-sm text-text2">No skills in this group.</p>
       ) : (
-        // the list's full width (William, 7 Nov 2026: "spell and skill reference table expanded
-        // sections should be full width")
-        <ul className="m-0 flex list-none flex-col gap-3 p-0">
+        // the group's skills in its well (the shared nested style, William, 6 Dec 2026)
+        <NestedList label={`${row.name} skills`}>
           {row.skills.map((skill) => {
             const key = String(skill.id);
-            const linked = key === openId;
             return (
-              <li
+              <NestedItem
                 key={key}
-                id={linked ? rowDomId(key) : undefined}
-                className={cn(
-                  "flex scroll-mt-24 flex-col gap-1.5 border-t border-line pt-3 first:border-t-0 first:pt-0",
-                  linked && "border-l-2 border-l-accent pl-3"
-                )}
+                id={key === openId ? rowDomId(key) : undefined}
+                on={key === openId}
+                className="flex flex-col gap-1.5"
               >
                 <div className="flex items-start justify-between gap-3">
-                  <div className="flex flex-wrap items-baseline gap-x-2.5 pt-1">
-                    <h3 className={cn("m-0 text-[15px]", ENTRY_TITLE)}>{skill.name}</h3>
-                    <span className={cn("text-[13px]", ENTRY_SUB)}>
-                      {entrySettingName(skill, settings, own)}
-                    </span>
+                  <div className="flex flex-wrap items-baseline gap-x-2.5">
+                    <h3 className={cn("m-0", NESTED_NAME)}>{skill.name}</h3>
+                    <span className={NESTED_SUB}>{entrySettingName(skill, settings, own)}</span>
                   </div>
                   {canEdit(skill) ? (
                     <Button
@@ -89,10 +84,10 @@ export default function GroupSkills({
                     {skill.description}
                   </p>
                 ) : null}
-              </li>
+              </NestedItem>
             );
           })}
-        </ul>
+        </NestedList>
       )}
     </ReferenceDetail>
   );

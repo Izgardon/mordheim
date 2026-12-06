@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
+import { NestedItem, NestedList } from "@/components/ui/nested-list";
 import { DetailSection, FactLine, ReferenceDetail } from "@/features/reference/ReferenceDetail";
 import WarbandRules from "@/features/warbands/components/rules/WarbandRules";
 
@@ -81,7 +82,9 @@ export default function TemplateDetail({
   const heroes = shown.filter((fighter) => fighter.kind === "hero");
   const henchmen = shown.filter((fighter) => fighter.kind === "henchman");
   const card = (fighter: (typeof template.fighters)[number]) => (
-    <TemplateFighterCard key={fighter.id} fighter={fighter} template={template} variant={variant} />
+    <NestedItem key={fighter.id}>
+      <TemplateFighterCard fighter={fighter} template={template} variant={variant} />
+    </NestedItem>
   );
 
   return (
@@ -124,12 +127,12 @@ export default function TemplateDetail({
       />
       {heroes.length ? (
         <DetailSection title="Heroes">
-          <div className="flex flex-col">{heroes.map(card)}</div>
+          <NestedList label="Heroes">{heroes.map(card)}</NestedList>
         </DetailSection>
       ) : null}
       {henchmen.length ? (
         <DetailSection title="Henchmen">
-          <div className="flex flex-col">{henchmen.map(card)}</div>
+          <NestedList label="Henchmen">{henchmen.map(card)}</NestedList>
         </DetailSection>
       ) : null}
     </ReferenceDetail>

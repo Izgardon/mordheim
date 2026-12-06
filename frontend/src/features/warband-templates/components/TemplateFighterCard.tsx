@@ -1,6 +1,8 @@
 import { RuleBlock, TagList } from "@/features/reference/ReferenceDetail";
 import { ProfileStrip } from "@/features/reference/profile";
 import type { SpecialKind } from "@/components/ui/game-icons";
+import { NESTED_NAME, NESTED_SUB } from "@/components/ui/nested-list";
+import { cn } from "@/lib/utils";
 
 import {
   countLabel,
@@ -42,7 +44,7 @@ function facts(fighter: TemplateFighter) {
 }
 
 /**
- * A template's fighter: his name, cost and how many of him, his profile as written, his skill
+ * A template's fighter (a child in its list's well, `NestedItem`): his name, cost and how many of him, his profile as written, his skill
  * groups in the variant, his lores and lists, and the skills he starts with and his rules (each
  * opened to read).
  */
@@ -62,17 +64,14 @@ export default function TemplateFighterCard({
   const name = fighter.kind === "henchman" && fighter.plural ? fighter.plural : fighter.name;
   const starts = startsWith(startSkillsFor(fighter, variant), fighter.spells);
   return (
-    <article
-      aria-label={fighter.name}
-      className="flex flex-col gap-2 border-t border-line py-3 first:border-t-0 first:pt-1"
-    >
+    <article aria-label={fighter.name} className="flex flex-col gap-2">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-        <h4 className="m-0 text-[15px] font-bold text-head">{name}</h4>
+        <h4 className={cn("m-0", NESTED_NAME)}>{name}</h4>
         <span className="font-mono text-[13px] text-ink">
           {fighter.cost} gc · {countLabel(fighter)}
         </span>
       </div>
-      <p className="m-0 text-xs text-muted-foreground">{facts(fighter).join(" · ")}</p>
+      <p className={cn("m-0", NESTED_SUB)}>{facts(fighter).join(" · ")}</p>
       <ProfileStrip profile={{ ...fighter, armour_save: null }} />
       <Tags label="Skills" names={skillsFor(fighter, variant)} />
       {starts.length ? (

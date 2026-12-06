@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { NestedItem, NestedList } from "@/components/ui/nested-list";
 import { campaignCapabilities } from "@/features/campaigns/capabilities";
 import {
   useCampaignPlots,
@@ -37,7 +38,7 @@ function PlotRowView({
   onEdit: () => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line py-2 first:border-t-0">
+    <NestedItem className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 py-1.5 before:top-[22px]">
       <label className="flex min-w-[220px] flex-1 cursor-pointer items-center gap-2.5">
         <Checkbox checked={picked} disabled={busy} onChange={onToggle} aria-label={plot.name} />
         <span className={cn("text-sm text-ink", plot.in_play === false && "text-faint")}>
@@ -54,7 +55,7 @@ function PlotRowView({
           Edit
         </Button>
       ) : null}
-    </div>
+    </NestedItem>
   );
 }
 
@@ -103,7 +104,7 @@ export default function PlotsSection({ campaign }: { campaign: CampaignSummary }
       {plotGroups(rows, settings).map((group) => (
         <section key={group.key} aria-label={group.label} className="flex flex-col gap-1">
           <h3 className={cn(CAPTION, "m-0 font-sans")}>{group.label}</h3>
-          <div className="flex flex-col">
+          <NestedList label={`${group.label} plots`}>
             {group.plots.map((plot) => (
               <PlotRowView
                 key={plot.id}
@@ -116,7 +117,7 @@ export default function PlotsSection({ campaign }: { campaign: CampaignSummary }
                 onEdit={() => setEditing({ plotId: plot.id })}
               />
             ))}
-          </div>
+          </NestedList>
         </section>
       ))}
       {!offered.isLoading && rows.length === 0 ? (

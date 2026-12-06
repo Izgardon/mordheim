@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { ChipLabel } from "@/components/ui/chip";
-import { ReferenceList, ReferenceRow } from "@/features/reference/ReferenceList";
+import { NestedList, NestedRow } from "@/components/ui/nested-list";
+import { ReferenceRow, rowDomId } from "@/features/reference/ReferenceList";
 
 import { encampmentCount, holdingLine } from "../encampment-filter";
 import type { CampaignEncampment, EncampmentGroup, EncampmentTaker } from "../types";
@@ -25,7 +26,7 @@ function NameOf({ camp }: { camp: CampaignEncampment }) {
   );
 }
 
-/** One group: open, its description, then its encampments edge to edge, each a row of its own. */
+/** One group: open, its description, then its encampments in its well, each a row of its own. */
 export default function EncampmentGroupRow({
   campaignId,
   group,
@@ -76,47 +77,45 @@ export default function EncampmentGroupRow({
           </div>
         ) : null}
         {group.encampments.length ? (
-          <div className="-mx-3">
-            <ReferenceList isEmpty={false}>
-              {group.encampments.map((camp) => (
-                <ReferenceRow
-                  key={camp.id}
-                  id={`e${camp.id}`}
-                  open={isOpen(camp.id)}
-                  onToggle={() => onToggleCamp(camp.id)}
-                  name={<NameOf camp={camp} />}
-                  sub={holdingLine(camp)}
-                >
-                  <EncampmentDetail
-                    campaignId={campaignId}
-                    encampment={camp}
-                    takers={takers}
-                    actions={
-                      manage ? (
-                        <>
-                          <Button
-                            size="sm"
-                            variant="secondary"
-                            onClick={() => manage.editEncampment(camp)}
-                          >
-                            Edit
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            className="text-danger"
-                            onClick={() => manage.removeEncampment(camp)}
-                          >
-                            Remove
-                          </Button>
-                        </>
-                      ) : null
-                    }
-                  />
-                </ReferenceRow>
-              ))}
-            </ReferenceList>
-          </div>
+          <NestedList label={`${group.name} encampments`}>
+            {group.encampments.map((camp) => (
+              <NestedRow
+                key={camp.id}
+                id={rowDomId(`e${camp.id}`)}
+                open={isOpen(camp.id)}
+                onToggle={() => onToggleCamp(camp.id)}
+                name={<NameOf camp={camp} />}
+                sub={holdingLine(camp)}
+              >
+                <EncampmentDetail
+                  campaignId={campaignId}
+                  encampment={camp}
+                  takers={takers}
+                  actions={
+                    manage ? (
+                      <>
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          onClick={() => manage.editEncampment(camp)}
+                        >
+                          Edit
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="text-danger"
+                          onClick={() => manage.removeEncampment(camp)}
+                        >
+                          Remove
+                        </Button>
+                      </>
+                    ) : null
+                  }
+                />
+              </NestedRow>
+            ))}
+          </NestedList>
         ) : null}
       </div>
     </ReferenceRow>

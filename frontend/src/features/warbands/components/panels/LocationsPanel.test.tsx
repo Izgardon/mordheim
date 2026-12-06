@@ -67,7 +67,7 @@ describe("LocationsPanel", () => {
     expect(screen.queryByRole("button", { name: "Visit" })).toBeNull();
   });
 
-  it("puts Go to page beside the search and marks an open group's locations (William, 25 Nov 2026)", async () => {
+  it("puts Go to page beside the search and nests an open group's locations in its well (William, 6 Dec 2026)", async () => {
     const user = setupUser();
     renderPanel(false);
 
@@ -76,10 +76,12 @@ describe("LocationsPanel", () => {
       search.parentElement
     );
     await user.click(await screen.findByRole("button", { name: /The Undercity/ }));
-    expect(screen.getByTestId("group-locations")).toHaveClass(
-      "border-l-[3px]",
-      "border-l-accent-line"
-    );
+    const children = screen.getByRole("list", { name: "The Undercity locations" });
+    expect(children).toBe(screen.getByTestId("group-locations"));
+    expect(children).toHaveAttribute("data-nested");
+    // plates bind the outer list alone, never the children's well
+    expect(children.closest("[data-metal]")).not.toBe(children);
+    expect(children.querySelector("[data-metal]")).toBeNull();
   });
 
   it("picks nobody at first, and sends the hero picked once Visit is confirmed", async () => {

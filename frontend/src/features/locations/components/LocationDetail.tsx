@@ -37,7 +37,7 @@ export default function LocationDetail({
   };
 
   return (
-    <div className="flex flex-col gap-3 pl-1">
+    <div className="flex flex-col gap-3">
       {location.rules ? (
         <p className="m-0 whitespace-pre-line text-sm text-text2">{location.rules}</p>
       ) : null}

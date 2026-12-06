@@ -19,7 +19,7 @@ export default function EncampmentDetail({
   actions?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-3 pl-1">
+    <div className="flex flex-col gap-3">
       {encampment.gained_by ? (
         <p className="m-0 flex flex-col gap-0.5">
           <span className={LABEL}>Gained by</span>
