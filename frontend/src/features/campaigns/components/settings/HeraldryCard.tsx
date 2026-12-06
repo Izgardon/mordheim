@@ -11,7 +11,7 @@ import { SettingsCard } from "./settings-ui";
 
 /**
  * Settings → Your warband's heraldry (William, 6 Dec 2026: "it should then sit in your warband
- * settings"): the banner it flies, as the web hangs it and a phone flies it, and the heraldry
+ * settings"): the banner it flies and the heraldry
  * editor the page's own banner opens, to raise one or change it.
  */
 export default function HeraldryCard({
@@ -52,14 +52,8 @@ export default function HeraldryCard({
         <div className="flex">
           <Banner
             {...banner}
-            variant="hanging"
             label="Your banner"
-            className="h-40 w-auto drop-shadow-md max-[960px]:hidden"
-          />
-          <Banner
-            {...banner}
-            variant="streamer"
-            className="h-9 w-auto drop-shadow min-[961px]:hidden"
+            className="h-40 w-auto drop-shadow-md max-[960px]:h-24"
           />
         </div>
       ) : null}

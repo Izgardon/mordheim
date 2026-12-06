@@ -47,18 +47,9 @@ export function HeraldryEditor({
     <div className="flex flex-col gap-5">
       <div
         data-testid="heraldry-preview"
-        className="sticky top-0 z-10 -mx-1 flex items-end justify-center gap-6 bg-panel px-1 py-2 max-[960px]:justify-start"
+        className="sticky top-0 z-10 -mx-1 flex items-end justify-center bg-panel px-1 py-2"
       >
-        <Banner
-          {...banner}
-          variant="hanging"
-          className="h-40 w-auto drop-shadow-md max-[960px]:h-28"
-        />
-        <Banner
-          {...banner}
-          variant="streamer"
-          className="mb-2 h-9 w-auto drop-shadow min-[961px]:hidden"
-        />
+        <Banner {...banner} className="h-40 w-auto drop-shadow-md max-[960px]:h-28" />
       </div>
       <Part title="Field">
         <Swatches

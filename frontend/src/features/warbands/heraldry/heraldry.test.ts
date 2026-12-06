@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { BANNER_ART, STREAMERS } from "./banner-art";
+import { BANNER_ART } from "./banner-art";
 import { bannerColour, markColour, sigilColour } from "./colours";
 import { BANNER_SHAPES, SIGIL_GROUPS, SIGILS, heraldryOf, isSigil, sigilArt } from "./heraldry";
 
@@ -17,7 +17,6 @@ describe("a warband's heraldry", () => {
     ]);
     for (const { key } of BANNER_SHAPES) {
       expect(BANNER_ART[key].cloth).toMatch(/^M.*Z$/);
-      expect(STREAMERS[BANNER_ART[key].streamer].cloth).toMatch(/^M.*Z$/);
     }
     for (const { key } of SIGILS) expect(sigilArt(key).paths.length).toBeGreaterThan(0);
     expect(new Set(SIGILS.map((sigil) => sigil.key)).size).toBe(47);

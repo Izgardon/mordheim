@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { Banner } from "./Banner";
-import { BANNER_ART, STREAMERS } from "./banner-art";
+import { BANNER_ART } from "./banner-art";
 import { sigilArt } from "./heraldry";
 import { Sigil } from "./Sigil";
 
@@ -16,7 +16,6 @@ describe("the banner", () => {
         sigil="eagle"
         colour="#1f3a93"
         sigilColour="#d4a73c"
-        variant="hanging"
         label="Gonfalon banner"
       />
     );
@@ -33,23 +32,14 @@ describe("the banner", () => {
   });
 
   it("puts a war banner's pole behind it and cuts the tattered one's holes", () => {
-    const war = render(<Banner shape="war_banner" sigil={null} colour="red" variant="hanging" />);
+    const war = render(<Banner shape="war_banner" sigil={null} colour="red" />);
     expect(cloth(war.container, BANNER_ART.war_banner.pole)).not.toBeNull();
     expect(war.container.querySelector("g[data-sigil]")).toBeNull(); // a plain field
-    const torn = render(<Banner shape="tattered" sigil="skull" colour="red" variant="hanging" />);
+    const torn = render(<Banner shape="tattered" sigil="skull" colour="red" />);
     expect(cloth(torn.container, BANNER_ART.tattered.cloth)).toHaveAttribute(
       "fill-rule",
       "evenodd"
     );
-  });
-
-  it("flies its shape's streamer on a phone, with no rod", () => {
-    const { container } = render(
-      <Banner shape="gonfalon" sigil="flame" colour="var(--color-accent)" variant="streamer" />
-    );
-    expect(cloth(container, STREAMERS.forked.cloth)).toHaveStyle({ fill: "var(--color-accent)" });
-    expect(container.querySelector("svg > rect")).toBeNull();
-    expect(container.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
   });
 
   it("draws a sigil alone in the text's colour, its lines as strokes", () => {

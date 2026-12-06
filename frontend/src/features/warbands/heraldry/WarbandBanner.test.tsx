@@ -35,12 +35,7 @@ const base: Warband = {
 const onSaved = vi.fn();
 const show = (warband: Partial<Warband>, canEdit: boolean) =>
   renderWithQueryClient(
-    <WarbandBanner
-      warband={{ ...base, ...warband }}
-      canEdit={canEdit}
-      onSaved={onSaved}
-      variant="hanging"
-    />
+    <WarbandBanner warband={{ ...base, ...warband }} canEdit={canEdit} onSaved={onSaved} />
   );
 
 describe("the warband's banner on its page", () => {

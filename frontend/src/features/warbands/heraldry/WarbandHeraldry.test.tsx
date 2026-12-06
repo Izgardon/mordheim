@@ -1,7 +1,7 @@
 /**
  * Heraldry on the warband page (William, 6 Dec 2026, "Banner + tinted trim"): the header's three
- * states (no banner for a reader, Raise your banner for its editors, a raised banner beside the
- * title or a streamer above it on a phone), and the page's trim and roster sigils once raised.
+ * states (no banner for a reader, Raise your banner for its editors, a raised banner hung beside the
+ * title, small on a phone), and the page's trim and roster sigils once raised.
  */
 import { screen, within } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
@@ -50,14 +50,7 @@ function showPage(warband: Partial<Warband>, canEdit: boolean) {
         showLocations={false}
         onOpen={() => undefined}
         menu={[]}
-        banner={
-          <WarbandBanner
-            warband={shown}
-            canEdit={canEdit}
-            onSaved={() => undefined}
-            variant={media.mobile ? "streamer" : "hanging"}
-          />
-        }
+        banner={<WarbandBanner warband={shown} canEdit={canEdit} onSaved={() => undefined} />}
       />
       <RosterSection title="Heroes" meta="2 of 6" onAdd={() => undefined}>
         <div />
@@ -97,7 +90,7 @@ describe("heraldry on the warband page", () => {
     const raised = { banner: "oriflamme", sigil: "wolf", sigil_color: "#d4a73c" } as const;
     const { container, unmount } = showPage(raised, false);
     const banner = within(header()).getByRole("img", { name: "The Black Eagles's banner" });
-    expect(banner).toHaveAttribute("data-variant", "hanging");
+    expect(banner).toHaveAttribute("data-banner", "oriflamme");
     const trim = container.querySelector<HTMLElement>("[data-warband-trim]");
     expect(trim?.style.getPropertyValue("--warband-colour")).toBe("#1f3a93");
     const heroes = screen.getByRole("region", { name: "Heroes" });
@@ -107,8 +100,14 @@ describe("heraldry on the warband page", () => {
 
     media.mobile = true;
     showPage(raised, true);
+    // a phone hangs the same banner from its rod, small and to the left of the title (William, 6
+    // Dec 2026: "can the banner be vertical on mobile too just short and to the left of the title")
     const own = within(header()).getByRole("button", { name: "Change your banner" });
-    expect(own.querySelector("svg")).toHaveAttribute("data-variant", "streamer");
+    expect(own.querySelector("svg")).toHaveAttribute("data-banner", "oriflamme");
+    expect(own.querySelector("svg > rect")).not.toBeNull(); // the rod
+    expect(own.compareDocumentPosition(screen.getByRole("heading", { level: 1 }))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING
+    );
     await user.click(own);
     expect(screen.getByRole("heading", { name: "Your banner" })).toBeInTheDocument();
   });

@@ -13,39 +13,17 @@ type Props = {
   /** Whoever may edit the warband raises and changes its banner here. */
   canEdit: boolean;
   onSaved: (patch: Partial<Warband>) => void;
-  variant: "hanging" | "streamer";
-  /** Its size: a height for the hanging banner, the streamer's height. */
+  /** Its size: the height it hangs at. */
   className?: string;
 };
 
 const RAISE = "Raise your banner";
 
 /**
- * Where a banner would hang: an empty gilt rod over the banner's outline in dashes (a streamer's
- * outline on a phone), with Raise your banner written in it.
+ * Where a banner would hang: an empty gilt rod over the banner's outline in dashes, with Raise your
+ * banner written in it, or on a phone, where it hangs small, a plus.
  */
-function EmptyBanner({ variant }: { variant: Props["variant"] }) {
-  const words = (
-    <span className="absolute inset-0 grid place-items-center px-2 text-center text-[11px] font-semibold uppercase leading-tight tracking-[0.12em] text-accent-text">
-      {RAISE}
-    </span>
-  );
-  if (variant === "streamer") {
-    return (
-      <span className="relative block h-full">
-        <svg viewBox="0 0 300 40" aria-hidden="true" className="h-full w-auto text-brass-dim">
-          <path
-            d="M1.5 1.5H297L278 20 297 38.5H1.5Z"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeDasharray="7 5"
-          />
-        </svg>
-        {words}
-      </span>
-    );
-  }
+function EmptyBanner() {
   return (
     <span className="relative block h-full">
       <svg viewBox="-8 -14 136 234" aria-hidden="true" className="h-full w-auto text-brass-dim">
@@ -55,12 +33,22 @@ function EmptyBanner({ variant }: { variant: Props["variant"] }) {
           stroke="currentColor"
           strokeWidth="3"
           strokeDasharray="10 8"
+          className="max-[960px]:[stroke-dasharray:16_12] max-[960px]:[stroke-width:5]"
         />
         <rect x="-1" y="-8" width="122" height="7" fill="var(--brass)" />
         <circle cx="-3" cy="-4.5" r="4.5" fill="var(--brass-hi)" />
         <circle cx="123" cy="-4.5" r="4.5" fill="var(--brass-hi)" />
+        <path
+          data-raise-plus=""
+          d="M60 62v52M34 88h52"
+          stroke="var(--brass)"
+          strokeWidth="8"
+          className="min-[961px]:hidden"
+        />
       </svg>
-      {words}
+      <span className="absolute inset-0 grid place-items-center px-2 text-center text-[11px] font-semibold uppercase leading-tight tracking-[0.12em] text-accent-text max-[960px]:hidden">
+        {RAISE}
+      </span>
     </span>
   );
 }
@@ -71,7 +59,7 @@ function EmptyBanner({ variant }: { variant: Props["variant"] }) {
  * which its editors tap to change; while it flies none, a quiet empty rod reading Raise your banner
  * for them and nothing for anyone else. Both open the heraldry editor.
  */
-export function WarbandBanner({ warband, canEdit, onSaved, variant, className }: Props) {
+export function WarbandBanner({ warband, canEdit, onSaved, className }: Props) {
   const [editing, setEditing] = useState(false);
   const raised = heraldryOf(warband);
   if (!raised && !canEdit) return null;
@@ -82,12 +70,11 @@ export function WarbandBanner({ warband, canEdit, onSaved, variant, className }:
       sigil={raised.sigil}
       colour={bannerColour(warband.dice_color)}
       sigilColour={raised.sigilColour}
-      variant={variant}
       label={canEdit ? undefined : `${warband.name}'s banner`}
       className="h-full w-auto drop-shadow-[0_6px_8px_rgba(0,0,0,0.55)]"
     />
   ) : (
-    <EmptyBanner variant={variant} />
+    <EmptyBanner />
   );
   if (!canEdit) {
     return (

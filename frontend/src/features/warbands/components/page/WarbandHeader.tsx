@@ -17,7 +17,7 @@ type WarbandHeaderProps = {
   menu: MoreMenuEntry[];
   /** Before the buttons: a workshop's share code with Copy. */
   code?: ReactNode;
-  /** Its heraldry (`WarbandBanner`): hung beside the title on the web, a streamer above it on a phone. */
+  /** Its heraldry (`WarbandBanner`): hung beside the title, small on a phone. */
   banner?: ReactNode;
 };
 
@@ -52,15 +52,16 @@ export default function WarbandHeader(props: WarbandHeaderProps) {
 
   return (
     <header className="flex flex-wrap items-end justify-between gap-5">
-      {/* the warband's identity: its banner beside the title on the web, hung from above the
-          title's line, and a streamer above it on a phone, so the title keeps a row of its own */}
-      <div className="flex min-w-0 items-end gap-5 max-[960px]:flex-col max-[960px]:items-start max-[960px]:gap-3">
+      {/* the warband's identity: its banner hung to the left of the title, from above the title's
+          line on the web and small on a phone (William, 6 Dec 2026: "can the banner be vertical on
+          mobile too just short and to the left of the title"), the title wrapping beside it */}
+      <div className="flex min-w-0 items-end gap-5 max-[960px]:w-full max-[960px]:items-start max-[960px]:gap-3">
         {props.banner}
-        <div className="flex min-w-0 flex-col gap-1.5">
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-brass max-[960px]:text-[10px] max-[960px]:tracking-[0.16em]">
             {props.kicker}
           </span>
-          <h1 className="font-display text-[26px] font-bold leading-tight text-head min-[960px]:text-[40px]">
+          <h1 className="break-words font-display text-[26px] font-bold leading-tight text-head min-[960px]:text-[40px]">
             {props.name}
           </h1>
           <TitleRule />

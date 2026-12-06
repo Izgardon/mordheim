@@ -37,7 +37,6 @@ export function ShapePicker({ value, sigil, colour, sigilColour, onPick }: Props
             sigil={sigil}
             colour={colour}
             sigilColour={sigilColour}
-            variant="hanging"
             className="h-16 w-auto"
           />
         </button>

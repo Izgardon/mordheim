@@ -138,8 +138,7 @@ export default function Warband() {
               warband={warband}
               canEdit={canEdit}
               onSaved={heraldrySaved}
-              variant={isMobile ? "streamer" : "hanging"}
-              className={isMobile ? "h-8" : "-mt-7 h-[136px]"}
+              className={isMobile ? "h-[76px]" : "-mt-7 h-[136px]"}
             />
           }
           stashCount={stashCount}
