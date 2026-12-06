@@ -161,6 +161,11 @@ export type CampaignPlayer = {
     rating?: number | null;
     /** Its campaign point total; the standings show it while the campaign has them on (apps/plots). */
     campaign_points?: number | null;
+    /** Its heraldry, the standings' small banner (blank `banner`: none raised). */
+    banner?: string;
+    sigil?: string;
+    sigil_color?: string;
+    dice_color?: string | null;
   } | null;
 };
 

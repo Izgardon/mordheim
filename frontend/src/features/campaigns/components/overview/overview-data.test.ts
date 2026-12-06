@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import type { CampaignBattleMoment } from "../../types/campaign-types";
-import { momentGroups, momentParts } from "./overview-data";
+import type { CampaignBattleMoment, CampaignPlayer } from "../../types/campaign-types";
+import { buildStandings, momentGroups, momentParts } from "./overview-data";
 
 const moment = (fields: Partial<CampaignBattleMoment> = {}): CampaignBattleMoment => ({
   id: 1,
@@ -45,5 +45,37 @@ describe("momentParts", () => {
     expect(momentParts(lone)).toBeNull();
     const elsewhere = moment({ detail: "Somebody else did it." });
     expect(momentParts(elsewhere)).toBeNull();
+  });
+});
+
+describe("buildStandings", () => {
+  const player = (id: number, warband: Partial<NonNullable<CampaignPlayer["warband"]>>) => ({
+    id,
+    name: `Player ${id}`,
+    warband: { id, name: `Band ${id}`, type_name: "Reiklanders", wins: 0, losses: 0, ...warband },
+  });
+
+  it("carries a raised banner with its field's colour, and none for a warband without", () => {
+    const [raised, bare] = buildStandings(
+      [
+        player(1, {
+          rating: 90,
+          banner: "swallowtail",
+          sigil: "wolf",
+          sigil_color: "#d4a73c",
+          dice_color: "#1f3a93",
+        }),
+        player(2, { rating: 80, banner: "", sigil: "", sigil_color: "", dice_color: "#2e8555" }),
+      ],
+      []
+    );
+
+    expect(raised.banner).toEqual({
+      shape: "swallowtail",
+      sigil: "wolf",
+      sigilColour: "#d4a73c",
+      colour: "#1f3a93",
+    });
+    expect(bare.banner).toBeNull();
   });
 });

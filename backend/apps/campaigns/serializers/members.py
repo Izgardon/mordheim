@@ -27,6 +27,10 @@ class CampaignPlayerSerializer(serializers.Serializer):
             "losses": warband.get("losses"),
             "rating": warband.get("rating"),
             "campaign_points": warband.get("campaign_points"),
+            "banner": warband.get("banner", ""),
+            "sigil": warband.get("sigil", ""),
+            "sigil_color": warband.get("sigil_color", ""),
+            "dice_color": warband.get("dice_color"),
         }
 
 

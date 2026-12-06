@@ -1,3 +1,6 @@
+import { bannerColour } from "@/features/warbands/heraldry/colours";
+import { heraldryOf, type Heraldry } from "@/features/warbands/heraldry/heraldry";
+
 import type {
   BattleRecord,
   BattleRecordOut,
@@ -42,7 +45,14 @@ export type Standing = {
   record: string;
   /** Its campaign point total (apps/plots); shown while the campaign has them on. */
   campaignPoints: number;
+  /** Its raised banner and the field's colour, hung small beside its name; null with none raised. */
+  banner: (Heraldry & { colour: string }) | null;
 };
+
+function bannerOf(warband: NonNullable<CampaignPlayer["warband"]>): Standing["banner"] {
+  const raised = heraldryOf(warband);
+  return raised ? { ...raised, colour: bannerColour(warband.dice_color) } : null;
+}
 
 /**
  * The standings (design E): every warband by rating. Wins and losses are the warband's own;
@@ -71,6 +81,7 @@ export function buildStandings(
         warbandType: warband.type_name,
         rating: warband.rating ?? 0,
         campaignPoints: warband.campaign_points ?? 0,
+        banner: bannerOf(warband),
         record: `${warband.wins ?? 0}–${draws.get(warband.id) ?? 0}–${warband.losses ?? 0}`,
       };
     })

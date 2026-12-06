@@ -117,11 +117,15 @@ def campaign_memberships(campaign_id: int) -> list[CampaignMembership]:
     return list(rows.order_by("user__first_name", "user__email"))
 
 
+HERALDRY_FIELDS = ("banner", "sigil", "sigil_color", "dice_color")
+STANDINGS_FIELDS = ("id", "name", "user_id", "wins", "losses", "campaign_points", *HERALDRY_FIELDS)
+
+
 def _warbands_by_user(campaign_id: int) -> dict[int, dict[str, Any]]:
     warbands = list(
         Warband.objects.filter(campaign_id=campaign_id)
         .select_related("warband_type")
-        .only("id", "name", "warband_type__name", "user_id", "wins", "losses", "campaign_points")
+        .only(*STANDINGS_FIELDS, "warband_type__name")
     )
     units_by_warband = load_warband_units(warband.id for warband in warbands)
     return {
@@ -134,6 +138,8 @@ def _warbands_by_user(campaign_id: int) -> dict[int, dict[str, Any]]:
             "rating": units_by_warband[warband.id].rating,
             # the standings show it beside the rating while the campaign has campaign points on
             "campaign_points": warband.campaign_points,
+            # its banner beside its name in the standings (William, 6 Dec 2026); blank: none raised
+            **{field: getattr(warband, field) for field in HERALDRY_FIELDS},
         }
         for warband in warbands
     }

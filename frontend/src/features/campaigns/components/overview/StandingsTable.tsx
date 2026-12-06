@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 
 import { GameIcon } from "@/components/ui/game-icons";
+import { Banner } from "@/features/warbands/heraldry/Banner";
 import { cn } from "@/lib/utils";
 
 import type { Standing } from "./overview-data";
@@ -14,6 +15,32 @@ const WIDE = "hidden min-[1600px]:table-cell";
 /** A header with the info lines' small icon in front. */
 const HEAD_WITH_ICON = "inline-flex items-center gap-1.5";
 const ICON = "h-3.5 w-3.5 text-accent-text";
+
+/**
+ * A warband's raised banner, small and hung beside its name (William, 6 Dec 2026: "would be cool to
+ * have a small version of it in the campaign standings table"). While any row has one, a row without
+ * keeps the same room empty, so the names line up; with none raised anywhere, no room at all.
+ */
+function RowBanner({ row, room }: { row: Standing; room: boolean }) {
+  if (!room) return null;
+  const banner = row.banner;
+  return (
+    <span
+      className="flex h-7 w-4 shrink-0 justify-center"
+      data-standing-banner={banner?.shape ?? ""}
+    >
+      {banner ? (
+        <Banner
+          shape={banner.shape}
+          sigil={banner.sigil}
+          colour={banner.colour}
+          sigilColour={banner.sigilColour}
+          className="h-7 w-4"
+        />
+      ) : null}
+    </span>
+  );
+}
 
 /**
  * The standings (design E), by warband rating: each warband links to its warband page (yours
@@ -42,6 +69,7 @@ export default function StandingsTable({
   if (!rows.length) {
     return <p className="m-0 text-sm text-text2">No warbands raised yet.</p>;
   }
+  const room = rows.some((row) => row.banner);
 
   if (isMobile) {
     return (
@@ -60,6 +88,7 @@ export default function StandingsTable({
                 <span className="w-[18px] shrink-0 font-mono text-xs text-muted-foreground">
                   {row.rank}
                 </span>
+                <RowBanner row={row} room={room} />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate font-display text-[15px] font-semibold text-head">
                     {row.warband}
@@ -136,20 +165,25 @@ export default function StandingsTable({
               >
                 <td className={cn(TD, "pl-4 pr-2 font-mono text-muted-foreground")}>{row.rank}</td>
                 <td className={cn(TD, "break-words")}>
-                  <Link
-                    to={href(row)}
-                    className="font-display text-base font-semibold text-head hover:text-accent-hi"
-                  >
-                    {row.warband}
-                  </Link>
-                  {you ? (
-                    <span className="ml-2 whitespace-nowrap border border-accent-line px-1.5 py-px text-[11px] font-bold text-accent-hi">
-                      You
-                    </span>
-                  ) : null}
-                  <span className="block text-xs text-muted-foreground min-[1600px]:hidden">
-                    {row.warbandType}
-                  </span>
+                  <div className="flex items-start gap-2.5">
+                    <RowBanner row={row} room={room} />
+                    <div className="min-w-0">
+                      <Link
+                        to={href(row)}
+                        className="font-display text-base font-semibold text-head hover:text-accent-hi"
+                      >
+                        {row.warband}
+                      </Link>
+                      {you ? (
+                        <span className="ml-2 whitespace-nowrap border border-accent-line px-1.5 py-px text-[11px] font-bold text-accent-hi">
+                          You
+                        </span>
+                      ) : null}
+                      <span className="block text-xs text-muted-foreground min-[1600px]:hidden">
+                        {row.warbandType}
+                      </span>
+                    </div>
+                  </div>
                 </td>
                 <td className={cn(TD, "text-text2")}>{row.player}</td>
                 <td className={cn(TD, WIDE, "text-text2")}>{row.warbandType}</td>
