@@ -16,7 +16,8 @@ import { isArchived } from "../../capabilities";
 import { leaveMode, useLeaveCampaign } from "../../hooks/settings/useLeaveCampaign";
 import type { CampaignSummary } from "../../types/campaign-types";
 import RemovalPreview, { ownVoice } from "./RemovalPreview";
-import DiceColourCard from "./DiceColourCard";
+import ColourCard from "./ColourCard";
+import HeraldryCard from "./HeraldryCard";
 import { Field, FormError, SettingsCard } from "./settings-ui";
 import WarbandPlotCard from "./WarbandPlotCard";
 import WarbandTypeCard from "./WarbandTypeCard";
@@ -346,7 +347,7 @@ function LeaveCampaign({ campaign }: { campaign: CampaignSummary }) {
 
 /**
  * Settings → Your warband (every member): its name and size, its warband type and what it counts
- * as, its plot while the campaign has Plots on, its dice colour, the warband sheet link, Delete warband, and Leave campaign. An archived campaign reads only, and keeps Leave.
+ * as, its plot while the campaign has Plots on, its colour and heraldry, the warband sheet link, Delete warband, and Leave campaign. An archived campaign reads only, and keeps Leave.
  */
 export default function WarbandSection({ campaign }: { campaign: CampaignSummary }) {
   const navigate = useNavigate();
@@ -367,7 +368,8 @@ export default function WarbandSection({ campaign }: { campaign: CampaignSummary
           {campaign.enable_campaign_points ? (
             <WarbandPlotCard warband={mine} canEdit={!archived} onSaved={onSaved} />
           ) : null}
-          <DiceColourCard warband={mine} canEdit={!archived} onSaved={onSaved} />
+          <ColourCard warband={mine} canEdit={!archived} onSaved={onSaved} />
+          <HeraldryCard warband={mine} canEdit={!archived} onSaved={onSaved} />
           <WarbandSheetLink warband={mine} canEdit={!archived} onSaved={onSaved} />
           {archived ? null : (
             <DeleteWarband

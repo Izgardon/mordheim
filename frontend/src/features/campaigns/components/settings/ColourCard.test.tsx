@@ -1,7 +1,8 @@
 /**
- * Settings → Your warband's Dice colour (William, 4 Dec 2026: "add the dice colour picker in
- * warband settings"): a swatch saves as it is picked, the model's default reads as the theme's
- * colour, Try throws two dice in the colour, and an archived campaign changes nothing.
+ * Settings → Your warband's Colour (William, 4 Dec 2026: "add the dice colour picker in warband
+ * settings"; its banner's too since 6 Dec 2026): a swatch saves as it is picked, the model's
+ * default reads as the theme's colour, Try throws two dice in the colour, and an archived campaign
+ * changes nothing.
  */
 import { screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -12,7 +13,7 @@ import { fakeApi } from "@/test/fake-api";
 import { renderWithQueryClient } from "@/test/query-test-utils";
 import { setupUser } from "@/test/user-event";
 
-import DiceColourCard from "./DiceColourCard";
+import ColourCard from "./ColourCard";
 
 vi.mock("@/lib/api-client", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/api-client")>()),
@@ -32,10 +33,10 @@ const base: Warband = {
 const onSaved = vi.fn();
 const show = (dice_color: string | null, canEdit = true) =>
   renderWithQueryClient(
-    <DiceColourCard warband={{ ...base, dice_color }} canEdit={canEdit} onSaved={onSaved} />
+    <ColourCard warband={{ ...base, dice_color }} canEdit={canEdit} onSaved={onSaved} />
   );
 
-describe("the warband's dice colour in Settings", () => {
+describe("the warband's colour in Settings", () => {
   beforeEach(() => {
     fakeApi.reset();
     onSaved.mockReset();
@@ -46,6 +47,7 @@ describe("the warband's dice colour in Settings", () => {
   it("reads the model's default as the theme's colour and saves a swatch as it is picked", async () => {
     const user = setupUser();
     show("#2e8555");
+    expect(screen.getByRole("region", { name: "Colour" })).toBeInTheDocument();
     expect(screen.getByRole("radio", { name: "Theme colour" })).toHaveAttribute(
       "aria-checked",
       "true"
@@ -72,6 +74,6 @@ describe("the warband's dice colour in Settings", () => {
   it("changes nothing in an archived campaign", () => {
     show("#2e8555", false);
     expect(screen.getByRole("radio", { name: "Gold" })).toBeDisabled();
-    expect(screen.getByLabelText("Other dice colour")).toBeDisabled();
+    expect(screen.getByLabelText("Other colour")).toBeDisabled();
   });
 });

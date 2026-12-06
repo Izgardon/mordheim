@@ -6,9 +6,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ModalSheet } from "@/components/ui/modal-sheet";
 import { NumberInput } from "@/components/ui/number-input";
+import ColourCard from "@/features/campaigns/components/settings/ColourCard";
+import HeraldryCard from "@/features/campaigns/components/settings/HeraldryCard";
 import { Field, FormError } from "@/features/campaigns/components/settings/settings-ui";
 import { updateWarband, type WarbandUpdateAnswer } from "@/features/warbands/api/warbands-core";
 import WarbandTypePicker from "@/features/warbands/components/type-picker/WarbandTypePicker";
+import { useMyWarbandWriter } from "@/features/warbands/hooks/warband/useMyWarbandStore";
 import type {
   Warband,
   WarbandTypeBrief,
@@ -31,11 +34,14 @@ const whole = (typed: string, least: number) => {
 
 /**
  * A workshop warband's settings: its name, type and most warriors (it has a running cost and no
- * budget). A new type keeps a no-list warband without a list; the server swaps a listed one's
- * rules and says so. Mounted while open, so each opening starts from the warband as it is.
+ * budget), saved together; then its colour and heraldry, each saved as it is picked, as a
+ * campaign's are. A new type keeps a no-list warband without a list; the server swaps a listed
+ * one's rules and says so. Mounted while open, so each opening starts from the warband as it is.
  */
 export default function WarbandSettingsDialog({ open, onOpenChange, warband }: Props) {
   const queryClient = useQueryClient();
+  const writer = useMyWarbandWriter(warband.campaign_id);
+  const picked = (patch: Partial<Warband>) => writer.merge(warband.id, patch);
   const [name, setName] = useState(warband.name);
   const [type, setType] = useState<WarbandTypeBrief | null>(warband.warband_type ?? null);
   const [most, setMost] = useState(String(warband.max_units ?? 15));
@@ -133,6 +139,10 @@ export default function WarbandSettingsDialog({ open, onOpenChange, warband }: P
         </div>
         <FormError message={error} />
       </form>
+      <div className="mt-4 flex flex-col gap-4">
+        <ColourCard warband={warband} canEdit onSaved={picked} />
+        <HeraldryCard warband={warband} canEdit onSaved={picked} />
+      </div>
     </ModalSheet>
   );
 }

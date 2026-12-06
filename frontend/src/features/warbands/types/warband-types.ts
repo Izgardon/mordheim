@@ -13,6 +13,7 @@ import type {
   UnitCompanionFields,
 } from "./companion-types";
 import type { UnitAccolade } from "@/features/accolades/types";
+import type { BannerShape, SigilName } from "../heraldry/heraldry";
 
 type RaceStatProfile = {
   id?: number;
@@ -91,7 +92,13 @@ export type Warband = {
   heroes?: WarbandHero[];
   hirelings?: WarbandHireling[];
   henchmen_groups?: HenchmenGroup[];
+  /** Its colour (dice, map districts and banner alike). */
   dice_color?: string | null;
+  /** Its heraldry (`features/warbands/heraldry/`): its banner's shape ("" until it raises one), its
+   * sigil and the sigil's colour ("": bone). */
+  banner?: BannerShape | "";
+  sigil?: SigilName | "";
+  sigil_color?: string;
   show_loadout_on_mobile?: boolean;
   created_at: string;
   updated_at: string;
@@ -256,6 +263,9 @@ export type WarbandUpdatePayload = {
   /** Replaces what it counts as. */
   counts_as_ids: number[];
   dice_color?: string | null;
+  banner?: BannerShape | "";
+  sigil?: SigilName | "";
+  sigil_color?: string;
   backstory?: string | null;
   wins?: number | null;
   losses?: number | null;
