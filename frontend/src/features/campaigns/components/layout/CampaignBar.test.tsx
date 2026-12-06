@@ -86,6 +86,9 @@ describe("the web bar's fixed slots", () => {
     const slots = within(await bar()).getByRole("navigation", { name: "Site" });
     expect(within(slots).getByRole("link", { name: "Home" })).toHaveAttribute("href", "/campaigns");
     expect(within(slots).getByRole("button", { name: "Log out" })).toBeInTheDocument();
+    // William, 6 Dec 2026: "can logout text size be the same as Home text size"
+    expect(within(slots).getByRole("button", { name: "Log out" })).toHaveClass("text-sm");
+    expect(within(slots).getByRole("link", { name: "Home" })).toHaveClass("text-sm");
     expect(await bar()).not.toHaveTextContent("Before the battle"); // the screen says it
   });
 

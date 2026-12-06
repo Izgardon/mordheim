@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { House, LogOut } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { cn } from "@/lib/utils";
 
@@ -72,10 +71,14 @@ export default function WebTopBar({
           Home
         </WebTopBarLink>
         {links}
-        <Button variant="ghost" size="sm" className="my-auto text-accent-text" onClick={signOut}>
+        <button
+          type="button"
+          onClick={signOut}
+          className="flex h-full items-center gap-2 px-2.5 text-sm font-semibold text-text2 transition-colors hover:text-head [&_svg]:size-4"
+        >
           <LogOut aria-hidden="true" />
           Log out
-        </Button>
+        </button>
       </nav>
     </header>
   );
