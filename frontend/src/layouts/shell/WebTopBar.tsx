@@ -44,10 +44,13 @@ export function WebTopBarLink({
  */
 export default function WebTopBar({
   children,
+  search,
   links,
   className,
 }: {
   children?: ReactNode;
+  /** Before Home at the far right: a campaign's Search everything field (William, 6 Dec 2026). */
+  search?: ReactNode;
   /** Between Campaigns and Log out (Account, on the pages outside a campaign). */
   links?: ReactNode;
   className?: string;
@@ -63,6 +66,7 @@ export default function WebTopBar({
       <div className="flex min-w-0 flex-1 items-center py-2 pl-10 pr-6">
         <div className="mx-auto flex w-full min-w-0 max-w-[1520px] items-center">{children}</div>
       </div>
+      {search ? <div className="my-auto mr-3 w-56 shrink-0">{search}</div> : null}
       <nav aria-label="Site" className="flex shrink-0 items-stretch gap-1 pr-6">
         <WebTopBarLink to="/campaigns" icon={<House aria-hidden="true" />}>
           Home

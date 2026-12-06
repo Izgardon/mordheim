@@ -5,7 +5,8 @@ import { Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
- * Search everything as a field, in the rail and the phone's Reference sheet (William, 20 Nov 2026:
+ * Search everything as a field, in the web's top bar (William, 6 Dec 2026: "move search bar to the top
+ * bar and off side nav on web") and the phone's Reference sheet (William, 20 Nov 2026:
  * "should just be an input with a search button that navigates you to that page rather than the
  * initial link"): searching opens the page with what was typed already applied (`?q=`, the
  * parameter the page reads), and an empty field opens it as the link did.

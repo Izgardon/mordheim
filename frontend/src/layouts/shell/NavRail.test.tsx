@@ -3,7 +3,6 @@ import { MemoryRouter, useLocation } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 
 import { CAMPAIGN_ID, campaignSummary } from "@/test/campaign-fixtures";
-import { setupUser } from "@/test/user-event";
 
 import NavRail from "./NavRail";
 
@@ -63,15 +62,10 @@ describe("the rail's References and Rules", () => {
     );
   });
 
-  it("searches everything from a field at the head of References, the words it was given applied", async () => {
-    const user = setupUser();
-    const app = renderRail(`${BASE}/house-rules`);
+  it("holds no search field: Search everything sits in the web's top bar (William, 6 Dec 2026)", () => {
+    renderRail(`${BASE}/house-rules`);
 
-    const field = within(screen.getByRole("group", { name: "References" })).getByRole("search");
-    await user.type(within(field).getByRole("searchbox", { name: "Search everything" }), "halberd");
-    await user.click(within(field).getByRole("button", { name: "Search" }));
-
-    expect(app.location()).toEqual({ pathname: `${BASE}/search`, search: "?q=halberd" });
+    expect(screen.queryByRole("search")).not.toBeInTheDocument();
   });
 });
 

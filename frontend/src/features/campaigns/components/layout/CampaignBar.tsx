@@ -1,4 +1,5 @@
 import { useAuth } from "@/features/auth/hooks/use-auth";
+import SearchEverythingField from "@/features/search/components/SearchEverythingField";
 import type { YourOpenBattle } from "@/features/battles/utils/open-battles";
 import PostgameTopBar from "@/features/warbands/components/camp/PostgameTopBar";
 import WebTopBar from "@/layouts/shell/WebTopBar";
@@ -49,7 +50,7 @@ export default function CampaignBar({
   });
 
   return (
-    <WebTopBar>
+    <WebTopBar search={<SearchEverythingField campaignId={campaign.id} />}>
       {content === "readiness" ? (
         players.data ? (
           <ReadinessBar

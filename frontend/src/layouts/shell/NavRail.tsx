@@ -4,7 +4,6 @@ import { Settings, UserRound } from "lucide-react";
 
 import type { CampaignSummary } from "@/features/campaigns/types/campaign-types";
 import { Gem, Lozenge } from "@/components/ui/gem";
-import SearchEverythingField from "@/features/search/components/SearchEverythingField";
 import { cn } from "@/lib/utils";
 
 import {
@@ -122,11 +121,8 @@ export default function NavRail({ campaign, userName, tools }: NavRailProps) {
         ))}
       </RailSection>
 
-      {REFERENCE_SECTIONS.map((section, index) => (
+      {REFERENCE_SECTIONS.map((section) => (
         <RailSection key={section.title} title={section.title}>
-          {index === 0 ? (
-            <SearchEverythingField campaignId={campaign.id} className="mx-2.5 mb-1" />
-          ) : null}
           {section.links.map((link) => (
             <RailLink
               key={link.path}

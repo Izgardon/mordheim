@@ -14,6 +14,7 @@ import { cleanupApps, renderApp } from "@/test/app-routes";
 import { CAMPAIGN_ID, campaignSummary } from "@/test/campaign-fixtures";
 import { fakeApi } from "@/test/fake-api";
 import { fakeRealtime } from "@/test/fake-realtime";
+import { setupUser } from "@/test/user-event";
 
 // The campaign's routes load on demand; importing them first lets each lazy() resolve at once.
 import "@/features/campaigns/routes/CampaignLayout";
@@ -86,6 +87,20 @@ describe("the web bar's fixed slots", () => {
     expect(within(slots).getByRole("link", { name: "Home" })).toHaveAttribute("href", "/campaigns");
     expect(within(slots).getByRole("button", { name: "Log out" })).toBeInTheDocument();
     expect(await bar()).not.toHaveTextContent("Before the battle"); // the screen says it
+  });
+
+  // William, 6 Dec 2026: "move search bar to the top bar and off side nav on web"
+  it("hold Search everything, which opens the page with the words it was given", async () => {
+    const user = setupUser();
+    const app = renderApp(`${BASE}/house-rules`);
+
+    const field = within(await bar()).getByRole("search");
+    await user.type(within(field).getByRole("searchbox", { name: "Search everything" }), "halberd");
+    await user.click(within(field).getByRole("button", { name: "Search" }));
+
+    await waitFor(() =>
+      expect(app.location()).toMatchObject({ pathname: `${BASE}/search`, search: "?q=halberd" })
+    );
   });
 });
 
