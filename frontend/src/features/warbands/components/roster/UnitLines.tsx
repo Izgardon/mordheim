@@ -1,3 +1,4 @@
+import { CARD_LINE } from "@/components/ui/entry-text";
 import { GameIcon, type GameIconName } from "@/components/ui/game-icons";
 import { cn } from "@/lib/utils";
 import type { Item } from "@/features/items/types/item-types";
@@ -33,9 +34,13 @@ export function unitLines(entry: RosterUnit, itemName: (item: Item) => string): 
   return lines.filter((line) => line.names.length > 0);
 }
 
-/** The line's caption: its kind's icon, the open card's, set on the text's baseline. */
-const CAPTION = "mr-2 inline-block align-[-3px]";
-const XP_TEXT = "ml-auto shrink-0 font-mono text-xs text-muted-foreground";
+/**
+ * The line's caption: its kind's icon, the open card's, set on the text's baseline and hung out to
+ * the left, so a long line's next row lines up with its first name and not under the icon.
+ */
+const CAPTION = "inline-block w-[22px] indent-0 align-[-2px]";
+const LINE = cn("m-0 min-w-0 break-words pl-[22px] -indent-[22px] text-text2", CARD_LINE);
+const XP_TEXT = cn("ml-auto shrink-0 whitespace-nowrap font-mono text-muted-foreground", CARD_LINE);
 
 /**
  * A closed card's lists, one line per kind captioned by its icon (William, 8 Nov 2026: "instead
@@ -56,12 +61,15 @@ export default function UnitLines({
   const xp = <span className={XP_TEXT}>{xpText}</span>;
   if (!lines.length) return <div className="flex">{xp}</div>;
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-0.5">
       {lines.map((line, index) => (
-        <div key={line.label} className="flex items-baseline gap-3">
-          <p className="m-0 min-w-0 break-words text-[13px] text-text2">
+        <div key={line.label} className="flex items-baseline gap-4">
+          <p className={LINE}>
             <span className={CAPTION} title={line.label}>
-              <GameIcon name={line.icon} className={cn("h-4 w-4", sectionIconColour(line.icon))} />
+              <GameIcon
+                name={line.icon}
+                className={cn("h-3.5 w-3.5", sectionIconColour(line.icon))}
+              />
               <span className="sr-only">{line.label}</span>
             </span>
             {line.names.join(", ")}

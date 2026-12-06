@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { ENTRY_BODY, ENTRY_SUB, ENTRY_TITLE } from "@/components/ui/entry-text";
+import { RULE_SUB, RULE_TEXT, RULE_TITLE } from "@/components/ui/entry-text";
 import { cn } from "@/lib/utils";
 
 import type { ChartRow, RuleRow } from "../campaign-rule-rows";
@@ -9,7 +9,7 @@ import ChartTable from "./ChartTable";
 
 /** The gap between two entries an umbrella holds: a rule, so a heading does not run on from the
  * last one's buttons (William, 20 Nov 2026). */
-const between = (index: number) => index > 0 && "mt-6 border-t border-strong pt-6";
+const between = (index: number) => index > 0 && "mt-4 border-t border-strong pt-4";
 
 /**
  * A row's rules, one after another: a lone rule's body, or an umbrella's rules each under its own
@@ -26,25 +26,19 @@ export function RuleRowBody({
   return (
     <div className="flex flex-col">
       {row.rules.map((rule, index) => (
-        <section key={rule.id} className={cn("flex flex-col gap-1.5", between(index))}>
-          {row.umbrella ? (
-            <h3 className={cn("m-0 text-[15px]", ENTRY_TITLE)}>{rule.title}</h3>
-          ) : null}
+        <section key={rule.id} className={cn("flex flex-col gap-1", between(index))}>
+          {row.umbrella ? <h3 className={cn("m-0", RULE_TITLE)}>{rule.title}</h3> : null}
           {rule.body ? (
-            <p className={cn("m-0 whitespace-pre-line text-[13px]", ENTRY_BODY)}>{rule.body}</p>
+            <p className={cn("m-0 whitespace-pre-line", RULE_TEXT)}>{rule.body}</p>
           ) : null}
           {rule.chart ? (
             <>
               {rule.chart.description ? (
-                <p className={cn("m-0 whitespace-pre-line text-[13px]", ENTRY_BODY)}>
-                  {rule.chart.description}
-                </p>
+                <p className={cn("m-0 whitespace-pre-line", RULE_TEXT)}>{rule.chart.description}</p>
               ) : null}
               <ChartTable rows={rule.chart.rows} dice={rule.chart.dice} />
               {rule.chart.note ? (
-                <p className={cn("m-0 whitespace-pre-line text-xs", ENTRY_SUB)}>
-                  {rule.chart.note}
-                </p>
+                <p className={cn("m-0 whitespace-pre-line", RULE_SUB)}>{rule.chart.note}</p>
               ) : null}
             </>
           ) : null}

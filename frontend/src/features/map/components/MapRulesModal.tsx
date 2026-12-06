@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { RULE_TITLE } from "@/components/ui/entry-text";
 import { ModalSheet } from "@/components/ui/modal-sheet";
 import type { RuleRow } from "@/features/rules/campaign-rule-rows";
 import { RuleRowBody } from "@/features/rules/components/CampaignRowBodies";
@@ -45,11 +46,11 @@ export default function MapRulesModal({
               aria-label={row.name}
               data-opened={opened || undefined}
               className={cn(
-                "flex flex-col gap-1.5 border-t border-line px-3 py-3 first:border-t-0",
+                "flex flex-col gap-1 border-t border-line px-3 py-3 first:border-t-0",
                 opened && "bg-accent-soft"
               )}
             >
-              <h3 className="m-0 font-bold text-head">{row.name}</h3>
+              <h3 className={cn("m-0", RULE_TITLE)}>{row.name}</h3>
               <RuleRowBody row={row} actions={actions} />
             </article>
           );

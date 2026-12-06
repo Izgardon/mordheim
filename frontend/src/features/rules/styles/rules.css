@@ -1,8 +1,10 @@
 /* the rulebook's text in the entries' three levels: titles ivory, the text parchment grey */
 .rules-content {
+  /* the rule text's size (components/ui/entry-text.ts: RULE_TEXT): the serif at its own size */
   color: var(--color-prose);
-  font-size: var(--text-base);
-  line-height: 1.7;
+  font-size: 15px;
+  font-size-adjust: none;
+  line-height: 1.6;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
@@ -25,17 +27,25 @@
   margin-top: 0;
 }
 
+.rules-content h2,
+.rules-content h3,
+.rules-content h4 {
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
 .rules-content h2 {
-  font-size: var(--text-lg);
+  font-size: 16px;
   text-transform: capitalize;
 }
 
+/* a rule's title (entry-text.ts: RULE_TITLE) */
 .rules-content h3 {
-  font-size: var(--text-base);
+  font-size: 14px;
 }
 
 .rules-content h4 {
-  font-size: var(--text-sm);
+  font-size: 13px;
 }
 
 .rules-content a {
