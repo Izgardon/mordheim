@@ -31,7 +31,7 @@ export function HirelingWhoFields({ form }: { form: HirelingProfileFormState }) 
         value={values.race_id}
         canCreate
         unmatched={values.race_id === null ? values.race_label : ""}
-        captionClassName="text-[11px] font-bold uppercase leading-none tracking-[0.12em] text-faint"
+        captionClassName="text-[11px] font-bold uppercase leading-none tracking-[0.12em] text-brass"
         className="gap-2"
         onChange={(race_id, race) => change({ race_id, race_label: race?.name ?? "" })}
       />

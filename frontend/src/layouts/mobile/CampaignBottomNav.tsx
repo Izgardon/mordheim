@@ -26,9 +26,8 @@ type CampaignBottomNavProps = {
   onStartBattle?: () => void;
 };
 
-/** Battle while your battle waits: lit in the accent, its icon glowing and slowly pulsing. */
-const REJOIN =
-  "font-bold text-accent-hi [&_svg]:animate-pulse [&_svg]:drop-shadow-[0_0_6px_var(--color-accent)] motion-reduce:[&_svg]:animate-none";
+/** Battle while your battle waits: lit in brass, its icon slowly pulsing (Forge: nothing glows). */
+const REJOIN = "font-bold text-accent-hi [&_svg]:animate-pulse motion-reduce:[&_svg]:animate-none";
 
 /**
  * The phone's bottom nav (design E): Campaign, Warband, Battle, Reference, Settings. Flat; the
@@ -149,7 +148,7 @@ export default function CampaignBottomNav({
                 Home
               </Link>
             </Button>
-            <Button variant="ghost" className="text-danger" onClick={signOut}>
+            <Button variant="ghost" className="text-accent-text" onClick={signOut}>
               <LogOut aria-hidden="true" />
               Log out
             </Button>

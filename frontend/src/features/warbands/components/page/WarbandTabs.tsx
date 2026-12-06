@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 
+import { Tab, TabList } from "@/components/ui/tabs";
 import { useTabScroll } from "@/lib/use-tab-scroll";
-import { cn } from "@/lib/utils";
 
 const TABS = ["Roster", "Treasury", "Battles", "Backstory", "Fallen", "Log"] as const;
 export type WarbandTab = (typeof TABS)[number];
@@ -29,33 +29,20 @@ export default function WarbandTabs({
   };
   return (
     <>
-      <div
-        ref={tabs.barRef}
-        role="tablist"
-        aria-label="Warband"
-        className="scrollbar-hidden flex gap-7 overflow-x-auto border-b border-line max-[960px]:gap-4"
-      >
+      <TabList ref={tabs.barRef} aria-label="Warband" className="scrollbar-hidden overflow-x-auto">
         {shown.map((name) => (
-          <button
+          <Tab
             key={name}
-            type="button"
-            role="tab"
-            aria-selected={tab === name}
+            selected={tab === name}
             onClick={() => {
               tabs.pick();
               setTab(name);
             }}
-            className={cn(
-              "-mb-px shrink-0 border-b-2 py-2.5 text-sm font-semibold",
-              tab === name
-                ? "border-primary text-head"
-                : "border-transparent text-faint hover:text-text2"
-            )}
           >
             {name}
-          </button>
+          </Tab>
         ))}
-      </div>
+      </TabList>
       {render(tab, show)}
     </>
   );

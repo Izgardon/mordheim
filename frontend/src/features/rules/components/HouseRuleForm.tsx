@@ -37,7 +37,7 @@ export default function HouseRuleForm({
   return (
     <div className="space-y-3 border border-accent-line bg-surface p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h4 className="m-0 text-xs font-bold uppercase tracking-[0.14em] text-faint">New Rule</h4>
+        <h4 className="m-0 text-xs font-bold uppercase tracking-[0.14em] text-brass">New Rule</h4>
         <Button
           size="sm"
           variant="secondary"
@@ -49,7 +49,7 @@ export default function HouseRuleForm({
       </div>
       <div className="space-y-4">
         <div className="space-y-2">
-          <label className="text-[11px] font-bold uppercase tracking-[0.12em] text-faint">
+          <label className="text-[11px] font-bold uppercase tracking-[0.12em] text-brass">
             Title
           </label>
           <Input
@@ -63,7 +63,7 @@ export default function HouseRuleForm({
           onChange={(value) => onFieldChange("category", value)}
         />
         <div className="space-y-2">
-          <label className="text-[11px] font-bold uppercase tracking-[0.12em] text-faint">
+          <label className="text-[11px] font-bold uppercase tracking-[0.12em] text-brass">
             Description
           </label>
           <textarea

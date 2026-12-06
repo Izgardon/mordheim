@@ -31,7 +31,7 @@ export default function HireUpgrades({
       <span className="text-xs font-bold text-muted-foreground">Upgrades</span>
       {upgradeGroups(upgrades).map(([group, members]) => (
         <div key={group} role="group" aria-label={group} className="flex flex-col gap-1">
-          <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-faint">
+          <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-brass">
             {group}
           </span>
           {groupNote(members) ? (

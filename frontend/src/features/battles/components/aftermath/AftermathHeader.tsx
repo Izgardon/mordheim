@@ -141,7 +141,7 @@ export default function AftermathHeader(props: AftermathHeaderProps) {
         </div>
         <span aria-hidden="true" className="h-6 w-px shrink-0 bg-border" />
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-faint">
+          <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-brass">
             Then at camp
           </span>
           {CAMP_LINKS.map((link) => (

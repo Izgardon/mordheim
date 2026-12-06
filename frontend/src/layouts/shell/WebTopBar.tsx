@@ -23,9 +23,7 @@ export function WebTopBarLink({
       aria-current={current ? "page" : undefined}
       className={cn(
         "flex h-full items-center gap-2 px-2.5 text-sm font-semibold transition-colors [&_svg]:size-4",
-        current
-          ? "text-head shadow-[inset_0_-2px_0_var(--color-accent)]"
-          : "text-text2 hover:text-head"
+        current ? "text-head shadow-[inset_0_-2px_0_var(--brass)]" : "text-text2 hover:text-head"
       )}
     >
       {icon}
@@ -56,7 +54,12 @@ export default function WebTopBar({
 }) {
   const { signOut } = useAuth();
   return (
-    <header className={cn("flex h-14 border-b border-line bg-bar", className)}>
+    <header
+      className={cn(
+        "flex h-14 border-b border-iron bg-bar shadow-[0_1px_0_rgba(184,138,78,0.14)]",
+        className
+      )}
+    >
       <div className="flex min-w-0 flex-1 items-center py-2 pl-10 pr-6">
         <div className="mx-auto flex w-full min-w-0 max-w-[1520px] items-center">{children}</div>
       </div>
@@ -65,7 +68,7 @@ export default function WebTopBar({
           Home
         </WebTopBarLink>
         {links}
-        <Button variant="ghost" size="sm" className="my-auto text-danger" onClick={signOut}>
+        <Button variant="ghost" size="sm" className="my-auto text-accent-text" onClick={signOut}>
           <LogOut aria-hidden="true" />
           Log out
         </Button>

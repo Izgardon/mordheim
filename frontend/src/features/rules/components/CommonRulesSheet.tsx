@@ -158,7 +158,7 @@ export default function CommonRulesSheet({
             if (!rules.length) return null;
             return (
               <section key={category.id} aria-label={category.label} className="space-y-2">
-                <h4 className="m-0 text-[11px] font-bold uppercase tracking-[0.12em] text-faint">
+                <h4 className="m-0 text-[11px] font-bold uppercase tracking-[0.12em] text-brass">
                   {category.label}
                 </h4>
                 <div className="space-y-3">

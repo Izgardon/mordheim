@@ -1,5 +1,6 @@
 import { useOutletContext } from "react-router-dom";
 
+import { TitleRule } from "@/components/ui/section-title";
 import { campaignCapabilities } from "@/features/campaigns/capabilities";
 import type { CampaignLayoutContext } from "@/features/campaigns/routes/CampaignLayout";
 import { useMediaQuery } from "@/lib/use-media-query";
@@ -22,12 +23,13 @@ export default function CampaignMap() {
     <div className={cn("flex flex-col", isMobile ? "gap-3 pb-4" : "gap-5 pb-8")}>
       {isMobile ? null : (
         <header className="flex flex-col gap-1.5">
-          <span className="text-xs font-semibold uppercase tracking-[0.08em] text-faint">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-brass">
             Campaign
           </span>
-          <h1 className="m-0 font-display text-[40px] font-semibold leading-tight text-head">
+          <h1 className="m-0 font-display text-[40px] font-bold leading-tight text-head">
             Campaign map
           </h1>
+          <TitleRule />
         </header>
       )}
       {campaign.enable_map ? (

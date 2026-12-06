@@ -35,7 +35,7 @@ export function AuthField({ label, hint, error, className, children }: AuthField
   return (
     <div className={cn("flex w-full flex-col gap-1.5", className)}>
       <label className="flex flex-col gap-1.5">
-        <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-faint">
+        <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-brass">
           {label}
         </span>
         {typeof children === "function" ? children(describedBy) : children}

@@ -14,7 +14,7 @@ export default function HouseRuleCategoryField({
 }) {
   return (
     <div className="space-y-2">
-      <label htmlFor={id} className="text-[11px] font-bold uppercase tracking-[0.12em] text-faint">
+      <label htmlFor={id} className="text-[11px] font-bold uppercase tracking-[0.12em] text-brass">
         Category
       </label>
       <Select value={value} onValueChange={onChange}>

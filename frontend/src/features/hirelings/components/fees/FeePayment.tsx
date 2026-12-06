@@ -16,7 +16,7 @@ import {
 
 const ADD = "add";
 const NONE = "none";
-const LABEL = "text-[11px] font-bold uppercase tracking-[0.12em] text-faint";
+const LABEL = "text-[11px] font-bold uppercase tracking-[0.12em] text-brass";
 
 type FeePaymentProps = {
   fee: Fee | null | undefined;

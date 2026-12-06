@@ -23,7 +23,7 @@ import {
   liveMembers,
   statValues,
   unitDomId,
-  unitStripe,
+  unitEdge,
   xpInfo,
   type RosterUnit,
 } from "./unit-view";
@@ -70,7 +70,6 @@ const ADVANCE =
 export default function UnitCard(props: UnitCardProps) {
   const { entry, campaign, open, canEdit } = props;
   const itemLabel = useItemLabel(campaign?.id ?? 0, props.warbandId);
-  const stripe = unitStripe(entry);
   // editing: no head (name, type, profile), straight into the form (William); on a phone the form
   // is a sheet, which portals out of the card
   if (props.editing) {
@@ -79,10 +78,7 @@ export default function UnitCard(props: UnitCardProps) {
         as="article"
         id={unitDomId(entry)}
         expanded
-        className={cn(
-          "col-span-full flex min-w-0 scroll-mt-24 flex-col p-3.5 max-[960px]:hidden",
-          stripe
-        )}
+        className="col-span-full flex min-w-0 scroll-mt-24 flex-col p-3.5 max-[960px]:hidden"
       >
         {props.children}
       </Card>
@@ -188,8 +184,7 @@ export default function UnitCard(props: UnitCardProps) {
       expanded={open}
       className={cn(
         "flex min-w-0 scroll-mt-24 flex-col gap-3 p-3.5",
-        stripe,
-        open && "col-span-full"
+        open ? "col-span-full" : unitEdge(entry)
       )}
     >
       {advance}

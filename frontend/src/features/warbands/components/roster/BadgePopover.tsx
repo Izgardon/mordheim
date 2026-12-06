@@ -67,7 +67,7 @@ export default function BadgePopover({
             ? "inline-flex min-h-[30px] items-center gap-2 text-left text-ink hover:opacity-90"
             : cn(
                 BADGE,
-                "inline-flex items-center gap-1.5 border border-border text-ink hover:bg-raised"
+                "inline-flex items-center gap-1.5 border border-iron-hi bg-fill-iron font-bold text-head shadow-key hover:bg-fill-iron-hover [&_svg]:text-[#d8ccb4]"
               )
         }
       >
@@ -82,13 +82,13 @@ export default function BadgePopover({
           role="dialog"
           aria-label={titled ? name : `${kicker} of ${name}`}
           className={cn(
-            "absolute top-full z-30 mt-1 flex w-[min(24rem,80vw)] flex-col gap-2 border border-accent-line bg-panel p-3 text-left shadow-[0_16px_40px_var(--color-shadow)]",
+            "absolute top-full z-30 mt-1 flex w-[min(24rem,80vw)] flex-col gap-2 border border-brass-deep bg-panel p-3 text-left bg-fill-plate shadow-float",
             align === "start" ? "left-0" : "right-0"
           )}
         >
           <div className="flex items-center justify-between gap-2">
             <span className="flex min-w-0 flex-col gap-0.5">
-              <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-faint">
+              <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-brass">
                 {kicker}
               </span>
               {titled ? (

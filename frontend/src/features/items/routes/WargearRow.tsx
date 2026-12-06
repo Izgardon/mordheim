@@ -1,6 +1,11 @@
 import type { ReactNode } from "react";
 
-import { PriceRarity, ReferenceRow, type ColumnSort } from "@/features/reference/ReferenceList";
+import {
+  PriceRarity,
+  RarityTag,
+  ReferenceRow,
+  type ColumnSort,
+} from "@/features/reference/ReferenceList";
 
 import { itemFigures, itemStatsLine, itemSubtype } from "../item-kind";
 import { itemName } from "../store/store-items";
@@ -10,7 +15,7 @@ import type { WargearRowData } from "./wargear-rows";
 /** The web's columns, Price and Rarity sorting the list as the phone's sort button does. */
 export const wargearColumns = (sort: { price: ColumnSort; rarity: ColumnSort }) => [
   { label: "Type", className: "w-[150px] shrink-0" },
-  { label: "Price", className: "w-[124px] shrink-0", sort: sort.price },
+  { label: "Price", className: "w-[124px] shrink-0", sort: sort.price, numeric: true },
   { label: "Rarity", className: "w-[96px] shrink-0", sort: sort.rarity },
   { label: "Rules", className: "w-[240px] shrink-0 max-[1180px]:hidden" },
   { label: "Setting", className: "w-[120px] shrink-0 max-[1320px]:hidden" },
@@ -55,12 +60,8 @@ export default function WargearRow({
                 <span>{itemSubtype(item)}</span>
                 <span className="font-mono text-[11px] text-muted-foreground">{stat}</span>
               </>,
-              <span key="price" className="font-mono font-bold text-ink">
-                {price}
-              </span>,
-              <span key="rarity" className={rare ? "font-semibold text-accent-text" : ""}>
-                {rarity}
-              </span>,
+              <span key="price">{price}</span>,
+              <RarityTag key="rarity" rarity={rarity} rare={rare} />,
               <span key="rules" className="flex flex-row flex-wrap gap-1">
                 {(item.rules ?? [])
                   .filter((rule) => rule.name)
@@ -68,7 +69,7 @@ export default function WargearRow({
                   .map((rule) => (
                     <span
                       key={rule.id}
-                      className="border border-border px-[7px] py-0.5 text-xs font-semibold"
+                      className="border border-[#332c25] bg-[#13100e] px-[7px] py-0.5 text-[13px] font-semibold text-text2"
                     >
                       {rule.name}
                     </span>

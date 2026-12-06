@@ -13,9 +13,9 @@ export const hirelingColumns = (sort: {
   rating?: ColumnSort;
 }) => [
   { label: "Race", className: "w-[160px] shrink-0" },
-  { label: "Hire fee", className: "w-[120px] shrink-0", sort: sort.hire },
-  { label: "Upkeep", className: "w-[120px] shrink-0", sort: sort.upkeep },
-  { label: "Rating", className: "w-[64px] shrink-0", sort: sort.rating },
+  { label: "Hire fee", className: "w-[120px] shrink-0", sort: sort.hire, numeric: true },
+  { label: "Upkeep", className: "w-[120px] shrink-0", sort: sort.upkeep, numeric: true },
+  { label: "Rating", className: "w-[72px] shrink-0", sort: sort.rating, numeric: true },
 ];
 
 /** One hired sword or dramatis persona: race, hire fee, upkeep and rating, greyed with a reason. */
@@ -64,15 +64,11 @@ export default function HirelingRow({
           ? undefined
           : [
               hirelingRace(entry) || "–",
-              <span key="fee" className="font-mono font-bold text-ink">
-                {fee}
-              </span>,
-              <span key="upkeep" className="font-mono">
+              <span key="fee">{fee}</span>,
+              <span key="upkeep" className="text-[15px] font-medium text-text2">
                 {upkeep}
               </span>,
-              <span key="rating" className="font-mono">
-                {entry.rating !== null ? `+${entry.rating}` : "–"}
-              </span>,
+              <span key="rating">{entry.rating !== null ? `+${entry.rating}` : "–"}</span>,
             ]
       }
     >

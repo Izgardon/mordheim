@@ -104,7 +104,7 @@ export default function FeedbackReportCard({
             <div className="flex flex-col gap-3">
               <div className="flex flex-col gap-1.5">
                 <label
-                  className="text-[11px] font-bold uppercase tracking-[0.12em] text-faint"
+                  className="text-[11px] font-bold uppercase tracking-[0.12em] text-brass"
                   htmlFor="feedback-report-type"
                 >
                   Type
@@ -124,7 +124,7 @@ export default function FeedbackReportCard({
               </div>
               <label
                 htmlFor="feedback-report-message"
-                className="text-[11px] font-bold uppercase tracking-[0.12em] text-faint"
+                className="text-[11px] font-bold uppercase tracking-[0.12em] text-brass"
               >
                 Report
               </label>

@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import type { EditorWarning } from "../types/editor-types";
 
 /** A field's small caption. */
-export const CAPTION = "text-[11px] font-bold uppercase tracking-[0.12em] text-faint";
+export const CAPTION = "text-[11px] font-bold uppercase tracking-[0.12em] text-brass";
 
 /**
  * A labelled field: the caption over its input. Given as a function of an id, the input takes the

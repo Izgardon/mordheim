@@ -61,7 +61,7 @@ export default function DistrictSearch({
         <ul
           id={`${id}-list`}
           role="listbox"
-          className="absolute left-0 right-0 top-full z-40 m-0 mt-1 list-none border border-accent-line bg-panel p-1 shadow-[0_16px_40px_var(--color-shadow)]"
+          className="absolute left-0 right-0 top-full z-40 m-0 mt-1 list-none border border-brass-deep bg-panel p-1 bg-fill-plate shadow-float"
         >
           {matches.map((district, index) => (
             <li

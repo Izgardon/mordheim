@@ -6,7 +6,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import type { WarbandResource } from "../../types/warband-types";
 
 const MENU_ITEM =
-  "flex min-h-10 cursor-pointer items-center px-3 text-sm text-ink outline-none data-[highlighted]:bg-raised";
+  "flex min-h-10 cursor-pointer items-center px-3 text-sm text-ink outline-none data-[highlighted]:bg-accent-soft";
 
 /**
  * One column of the resources section (William, 20 Nov 2026: "the resource name on the left side
@@ -40,7 +40,7 @@ export default function ResourceRow({
         "min-[720px]:pt-1 min-[720px]:first:border-l-0 min-[720px]:first:pl-0",
       ].join(" ")}
     >
-      <span className="flex min-w-0 items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-faint">
+      <span className="flex min-w-0 items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-brass">
         <span className="truncate">{name}</span>
       </span>
       <span className="flex shrink-0 items-center gap-1.5">

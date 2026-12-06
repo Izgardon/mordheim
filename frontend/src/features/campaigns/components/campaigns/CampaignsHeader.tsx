@@ -1,3 +1,4 @@
+import { TitleRule } from "@/components/ui/section-title";
 // types
 import type { AuthUser } from "../../../auth/types/auth-types";
 
@@ -11,12 +12,13 @@ export default function CampaignsHeader({ user }: { user: AuthUser | null }) {
   return (
     <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
       <div className="flex min-w-0 flex-col gap-1.5">
-        <span className="break-words text-xs font-semibold uppercase tracking-[0.08em] text-faint">
+        <span className="break-words text-[11px] font-semibold uppercase tracking-[0.28em] text-brass">
           {displayName ? `Welcome back, ${displayName}` : "Welcome back"}
         </span>
-        <h1 className="m-0 font-display text-[40px] font-semibold leading-tight text-head max-[960px]:text-[30px]">
+        <h1 className="m-0 font-display text-[40px] font-bold leading-tight text-head max-[960px]:text-[30px]">
           Home
         </h1>
+        <TitleRule />
       </div>
     </header>
   );

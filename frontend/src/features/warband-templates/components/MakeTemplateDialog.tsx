@@ -90,7 +90,7 @@ export default function MakeTemplateDialog({
       }
     >
       <label htmlFor={nameId} className="flex flex-col gap-1.5">
-        <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-faint">Name</span>
+        <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-brass">Name</span>
         <Input
           id={nameId}
           value={name}

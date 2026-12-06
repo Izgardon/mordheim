@@ -1,34 +1,38 @@
 import type { CSSProperties } from "react";
 import { Toaster } from "sonner";
 
-// Design E: a square panel with the accent line, ink text, and the danger and good tokens for
-// errors and successes (rich colours). Sonner reads these variables; the classes below square its
-// buttons, which it rounds itself.
+// Forge: an iron plate with a brass rivet in each top corner and a brass edge down its left side,
+// ink text, and the danger and good tokens for errors and successes (rich colours). Sonner paints
+// its toast's background, border and text from these variables.
 const toasterStyle = {
-  "--normal-bg": "var(--color-panel)",
-  "--normal-border": "var(--color-accent-line)",
+  "--normal-bg": "var(--rivets), var(--fill-iron)",
+  "--normal-border": "var(--iron-hi)",
   "--normal-text": "var(--color-ink)",
-  "--error-bg": "var(--color-danger-bg)",
+  "--error-bg": "var(--rivets), var(--color-danger-bg)",
   "--error-border": "var(--color-danger-line)",
   "--error-text": "var(--color-danger)",
-  // the token is a see-through tint, which let the page's titles show through a
-  // toast (William, 21 Nov 2026): mixed onto the panel it is solid
-  "--success-bg": "color-mix(in srgb, var(--color-good) 12%, var(--color-panel))",
+  // mixed onto the panel the good tint is solid, so a page's titles never show through a toast
+  // (William, 21 Nov 2026)
+  "--success-bg": "var(--rivets), color-mix(in srgb, var(--color-good) 12%, var(--color-panel))",
   "--success-border": "var(--color-good-line)",
   "--success-text": "var(--color-good)",
   "--border-radius": "0px",
   fontFamily: "var(--font-body)",
 } as CSSProperties;
 
+// Sonner styles its parts with two attributes ([data-sonner-toast][data-styled]); a class written
+// three times ([&&&]:) outweighs them, wherever its stylesheet lands, with no !important.
 const toastClassNames = {
-  toast: "!shadow-[0_16px_40px_var(--color-shadow)]",
-  title: "!text-sm !font-bold",
-  description: "!text-[13px] !text-text2",
+  toast:
+    "[&&&]:border-l-[3px] [&&&]:border-l-brass [&&&]:shadow-[var(--shadow-bevel),0_16px_40px_var(--color-shadow)]",
+  title: "[&&&]:text-sm [&&&]:font-bold",
+  description: "[&&&]:text-[13px] [&&&]:text-text2",
   closeButton:
-    "!rounded-none !border-border !bg-panel !text-text2 hover:!bg-raised hover:!text-head",
+    "[&&&]:rounded-none [&&&]:border-iron-hi [&&&]:bg-panel [&&&]:text-text2 hover:[&&&]:bg-raised hover:[&&&]:text-head",
   // sonner's 24 px buttons are a toast's Undo at the table: tall enough to tap on a phone
-  actionButton: "!h-9 !rounded-none !bg-primary !px-3 !font-bold !text-on-accent",
-  cancelButton: "!h-9 !rounded-none !bg-raised !px-3 !text-ink",
+  actionButton:
+    "[&&&]:h-9 [&&&]:rounded-none [&&&]:border [&&&]:border-[#c99c5e] [&&&]:bg-fill-brass [&&&]:px-3 [&&&]:font-display [&&&]:font-semibold [&&&]:tracking-[0.08em] [&&&]:text-[#fff5e2]",
+  cancelButton: "[&&&]:h-9 [&&&]:rounded-none [&&&]:bg-fill-iron [&&&]:px-3 [&&&]:text-ink",
 };
 
 // The installed iPhone app draws the page under the status bar (black-translucent), so a toast at

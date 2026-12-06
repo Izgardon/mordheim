@@ -73,7 +73,7 @@ export default function PendingResults({ campaignId }: { campaignId: number }) {
     <section aria-labelledby="results-h" className="flex flex-col gap-2">
       <h2
         id="results-h"
-        className="m-0 text-[11px] font-bold uppercase tracking-[0.12em] text-faint"
+        className="m-0 text-[11px] font-bold uppercase tracking-[0.12em] text-brass"
       >
         {results.some((result) => result.awaiting_my_answer)
           ? "Results awaiting your answer"

@@ -65,7 +65,7 @@ export default function RecruitAsPicker({
     <div className="flex flex-col gap-1.5">
       <span className="text-xs font-bold text-muted-foreground">Recruit as</span>
       <div role="radiogroup" aria-label="Recruit as" className="flex flex-col border border-line">
-        <span className="px-3 pb-2.5 pt-3 text-[11px] font-bold uppercase tracking-[0.12em] text-faint">
+        <span className="px-3 pb-2.5 pt-3 text-[11px] font-bold uppercase tracking-[0.12em] text-brass">
           {title}
         </span>
         {fighters.map((fighter) => {

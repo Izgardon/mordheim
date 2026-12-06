@@ -4,7 +4,7 @@ import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const MENU_ITEM =
-  "flex min-h-10 cursor-pointer items-center px-3 text-sm text-ink outline-none data-[highlighted]:bg-raised data-[highlighted]:text-head";
+  "flex min-h-10 cursor-pointer items-center px-3 text-sm text-ink outline-none data-[highlighted]:bg-accent-soft data-[highlighted]:text-head";
 
 /**
  * Add new on a page that adds more than one kind of entry (Skills: a skill or a skill group):
@@ -29,7 +29,7 @@ export default function AddNewMenu({
         <DropdownMenu.Content
           align="end"
           sideOffset={4}
-          className="z-[70] min-w-[180px] border border-accent-line bg-panel p-1 shadow-[0_16px_40px_var(--color-shadow)]"
+          className="z-[70] min-w-[180px] border border-brass-deep bg-panel p-1 bg-fill-plate shadow-float"
         >
           {entries.map((entry) => (
             <DropdownMenu.Item key={entry.label} onSelect={entry.onSelect} className={MENU_ITEM}>

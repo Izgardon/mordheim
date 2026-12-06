@@ -119,7 +119,7 @@ export function AccoladeLine({
   return (
     <section aria-label={`Accolades of ${name}`} className="flex flex-col gap-1.5">
       {heading ? (
-        <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-faint">
+        <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-brass">
           Accolades
         </span>
       ) : null}

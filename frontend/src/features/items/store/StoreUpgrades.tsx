@@ -42,7 +42,7 @@ export default function StoreUpgrades({
   if (!upgrades.length) return null;
   return (
     <section aria-label="Upgrades" className="flex flex-col gap-1.5">
-      <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-faint">Upgrades</span>
+      <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-brass">Upgrades</span>
       {upgradeGroups(upgrades).map(([group, members]) => (
         <ul
           key={group}

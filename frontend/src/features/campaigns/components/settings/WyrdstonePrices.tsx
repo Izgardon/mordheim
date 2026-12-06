@@ -63,7 +63,7 @@ export default function WyrdstonePrices({ campaign }: { campaign: CampaignSummar
         <div className="flex flex-col gap-2.5">
           <table className="w-full max-w-[560px] table-fixed border-collapse text-sm">
             <thead>
-              <tr className="text-[11px] font-bold uppercase tracking-[0.08em] text-faint">
+              <tr className="text-[11px] font-bold uppercase tracking-[0.08em] text-brass">
                 <th scope="col" className="w-14 pb-1 text-left font-bold max-[960px]:w-9">
                   {resource}
                 </th>

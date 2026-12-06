@@ -52,7 +52,7 @@ export default function PermissionGrantMenu({
           collisionPadding={8}
           aria-label={`Permissions for ${member.name}`}
           // Every code is taller than the room left on a phone: the list scrolls instead.
-          className="z-[70] flex max-h-[var(--radix-dropdown-menu-content-available-height)] w-80 max-w-[calc(100vw-1rem)] flex-col gap-0.5 overflow-y-auto overscroll-contain border border-accent-line bg-panel p-1 shadow-[0_16px_40px_var(--color-shadow)]"
+          className="z-[70] flex max-h-[var(--radix-dropdown-menu-content-available-height)] w-80 max-w-[calc(100vw-1rem)] flex-col gap-0.5 overflow-y-auto overscroll-contain border border-brass-deep bg-panel p-1 bg-fill-plate shadow-float"
         >
           {options.map((option) => (
             <DropdownMenu.CheckboxItem
@@ -61,7 +61,7 @@ export default function PermissionGrantMenu({
               disabled={isSaving}
               onCheckedChange={() => onToggle(option.code)}
               onSelect={(event) => event.preventDefault()}
-              className="flex cursor-pointer items-start gap-2.5 px-2.5 py-2 text-sm outline-none data-[disabled]:cursor-not-allowed data-[highlighted]:bg-raised data-[disabled]:opacity-60"
+              className="flex cursor-pointer items-start gap-2.5 px-2.5 py-2 text-sm outline-none data-[disabled]:cursor-not-allowed data-[highlighted]:bg-accent-soft data-[disabled]:opacity-60"
             >
               <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center border border-strong">
                 <DropdownMenu.ItemIndicator>

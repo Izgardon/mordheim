@@ -5,7 +5,7 @@ import { useRaiseOutline } from "../../api/warband-template-queries";
 import type { OutlineFighter } from "../../types/hire-template-types";
 import WarbandRules from "../rules/WarbandRules";
 
-const HEAD = "text-[11px] font-bold uppercase tracking-[0.12em] text-faint";
+const HEAD = "text-[11px] font-bold uppercase tracking-[0.12em] text-brass";
 
 function Fighters({ title, fighters }: { title: string; fighters: OutlineFighter[] }) {
   if (!fighters.length) return null;

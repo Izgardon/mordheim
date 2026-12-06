@@ -20,7 +20,7 @@ import type { CampaignChartRow } from "../types/rule-types";
 /** The header's rule, and the small caps every heading wears. */
 const HEAD = "border-b border-strong";
 const CELL =
-  "pb-1.5 pt-0 align-bottom text-[10px] font-bold uppercase tracking-[0.14em] text-faint";
+  "pb-1.5 pt-0 align-bottom text-[10px] font-bold uppercase tracking-[0.14em] text-brass";
 
 export default function ChartTable({ rows, dice }: { rows: CampaignChartRow[]; dice: string }) {
   const hasNames = rows.some((row) => row.name.trim());

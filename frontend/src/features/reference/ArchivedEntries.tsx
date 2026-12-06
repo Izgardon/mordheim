@@ -67,7 +67,7 @@ export default function ArchivedEntries({ options }: { options: ArchivedOptions 
   const archived = (list.data as CatalogueEntryLike[]).filter((entry) => entry.archived_at);
   return (
     <section aria-label={`Archived ${options.noun}`} className="flex flex-col gap-2.5">
-      <h2 className="m-0 text-[11px] font-bold uppercase tracking-[0.14em] text-faint">
+      <h2 className="m-0 text-[11px] font-bold uppercase tracking-[0.14em] text-brass">
         Archived {options.noun}
       </h2>
       <div className="border border-border bg-surface">

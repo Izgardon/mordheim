@@ -11,7 +11,7 @@ import { missingLabel } from "../../../units/missing-games";
 import MissingGamesFields from "./MissingGamesFields";
 import type { KitChoice, MemberDraft, UnitEditDraft } from "./useUnitEditDraft";
 
-const SECTION_LABEL = "text-[11px] font-bold uppercase tracking-[0.12em] text-faint";
+const SECTION_LABEL = "text-[11px] font-bold uppercase tracking-[0.12em] text-brass";
 const NEXT: Record<KitChoice, KitChoice> = { buy: "stash", stash: "without", without: "buy" };
 
 /**

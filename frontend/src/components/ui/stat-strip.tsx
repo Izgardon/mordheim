@@ -11,10 +11,13 @@ type StatStripProps = {
   className?: string;
 };
 
-/** The ten-cell profile (M WS BS S T W I A Ld Sv) under a unit's name; a written "2(2)" in smaller type. */
+/**
+ * The ten-cell profile (M WS BS S T W I A Ld Sv) under a unit's name, each figure in a well cut
+ * into the iron (Forge); a written "2(2)" in smaller type.
+ */
 export function StatStrip({ values, highlighted = [], className }: StatStripProps) {
   return (
-    <dl className={cn("grid grid-cols-10 border-y border-line", className)}>
+    <dl className={cn("grid grid-cols-10 gap-[3px] max-[960px]:gap-0.5", className)}>
       {STAT_KEYS.map((key) => {
         const on = highlighted.includes(key);
         const shown = values[key] ?? "–";
@@ -23,8 +26,8 @@ export function StatStrip({ values, highlighted = [], className }: StatStripProp
             key={key}
             data-highlighted={on || undefined}
             className={cn(
-              "flex min-w-0 flex-col items-center pb-[7px] pt-1.5",
-              on && "bg-accent-soft"
+              "flex min-w-0 flex-col items-center border bg-fill-well pb-[5px] pt-1 shadow-[var(--shadow-well),0_1px_0_rgba(255,240,220,0.04)]",
+              on ? "border-brass-dim" : "border-[#332c25]"
             )}
           >
             <dt
@@ -37,9 +40,11 @@ export function StatStrip({ values, highlighted = [], className }: StatStripProp
             </dt>
             <dd
               className={cn(
-                "m-0 max-w-full truncate font-mono font-bold",
-                String(shown).length > 3 ? "text-[12px] leading-[22px]" : "text-[15px]",
-                on ? "text-accent-hi" : "text-ink"
+                "m-0 max-w-full truncate font-mono font-bold leading-tight [font-size-adjust:none]",
+                String(shown).length > 3
+                  ? "text-[13px] leading-[23px]"
+                  : "text-[19px] max-[960px]:text-[17px]",
+                on ? "text-accent-hi" : "text-head"
               )}
             >
               {shown}

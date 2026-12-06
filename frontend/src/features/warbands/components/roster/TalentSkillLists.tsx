@@ -25,7 +25,7 @@ export default function TalentSkillLists({
     );
   return (
     <>
-      <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-faint">
+      <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-brass">
         His skill lists
       </span>
       <div role="group" aria-label="Skill lists" className="flex flex-wrap gap-1.5">

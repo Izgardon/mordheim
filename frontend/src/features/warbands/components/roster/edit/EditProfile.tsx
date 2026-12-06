@@ -9,7 +9,7 @@ import { STAT_FIELDS, type UnitEditDraft } from "./useUnitEditDraft";
 
 const LABEL = "text-xs font-bold text-muted-foreground";
 /** The profile's and skill access's captions, level beside each other. */
-export const CAPTION = "text-[11px] font-bold uppercase tracking-[0.12em] text-faint";
+export const CAPTION = "text-[11px] font-bold uppercase tracking-[0.12em] text-brass";
 
 /**
  * Experience on the form's first row: half rate as a thin toggle in its label line, the box as

@@ -31,7 +31,7 @@ type PrebattleUnitsProps = {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section aria-label={title} className="flex flex-col">
-      <h3 className="m-0 pb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-faint">
+      <h3 className="m-0 pb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-brass">
         {title}
       </h3>
       <ul className="m-0 list-none p-0">{children}</ul>

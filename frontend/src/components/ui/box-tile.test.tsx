@@ -36,11 +36,11 @@ describe("BoxTile", () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
-  it("gives each kind its own colour on its icon and its stripe, items too (William, 25 Nov 2026)", () => {
+  it("gives each kind its own colour on its icon, items too (William, 25 Nov 2026)", () => {
     for (const kind of ["item", "skill", "special", "spell"] as const) {
       const { container, unmount } = render(<BoxTile name={kind} kind={kind} icon={<svg />} />);
       const tile = container.querySelector(`[data-kind="${kind}"]`);
-      expect(tile).toHaveClass("border-l-[3px]", `border-l-kind-${kind}`);
+      expect(tile).toBeInTheDocument();
       expect(tile?.querySelector("span[aria-hidden]")).toHaveClass(`text-kind-${kind}`);
       expect(BOX_TRIM[kind]).toBe(`border-kind-${kind}`);
       unmount();

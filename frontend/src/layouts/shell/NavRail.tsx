@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { Settings, UserRound } from "lucide-react";
 
 import type { CampaignSummary } from "@/features/campaigns/types/campaign-types";
+import { Gem, Lozenge } from "@/components/ui/gem";
 import SearchEverythingField from "@/features/search/components/SearchEverythingField";
 import { cn } from "@/lib/utils";
 
@@ -14,14 +15,17 @@ import {
   type NavLink,
 } from "./campaign-nav";
 
-const ROW = "flex min-h-9 items-center gap-2.5 px-2.5 py-2 text-sm transition-colors";
+const ROW = "flex min-h-9 items-center gap-2.5 px-2.5 py-2 text-[15px] transition-colors";
 const IDLE = "text-text2 hover:bg-raised hover:text-head";
-const CURRENT = "bg-raised text-head shadow-[inset_2px_0_0_var(--color-accent)]";
+// the current page: brass-lit from its edge, with its wyrdstone
+const CURRENT =
+  "bg-[linear-gradient(90deg,rgba(184,138,78,0.16),transparent_80%)] text-head shadow-[inset_2px_0_0_var(--brass)]";
 
 function RailSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div role="group" aria-label={title} className="flex flex-col gap-0.5">
-      <h2 className="px-2.5 pb-1.5 font-sans text-[11px] font-bold uppercase tracking-[0.14em] text-faint">
+      <h2 className="flex items-center gap-2 px-2.5 pb-1.5 text-[11px] uppercase text-brass">
+        <Lozenge />
         {title}
       </h2>
       {children}
@@ -48,6 +52,7 @@ function RailLink({
     >
       {Icon ? <Icon className="h-4 w-4 shrink-0" aria-hidden="true" /> : null}
       {label}
+      {current ? <Gem className="ml-auto" /> : null}
     </Link>
   );
 }
@@ -79,11 +84,9 @@ export default function NavRail({ campaign, userName, tools }: NavRailProps) {
   return (
     <nav aria-label="Campaign" className="flex min-h-full flex-col gap-[22px] px-3.5 py-[22px]">
       <div className="flex flex-col gap-1 px-2.5">
-        <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-accent-text">
-          Mordheim
-        </span>
+        <span className="text-[11px] uppercase tracking-[0.3em] text-brass">Mordheim</span>
         {/* plain: the web bar's Campaigns leads back to the list */}
-        <span className="font-display text-[19px] font-semibold leading-tight text-head">
+        <span className="font-display text-[18px] font-bold leading-tight tracking-[0.03em] text-head">
           {campaign.name}
         </span>
         <span className="text-xs text-faint">

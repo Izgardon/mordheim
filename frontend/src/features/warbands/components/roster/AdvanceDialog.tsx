@@ -20,7 +20,7 @@ import { useAdvanceFlow } from "./advance/useAdvanceFlow";
 import LadsGotTalent from "./LadsGotTalent";
 import { type RosterUnit } from "./unit-view";
 
-const LABEL = "text-[11px] font-bold uppercase tracking-[0.12em] text-faint";
+const LABEL = "text-[11px] font-bold uppercase tracking-[0.12em] text-brass";
 const span = (from: number, to: number) => (from === to ? String(from) : `${from}–${to}`);
 const plusOne = (stat: StatCode) => ({ value: stat, label: `+1 ${resolveAdvanceLabel(stat)}` });
 

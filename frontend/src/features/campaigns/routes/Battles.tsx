@@ -1,6 +1,6 @@
 import { useOutletContext, useParams, useSearchParams } from "react-router-dom";
 
-import { SectionHead } from "@/components/ui/section-title";
+import { SectionHead, TitleRule } from "@/components/ui/section-title";
 import { SkeletonHeading, SkeletonPage } from "@/components/ui/skeleton";
 import { useYourOpenBattles } from "@/features/battles/hooks/useOpenCampaignBattles";
 import { getErrorMessage } from "@/lib/get-error-message";
@@ -50,12 +50,13 @@ export default function Battles() {
       ) : (
         <header className="flex flex-wrap items-end justify-between gap-5">
           <div className="flex flex-col gap-1.5">
-            <span className="text-xs font-semibold uppercase tracking-[0.08em] text-faint">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-brass">
               {campaign?.name}
             </span>
-            <h1 className="m-0 font-display text-[40px] font-semibold leading-tight text-head">
+            <h1 className="m-0 font-display text-[40px] font-bold leading-tight text-head">
               Battles
             </h1>
+            <TitleRule />
           </div>
           {battleButton}
         </header>

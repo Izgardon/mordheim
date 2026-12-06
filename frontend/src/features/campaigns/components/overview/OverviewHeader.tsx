@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ModalSheet } from "@/components/ui/modal-sheet";
 import { MoreMenu, type MoreMenuEntry } from "@/components/ui/more-menu";
+import { TitleRule } from "@/components/ui/section-title";
 import type { YourOpenBattle } from "@/features/battles/utils/open-battles";
 import { cn } from "@/lib/utils";
 
@@ -120,13 +121,14 @@ export default function OverviewHeader(props: OverviewHeaderProps) {
       ) : (
         <header className="flex flex-wrap items-end justify-between gap-5">
           <div className="flex flex-col gap-1.5">
-            <span className="text-xs font-semibold uppercase tracking-[0.08em] text-faint">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-brass">
               Campaign · {campaign.player_count}{" "}
               {campaign.player_count === 1 ? "player" : "players"}
             </span>
-            <h1 className="m-0 font-display text-[40px] font-semibold leading-tight text-head">
+            <h1 className="m-0 font-display text-[40px] font-bold leading-tight text-head">
               {campaign.name}
             </h1>
+            <TitleRule />
           </div>
           <div className={cn("flex flex-wrap gap-2")}>
             {buttons}

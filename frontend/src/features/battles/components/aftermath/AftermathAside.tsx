@@ -72,7 +72,7 @@ export default function AftermathAside({
       >
         <h2
           id="aftermath-facts"
-          className="m-0 text-[11px] font-bold uppercase tracking-[0.14em] text-faint"
+          className="m-0 text-[11px] font-bold uppercase tracking-[0.14em] text-brass"
         >
           The battle
         </h2>
@@ -88,7 +88,7 @@ export default function AftermathAside({
       <section aria-labelledby="aftermath-others" className="flex flex-col gap-2">
         <h2
           id="aftermath-others"
-          className="m-0 text-[11px] font-bold uppercase tracking-[0.14em] text-faint"
+          className="m-0 text-[11px] font-bold uppercase tracking-[0.14em] text-brass"
         >
           Everyone else
         </h2>

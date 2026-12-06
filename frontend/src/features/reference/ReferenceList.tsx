@@ -2,6 +2,7 @@ import { createContext, useContext, useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { Lozenge } from "@/components/ui/gem";
 import { cn } from "@/lib/utils";
 
 import { HeadLabel } from "./ReferenceHead";
@@ -9,13 +10,25 @@ import { HeadLabel } from "./ReferenceHead";
 /** A sortable column's heading: which way the list sorts by it (null: not by it) and its click. */
 export type ColumnSort = { direction: "asc" | "desc" | null; onSort: () => void };
 
-/** A web column after the name: its heading, the width class its cells share, and its sort. */
-export type ReferenceColumn = { label: string; className: string; sort?: ColumnSort };
+/**
+ * A web column after the name: its heading, the width class its cells share, and its sort. A
+ * `numeric` column (a price, a fee, a rating) sets its heading and figures to the right, the
+ * figures bold, so a column of them lines up.
+ */
+export type ReferenceColumn = {
+  label: string;
+  className: string;
+  sort?: ColumnSort;
+  numeric?: boolean;
+};
 
 const NO_COLUMNS: ReferenceColumn[] = [];
 const ColumnsContext = createContext<ReferenceColumn[]>(NO_COLUMNS);
 
-const HEAD = "py-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-faint";
+const HEAD = "py-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-brass";
+const NUMERIC_HEAD = "flex justify-end pr-[18px] text-right";
+const NUMERIC_CELL =
+  "items-end pr-[18px] text-right text-[16px] font-bold text-head [&>span]:whitespace-nowrap";
 
 type ReferenceListProps = {
   /** The first column's heading on the web ("Item"); with `columns`, a header row shows. */
@@ -33,7 +46,10 @@ type ReferenceListProps = {
   isEmpty: boolean;
 };
 
-/** The reference pages' list: one bordered box of rows, with a header row on the web. */
+/**
+ * The reference pages' list (Forge): one iron plate of rows bound at its corners, with a sticky
+ * heading band on the web.
+ */
 export function ReferenceList({
   nameLabel,
   nameSort,
@@ -44,15 +60,21 @@ export function ReferenceList({
 }: ReferenceListProps) {
   return (
     <ColumnsContext.Provider value={columns ?? NO_COLUMNS}>
-      <div className="border border-border bg-surface">
+      <div
+        data-metal="plate"
+        className="relative border-2 border-iron bg-surface bg-fill-plate shadow-plate"
+      >
         {columns ? (
-          <div className="flex items-center gap-3 border-b border-border bg-rail px-4">
+          <div className="sticky top-0 z-[3] flex min-h-[42px] items-center gap-3 border-b border-brass-deep bg-rail bg-fill-band px-4 shadow-[0_1px_0_#000]">
             {/* pl: a row's chevron (14px) and its gap (12px) */}
             <span className={cn(HEAD, "min-w-0 flex-1 pl-[26px]")}>
               <HeadLabel label={nameLabel} sort={nameSort} />
             </span>
             {columns.map((column) => (
-              <span key={column.label} className={cn(HEAD, column.className)}>
+              <span
+                key={column.label}
+                className={cn(HEAD, column.className, column.numeric && NUMERIC_HEAD)}
+              >
                 <HeadLabel label={column.label} sort={column.sort} />
               </span>
             ))}
@@ -103,7 +125,7 @@ export function ReferenceRow(props: ReferenceRowProps) {
       aria-expanded={open}
       onClick={props.onToggle}
       className={cn(
-        "flex min-h-14 w-full min-w-0 flex-1 items-center gap-3 bg-transparent py-2 text-left",
+        "flex min-h-[50px] w-full min-w-0 flex-1 items-center gap-3 bg-transparent py-2 text-left hover:bg-[rgba(184,138,78,0.06)] hover:shadow-[inset_2px_0_0_var(--brass-dim)]",
         props.cells ? "px-4" : "px-3",
         props.trailing !== undefined && "pr-0"
       )}
@@ -118,7 +140,7 @@ export function ReferenceRow(props: ReferenceRowProps) {
         />
       ) : null}
       <span className="flex min-w-0 flex-1 flex-col gap-px">
-        <span className={cn("text-[15px] font-bold", props.dim ? "text-text2" : "text-head")}>
+        <span className={cn("text-[16px] font-bold", props.dim ? "text-text2" : "text-head")}>
           {props.name}
         </span>
         {props.sub ? <span className="text-xs text-muted-foreground">{props.sub}</span> : null}
@@ -133,7 +155,8 @@ export function ReferenceRow(props: ReferenceRowProps) {
               className={cn(
                 "flex flex-col gap-px text-[13px]",
                 props.dim ? "text-muted-foreground" : "text-text2",
-                columns[index]?.className
+                columns[index]?.className,
+                columns[index]?.numeric && NUMERIC_CELL
               )}
             >
               {cell}
@@ -162,7 +185,10 @@ export function ReferenceRow(props: ReferenceRowProps) {
   return (
     <li
       id={rowDomId(props.id)}
-      className={cn("scroll-mt-24 border-t border-line first:border-t-0", open && "bg-raised")}
+      className={cn(
+        "scroll-mt-24 border-t border-[#27221d] first:border-t-0",
+        open && "bg-[#211c17] shadow-[inset_2px_0_0_var(--brass)]"
+      )}
     >
       {props.trailing !== undefined ? (
         <div className="flex items-center">
@@ -199,11 +225,26 @@ export function PriceRarity({
 }) {
   return (
     <>
-      <span className="font-mono text-[13px] font-bold text-ink">{price}</span>
-      <span className={cn("text-xs", rare ? "text-accent-text" : "text-muted-foreground")}>
-        {rarity}
-      </span>
+      <span className="font-mono text-[15px] font-bold text-head">{price}</span>
+      <RarityTag rarity={rarity} rare={rare} />
     </>
+  );
+}
+
+/** An item's rarity as a small struck tag: brass with its lozenge when rare, iron when common. */
+export function RarityTag({ rarity, rare }: { rarity: string; rare: boolean }) {
+  return (
+    <span
+      className={cn(
+        "mt-0.5 inline-flex w-fit items-center gap-1.5 whitespace-nowrap border px-2 text-[11px] font-bold uppercase tracking-[0.08em]",
+        rare
+          ? "border-brass-deep bg-accent-soft text-brass-hi"
+          : "border-[#3a332b] bg-[#120f0d] text-muted-foreground"
+      )}
+    >
+      {rare ? <Lozenge /> : null}
+      {rarity}
+    </span>
   );
 }
 

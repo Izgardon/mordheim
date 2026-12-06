@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Check, ChevronRight } from "lucide-react";
 
+import { Card } from "@/components/ui/card";
 import { SectionTitle } from "@/components/ui/section-title";
 import { PHASE_ACTION } from "@/features/battles/utils/open-battles";
 
@@ -37,10 +38,7 @@ export default function CampAside({ camp }: { camp: OpenCamp }) {
 
   if (camp.isMobile) {
     return (
-      <section
-        aria-label="After the battle"
-        className="flex flex-col gap-2.5 border border-accent-line bg-panel p-3"
-      >
+      <Card as="section" plate aria-label="After the battle" className="flex flex-col gap-2.5 p-3">
         <div className="flex items-baseline justify-between gap-2">
           <span className="truncate text-[11px] font-bold uppercase tracking-[0.12em] text-accent-text">
             {camp.title}
@@ -65,20 +63,22 @@ export default function CampAside({ camp }: { camp: OpenCamp }) {
           <ChevronRight className="h-4 w-4 text-accent-hi" aria-hidden="true" />
         </Link>
         <div className="flex flex-col border border-border bg-surface">
-          <span className="px-2.5 pb-1 pt-2 text-[10px] font-bold uppercase tracking-[0.12em] text-faint">
+          <span className="px-2.5 pb-1 pt-2 text-[10px] font-bold uppercase tracking-[0.12em] text-brass">
             Camp
           </span>
           {rows}
         </div>
         {modals}
-      </section>
+      </Card>
     );
   }
 
   return (
-    <section
+    <Card
+      as="section"
+      plate
       aria-labelledby="camp-heading"
-      className="flex flex-col gap-1 border border-accent-line bg-panel p-[18px]"
+      className="flex flex-col gap-1 p-[18px]"
     >
       <div className="flex flex-col gap-0.5 pb-2.5">
         <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-accent-text">
@@ -88,6 +88,6 @@ export default function CampAside({ camp }: { camp: OpenCamp }) {
       </div>
       {rows}
       {modals}
-    </section>
+    </Card>
   );
 }

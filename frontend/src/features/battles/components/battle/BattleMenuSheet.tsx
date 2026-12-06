@@ -48,7 +48,7 @@ export default function BattleMenuSheet({
             className="flex flex-col border-b border-line"
           >
             {section.label ? (
-              <h3 className="m-0 pb-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-faint">
+              <h3 className="m-0 pb-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-brass">
                 {section.label}
               </h3>
             ) : null}

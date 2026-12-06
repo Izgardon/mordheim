@@ -3,7 +3,8 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * item, skill, special and spell: each with its own colour, on its icon and its stripe (William, 25 Nov 2026);
+ * item, skill, special and spell: each with its own colour on its icon (William, 25 Nov 2026), set in a dark well
+ * on an iron box (Forge);
  * beast: a mount, creature or pet in item form (accent; William, 25 Nov 2026: creatures and pets "stand out like the
  * mount does"), told apart by their icons;
  * pending: a pick an advance left; quiet: a plain rule.
@@ -13,31 +14,31 @@ export type BoxTileKind = "item" | "beast" | "skill" | "special" | "spell" | "pe
 const KIND_STYLES: Record<BoxTileKind, { box: string; name: string; type: string; icon: string }> =
   {
     item: {
-      box: "border-border border-l-kind-item bg-raised",
+      box: "border-[#332c25] bg-fill-iron",
       name: "text-ink",
       type: "text-muted-foreground",
       icon: "text-kind-item",
     },
     beast: {
-      box: "border-accent-line bg-accent-soft",
+      box: "border-accent-line bg-accent-soft bg-fill-iron",
       name: "text-accent-hi",
       type: "text-accent-text",
       icon: "text-accent-hi",
     },
     skill: {
-      box: "border-border border-l-kind-skill bg-transparent",
+      box: "border-[#332c25] bg-fill-iron",
       name: "text-ink",
       type: "text-muted-foreground",
       icon: "text-kind-skill",
     },
     special: {
-      box: "border-border border-l-kind-special bg-transparent",
+      box: "border-[#332c25] bg-fill-iron",
       name: "text-ink",
       type: "text-muted-foreground",
       icon: "text-kind-special",
     },
     spell: {
-      box: "border-border border-l-kind-spell bg-transparent",
+      box: "border-[#332c25] bg-fill-iron",
       name: "text-ink",
       type: "text-muted-foreground",
       icon: "text-kind-spell",
@@ -49,7 +50,7 @@ const KIND_STYLES: Record<BoxTileKind, { box: string; name: string; type: string
       icon: "text-accent-text",
     },
     quiet: {
-      box: "border-border bg-transparent",
+      box: "border-[#332c25] bg-fill-iron",
       name: "text-ink",
       type: "text-muted-foreground",
       icon: "text-muted-foreground",
@@ -96,12 +97,10 @@ export function BoxTile({
   className,
 }: BoxTileProps) {
   const styles = KIND_STYLES[kind];
-  const accented = kind === "item" || kind === "skill" || kind === "special" || kind === "spell";
   const classes = cn(
-    "flex min-h-12 min-w-[118px] max-w-[200px] items-center gap-2 border px-[11px] py-1.5 text-left",
-    accented && "border-l-[3px] pl-[9px]",
+    "flex min-h-12 min-w-[118px] max-w-[200px] items-center gap-2 border py-1.5 pl-1.5 pr-[11px] text-left shadow-[var(--shadow-bevel),0_2px_5px_rgba(0,0,0,0.45)]",
     styles.box,
-    pressed && "border-primary",
+    pressed && "border-brass bg-fill-tab-on",
     className
   );
   const content = (
@@ -109,13 +108,22 @@ export function BoxTile({
       {icon ? (
         <span
           aria-hidden="true"
-          className={cn("flex shrink-0 [&_svg]:h-[18px] [&_svg]:w-[18px]", styles.icon)}
+          className={cn(
+            "flex h-[34px] w-[34px] shrink-0 items-center justify-center border border-[#3a332b] bg-[radial-gradient(circle_at_50%_40%,#1f1b17,#0a0908_75%)] shadow-[inset_0_0_8px_#000] [&_svg]:h-[18px] [&_svg]:w-[18px]",
+            styles.icon
+          )}
         >
           {icon}
         </span>
       ) : null}
       <span className="flex min-w-0 flex-col gap-px">
-        <span title={name} className={cn("truncate text-[13px] font-bold", styles.name)}>
+        <span
+          title={name}
+          className={cn(
+            "truncate font-display text-[13px] font-bold tracking-[0.02em]",
+            styles.name
+          )}
+        >
           {name}
         </span>
         {type ? (

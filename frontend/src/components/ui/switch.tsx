@@ -15,8 +15,8 @@ export type SwitchProps = Omit<
 };
 
 /**
- * An on/off switch with a square knob; with a label it reads as a pressed pill when on, or (plain)
- * a thin track beside its text with no box.
+ * An on/off switch with a square knob in an iron track, brass when on; with a label it reads as a
+ * pressed box when on, or (plain) a thin track beside its text with no box.
  */
 const Switch = React.forwardRef<HTMLButtonElement, SwitchProps>(
   ({ checked, onCheckedChange, children, className, onClick, look = "pill", ...props }, ref) => {
@@ -41,11 +41,13 @@ const Switch = React.forwardRef<HTMLButtonElement, SwitchProps>(
           <span
             aria-hidden="true"
             className={cn(
-              "flex h-3 w-6 shrink-0 p-px",
-              checked ? "justify-end bg-primary" : "justify-start bg-border"
+              "flex h-3.5 w-7 shrink-0 border p-px shadow-well",
+              checked
+                ? "justify-end border-brass bg-fill-brass"
+                : "justify-start border-iron-hi bg-fill-well"
             )}
           >
-            <span className={cn("h-2.5 w-2.5", checked ? "bg-on-accent" : "bg-muted-foreground")} />
+            <span className={cn("h-2.5 w-2.5", checked ? "bg-[#2a1d10]" : "bg-muted-foreground")} />
           </span>
           {children}
         </button>
@@ -66,8 +68,8 @@ const Switch = React.forwardRef<HTMLButtonElement, SwitchProps>(
           children ? "min-h-11 border px-3" : "p-1",
           children &&
             (checked
-              ? "border-accent-line bg-accent-soft text-accent-hi"
-              : "border-border bg-transparent text-text2"),
+              ? "border-brass-dim bg-accent-soft text-accent-hi"
+              : "border-iron-hi bg-fill-iron text-text2 shadow-bevel"),
           className
         )}
         {...props}
@@ -75,11 +77,13 @@ const Switch = React.forwardRef<HTMLButtonElement, SwitchProps>(
         <span
           aria-hidden="true"
           className={cn(
-            "flex h-[18px] w-[34px] shrink-0 p-0.5",
-            checked ? "justify-end bg-primary" : "justify-start bg-border"
+            "flex h-[18px] w-[34px] shrink-0 border p-px shadow-well",
+            checked
+              ? "justify-end border-brass bg-fill-brass"
+              : "justify-start border-iron-hi bg-fill-well"
           )}
         >
-          <span className={cn("h-3.5 w-3.5", checked ? "bg-on-accent" : "bg-muted-foreground")} />
+          <span className={cn("h-3.5 w-3.5", checked ? "bg-[#2a1d10]" : "bg-muted-foreground")} />
         </span>
         {children}
       </button>

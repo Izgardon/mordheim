@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { Switch } from "@/components/ui/switch";
+import { TitleRule } from "@/components/ui/section-title";
 import { useCatalogueSearchParams } from "@/features/catalogue/hooks/useCatalogueSearchParams";
 import { RULES_LINKS } from "@/layouts/shell/campaign-nav";
 import { useMediaQuery } from "@/lib/use-media-query";
@@ -55,12 +56,13 @@ export default function ReferencePage(props: ReferencePageProps) {
         ) : (
           <header className="flex flex-wrap items-end justify-between gap-4">
             <div className="flex flex-col gap-1.5">
-              <span className="text-xs font-semibold uppercase tracking-[0.08em] text-faint">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-brass">
                 {props.eyebrow ?? eyebrowOf(props.section)}
               </span>
-              <h1 className="m-0 font-display text-[40px] font-semibold leading-tight text-head">
+              <h1 className="m-0 font-display text-[40px] font-bold leading-tight text-head">
                 {props.title}
               </h1>
+              <TitleRule />
             </div>
             {props.actions ? <div className="flex flex-wrap gap-2">{props.actions}</div> : null}
           </header>

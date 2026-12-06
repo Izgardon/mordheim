@@ -57,7 +57,7 @@ export default function CriticalTables({ tables }: { tables: CriticalHitTable[] 
               onClick={() => toggle(table.id)}
               className="flex min-h-11 items-center justify-between gap-2.5 px-3 text-left"
             >
-              <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-faint">
+              <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-brass">
                 {table.heading ?? `Critical hits · ${table.label}`}
               </span>
               <ChevronDown

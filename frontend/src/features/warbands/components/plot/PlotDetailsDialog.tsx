@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 import type { WarbandPlot } from "../../types/warband-types";
 
-const HEADING = "m-0 text-[11px] font-bold uppercase tracking-[0.12em] text-faint";
+const HEADING = "m-0 text-[11px] font-bold uppercase tracking-[0.12em] text-brass";
 
 /**
  * The plot's own plan, read only (William, 20 Nov 2026: Plot Details, "the plot rule that

@@ -30,7 +30,7 @@ export default function UnitSectionLabel({
   return (
     <span
       className={cn(
-        "flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-faint",
+        "flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-brass",
         className
       )}
     >

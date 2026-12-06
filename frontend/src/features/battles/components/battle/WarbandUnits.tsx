@@ -131,7 +131,7 @@ export default function WarbandUnits({
           <Fragment key={section.kind}>
             <h2
               data-jump-section={section.kind}
-              className="col-span-full m-0 text-[11px] font-bold uppercase tracking-[0.12em] text-faint"
+              className="col-span-full m-0 text-[11px] font-bold uppercase tracking-[0.12em] text-brass"
             >
               {battleSectionLabel({ kind: section.kind })}
             </h2>

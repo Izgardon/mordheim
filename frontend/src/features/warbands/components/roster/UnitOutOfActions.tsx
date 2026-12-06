@@ -44,7 +44,7 @@ function KillList({
   return (
     <div className="flex flex-col gap-2">
       <p className="m-0 text-[13px] text-ink">Units taken out of action: {count}</p>
-      <h4 className="m-0 mt-1 text-[11px] font-bold uppercase tracking-[0.12em] text-faint">
+      <h4 className="m-0 mt-1 text-[11px] font-bold uppercase tracking-[0.12em] text-brass">
         Kills
       </h4>
       {history.isError ? (

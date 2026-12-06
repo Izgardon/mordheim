@@ -68,6 +68,7 @@ export function BottomSheet({
         <DialogPrimitive.Content
           ref={contentRef}
           data-stack="sheet"
+          data-metal="plate"
           {...(description ? {} : { "aria-describedby": undefined })}
           onInteractOutside={keepOpenForPortals}
           onEscapeKeyDown={closeListFirst}
@@ -76,7 +77,7 @@ export function BottomSheet({
           className={cn(
             // full height but for the status bar, so the handle and the × stay reachable
             // (William, 20 Nov 2026: "should be able to go full height as we need the space")
-            "fixed inset-x-0 bottom-0 z-[60] flex max-h-[calc(100dvh-env(safe-area-inset-top,0px))] flex-col border-t border-accent-line bg-panel text-ink shadow-[0_-16px_40px_var(--color-shadow)] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom",
+            "fixed inset-x-0 bottom-0 z-[60] flex max-h-[calc(100dvh-env(safe-area-inset-top,0px))] flex-col border-t-2 border-iron bg-panel bg-fill-plate text-ink shadow-[inset_0_0_0_1px_var(--iron-dark),var(--shadow-bevel),0_-16px_40px_var(--color-shadow)] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom",
             className
           )}
         >
@@ -85,12 +86,12 @@ export function BottomSheet({
             aria-hidden="true"
             className="flex touch-none justify-center pb-2 pt-2"
           >
-            <span className="h-1 w-10 bg-strong" />
+            <span className="h-1 w-10 bg-brass-dim" />
           </div>
           <header className="flex items-start justify-between gap-3 px-4 pb-2.5">
             <div className="flex min-w-0 flex-col gap-px">
-              {kicker ? <DialogKicker className="tracking-[0.12em]">{kicker}</DialogKicker> : null}
-              <DialogPrimitive.Title className="font-display text-[21px] font-semibold leading-tight text-head">
+              {kicker ? <DialogKicker>{kicker}</DialogKicker> : null}
+              <DialogPrimitive.Title className="font-display text-[19px] font-bold leading-tight tracking-[0.05em] text-head">
                 {title}
               </DialogPrimitive.Title>
               {description ? (

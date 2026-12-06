@@ -39,19 +39,17 @@ const KIND_WORD: Record<RosterUnit["kind"], string> = {
   hireling: "Hired sword",
 };
 
-// a 3px stripe, the content where the 1px border left it
-const STRIPE = "border-l-[3px] pl-4";
-const trim = (stripe: string, text: string) => ({ stripe: `${STRIPE} ${stripe}`, text });
+const trim = (edge: string, text: string) => ({ edge, text });
 
 /**
  * A roster card's trim in its kind's metal (William, 7 Nov 2026: "heroes gold HS silver hench
- * bronze"; mockup C): a stripe down its left edge, and its marker and type line. A dramatis
- * persona is a hired sword here.
+ * bronze"): its closed card's top edge, and its marker and type line. A dramatis persona is a
+ * hired sword here.
  */
 export const KIND_TRIM: Record<RosterUnit["kind"], ReturnType<typeof trim>> = {
-  hero: trim("border-l-metal-gold", "text-metal-gold"),
-  henchmen_group: trim("border-l-metal-bronze", "text-metal-bronze"),
-  hireling: trim("border-l-metal-silver", "text-metal-silver"),
+  hero: trim("border-t-edge-gold", "text-metal-gold"),
+  henchmen_group: trim("border-t-edge-bronze", "text-metal-bronze"),
+  hireling: trim("border-t-edge-silver", "text-metal-silver"),
 };
 
 /** A hired sword sworn to a blood pact: no upkeep asked, and outside the hired-sword cap (the server's rule). */
@@ -59,11 +57,11 @@ export const isBloodPacted = (entry: RosterUnit) =>
   entry.kind === "hireling" && Boolean(entry.unit.blood_pacted);
 
 /**
- * The stripe down a card's left edge: its kind's metal, a blood-pacted hired sword's the danger red
+ * A closed card's top edge: its kind's metal, a blood-pacted hired sword's the danger red
  * (William, 29 Nov 2026: "sounds good" to a blood drop and a dark red edge).
  */
-export const unitStripe = (entry: RosterUnit) =>
-  isBloodPacted(entry) ? `${STRIPE} border-l-danger` : KIND_TRIM[entry.kind].stripe;
+export const unitEdge = (entry: RosterUnit) =>
+  isBloodPacted(entry) ? "border-t-edge-blood" : KIND_TRIM[entry.kind].edge;
 
 /**
  * The game icon before a card's name: the leader's crown, a hero's helmet, a group, a hired sword

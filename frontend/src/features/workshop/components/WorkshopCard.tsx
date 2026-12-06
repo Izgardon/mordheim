@@ -65,7 +65,7 @@ export default function WorkshopCard({ to, name, kind, shareCode, onDelete }: Wo
         ) : null}
       </div>
       <div className="flex items-end justify-between gap-2">
-        <p className="m-0 min-w-0 break-words text-xs font-semibold uppercase tracking-[0.08em] text-faint">
+        <p className="m-0 min-w-0 break-words text-[11px] font-semibold uppercase tracking-[0.28em] text-brass">
           {kind}
         </p>
         <Button

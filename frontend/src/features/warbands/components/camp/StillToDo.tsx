@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { stillToDoQuery } from "../../api/warband-queries";
 import { tickStillToDo } from "../../api/warbands-api";
 
-const label = "text-[10px] font-bold uppercase tracking-[0.12em] text-faint";
+const label = "text-[10px] font-bold uppercase tracking-[0.12em] text-brass";
 
 /**
  * After the battle's Still to do (William, 1 Dec 2026: "i like the injuries in a still to do with

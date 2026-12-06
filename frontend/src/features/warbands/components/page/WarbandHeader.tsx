@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { GameIcon, type GameIconName } from "@/components/ui/game-icons";
 import { MoreMenu, type MoreMenuEntry } from "@/components/ui/more-menu";
+import { TitleRule } from "@/components/ui/section-title";
 import { useMediaQuery } from "@/lib/use-media-query";
 
 export type WarbandPanel = "store" | "stash" | "locations" | "loadout" | "hire";
@@ -49,13 +50,18 @@ export default function WarbandHeader(props: WarbandHeaderProps) {
 
   return (
     <header className="flex flex-wrap items-end justify-between gap-5">
-      <div className="flex min-w-0 flex-col gap-1.5">
-        <span className="text-xs font-semibold uppercase tracking-[0.08em] text-faint">
-          {props.kicker}
-        </span>
-        <h1 className="font-display text-[32px] font-semibold leading-tight text-head min-[960px]:text-[40px]">
-          {props.name}
-        </h1>
+      {/* the warband's identity: its heraldry will stand beside the title on the web and above it
+          on a phone, so the title keeps a row of its own */}
+      <div className="flex min-w-0 items-end gap-4 max-[960px]:flex-col max-[960px]:items-start">
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-brass">
+            {props.kicker}
+          </span>
+          <h1 className="font-display text-[30px] font-bold leading-tight text-head min-[960px]:text-[40px]">
+            {props.name}
+          </h1>
+          <TitleRule />
+        </div>
       </div>
       <div className="flex flex-wrap items-center gap-2 max-[960px]:w-full">
         {/* on a phone, a line of its own above the buttons */}

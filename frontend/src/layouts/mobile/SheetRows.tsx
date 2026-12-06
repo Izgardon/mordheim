@@ -36,7 +36,7 @@ export function SheetRows({ label, children }: { label?: string; children: React
   return (
     <div role={label ? "group" : undefined} aria-label={label} className="flex flex-col">
       {label ? (
-        <h3 className="px-1 pb-1.5 pt-2 font-sans text-[11px] font-bold uppercase tracking-[0.14em] text-faint">
+        <h3 className="px-1 pb-1.5 pt-2 font-sans text-[11px] font-bold uppercase tracking-[0.14em] text-brass">
           {label}
         </h3>
       ) : null}

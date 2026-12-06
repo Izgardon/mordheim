@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 export type IconButtonProps = Omit<ButtonProps, "size" | "variant" | "aria-label"> & {
   /** Required: the icon is all a sighted user sees, so this is all a screen reader gets. */
   "aria-label": string;
-  /** "outline" (the default) has a thin border; "plain" has none, for a dense bar. */
+  /** "outline" (the default) is an iron stud; "plain" has no box, for a dense bar. */
   look?: "outline" | "plain";
 };
 
@@ -17,7 +17,11 @@ const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
       ref={ref}
       variant="ghost"
       size="icon"
-      className={cn(look === "outline" && "border-border", className)}
+      className={cn(
+        look === "outline" &&
+          "border-iron-hi bg-fill-iron text-text2 shadow-bevel hover:bg-fill-iron-hover",
+        className
+      )}
       {...props}
     />
   )

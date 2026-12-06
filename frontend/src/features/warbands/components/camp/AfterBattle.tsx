@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, ChevronDown, X } from "lucide-react";
 
+import { Card } from "@/components/ui/card";
 import { IconButton } from "@/components/ui/icon-button";
 import PlaceRollPanel from "@/features/battles/components/aftermath/PlaceRollPanel";
 import { useCampaignExplorationChart } from "@/features/exploration/api/exploration-queries";
@@ -16,7 +17,7 @@ import SellDialog from "./SellDialog";
 import StillToDo from "./StillToDo";
 import VeteransDialog from "./VeteransDialog";
 
-const label = "text-[10px] font-bold uppercase tracking-[0.12em] text-faint";
+const label = "text-[10px] font-bold uppercase tracking-[0.12em] text-brass";
 
 /**
  * After the battle, once the Aftermath's three steps are done (William, 29 Nov 2026: "we need to
@@ -48,10 +49,7 @@ export default function AfterBattle({ camp }: { camp: OpenCamp }) {
   );
 
   return (
-    <section
-      aria-label="After the battle"
-      className="flex flex-col border border-accent-line bg-panel"
-    >
+    <Card as="section" plate aria-label="After the battle" className="flex flex-col">
       <div className="flex items-center gap-1 py-1.5 pl-4 pr-1.5">
         {folds ? (
           <button
@@ -111,6 +109,6 @@ export default function AfterBattle({ camp }: { camp: OpenCamp }) {
         open={reading.open}
         onOpenChange={(next) => setReading((now) => ({ ...now, open: next }))}
       />
-    </section>
+    </Card>
   );
 }

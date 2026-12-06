@@ -49,7 +49,7 @@ export default function RatingWindow({
         </WindowSection>
       ))}
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 border-t-2 border-strong pt-2">
-        <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-faint">Total</span>
+        <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-brass">Total</span>
         <span className="font-mono text-base font-bold text-head">{rating}</span>
       </div>
     </ModalSheet>

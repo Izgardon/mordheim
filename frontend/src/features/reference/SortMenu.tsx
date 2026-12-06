@@ -5,7 +5,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import { cn } from "@/lib/utils";
 
 const ITEM =
-  "flex min-h-10 cursor-pointer items-center gap-2 px-3 text-sm text-ink outline-none data-[highlighted]:bg-raised data-[highlighted]:text-head";
+  "flex min-h-10 cursor-pointer items-center gap-2 px-3 text-sm text-ink outline-none data-[highlighted]:bg-accent-soft data-[highlighted]:text-head";
 
 export type SortOption<T extends string> = { id: T; label: string };
 
@@ -41,9 +41,9 @@ export default function SortMenu<T extends string>({
         <DropdownMenu.Content
           align="end"
           sideOffset={4}
-          className="z-[70] min-w-[180px] border border-accent-line bg-panel p-1 shadow-[0_16px_40px_var(--color-shadow)]"
+          className="z-[70] min-w-[180px] border border-brass-deep bg-panel p-1 bg-fill-plate shadow-float"
         >
-          <DropdownMenu.Label className="px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-faint">
+          <DropdownMenu.Label className="px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-brass">
             Sort by
           </DropdownMenu.Label>
           <DropdownMenu.RadioGroup value={value} onValueChange={(next) => onChange(next as T)}>

@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import type { TemplateLine } from "../../types/hire-template-types";
 import { lineLabel, linesByType, listPrice, pickKey, type KitPick } from "./hire-draft";
 
-const CAPTION = "text-[11px] font-bold uppercase tracking-[0.12em] text-faint";
+const CAPTION = "text-[11px] font-bold uppercase tracking-[0.12em] text-brass";
 
 /** "Sword 10 gc", "Pistol, brace 30 gc", "Gromril weapon · 3 × price". */
 function chipText(line: TemplateLine, brace: boolean) {

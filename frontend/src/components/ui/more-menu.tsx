@@ -13,7 +13,7 @@ export type MoreMenuEntry = {
 };
 
 const MENU_ITEM =
-  "flex min-h-10 cursor-pointer items-center px-3 text-sm text-ink outline-none data-[disabled]:pointer-events-none data-[highlighted]:bg-raised data-[highlighted]:text-head data-[disabled]:opacity-50";
+  "flex min-h-10 cursor-pointer items-center px-3 text-sm text-ink outline-none data-[disabled]:pointer-events-none data-[highlighted]:bg-accent-soft data-[highlighted]:text-head data-[disabled]:opacity-50";
 
 /** The ⋯ button and its menu (design E): a page's less frequent actions. */
 export function MoreMenu({
@@ -38,7 +38,7 @@ export function MoreMenu({
         <DropdownMenu.Content
           align="end"
           sideOffset={4}
-          className="z-[70] min-w-[220px] border border-accent-line bg-panel p-1 shadow-[0_16px_40px_var(--color-shadow)]"
+          className="z-[70] min-w-[220px] border border-brass-deep bg-panel p-1 bg-fill-plate shadow-float"
         >
           {entries.map((entry) =>
             entry.href ? (

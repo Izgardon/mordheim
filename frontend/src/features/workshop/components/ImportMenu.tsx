@@ -26,7 +26,7 @@ export function useImportPick(run: (id: number) => Promise<void>) {
 }
 
 const MENU_ITEM =
-  "flex min-h-11 cursor-pointer flex-col justify-center gap-0.5 px-3 py-1.5 text-sm text-ink outline-none data-[highlighted]:bg-raised data-[highlighted]:text-head";
+  "flex min-h-11 cursor-pointer flex-col justify-center gap-0.5 px-3 py-1.5 text-sm text-ink outline-none data-[highlighted]:bg-accent-soft data-[highlighted]:text-head";
 
 /**
  * Import a warband or a list into a campaign: my own from my workshop, picked straight from the
@@ -69,7 +69,7 @@ export default function ImportMenu({
         <DropdownMenu.Content
           align="end"
           sideOffset={4}
-          className="z-[70] max-h-[60vh] min-w-[240px] max-w-[calc(100vw-32px)] overflow-y-auto border border-accent-line bg-panel p-1 shadow-[0_16px_40px_var(--color-shadow)]"
+          className="z-[70] max-h-[60vh] min-w-[240px] max-w-[calc(100vw-32px)] overflow-y-auto border border-brass-deep bg-panel p-1 bg-fill-plate shadow-float"
         >
           {picks.map((pick) => (
             <DropdownMenu.Item key={pick.id} onSelect={() => onPick(pick.id)} className={MENU_ITEM}>

@@ -28,7 +28,7 @@ export function SsoButtons({ action }: { action: "Sign in" | "Continue" }) {
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-3" aria-hidden>
         <span className="h-px flex-1 bg-line" />
-        <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-faint">or</span>
+        <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-brass">or</span>
         <span className="h-px flex-1 bg-line" />
       </div>
       {providers.map((provider) => (

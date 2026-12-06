@@ -216,4 +216,4 @@ export default function CreateCampaignDialog({ onCreate, className }: CreateCamp
   );
 }
 
-const CAPTION_CLASS = "text-[11px] font-bold uppercase tracking-[0.12em] text-faint";
+const CAPTION_CLASS = "text-[11px] font-bold uppercase tracking-[0.12em] text-brass";

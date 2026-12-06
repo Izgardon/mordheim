@@ -37,7 +37,7 @@ export default function TalentPicker({
   });
   const offer = useQuery(talentSkillListsQuery(campaignId, warbandId, group.id));
   const atCap = maxHeroes !== null && heroes.length >= maxHeroes;
-  const label = "text-[11px] font-bold uppercase tracking-[0.12em] text-faint";
+  const label = "text-[11px] font-bold uppercase tracking-[0.12em] text-brass";
   return (
     <>
       {group.promotable === false ? (

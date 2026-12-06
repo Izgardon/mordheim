@@ -72,7 +72,7 @@ export function FactLine({ facts }: { facts: { label: string; value: ReactNode }
     <dl className="m-0 flex flex-wrap gap-x-7 gap-y-1.5 border-y border-line py-2.5">
       {facts.map((fact) => (
         <div key={fact.label} className="flex items-baseline gap-2">
-          <dt className="text-[11px] font-bold uppercase tracking-[0.12em] text-faint">
+          <dt className="text-[11px] font-bold uppercase tracking-[0.12em] text-brass">
             {fact.label}
           </dt>
           <dd className="m-0 font-mono text-[13px] text-ink">{fact.value}</dd>
@@ -118,7 +118,7 @@ export function RuleBlock({
 export function DetailSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-1.5">
-      <h3 className="m-0 text-[11px] font-bold uppercase tracking-[0.14em] text-faint">{title}</h3>
+      <h3 className="m-0 text-[11px] font-bold uppercase tracking-[0.14em] text-brass">{title}</h3>
       {children}
     </section>
   );

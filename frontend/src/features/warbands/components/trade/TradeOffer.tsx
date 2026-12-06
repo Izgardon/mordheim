@@ -21,7 +21,7 @@ export default function TradeOffer({
   return (
     <section aria-label={title} className="flex flex-col gap-2 border border-border bg-surface p-3">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="m-0 text-[11px] font-bold uppercase tracking-[0.12em] text-faint">
+        <h3 className="m-0 text-[11px] font-bold uppercase tracking-[0.12em] text-brass">
           {title}
         </h3>
         {accepted ? <ChipLabel tone="good">Accepted</ChipLabel> : null}

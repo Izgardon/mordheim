@@ -479,6 +479,12 @@ table tbody tr:nth-child(even) {
     --color-metal-gold: #cfa95e;
     --color-metal-silver: #bcc1c9;
     --color-metal-bronze: #c08156;
+    /* a closed unit card's top edge in its kind's metal, darker; a blood pact's in old blood */
+    --color-edge-gold: #7a6235;
+    --color-edge-silver: #5f646b;
+    --color-edge-bronze: #6e4a30;
+    --color-edge-blood: #7a2a22;
+    --color-well: #0f0d0b; /* a field, recessed into the iron */
     --color-scrim: rgba(6, 5, 4, 0.74);
     --color-shadow: rgba(0, 0, 0, 0.55);
 
@@ -604,6 +610,15 @@ table tbody tr:nth-child(even) {
 
   body {
     @apply bg-page text-ink font-sans;
+  }
+
+  /* Every field is recessed into the iron (Forge), wherever it is drawn */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not(
+      [type="file"]
+    ):not([type="button"]):not([type="submit"]),
+  select,
+  textarea {
+    box-shadow: var(--shadow-well);
   }
 }
 

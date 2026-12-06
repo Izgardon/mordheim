@@ -60,7 +60,7 @@ export default function BattleFeed({ lines, onUndo, className }: BattleFeedProps
     >
       <h2
         id="feed-h"
-        className="m-0 px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-[0.12em] text-faint"
+        className="m-0 px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-[0.12em] text-brass"
       >
         Battle feed
       </h2>

@@ -6,7 +6,7 @@
  */
 export const WARBAND_INFO = "flex flex-col gap-4";
 /** A heading over one of those sections (Resources, the plot's name). */
-export const SECTION_TITLE = "m-0 text-[11px] font-bold uppercase tracking-[0.12em] text-faint";
+export const SECTION_TITLE = "m-0 text-[11px] font-bold uppercase tracking-[0.12em] text-brass";
 export const ROSTER_SECTIONS = "flex flex-col gap-[30px]";
 /** A roster section after the first, under a hairline. */
 export const ROSTER_DIVIDED = "border-t border-line pt-[30px]";

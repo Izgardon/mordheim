@@ -86,7 +86,7 @@ function Side({
 function Result({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-col items-center gap-0.5 border border-accent-line bg-surface px-2 py-2.5">
-      <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-faint">{label}</span>
+      <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-brass">{label}</span>
       <span className="font-display text-[22px] font-semibold text-accent-hi">{value}</span>
     </div>
   );

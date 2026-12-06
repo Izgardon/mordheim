@@ -21,6 +21,18 @@ module.exports = {
         display: ["var(--font-heading)"],
         mono: ["var(--font-mono)"],
       },
+      // Tailwind's sizes with lines set for the serif: the body's x-height adjustment draws EB
+      // Garamond about a quarter larger than its size, so a size's own line height is relative and
+      // roomier than Tailwind's fixed one (index.css: --text-adjust)
+      fontSize: {
+        xs: ["0.75rem", { lineHeight: "1.6" }],
+        sm: ["0.875rem", { lineHeight: "1.6" }],
+        base: ["1rem", { lineHeight: "1.6" }],
+        lg: ["1.125rem", { lineHeight: "1.55" }],
+        xl: ["1.25rem", { lineHeight: "1.5" }],
+        "2xl": ["1.5rem", { lineHeight: "1.4" }],
+        "3xl": ["1.875rem", { lineHeight: "1.3" }],
+      },
       // The fills and shadows of the metal (index.css's tokens): `bg-fill-plate`, `shadow-key`...
       backgroundImage: {
         "fill-plate": "var(--fill-plate)",
@@ -117,11 +129,18 @@ module.exports = {
           silver: "var(--color-metal-silver)",
           bronze: "var(--color-metal-bronze)",
         },
+        edge: {
+          gold: "var(--color-edge-gold)",
+          silver: "var(--color-edge-silver)",
+          bronze: "var(--color-edge-bronze)",
+          blood: "var(--color-edge-blood)",
+        },
         good: {
           DEFAULT: "var(--color-good)",
           bg: "var(--color-good-bg)",
           line: "var(--color-good-line)",
         },
+        well: "var(--color-well)",
         scrim: "var(--color-scrim)",
         destructive: {
           DEFAULT: "hsl(var(--destructive))",
@@ -141,7 +160,7 @@ module.exports = {
     },
   },
   // Forge's small capitals are Cinzel's carved ones: `uppercase` sets the face as well as the case,
-  // spaced wide, so every label in capitals is carved alike (the core plugin is replaced below).
+  // so every label in capitals is carved alike (the core plugin is replaced below).
   corePlugins: { textTransform: false },
   plugins: [
     require("tailwindcss-animate"),
@@ -151,11 +170,9 @@ module.exports = {
           "text-transform": "uppercase",
           "font-family": "var(--font-heading)",
           "font-size-adjust": "none",
-          "font-weight": "600",
-          "letter-spacing": "0.16em",
         },
         // the carved face keeps its own size: the body's x-height adjustment is for the serif
-        ".font-display": { "font-size-adjust": "none", "letter-spacing": "0.03em" },
+        ".font-display": { "font-size-adjust": "none" },
         ".lowercase": { "text-transform": "lowercase" },
         ".capitalize": { "text-transform": "capitalize" },
         ".normal-case": { "text-transform": "none" },

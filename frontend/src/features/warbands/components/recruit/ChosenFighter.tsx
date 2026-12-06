@@ -7,7 +7,7 @@ import type { TemplateFighter } from "../../types/hire-template-types";
 import RecruitAsHeader from "./RecruitAsHeader";
 import { haveText } from "./hire-draft";
 
-const CAPTION = "text-[11px] font-bold uppercase tracking-[0.12em] text-faint";
+const CAPTION = "text-[11px] font-bold uppercase tracking-[0.12em] text-brass";
 
 /** One captioned line of tags (his skill groups, his lores); left out when he has none. */
 function Tags({ label, names }: { label: string; names: string[] }) {

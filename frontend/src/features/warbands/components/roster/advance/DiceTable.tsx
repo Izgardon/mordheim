@@ -13,7 +13,7 @@ export type DiceTableRow = {
   detail?: ReactNode;
 };
 
-const HEAD = "py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-faint";
+const HEAD = "py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-brass";
 
 /**
  * A dice table with the row the roll landed on picked out: the advance table, a lore's spells.

@@ -71,7 +71,7 @@ export default function FightersSection({ answer, campaignId, save }: SectionPro
     const fighters = template.fighters.filter((fighter) => fighter.kind === kind);
     return (
       <div className="flex flex-col">
-        <h3 className="m-0 pb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-faint">
+        <h3 className="m-0 pb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-brass">
           {title}
         </h3>
         {fighters.map((fighter) =>

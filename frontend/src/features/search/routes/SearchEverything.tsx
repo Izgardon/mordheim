@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useOutletContext, useParams } from "react-router-dom";
 import { Search } from "lucide-react";
 
+import { TitleRule } from "@/components/ui/section-title";
 import type { CampaignLayoutContext } from "@/features/campaigns/routes/CampaignLayout";
 import { useCatalogueSearchParams } from "@/features/catalogue/hooks/useCatalogueSearchParams";
 import { useMediaQuery } from "@/lib/use-media-query";
@@ -37,7 +38,7 @@ function ResultGroup({
   const hits = all ? group.hits : group.hits.slice(0, FIRST);
   return (
     <section aria-label={group.label} className="flex flex-col gap-2">
-      <h2 className="m-0 flex items-baseline gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-faint">
+      <h2 className="m-0 flex items-baseline gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-brass">
         {group.label}
         <span className="font-mono text-xs normal-case tracking-normal text-accent-text">
           {group.hits.length}
@@ -113,12 +114,13 @@ export default function SearchEverything() {
     <div className="flex flex-col gap-6 pb-14 max-[960px]:gap-3">
       {isMobile ? null : (
         <header className="flex flex-col gap-1.5">
-          <span className="text-xs font-semibold uppercase tracking-[0.08em] text-faint">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-brass">
             Reference
           </span>
-          <h1 className="m-0 font-display text-[40px] font-semibold leading-tight text-head">
+          <h1 className="m-0 font-display text-[40px] font-bold leading-tight text-head">
             Search everything
           </h1>
+          <TitleRule />
         </header>
       )}
       <label className="flex min-h-12 items-center gap-2.5 border border-strong bg-rail px-3.5 text-muted-foreground">

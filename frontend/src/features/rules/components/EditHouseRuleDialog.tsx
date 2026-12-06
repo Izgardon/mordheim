@@ -142,7 +142,7 @@ export default function EditHouseRuleDialog({
         </DialogHeader>
         <div className="space-y-4">
           <div className="space-y-2">
-            <label className="text-[11px] font-bold uppercase tracking-[0.12em] text-faint">
+            <label className="text-[11px] font-bold uppercase tracking-[0.12em] text-brass">
               Title
             </label>
             <Input
@@ -156,7 +156,7 @@ export default function EditHouseRuleDialog({
             onChange={(category) => setForm((prev) => ({ ...prev, category }))}
           />
           <div className="space-y-2">
-            <label className="text-[11px] font-bold uppercase tracking-[0.12em] text-faint">
+            <label className="text-[11px] font-bold uppercase tracking-[0.12em] text-brass">
               Description
             </label>
             <textarea

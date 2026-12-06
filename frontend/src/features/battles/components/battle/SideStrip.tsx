@@ -1,5 +1,6 @@
 import type { Ref } from "react";
 
+import { Gem } from "@/components/ui/gem";
 import { cn } from "@/lib/utils";
 
 import { sideLine, type BattleSide } from "./battle-units";
@@ -53,13 +54,22 @@ export default function SideStrip({
             role="tab"
             aria-selected={on}
             onClick={() => onSelect(side.id)}
+            // a small iron plate bound at its corners; the side you look at brass-edged, your own
+            // with its gem
+            data-metal="plate"
             className={cn(
-              "flex min-h-[52px] w-[150px] shrink-0 flex-col gap-[3px] border px-2.5 py-1.5 text-left",
-              on ? "border-accent-line bg-raised" : "border-border bg-surface"
+              "relative m-1 flex min-h-[52px] w-[150px] shrink-0 flex-col gap-[3px] border bg-fill-iron px-2.5 py-1.5 text-left shadow-[var(--shadow-bevel),0_2px_0_#000,0_4px_10px_rgba(0,0,0,0.35)] [--plate-size:14px]",
+              on ? "border-brass bg-fill-tab-on" : "border-iron-hi"
             )}
           >
-            <span className={cn("truncate text-xs font-bold", on ? "text-head" : "text-text2")}>
-              {side.name}
+            <span
+              className={cn(
+                "flex items-center gap-1.5 truncate font-display text-xs font-bold",
+                on ? "text-head" : "text-text2"
+              )}
+            >
+              {side.kind === "warband" && side.mine ? <Gem /> : null}
+              <span className="truncate">{side.name}</span>
             </span>
             <span className="text-[11px] text-muted-foreground">{sideLine(side)}</span>
             <span aria-hidden="true" className="h-[3px] bg-line">

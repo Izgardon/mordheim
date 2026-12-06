@@ -1,6 +1,7 @@
 import { useId, useState, type ReactNode } from "react";
 import { ChevronDown, Plus } from "lucide-react";
 
+import { Lozenge } from "@/components/ui/gem";
 import { IconButton } from "@/components/ui/icon-button";
 import { SectionTitle } from "@/components/ui/section-title";
 import { cn } from "@/lib/utils";
@@ -62,7 +63,10 @@ export default function RosterSection(props: RosterSectionProps) {
 function TitleAndMeta({ title, meta }: { title: string; meta: string }) {
   return (
     <div className="flex items-baseline gap-2.5">
-      <SectionTitle>{title}</SectionTitle>
+      <Lozenge className="self-center" />
+      <SectionTitle className="text-[18px] uppercase tracking-[0.14em] text-head">
+        {title}
+      </SectionTitle>
       <span className="text-[13px] text-faint">{meta}</span>
     </div>
   );
@@ -78,7 +82,7 @@ function WebHead({ title, meta, add, onAdd, form, extra }: RosterSectionProps) {
           <button
             type="button"
             onClick={onAdd}
-            className="flex min-h-9 items-center gap-1.5 border border-border px-3 text-[13px] font-bold text-accent-text hover:bg-raised"
+            className="flex min-h-9 items-center gap-1.5 border border-iron-hi bg-fill-iron px-3 text-[13px] font-bold text-accent-text shadow-key hover:bg-fill-iron-hover"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             {add}

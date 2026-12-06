@@ -31,7 +31,7 @@ type LoadoutPanelProps = {
   onOpenStore: () => void;
 };
 
-const SECTION = "pb-1.5 font-sans text-[11px] font-bold uppercase tracking-[0.12em] text-faint";
+const SECTION = "pb-1.5 font-sans text-[11px] font-bold uppercase tracking-[0.12em] text-brass";
 
 /**
  * One unit's loadout (design E), from its armour button or Add item: what it carries (To stash,

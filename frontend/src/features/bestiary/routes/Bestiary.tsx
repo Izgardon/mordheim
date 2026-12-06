@@ -210,6 +210,7 @@ export default function Bestiary() {
                   label: "In the store",
                   className: "w-[230px] shrink-0 max-[1180px]:hidden",
                   sort: sort.heading("cost", "-cost"),
+                  numeric: true,
                 },
               ]
         }

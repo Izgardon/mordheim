@@ -73,7 +73,7 @@ export type SearchComboboxProps = {
 };
 
 const CAPTION =
-  "px-3 pb-1 pt-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-faint first:pt-1.5";
+  "px-3 pb-1 pt-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-brass first:pt-1.5";
 
 /**
  * The searchable select's field and list (combobox and listbox roles): type to filter, arrows to
@@ -184,10 +184,7 @@ export function SearchCombobox(props: SearchComboboxProps) {
             "m-0 flex list-none flex-col overflow-y-auto overscroll-contain border border-strong bg-panel p-0",
             inline
               ? "max-h-72 border-t-0"
-              : cn(
-                  "z-30 shadow-[0_16px_40px_var(--color-shadow)]",
-                  floating.up ? "border-b-0" : "border-t-0"
-                )
+              : cn("z-30 bg-fill-plate shadow-float", floating.up ? "border-b-0" : "border-t-0")
           )}
         >
           {props.loading && !shown.length ? (

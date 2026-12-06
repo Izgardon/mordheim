@@ -113,7 +113,7 @@ export default function TradePanel({
         }
       >
         <div className="flex flex-col gap-1.5">
-          <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-faint">
+          <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-brass">
             Trader
           </span>
           <div role="group" aria-label="Trader" className="flex flex-wrap gap-1.5">
@@ -153,7 +153,7 @@ export default function TradePanel({
           />
         </label>
         <div className="flex flex-col gap-1.5">
-          <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-faint">
+          <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-brass">
             From your stash
           </span>
           <div className="flex flex-wrap gap-1.5">

@@ -33,7 +33,7 @@ function ListSection({
           type="button"
           aria-expanded={open}
           onClick={() => setOpen(!open)}
-          className="flex min-h-9 w-full items-center justify-between gap-3 text-left text-[11px] font-bold uppercase tracking-[0.14em] text-faint hover:text-text2"
+          className="flex min-h-9 w-full items-center justify-between gap-3 text-left text-[11px] font-bold uppercase tracking-[0.14em] text-brass hover:text-text2"
         >
           {list.name}
           <ChevronDown

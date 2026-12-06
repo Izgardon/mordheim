@@ -52,7 +52,7 @@ export function UnitNotes({ text }: { text: string }) {
           clipped && !expanded && FADE
         )}
       >
-        <span className="mr-1.5 text-[10px] font-bold uppercase tracking-[0.06em] text-faint">
+        <span className="mr-1.5 text-[10px] font-bold uppercase tracking-[0.06em] text-brass">
           Notes
         </span>
         {text}

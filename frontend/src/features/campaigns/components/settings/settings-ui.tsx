@@ -5,7 +5,7 @@ import { SectionTitle } from "@/components/ui/section-title";
 import { cn } from "@/lib/utils";
 
 /** The small uppercase caption above a field or a group (design E). */
-export const CAPTION = "text-[11px] font-bold uppercase tracking-[0.12em] text-faint";
+export const CAPTION = "text-[11px] font-bold uppercase tracking-[0.12em] text-brass";
 
 type SettingsCardProps = {
   title: string;

@@ -128,7 +128,7 @@ export default function DiceRoller({ roller }: { roller: DiceRollerState }) {
         <p className="text-sm text-muted-foreground">Rolls are logged once you have a warband.</p>
       ) : roller.recent.length ? (
         <section aria-label="Your rolls" className="flex flex-col">
-          <h3 className="pb-1.5 font-sans text-[11px] font-bold uppercase tracking-[0.12em] text-faint">
+          <h3 className="pb-1.5 font-sans text-[11px] font-bold uppercase tracking-[0.12em] text-brass">
             Your rolls
           </h3>
           {roller.recent.map((entry) => {

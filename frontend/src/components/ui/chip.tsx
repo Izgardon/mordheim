@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 const CHIP_BASE =
   "inline-flex min-h-[34px] items-center gap-1.5 border px-3 text-[13px] font-semibold transition-colors";
-const PRESSED = "border-accent-line bg-accent-soft text-accent-hi";
+const PRESSED = "border-brass bg-accent-soft text-head";
 
 export type ChipProps = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "aria-pressed"> & {
   /** Pressed (a filter that is on, a picked option): accent-soft fill, accent line, accent text. */

@@ -130,7 +130,7 @@ export default function StoreBasket({
   return (
     <div className="-mx-6 -mb-4 -mt-[17px] flex flex-col gap-2.5 border-t border-accent-line bg-surface px-6 pb-5 pt-3.5">
       <div className="flex items-baseline justify-between">
-        <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-faint">Basket</span>
+        <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-brass">Basket</span>
         <span className="text-xs text-muted-foreground">{count(basket.lines.length)}</span>
       </div>
       {empty ? (

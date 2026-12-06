@@ -15,7 +15,7 @@ import type { CampaignSummary } from "../../types/campaign-types";
 // other
 import CampaignPlayersDialog from "../dialogs/CampaignPlayersDialog";
 
-const CAPTION = "text-[11px] font-bold uppercase tracking-[0.12em] text-faint";
+const CAPTION = "text-[11px] font-bold uppercase tracking-[0.12em] text-brass";
 
 /** Where the campaign stands: archived, under way (started), or not started yet. */
 function campaignState({ archived_at, in_progress }: CampaignSummary) {

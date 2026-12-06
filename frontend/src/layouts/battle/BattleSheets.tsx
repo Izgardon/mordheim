@@ -18,7 +18,7 @@ export function CriticalHitsSheet({
     <BottomSheet open={open} onOpenChange={onOpenChange} kicker={kicker} title={title}>
       {tables.map((table) => (
         <section key={table.id} aria-label={table.label} className="flex flex-col">
-          <h3 className="pb-1.5 font-sans text-[11px] font-bold uppercase tracking-[0.14em] text-faint">
+          <h3 className="pb-1.5 font-sans text-[11px] font-bold uppercase tracking-[0.14em] text-brass">
             {table.heading ?? table.label}
           </h3>
           <dl className="flex flex-col">

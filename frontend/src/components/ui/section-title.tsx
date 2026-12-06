@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 export const SECTION_TITLE = "m-0 font-display text-[22px] font-semibold leading-tight text-head";
 
 /** A part's title inside a section (Home's Workshop: its Warbands, Warband lists, My content). */
-const SUBSECTION_TITLE = "m-0 text-xs font-bold uppercase tracking-[0.12em] text-faint";
+const SUBSECTION_TITLE = "m-0 text-xs font-bold uppercase tracking-[0.12em] text-brass";
 
 type SectionTitleProps = {
   id?: string;
@@ -47,5 +47,18 @@ export function SectionHead({ title, id, level, aside, className }: SectionHeadP
       </SectionTitle>
       {aside}
     </div>
+  );
+}
+
+/** The brass double rule under a page's title (Forge): a bright line over a dim one, fading out. */
+export function TitleRule({ className }: { className?: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "mt-1 block h-1.5 w-[min(320px,80%)] bg-[linear-gradient(90deg,var(--brass),transparent),linear-gradient(90deg,var(--brass-dim),transparent)] bg-[length:100%_2px,100%_1px] bg-[position:0_0,0_5px] bg-no-repeat",
+        className
+      )}
+    />
   );
 }

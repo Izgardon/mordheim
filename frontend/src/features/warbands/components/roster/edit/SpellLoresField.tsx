@@ -21,7 +21,7 @@ export default function SpellLoresField({
   const option = (name: string): SearchOption => ({ id: name, title: name });
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-faint">
+      <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-brass">
         Spell lores
       </span>
       <SearchMultiSelect

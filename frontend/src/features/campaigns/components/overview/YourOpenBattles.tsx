@@ -29,7 +29,7 @@ function OpenBattleList({ campaignId, battles }: Props) {
     <section aria-labelledby="open-battles-h" className="flex flex-col gap-2">
       <h2
         id="open-battles-h"
-        className="m-0 text-[11px] font-bold uppercase tracking-[0.12em] text-faint"
+        className="m-0 text-[11px] font-bold uppercase tracking-[0.12em] text-brass"
       >
         Your open battles
       </h2>

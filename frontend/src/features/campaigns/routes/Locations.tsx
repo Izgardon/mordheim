@@ -1,5 +1,6 @@
 import { useOutletContext, useSearchParams } from "react-router-dom";
 
+import { TitleRule } from "@/components/ui/section-title";
 import LocationTree from "@/features/locations/components/LocationTree";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { cn } from "@/lib/utils";
@@ -25,12 +26,13 @@ export default function Locations() {
     <div className={cn("flex flex-col", isMobile ? "gap-3 pb-6" : "gap-6 pb-14")}>
       {isMobile ? null : (
         <header className="flex flex-col gap-1.5">
-          <span className="text-xs font-semibold uppercase tracking-[0.08em] text-faint">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-brass">
             Campaign
           </span>
-          <h1 className="m-0 font-display text-[40px] font-semibold leading-tight text-head">
+          <h1 className="m-0 font-display text-[40px] font-bold leading-tight text-head">
             Trade locations
           </h1>
+          <TitleRule />
         </header>
       )}
       {campaign.enable_locations ? (

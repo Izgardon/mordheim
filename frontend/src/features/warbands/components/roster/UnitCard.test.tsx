@@ -90,7 +90,7 @@ describe("A roster card's trim", () => {
     const card = screen.getByRole("article");
     const title = screen.getByRole("button", { name: new RegExp(`^${name}`) });
 
-    expect(card).toHaveClass("border-l-[3px]", `border-l-metal-${metal}`);
+    expect(card).toHaveClass(`border-t-edge-${metal}`);
     // William, 22 Nov 2026: "the diamond icon to be something different depending on whether
     // hero, hench or hired"; the type sits under the name, beside the one marker
     expect(title.querySelector("[data-marker]")).toHaveAttribute("data-marker", marker);
@@ -165,11 +165,15 @@ describe("A roster card's trim", () => {
     expect(screen.getByRole("img", { name: "Leader" })).toHaveAttribute("data-marker", "leader");
   });
 
-  it("stays on an open card", () => {
+  // Forge (William, 6 Dec 2026): the open card is brass-edged and bound with iron plates
+  it("gives way to the brass edge and the iron plates on an open card", () => {
     const [, entry] = CASES[0];
     renderCard(entry, true);
+    const card = screen.getByRole("article");
 
-    expect(screen.getByRole("article")).toHaveClass("col-span-full", "border-l-metal-gold");
+    expect(card).toHaveClass("col-span-full", "border-brass-deep");
+    expect(card).not.toHaveClass("border-t-edge-gold");
+    expect(card).toHaveAttribute("data-metal", "plate");
   });
 });
 
@@ -186,8 +190,8 @@ describe("A blood-pacted hired sword's card", () => {
     const drop = screen.getByRole("img", { name: "Blood pact" });
     expect(drop).toHaveAttribute("data-marker", "blood_pact");
     expect(drop).toHaveClass("text-danger");
-    expect(screen.getByRole("article")).toHaveClass("border-l-danger");
-    expect(screen.getByRole("article")).not.toHaveClass("border-l-metal-silver");
+    expect(screen.getByRole("article")).toHaveClass("border-t-edge-blood");
+    expect(screen.getByRole("article")).not.toHaveClass("border-t-edge-silver");
     expect(screen.queryByText("Blood pact")).toBeNull();
   });
 
@@ -199,7 +203,7 @@ describe("A blood-pacted hired sword's card", () => {
     );
 
     expect(screen.queryByRole("img", { name: "Blood pact" })).toBeNull();
-    expect(screen.getByRole("article")).toHaveClass("border-l-metal-silver");
+    expect(screen.getByRole("article")).toHaveClass("border-t-edge-silver");
   });
 });
 

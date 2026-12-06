@@ -13,7 +13,7 @@ import {
 } from "../template-view";
 import type { TemplateFighter, WarbandTemplate } from "../types/template-types";
 
-const CAPTION = "text-[11px] font-bold uppercase tracking-[0.12em] text-faint";
+const CAPTION = "text-[11px] font-bold uppercase tracking-[0.12em] text-brass";
 
 /** One labelled line of tags (his skill groups, lores, lists); left out when he has none. */
 function Tags({ label, names }: { label: string; names: string[] }) {

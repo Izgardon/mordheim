@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import type { CampaignEncampment, EncampmentTaker } from "../types";
 import EncampmentHolding from "./EncampmentHolding";
 
-const LABEL = "text-[11px] font-bold uppercase tracking-[0.12em] text-faint";
+const LABEL = "text-[11px] font-bold uppercase tracking-[0.12em] text-brass";
 
 /** An open encampment: how it is gained, what holding it gives, and who may change its holder. */
 export default function EncampmentDetail({

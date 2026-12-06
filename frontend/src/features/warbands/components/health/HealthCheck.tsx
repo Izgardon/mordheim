@@ -1,6 +1,7 @@
 import { Link, useSearchParams } from "react-router-dom";
 import { ChevronDown, TriangleAlert } from "lucide-react";
 
+import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 import type { HealthLine } from "../../types/warband-sheet";
@@ -81,7 +82,13 @@ export default function HealthCheck({
   };
 
   return (
-    <section aria-label="Health check" className="flex flex-col border border-danger-line bg-panel">
+    // a warning plate in the danger red
+    <Card
+      as="section"
+      plate
+      aria-label="Health check"
+      className="flex flex-col border-[#5a2019] bg-[#161212] bg-fill-warning"
+    >
       <button
         type="button"
         aria-expanded={!collapsed}
@@ -109,6 +116,6 @@ export default function HealthCheck({
           ))}
         </ul>
       )}
-    </section>
+    </Card>
   );
 }

@@ -1,6 +1,7 @@
 // components
 import { DataCredit, Disclaimer } from "@/components/ui/disclaimer";
 import { GameIconsCredit } from "@/components/ui/game-icons";
+import { TitleRule } from "@/components/ui/section-title";
 import SitePage from "@/layouts/shell/SitePage";
 import { cn } from "@/lib/utils";
 import { AppearanceSection } from "../components/account/AppearanceSection";
@@ -34,12 +35,13 @@ export default function Account({ inCampaign = false }: AccountProps) {
       <header className="flex flex-col gap-1.5 border-b border-line pb-6 max-[960px]:border-b-0 max-[960px]:pb-0">
         <h1
           className={cn(
-            "m-0 font-display text-[40px] font-semibold leading-tight text-head max-[960px]:text-[30px]",
+            "m-0 font-display text-[40px] font-bold leading-tight text-head max-[960px]:text-[30px]",
             inCampaign && "max-[960px]:hidden"
           )}
         >
           Account
         </h1>
+        <TitleRule className={cn(inCampaign && "max-[960px]:hidden")} />
         {user ? (
           <p className="m-0 break-words text-sm text-text2">{`Signed in as ${user.email}`}</p>
         ) : null}

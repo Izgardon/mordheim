@@ -16,7 +16,7 @@ export function PreviewSummary({ preview }: { preview: SharedPreview }) {
       : preview.warband_types.map((type) => type.name).join(", ");
   return (
     <div className="flex flex-col gap-1 border border-line bg-page p-3">
-      <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-faint">
+      <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-brass">
         {[kind, preview.maker ? `by ${preview.maker}` : ""].filter(Boolean).join(" · ")}
       </span>
       <span className="font-display text-lg font-semibold text-head">{preview.name}</span>

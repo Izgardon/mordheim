@@ -55,7 +55,7 @@ export default function GoldWindow(props: GoldWindowProps) {
               key={row.id}
               className="grid grid-cols-[72px_minmax(0,1fr)_auto] items-baseline gap-3 border-t border-line py-2"
             >
-              <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-faint">
+              <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-brass">
                 {row.action}
               </span>
               <span className="flex min-w-0 flex-col">

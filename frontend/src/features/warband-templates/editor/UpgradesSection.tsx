@@ -51,7 +51,7 @@ export default function UpgradesSection({ answer, campaignId, save }: SectionPro
     <section aria-label="Upgrades" className="flex flex-col gap-3">
       {groups.map((group) => (
         <div key={group} className="flex flex-col">
-          <h3 className="m-0 pb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-faint">
+          <h3 className="m-0 pb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-brass">
             {group}
           </h3>
           {upgrades.map((upgrade, index) =>

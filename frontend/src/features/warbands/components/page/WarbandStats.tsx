@@ -48,11 +48,10 @@ type Total = {
 function StatValue({ label, value, unit, hint, onClick }: Total) {
   const fit = { [FIT_VALUE]: "" };
   const look =
-    "block w-full overflow-hidden whitespace-nowrap text-left font-display text-[26px] font-semibold text-head";
+    "block w-full overflow-hidden whitespace-nowrap text-left font-display text-[26px] font-bold text-head";
   const shown = (
     <>
-      {value}{" "}
-      {unit ? <span className="font-sans text-[0.5em] font-medium text-faint">{unit}</span> : null}
+      {value} {unit ? <span className="text-[0.5em] font-semibold text-faint">{unit}</span> : null}
     </>
   );
   if (!onClick) {
@@ -142,13 +141,22 @@ export default function WarbandStats(props: WarbandStatsProps) {
 
   return (
     <>
+      {/* the facts band: an iron plate, its cells parted by iron rules (Forge) */}
       <dl
         ref={row}
-        className={cn("m-0 grid border-y border-line", workshop ? "grid-cols-3" : "grid-cols-4")}
+        data-metal="plate"
+        className={cn(
+          "relative m-0 grid border-2 border-iron bg-fill-plate px-5 shadow-plate max-[960px]:px-2.5",
+          "[&>div+div]:border-l [&>div+div]:border-iron [&>div+div]:pl-[18px] max-[960px]:[&>div+div]:pl-2.5",
+          workshop ? "grid-cols-3" : "grid-cols-4"
+        )}
       >
         {shownTotals.map((total) => (
-          <div key={total.label} className="flex min-w-0 flex-col gap-0.5 py-3.5 pr-3">
-            <dt className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-faint">
+          <div
+            key={total.label}
+            className="flex min-w-0 flex-col gap-0.5 py-3.5 pr-3 max-[960px]:py-2.5 max-[960px]:pr-1.5"
+          >
+            <dt className="flex items-center gap-1.5 text-[11px] uppercase text-brass max-[960px]:text-[9.5px] max-[960px]:tracking-[0.1em]">
               <GameIcon name={total.icon} className="h-3.5 w-3.5 text-accent-text" />
               {total.label}
             </dt>

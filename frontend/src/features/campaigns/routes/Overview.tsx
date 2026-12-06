@@ -4,6 +4,7 @@ import { BookOpenText, MapPinned, Tent } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { SectionHead } from "@/components/ui/section-title";
+import { Tab, TabList } from "@/components/ui/tabs";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { useYourOpenBattles } from "@/features/battles/hooks/useOpenCampaignBattles";
 import OpenBounties from "@/features/bounties/components/OpenBounties";
@@ -162,33 +163,21 @@ export default function Overview() {
       </div>
       {isMobile ? (
         <>
-          <div
-            ref={tabs.barRef}
-            role="tablist"
-            aria-label="Campaign"
-            className="grid grid-cols-4 border-b border-line"
-          >
+          <TabList ref={tabs.barRef} aria-label="Campaign" className="grid grid-cols-4 gap-1">
             {TABS.map((entry) => (
-              <button
+              <Tab
                 key={entry.id}
-                type="button"
-                role="tab"
-                aria-selected={tab === entry.id}
+                selected={tab === entry.id}
+                className="min-h-11 gap-1 px-1 text-[10.5px] tracking-[0.04em]"
                 onClick={() => {
                   tabs.pick();
                   setTab(entry.id);
                 }}
-                className={cn(
-                  "-mb-px min-h-11 border-b-2 text-[13px] font-bold",
-                  tab === entry.id
-                    ? "border-primary text-head"
-                    : "border-transparent text-muted-foreground"
-                )}
               >
                 {entry.label}
-              </button>
+              </Tab>
             ))}
-          </div>
+          </TabList>
           {tab === "standings" ? standingsTable : null}
           {tab === "chronicle" ? (
             <Chronicle campaignId={campaignId} isMobile heading={false} />

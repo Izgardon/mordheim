@@ -147,10 +147,11 @@ const DialogContent = React.forwardRef<
         <DialogPrimitive.Content
           ref={contentRef}
           data-stack={isMobile ? "sheet" : "modal"}
+          data-metal="plate"
           className={cn(
             // overflow visible: a field's list floats out past the edge (useFloating); the body scrolls inside
-            "fixed inset-x-0 bottom-0 z-[60] w-full max-h-[calc(100dvh-env(safe-area-inset-top,0px))] overflow-visible overscroll-x-none border-t border-accent-line bg-panel shadow-[0_-16px_40px_var(--color-shadow)] duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
-            "min-[960px]:left-[50%] min-[960px]:top-[50%] min-[960px]:bottom-auto min-[960px]:w-[calc(100%-2rem)] min-[960px]:max-h-[90vh] min-[960px]:-translate-x-1/2 min-[960px]:-translate-y-1/2 min-[960px]:border min-[960px]:border-accent-line min-[960px]:bg-panel min-[960px]:shadow-[0_24px_60px_var(--color-shadow)] min-[960px]:data-[state=closed]:zoom-out-95 min-[960px]:data-[state=open]:zoom-in-95 min-[960px]:data-[state=closed]:slide-out-to-left-1/2 min-[960px]:data-[state=closed]:slide-out-to-top-[48%] min-[960px]:data-[state=open]:slide-in-from-left-1/2 min-[960px]:data-[state=open]:slide-in-from-top-[48%]",
+            "fixed inset-x-0 bottom-0 z-[60] w-full max-h-[calc(100dvh-env(safe-area-inset-top,0px))] overflow-visible overscroll-x-none border-t-2 border-iron bg-panel bg-fill-plate shadow-[inset_0_0_0_1px_var(--iron-dark),var(--shadow-bevel),0_-16px_40px_var(--color-shadow)] duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+            "min-[960px]:left-[50%] min-[960px]:top-[50%] min-[960px]:bottom-auto min-[960px]:w-[calc(100%-2rem)] min-[960px]:max-h-[90vh] min-[960px]:-translate-x-1/2 min-[960px]:-translate-y-1/2 min-[960px]:border-2 min-[960px]:border-iron min-[960px]:shadow-[inset_0_0_0_1px_var(--iron-dark),var(--shadow-bevel),0_24px_60px_var(--color-shadow)] min-[960px]:data-[state=closed]:zoom-out-95 min-[960px]:data-[state=open]:zoom-in-95 min-[960px]:data-[state=closed]:slide-out-to-left-1/2 min-[960px]:data-[state=closed]:slide-out-to-top-[48%] min-[960px]:data-[state=open]:slide-in-from-left-1/2 min-[960px]:data-[state=open]:slide-in-from-top-[48%]",
             className,
             "max-[959px]:!max-w-full"
           )}
@@ -173,7 +174,7 @@ const DialogContent = React.forwardRef<
             }
           >
             <div className="mb-3 flex justify-center min-[960px]:hidden">
-              <span className="h-1 w-10 bg-strong" />
+              <span className="h-1 w-10 bg-brass-dim" />
               <DialogPrimitive.Close ref={closeRef} hidden tabIndex={-1} aria-hidden="true" />
             </div>
             {/* the side padding is the body's own (William: "modal scroll bar is in a bad place as
@@ -255,17 +256,17 @@ const DialogTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Title
     ref={ref}
-    className={cn("font-display text-[26px] font-semibold leading-tight text-head", className)}
+    className={cn(
+      "font-display text-[26px] font-bold leading-tight tracking-[0.06em] text-head max-[960px]:text-[22px]",
+      className
+    )}
     {...props}
   />
 ));
 DialogTitle.displayName = DialogPrimitive.Title.displayName;
 /** The small accent line above a dialog, drawer or sheet title ("Battle 5", "Store"). */
 const DialogKicker = ({ className, ...props }: React.HTMLAttributes<HTMLSpanElement>) => (
-  <span
-    className={cn("text-[11px] font-bold uppercase tracking-[0.14em] text-accent-text", className)}
-    {...props}
-  />
+  <span className={cn("text-[11px] uppercase tracking-[0.2em] text-brass", className)} {...props} />
 );
 DialogKicker.displayName = "DialogKicker";
 

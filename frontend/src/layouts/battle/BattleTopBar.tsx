@@ -17,7 +17,7 @@ export default function BattleTopBar({ kicker, title, onBack }: BattleTopBarProp
         <ChevronLeft aria-hidden="true" />
       </IconButton>
       <div className="flex min-w-0 flex-col gap-px">
-        <span className="truncate text-[11px] font-bold uppercase tracking-[0.12em] text-faint">
+        <span className="truncate text-[11px] font-bold uppercase tracking-[0.12em] text-brass">
           {kicker}
         </span>
         <h1 className="truncate font-display text-[17px] font-semibold text-head">{title}</h1>

@@ -14,7 +14,7 @@ import { feeFromDraft, replaceKept, type FeeDraft } from "./fee-draft";
 
 const LABEL = "text-xs font-bold text-muted-foreground";
 const MENU_ITEM =
-  "flex min-h-9 cursor-pointer items-center px-3 text-sm text-ink outline-none data-[highlighted]:bg-raised data-[highlighted]:text-head";
+  "flex min-h-9 cursor-pointer items-center px-3 text-sm text-ink outline-none data-[highlighted]:bg-accent-soft data-[highlighted]:text-head";
 
 type FeeEditorProps = {
   /** "Hire fee", "Upkeep". */
@@ -70,7 +70,7 @@ function AddResource({ props }: { props: FeeEditorProps }) {
           align="start"
           sideOffset={4}
           aria-label={`${props.label}: resources`}
-          className="z-[70] min-w-[200px] border border-accent-line bg-panel p-1 shadow-[0_16px_40px_var(--color-shadow)]"
+          className="z-[70] min-w-[200px] border border-brass-deep bg-panel p-1 bg-fill-plate shadow-float"
         >
           {resources === undefined ? (
             <DropdownMenu.Item disabled className={MENU_ITEM}>

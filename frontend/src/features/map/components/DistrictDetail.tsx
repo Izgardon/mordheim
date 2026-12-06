@@ -4,7 +4,7 @@ import type { MapDistrict, MapTaker } from "../types";
 import DistrictHolding from "./DistrictHolding";
 import { markerColour } from "./DistrictNode";
 
-const LABEL = "text-[11px] font-bold uppercase tracking-[0.12em] text-faint";
+const LABEL = "text-[11px] font-bold uppercase tracking-[0.12em] text-brass";
 
 /**
  * An open district: who holds it (with Take it and Give it up), its rules line by line, and the

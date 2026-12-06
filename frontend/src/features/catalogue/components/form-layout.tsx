@@ -50,7 +50,7 @@ export function CatalogueField({
   if (layout === "inline") {
     return (
       <div className={className} {...rest}>
-        <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.12em] text-faint">
+        <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.12em] text-brass">
           {label}
         </label>
         {children}

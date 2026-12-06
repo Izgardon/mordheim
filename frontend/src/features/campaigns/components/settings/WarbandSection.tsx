@@ -109,11 +109,11 @@ function WarbandDetails({ warband, canEdit, onSaved }: WarbandProps) {
       ) : (
         <dl className="m-0 grid grid-cols-2 gap-3">
           <div className="flex flex-col gap-0.5">
-            <dt className="text-[11px] font-bold uppercase tracking-[0.12em] text-faint">Name</dt>
+            <dt className="text-[11px] font-bold uppercase tracking-[0.12em] text-brass">Name</dt>
             <dd className="m-0 text-[15px] text-ink">{warband.name}</dd>
           </div>
           <div className="flex flex-col gap-0.5">
-            <dt className="text-[11px] font-bold uppercase tracking-[0.12em] text-faint">
+            <dt className="text-[11px] font-bold uppercase tracking-[0.12em] text-brass">
               Warband size
             </dt>
             <dd className="m-0 font-mono text-[15px] text-ink">{maxUnits}</dd>

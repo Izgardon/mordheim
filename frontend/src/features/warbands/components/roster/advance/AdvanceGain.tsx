@@ -12,7 +12,7 @@ import SpellPicker from "./SpellPicker";
 import type { AdvanceFlow, PickKind } from "./useAdvanceFlow";
 
 const STATS = new Set(["M", "WS", "BS", "S", "T", "W", "I", "A", "Ld"]);
-const LABEL = "text-[11px] font-bold uppercase tracking-[0.12em] text-faint";
+const LABEL = "text-[11px] font-bold uppercase tracking-[0.12em] text-brass";
 const KINDS: Choice<PickKind>[] = [
   { value: "Skill", label: "Skill" },
   { value: "Spell", label: "Spell" },

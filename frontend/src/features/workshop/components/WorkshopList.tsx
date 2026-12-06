@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 
 import { Button } from "@/components/ui/button";
 import { CopyCode } from "@/components/ui/copy-code";
+import { TitleRule } from "@/components/ui/section-title";
 import { campaignCapabilities } from "@/features/campaigns/capabilities";
 import type { CampaignLayoutContext } from "@/features/campaigns/routes/CampaignLayout";
 import { useWarbandTemplate } from "@/features/warband-templates/api/template-queries";
@@ -49,9 +50,10 @@ export default function WorkshopList() {
     <div className="flex flex-col gap-6">
       <header className="flex flex-wrap items-end justify-between gap-5">
         <div className="flex min-w-0 flex-col gap-1.5">
-          <h1 className="m-0 break-words font-display text-[32px] font-semibold leading-tight text-head min-[960px]:text-[40px]">
+          <h1 className="m-0 break-words font-display text-[32px] font-bold leading-tight text-head min-[960px]:text-[40px]">
             {template.data?.name ?? row.name}
           </h1>
+          <TitleRule />
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <CopyCode code={row.share_code} label="share code" />

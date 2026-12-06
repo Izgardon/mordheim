@@ -89,13 +89,20 @@ export default function XpTrack({
     <div
       aria-hidden="true"
       data-xp-level-up={shown.levelUp || undefined}
-      className={cn("relative h-2 w-full bg-line", shown.levelUp && "xp-level-up", className)}
+      className={cn(
+        "relative h-[5px] w-full bg-[#0d0b09] shadow-[0_0_0_1px_#332c25,inset_0_1px_2px_#000]",
+        shown.levelUp && "xp-level-up",
+        className
+      )}
     >
       <div
         data-xp-fill
         className={cn(
-          "h-2",
-          shown.levelUp ? "bg-accent-hi" : "bg-primary",
+          "h-[5px]",
+          // a brass bar, darker where it began
+          shown.levelUp
+            ? "bg-accent-hi"
+            : "bg-primary bg-[linear-gradient(90deg,#6b5233,#c69a5c_80%,#e3c48d)]",
           !shown.instant &&
             "transition-[width,background-color] duration-500 ease-out motion-reduce:transition-none"
         )}

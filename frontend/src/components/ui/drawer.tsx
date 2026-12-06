@@ -44,15 +44,16 @@ export function Drawer({
           {...(description ? {} : { "aria-describedby": undefined })}
           onInteractOutside={keepOpenForPortals}
           onEscapeKeyDown={closeListFirst}
+          data-metal="plate"
           className={cn(
-            "fixed inset-y-0 right-0 z-[60] flex w-[600px] max-w-full flex-col border-l border-accent-line bg-panel text-ink shadow-[-18px_0_40px_var(--color-shadow)] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right",
+            "fixed inset-y-0 right-0 z-[60] flex w-[600px] max-w-full flex-col border-l-2 border-iron bg-panel bg-fill-plate text-ink shadow-[inset_0_0_0_1px_var(--iron-dark),var(--shadow-bevel),-18px_0_40px_var(--color-shadow)] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right",
             className
           )}
         >
           <header className="flex items-start justify-between gap-3 border-b border-line px-6 pb-4 pt-5">
             <div className="flex min-w-0 flex-col gap-0.5">
               {kicker ? <DialogKicker>{kicker}</DialogKicker> : null}
-              <DialogPrimitive.Title className="font-display text-[26px] font-semibold leading-tight text-head">
+              <DialogPrimitive.Title className="font-display text-[26px] font-bold leading-tight tracking-[0.06em] text-head">
                 {title}
               </DialogPrimitive.Title>
               {description ? (

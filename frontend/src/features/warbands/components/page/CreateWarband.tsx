@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { scrollPageToTop } from "@/components/ScrollToTop";
 import { Input } from "@/components/ui/input";
+import { TitleRule } from "@/components/ui/section-title";
 import { Field } from "@/features/campaigns/components/settings/settings-ui";
 import { getErrorMessage } from "@/lib/get-error-message";
 import { useMediaQuery } from "@/lib/use-media-query";
@@ -68,13 +69,14 @@ export default function CreateWarband({
         <div className="flex flex-col gap-1.5">
           {/* The phone's top bar already says where this is. */}
           {isMobile ? null : (
-            <span className="text-xs font-semibold uppercase tracking-[0.08em] text-faint">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-brass">
               My warband
             </span>
           )}
-          <h1 className="m-0 font-display text-[40px] font-semibold leading-tight text-head max-[960px]:text-[30px]">
+          <h1 className="m-0 font-display text-[40px] font-bold leading-tight text-head max-[960px]:text-[30px]">
             Raise a warband
           </h1>
+          <TitleRule />
         </div>
         <div className="flex flex-wrap gap-2">
           <ImportWarbandButton campaignId={campaignId} />

@@ -149,7 +149,7 @@ export default function BattleHappenings({
           if (entries.length === 0) return null;
           return (
             <section key={when} aria-label={heading} className="flex flex-col gap-2">
-              <h2 className="m-0 text-[11px] font-bold uppercase tracking-[0.12em] text-faint">
+              <h2 className="m-0 text-[11px] font-bold uppercase tracking-[0.12em] text-brass">
                 {heading}
               </h2>
               {entries.map((entry) => (

@@ -28,8 +28,10 @@ const look = (step: AftermathStepChip, current: boolean) =>
     step.locked
       ? "cursor-not-allowed border-line text-faint opacity-50"
       : current
-        ? "border-accent-line bg-accent-soft text-accent-hi"
-        : "border-border text-text2 hover:text-ink"
+        ? "border-brass-dim bg-fill-tab-on text-head shadow-[inset_0_1px_0_rgba(227,196,141,0.25)]"
+        : "border-border text-text2 hover:text-ink",
+    // the post battle's own steps are tabs: carved, as every tab is
+    "font-display tracking-[0.04em]"
   );
 
 /**

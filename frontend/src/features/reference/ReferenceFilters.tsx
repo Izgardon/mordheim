@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 import { useReferenceActions } from "./reference-actions";
 
-const CAPTION = "text-[11px] font-bold uppercase tracking-[0.14em] text-faint";
+const CAPTION = "text-[11px] font-bold uppercase tracking-[0.14em] text-brass";
 
 /** One filter with its small caption above it (the web); a phone shows the control alone. */
 export function FilterField({
