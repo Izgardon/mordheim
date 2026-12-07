@@ -28,7 +28,7 @@ describe("the banner", () => {
     expect(container.querySelector("svg > rect")).not.toBeNull(); // the rod
     const mark = container.querySelector('g[data-sigil="eagle"]');
     expect(mark).toHaveStyle({ color: "#d4a73c" });
-    expect(mark?.querySelectorAll("path")).toHaveLength(sigilArt("eagle").paths.length);
+    expect(mark?.querySelector("path")).toHaveAttribute("d", sigilArt("eagle").d);
   });
 
   it("puts a war banner's pole behind it and cuts the tattered one's holes", () => {
@@ -42,10 +42,11 @@ describe("the banner", () => {
     );
   });
 
-  it("draws a sigil alone in the text's colour, its lines as strokes", () => {
+  it("draws a sigil alone in the text's colour, its details cut out of one path", () => {
     render(<Sigil sigil="spider" label="Spider" />);
     const svg = screen.getByRole("img", { name: "Spider" });
     expect(svg).toHaveAttribute("fill", "currentColor");
-    expect(svg.querySelector("path[stroke]")).toHaveAttribute("stroke", "currentColor");
+    expect(svg.querySelectorAll("path")).toHaveLength(1);
+    expect(svg.querySelector("path")).toHaveAttribute("fill-rule", "evenodd");
   });
 });

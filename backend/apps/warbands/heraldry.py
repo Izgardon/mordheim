@@ -40,6 +40,7 @@ class Sigil(models.TextChoices):
     HORSE = "horse", "Horse"
     BAT = "bat", "Bat"
     SPIDER = "spider", "Spider"
+    GOAT = "goat", "Goat"
     # Death
     SKULL = "skull", "Skull"
     HORNED_SKULL = "horned_skull", "Horned skull"
@@ -48,6 +49,7 @@ class Sigil(models.TextChoices):
     HOURGLASS = "hourglass", "Hourglass"
     CHAOS_STAR = "chaos_star", "Chaos star"
     EYE = "eye", "Eye"
+    TENTACLE = "tentacle", "Tentacle"
     # Arms
     HAMMER = "hammer", "Hammer"
     CROSSED_SWORDS = "crossed_swords", "Crossed swords"
@@ -60,6 +62,9 @@ class Sigil(models.TextChoices):
     KEY = "key", "Key"
     ANCHOR = "anchor", "Anchor"
     SHIPS_WHEEL = "ships_wheel", "Ship's wheel"
+    MAILED_FIST = "mailed_fist", "Mailed fist"
+    COG = "cog", "Cog"
+    BURNING_TOWER = "burning_tower", "Burning tower"
     # Faith
     CHALICE = "chalice", "Chalice"
     BOOK = "book", "Book"
@@ -76,6 +81,7 @@ class Sigil(models.TextChoices):
     TREE = "tree", "Tree"
     MOUNTAIN = "mountain", "Mountain"
     WYRDSTONE = "wyrdstone", "Wyrdstone"
+    TOADSTOOL = "toadstool", "Toadstool"
 
 
 MAX_HERALDRY = 20

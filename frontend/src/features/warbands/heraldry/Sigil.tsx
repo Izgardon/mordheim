@@ -1,26 +1,8 @@
 import { sigilArt, type SigilName } from "./heraldry";
 
-/** A sigil's paths on its 100 x 100 box, in the colour (`currentColor`) the group around them sets. */
+/** A sigil's path on its 100 x 100 box, in the colour (`currentColor`) the group around it sets. */
 export function SigilMarks({ sigil }: { sigil: SigilName }) {
-  return (
-    <>
-      {sigilArt(sigil).paths.map((path) =>
-        path.stroke ? (
-          <path
-            key={path.d}
-            d={path.d}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={path.stroke}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        ) : (
-          <path key={path.d} d={path.d} fillRule={path.evenodd ? "evenodd" : undefined} />
-        )
-      )}
-    </>
-  );
+  return <path d={sigilArt(sigil).d} fillRule="evenodd" />;
 }
 
 /** A warband's sigil alone, in the text's colour (`currentColor`); decorative unless labelled. */

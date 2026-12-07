@@ -5,9 +5,9 @@ import { bannerColour, sigilColour } from "./colours";
 import { BANNER_SHAPES, SIGIL_GROUPS, SIGILS, heraldryOf, isSigil, sigilArt } from "./heraldry";
 
 describe("a warband's heraldry", () => {
-  it("offers the server's fourteen shapes and forty-seven sigils, each drawn", () => {
+  it("offers the server's fourteen shapes and fifty-three sigils, each drawn", () => {
     expect(BANNER_SHAPES).toHaveLength(14);
-    expect(SIGILS).toHaveLength(47);
+    expect(SIGILS).toHaveLength(53);
     expect(SIGIL_GROUPS.map((group) => group.name)).toEqual([
       "Beasts",
       "Death",
@@ -18,8 +18,8 @@ describe("a warband's heraldry", () => {
     for (const { key } of BANNER_SHAPES) {
       expect(BANNER_ART[key].cloth).toMatch(/^M.*Z$/);
     }
-    for (const { key } of SIGILS) expect(sigilArt(key).paths.length).toBeGreaterThan(0);
-    expect(new Set(SIGILS.map((sigil) => sigil.key)).size).toBe(47);
+    for (const { key } of SIGILS) expect(sigilArt(key).d).toMatch(/^M.*z$/);
+    expect(new Set(SIGILS.map((sigil) => sigil.key)).size).toBe(53);
   });
 
   it("reads no banner until one is raised", () => {

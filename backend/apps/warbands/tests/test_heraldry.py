@@ -57,3 +57,8 @@ class HeraldryTests(RosterTestCase):
         self.assertEqual(self._patch({"banner": "pennant"}, user=self.viewer).status_code, 403)
         self.assertEqual(self._patch({"banner": "war_banner", "sigil": "wolf"}, user=self.manager).status_code, 200)
         self.assertEqual(self._heraldry(), ("war_banner", "wolf", ""))
+
+    def test_the_sigils_added_later_are_choices_too(self):
+        for sigil in ("goat", "tentacle", "mailed_fist", "cog", "burning_tower", "toadstool"):
+            self.assertEqual(self._patch({"banner": "pennant", "sigil": sigil}).status_code, 200, sigil)
+            self.assertEqual(self._heraldry(), ("pennant", sigil, ""))
