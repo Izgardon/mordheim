@@ -59,7 +59,7 @@ describe("the warband's heraldry in Settings", () => {
     const banner = screen.getByRole("img", { name: "Your banner" });
     expect(banner).toHaveAttribute("data-banner", "gonfalon");
     expect(banner.querySelector("path")).toHaveStyle({ fill: "#1f3a93" });
-    expect(banner.querySelector('g[data-sigil="eagle"]')).toHaveStyle({ color: "#ffffff" });
+    expect(banner.querySelector('svg[data-sigil="eagle"]')).toHaveStyle({ color: "#ffffff" });
 
     await user.click(screen.getByRole("button", { name: "Edit banner" }));
     const shapes = screen.getByRole("radiogroup", { name: "Shape" });

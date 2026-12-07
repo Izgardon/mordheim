@@ -40,14 +40,14 @@ class HeraldryTests(RosterTestCase):
         self.assertEqual(self._heraldry(), ("", "horned_skull", ""))
 
     def test_an_unknown_banner_sigil_or_colour_is_refused_in_the_servers_words(self):
-        answer = self._patch({"banner": "flag", "sigil": "unicorn", "sigil_color": "gold"})
+        answer = self._patch({"banner": "flag", "sigil": "manticore", "sigil_color": "gold"})
 
         self.assertEqual(answer.status_code, 400)
         self.assertEqual(
             answer.data,  # the warband PATCH's serializer errors, as its other fields answer
             {
                 "banner": ["There is no banner called flag."],
-                "sigil": ["There is no sigil called unicorn."],
+                "sigil": ["There is no sigil called manticore."],
                 "sigil_color": ["A colour is a hex colour, such as #f2e7d2."],
             },
         )
@@ -60,5 +60,10 @@ class HeraldryTests(RosterTestCase):
 
     def test_the_sigils_added_later_are_choices_too(self):
         for sigil in ("goat", "tentacle", "mailed_fist", "cog", "burning_tower", "toadstool"):
+            self.assertEqual(self._patch({"banner": "pennant", "sigil": sigil}).status_code, 200, sigil)
+            self.assertEqual(self._heraldry(), ("pennant", sigil, ""))
+
+    def test_the_game_icons_sigils_are_choices_too(self):
+        for sigil in ("kraken", "sea_serpent", "crowned_skull", "crossed_axes", "blood_chalice", "dead_tree"):
             self.assertEqual(self._patch({"banner": "pennant", "sigil": sigil}).status_code, 200, sigil)
             self.assertEqual(self._heraldry(), ("pennant", sigil, ""))

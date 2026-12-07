@@ -1,6 +1,6 @@
 import { BANNER_ART } from "./banner-art";
 import { sigilColour } from "./colours";
-import type { SigilArt } from "./sigil-art";
+import type { SigilEntry } from "./sigil-entry";
 import { ARMS } from "./sigils/arms";
 import { BEASTS } from "./sigils/beasts";
 import { DEATH } from "./sigils/death";
@@ -24,11 +24,11 @@ export const BANNER_SHAPES = (Object.keys(BANNER_ART) as BannerShape[]).map((key
 }));
 
 export type SigilOption = { key: SigilName; name: string; words: string };
-const options = (table: Record<string, SigilArt>) =>
-  Object.entries(table).map(([key, art]) => ({
+const options = (table: Record<string, SigilEntry>) =>
+  Object.entries(table).map(([key, entry]) => ({
     key: key as SigilName,
-    name: art.name,
-    words: art.words,
+    name: entry.name,
+    words: entry.words,
   }));
 
 /** The picker's themes, in order. */
@@ -40,7 +40,8 @@ export const SIGIL_GROUPS: { name: string; sigils: SigilOption[] }[] = [
   { name: "Nature", sigils: options(NATURE) },
 ];
 export const SIGILS: SigilOption[] = SIGIL_GROUPS.flatMap((group) => group.sigils);
-export const sigilArt = (sigil: SigilName): SigilArt => SIGIL_TABLE[sigil];
+/** The Game Icons component that draws a sigil. */
+export const sigilIcon = (sigil: SigilName) => SIGIL_TABLE[sigil].icon;
 
 export const isBannerShape = (value: unknown): value is BannerShape =>
   typeof value === "string" && Object.hasOwn(BANNER_ART, value);

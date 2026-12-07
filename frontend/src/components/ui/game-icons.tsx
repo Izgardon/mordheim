@@ -53,8 +53,9 @@ import { cn } from "@/lib/utils";
 
 /**
  * Every fantasy icon the app shows, from Game Icons (game-icons.net, CC BY 3.0: `GameIconsCredit` is the
- * attribution). One file holds every choice, so a swap is one edit; plain controls
- * (chevrons, close, plus and minus, search) stay lucide.
+ * attribution). One file holds every choice, so a swap is one edit, but for the warbands' heraldry
+ * sigils, which are Game Icons too, kept by theme in `features/warbands/heraldry/sigils/`; plain
+ * controls (chevrons, close, plus and minus, search) stay lucide.
  */
 export const GAME_ICONS = {
   store: GiShop,

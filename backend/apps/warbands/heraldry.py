@@ -1,7 +1,7 @@
 """A warband's heraldry (William, 6 Dec 2026: "a warband choosing their colour and their icon and banner", then "a lot
 more options for icons, maybe dual colours between icon and background and then even more flag shapes"): the shape
-of its banner and the sigil on it, drawn by the frontend (`features/warbands/heraldry/`), blank while it has raised
-none. The banner's field is its `dice_color`; the sigil's colour is its own (blank: bone)."""
+of its banner and the sigil on it, drawn by the frontend (`features/warbands/heraldry/`; the sigils are Game Icons),
+blank while it has raised none. The banner's field is its `dice_color`; the sigil's colour is its own (blank: bone)."""
 
 from django.db import models
 
@@ -41,6 +41,16 @@ class Sigil(models.TextChoices):
     BAT = "bat", "Bat"
     SPIDER = "spider", "Spider"
     GOAT = "goat", "Goat"
+    WYVERN = "wyvern", "Wyvern"
+    SEA_SERPENT = "sea_serpent", "Sea serpent"
+    KRAKEN = "kraken", "Kraken"
+    OWL = "owl", "Owl"
+    UNICORN = "unicorn", "Unicorn"
+    WEREWOLF = "werewolf", "Werewolf"
+    RAM = "ram", "Ram"
+    TOAD = "toad", "Toad"
+    BEETLE = "beetle", "Beetle"
+    SCORPION = "scorpion", "Scorpion"
     # Death
     SKULL = "skull", "Skull"
     HORNED_SKULL = "horned_skull", "Horned skull"
@@ -50,6 +60,10 @@ class Sigil(models.TextChoices):
     CHAOS_STAR = "chaos_star", "Chaos star"
     EYE = "eye", "Eye"
     TENTACLE = "tentacle", "Tentacle"
+    CROWNED_SKULL = "crowned_skull", "Crowned skull"
+    SKULL_AND_BONES = "skull_and_bones", "Skull and crossbones"
+    BEAST_SKULL = "beast_skull", "Beast skull"
+    COFFIN = "coffin", "Coffin"
     # Arms
     HAMMER = "hammer", "Hammer"
     CROSSED_SWORDS = "crossed_swords", "Crossed swords"
@@ -64,7 +78,13 @@ class Sigil(models.TextChoices):
     SHIPS_WHEEL = "ships_wheel", "Ship's wheel"
     MAILED_FIST = "mailed_fist", "Mailed fist"
     COG = "cog", "Cog"
-    BURNING_TOWER = "burning_tower", "Burning tower"
+    BURNING_TOWER = "burning_tower", "Fallen tower"
+    CROSSED_AXES = "crossed_axes", "Crossed axes"
+    MACE = "mace", "Mace"
+    HALBERD = "halberd", "Halberd"
+    BOW = "bow", "Bow"
+    HELM = "helm", "Helm"
+    BANNER = "banner", "Banner"
     # Faith
     CHALICE = "chalice", "Chalice"
     BOOK = "book", "Book"
@@ -75,6 +95,10 @@ class Sigil(models.TextChoices):
     STAR = "star", "Star"
     COMET = "comet", "Comet"
     FLAME = "flame", "Flame"
+    IRON_CROSS = "iron_cross", "Cross"
+    BLOOD_CHALICE = "blood_chalice", "Chalice of blood"
+    WINGS = "wings", "Wings"
+    SCROLL = "scroll", "Scroll"
     # Nature
     ROSE = "rose", "Rose"
     LILY = "lily", "Lily"
@@ -82,6 +106,10 @@ class Sigil(models.TextChoices):
     MOUNTAIN = "mountain", "Mountain"
     WYRDSTONE = "wyrdstone", "Wyrdstone"
     TOADSTOOL = "toadstool", "Toadstool"
+    DEAD_TREE = "dead_tree", "Dead tree"
+    PINE = "pine", "Pine"
+    WHEAT = "wheat", "Wheat"
+    ACORN = "acorn", "Acorn"
 
 
 MAX_HERALDRY = 20

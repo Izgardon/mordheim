@@ -10,10 +10,17 @@ describe("the sigil picker", () => {
   it("finds sigils by name or by the words they're known by, keeping their themes", () => {
     expect(
       findSigils("skull").map((group) => [group.name, group.sigils.map((s) => s.key)])
-    ).toEqual([["Death", ["skull", "horned_skull"]]]);
+    ).toEqual([
+      ["Death", ["skull", "horned_skull", "crowned_skull", "skull_and_bones", "beast_skull"]],
+    ]);
     expect(findSigils("skaven")[0].sigils.map((sigil) => sigil.key)).toEqual(["rat"]);
+    expect(findSigils("sea").map((group) => [group.name, group.sigils.map((s) => s.key)])).toEqual([
+      ["Beasts", ["sea_serpent", "kraken"]],
+      ["Arms", ["anchor", "ships_wheel"]],
+    ]);
     expect(findSigils("").length).toBe(5);
-    expect(findSigils("unicorn")).toEqual([]);
+    expect(findSigils("").flatMap((group) => group.sigils)).toHaveLength(81);
+    expect(findSigils("manticore")).toEqual([]);
   });
 
   it("narrows the grid as he types and picks one with a tap", async () => {
@@ -26,7 +33,7 @@ describe("the sigil picker", () => {
       "true"
     );
 
-    await user.type(screen.getByRole("searchbox", { name: "Find a sigil" }), "wolf");
+    await user.type(screen.getByRole("searchbox", { name: "Find a sigil" }), "ulric");
     expect(
       within(grid)
         .getAllByRole("radio")
@@ -36,7 +43,7 @@ describe("the sigil picker", () => {
     expect(onPick).toHaveBeenCalledWith("wolf");
 
     await user.clear(screen.getByRole("searchbox", { name: "Find a sigil" }));
-    await user.type(screen.getByRole("searchbox", { name: "Find a sigil" }), "unicorn");
+    await user.type(screen.getByRole("searchbox", { name: "Find a sigil" }), "manticore");
     expect(screen.getByText("No sigil called that.")).toBeInTheDocument();
   });
 });
