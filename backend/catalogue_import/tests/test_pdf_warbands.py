@@ -1128,7 +1128,7 @@ class PdfImportTests(SimpleTestCase):
     def test_the_fen_guards_special_equipment_has_the_annuals_rules(self) -> None:
         # held with no rules until the Marienburg Annual's p. 61 (William, 23 Nov 2026)
         scythe, bark, horn = (self.items[name] for name in ("Greenwood Scythe", "Iron Bark", "Horn of the Wild Hunt"))
-        self.assertEqual((scythe["strength"], scythe["rules"][0]), ("+1", {"rule": "two-handed"}))
+        self.assertEqual((scythe["strength"], scythe["rules"][0]), ("As user +1", {"rule": "two-handed"}))
         self.assertIn("+1", scythe["rules"][1]["text"])
         self.assertEqual((bark["save_bonus"], bark["save_slot"]), (2, "extra"))
         [table] = horn["rules"][0]["tables"]

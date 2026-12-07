@@ -21,6 +21,7 @@ from catalogue_import.item_overrides import (
     set_row_notes,
     set_row_prices,
     set_stats,
+    tidy_ranges,
 )
 from catalogue_import.item_saves import set_saves
 from catalogue_import.item_splits import as_printed, choose_items, read_splits, render_splits, split_rows
@@ -275,6 +276,7 @@ def build(package: Path = PACKAGE, item_data: Path = ITEM_DATA) -> dict[str, str
     set_row_prices(everything, overrides.get("item_row_prices", {}))
     set_own_rules(everything, overrides.get("item_own_rules", {}))
     set_stats(everything, overrides.get("item_stats", {}))  # what a weapon's rules print of its stats (1 Dec 2026)
+    tidy_ranges(everything)  # "Close Combat", one spelling (the items audit, 7 Dec 2026)
     mark_unwritten(everything, overrides.get("rules_unwritten", {}))  # a warning where no book prints them
     set_saves(everything, overrides.get("item_saves", {}))  # what equipping it does to the save (18 Nov 2026)
     set_single_use(everything, overrides.get("single_use_items", []))  # what a battle uses up (26 Nov 2026)

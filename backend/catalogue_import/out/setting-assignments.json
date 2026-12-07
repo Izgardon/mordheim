@@ -77,28 +77,28 @@
     },
     {
       "name": "Falconer",
-      "setting": "mordheim",
-      "how": "no match"
+      "setting": "mutiny-in-marienburg",
+      "how": "overrides.json"
     },
     {
       "name": "Heron Strike",
-      "setting": "mordheim",
-      "how": "no match"
+      "setting": "border-town-burning",
+      "how": "overrides.json"
     },
     {
       "name": "Swallow Kick",
-      "setting": "mordheim",
-      "how": "no match"
+      "setting": "border-town-burning",
+      "how": "overrides.json"
     },
     {
       "name": "Water Form",
-      "setting": "mordheim",
-      "how": "no match"
+      "setting": "border-town-burning",
+      "how": "overrides.json"
     },
     {
       "name": "Inch Punch",
-      "setting": "mordheim",
-      "how": "no match"
+      "setting": "border-town-burning",
+      "how": "overrides.json"
     },
     {
       "name": "Shaggy Hide",
@@ -157,8 +157,8 @@
     },
     {
       "name": "Virtue of the Squire",
-      "setting": "mordheim",
-      "how": "no match"
+      "setting": "mordheim-1b",
+      "how": "overrides.json"
     },
     {
       "name": "Fury of Khaine",
@@ -217,18 +217,18 @@
     },
     {
       "name": "Tunneler",
-      "setting": "mordheim",
-      "how": "no match"
+      "setting": "mutiny-in-marienburg",
+      "how": "overrides.json"
     },
     {
       "name": "Tinkerer",
-      "setting": "mordheim",
-      "how": "no match"
+      "setting": "mutiny-in-marienburg",
+      "how": "overrides.json"
     },
     {
       "name": "Quick Thinker",
-      "setting": "mordheim",
-      "how": "no match"
+      "setting": "mutiny-in-marienburg",
+      "how": "overrides.json"
     },
     {
       "name": "Darkstalker",
@@ -332,8 +332,8 @@
     },
     {
       "name": "Pick Locks",
-      "setting": "mordheim",
-      "how": "no match"
+      "setting": "mutiny-in-marienburg",
+      "how": "overrides.json"
     },
     {
       "name": "Poisoner",
@@ -342,13 +342,13 @@
     },
     {
       "name": "Slaver",
-      "setting": "mordheim",
-      "how": "no match"
+      "setting": "mutiny-in-marienburg",
+      "how": "overrides.json"
     },
     {
       "name": "Cutpurse",
-      "setting": "mordheim",
-      "how": "no match"
+      "setting": "mutiny-in-marienburg",
+      "how": "overrides.json"
     },
     {
       "name": "Chosen of Chaos",
@@ -692,23 +692,23 @@
     },
     {
       "name": "Unblinking Eye",
-      "setting": "mordheim",
-      "how": "no match"
+      "setting": "mutiny-in-marienburg",
+      "how": "overrides.json"
     },
     {
       "name": "Metallic Body",
-      "setting": "mordheim",
-      "how": "no match"
+      "setting": "mutiny-in-marienburg",
+      "how": "overrides.json"
     },
     {
       "name": "Respirator",
-      "setting": "mordheim",
-      "how": "no match"
+      "setting": "mutiny-in-marienburg",
+      "how": "overrides.json"
     },
     {
       "name": "Tinker-Rat",
-      "setting": "mordheim",
-      "how": "no match"
+      "setting": "mutiny-in-marienburg",
+      "how": "overrides.json"
     },
     {
       "name": "Censer Bearer",
@@ -1174,6 +1174,26 @@
       "name": "Resilience (Annual)",
       "setting": "marienburg-annual",
       "how": "overrides.json"
+    },
+    {
+      "name": "Lightning Speed",
+      "setting": "mordheim-1c",
+      "how": "mordheimer"
+    },
+    {
+      "name": "Leap of Faith",
+      "setting": "mordheim-1c",
+      "how": "mordheimer"
+    },
+    {
+      "name": "Human Shield",
+      "setting": "mordheim-1c",
+      "how": "mordheimer"
+    },
+    {
+      "name": "Warmonger",
+      "setting": "mordheim-1c",
+      "how": "mordheimer"
     },
     {
       "name": "Chaos Engineer",

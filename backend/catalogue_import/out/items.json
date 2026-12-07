@@ -12684,7 +12684,7 @@
       },
       {
         "name": "Rat Familiar",
-        "summary": "Profile | M | WS | BS | S | T | W | I | A | Ld\n| 6 | 2 | 0 | 3 | 3 | 1 | 4 | 1 | 4",
+        "summary": "",
         "text": "The Rat Familiar is a Giant Rat enchanted with the Scroll of the Rat Familiar.\n\n{{table:1}}",
         "tables": [
           {
@@ -19690,7 +19690,7 @@
       "hedonist whip"
     ],
     "flavour": "",
-    "range": "Close combat",
+    "range": "Close Combat",
     "strength": "As user",
     "save": "",
     "statblock": [],
@@ -19739,7 +19739,7 @@
       "slaaneshi man-catcher"
     ],
     "flavour": "",
-    "range": "Close combat",
+    "range": "Close Combat",
     "strength": "As user +1",
     "save": "",
     "statblock": [],
@@ -19880,7 +19880,7 @@
       "boar spear"
     ],
     "flavour": "",
-    "range": "Close combat",
+    "range": "Close Combat",
     "strength": "As user +1",
     "save": "",
     "statblock": [],
@@ -20270,7 +20270,7 @@
       "misericordia (cursed cavalcade)"
     ],
     "flavour": "",
-    "range": "Close combat",
+    "range": "Close Combat",
     "strength": "As user",
     "save": "",
     "statblock": [],
@@ -23413,7 +23413,7 @@
     ],
     "flavour": "",
     "range": "Close Combat",
-    "strength": "+1",
+    "strength": "As user +1",
     "save": "",
     "statblock": [],
     "notes": "",
@@ -23912,7 +23912,7 @@
       "hellblade"
     ],
     "flavour": "",
-    "range": "Close combat",
+    "range": "Close Combat",
     "strength": "As user +1",
     "save": "",
     "statblock": [],
@@ -26953,8 +26953,8 @@
       "scourge"
     ],
     "flavour": "",
-    "range": "",
-    "strength": "",
+    "range": "Close Combat",
+    "strength": "As user",
     "save": "",
     "statblock": [],
     "notes": "",
@@ -27020,7 +27020,7 @@
       "warp blades"
     ],
     "flavour": "",
-    "range": "",
+    "range": "Close Combat",
     "strength": "As user +1",
     "save": "",
     "statblock": [],
@@ -27934,7 +27934,7 @@
     ],
     "flavour": "",
     "range": "Close Combat",
-    "strength": "+2",
+    "strength": "As user +2",
     "save": "",
     "statblock": [],
     "notes": "",
@@ -28178,7 +28178,7 @@
     ],
     "flavour": "",
     "range": "Close Combat",
-    "strength": "+1",
+    "strength": "As user +1",
     "save": "",
     "statblock": [],
     "notes": "The Khemri equipment page prints no price for the Bagh Nakh, and no warband list sells it.",
@@ -28837,7 +28837,7 @@
       "double-dirks"
     ],
     "flavour": "",
-    "range": "Close combat",
+    "range": "Close Combat",
     "strength": "As user",
     "save": "",
     "statblock": [],
@@ -29382,8 +29382,29 @@
       {
         "name": "Drug",
         "summary": "",
-        "text": "Each batch is given to one warrior, who must be a Hero, and lasts a single game. Roll on the table for what it does.\n\nD6 | Effect\n5-6 | He is subject to the psychology rules for frenzy for the next battle.\n3-4 | He hates all non-Skaven and is subject to the psychology rules for hatred for the next battle.\n1-2 | The brew has no effect.",
-        "tables": []
+        "text": "Each batch is given to one warrior, who must be a Hero, and lasts a single game. Roll on the table for what it does.\n\n{{table:1}}",
+        "tables": [
+          {
+            "columns": [
+              "D6",
+              "Effect"
+            ],
+            "rows": [
+              [
+                "5-6",
+                "He is subject to the psychology rules for frenzy for the next battle."
+              ],
+              [
+                "3-4",
+                "He hates all non-Skaven and is subject to the psychology rules for hatred for the next battle."
+              ],
+              [
+                "1-2",
+                "The brew has no effect."
+              ]
+            ]
+          }
+        ]
       },
       {
         "rule": "side-effects",
@@ -29827,7 +29848,7 @@
       "thornblade"
     ],
     "flavour": "",
-    "range": "Close combat",
+    "range": "Close Combat",
     "strength": "As user",
     "save": "",
     "statblock": [],
@@ -29872,7 +29893,7 @@
       "asrai bladestaff"
     ],
     "flavour": "",
-    "range": "Close combat",
+    "range": "Close Combat",
     "strength": "As user, +1 when charging",
     "save": "",
     "statblock": [],

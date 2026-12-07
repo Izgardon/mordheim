@@ -27,9 +27,9 @@ Answers go into `overrides.json`; the next build applies them.
 | items (MiM) | 51 |
 | items (warband templates) | 44 |
 | price rows | 613 |
-| skills | 528 |
+| skills | 532 |
 | skill groups | 112 |
-| skill group links | 676 |
+| skill group links | 680 |
 | serious injuries (D66) | 20 |
 | serious injuries (D100) | 23 |
 | shared specials | 83 |
@@ -210,12 +210,12 @@ No conflicts: wherever both sites grade a warband they agree (mordheimer's "core
 
 | Kind | Ours | On mordheimer | Set in overrides.json | From a PDF page | From spells.json | Earliest adopter | Mordheim by default |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| skills | 528 | 148 | 74 | 267 | 0 | 5 | 34 |
+| skills | 532 | 152 | 90 | 267 | 0 | 5 | 18 |
 | hired swords | 133 | 71 | 62 | 0 | 0 | 0 | 0 |
 | dramatis personae | 61 | 30 | 31 | 0 | 0 | 0 | 0 |
 | lores | 86 | 0 | 0 | 0 | 86 | 0 | 0 |
 
-Not on mordheimer (skills), so Mordheim: [Animal] Handler, Ride [Animal], Seismic Toss, Juggernaut, Brick Wall, Frog Splash, Titanic Grip, Falconer, Heron Strike, Swallow Kick, Water Form, Inch Punch, Virtue of the Impetuous, Virtue of the Squire, Tunneler, Tinkerer, Quick Thinker, Backstabber, Pick Locks, Slaver, Cutpurse, ’ard ’ead, Captain Blood, Treasure Hunter, Luck, Unblinking Eye, Metallic Body, Respirator, Tinker-Rat, Transfixing Glare, Mist Form, Ratswarm Form, Bat Form, Giant Wolf Form.
+Not on mordheimer (skills), so Mordheim: [Animal] Handler, Ride [Animal], Seismic Toss, Juggernaut, Brick Wall, Frog Splash, Titanic Grip, Virtue of the Impetuous, Backstabber, ’ard ’ead, Captain Blood, Treasure Hunter, Luck, Transfixing Glare, Mist Form, Ratswarm Form, Bat Form, Giant Wolf Form.
 
 Names mordheimer gives more than one setting; the entry for our list's warband was taken, else the one of our type, else the lowest. One set in overrides.json is settled:
 
@@ -355,6 +355,10 @@ Added: Man At Arms (Combat), from the Marienburg Annual (Broheim, Mutiny in Mari
 Added: Frightful Crack (Combat), from the Marienburg Annual (Broheim, Mutiny in Marienburg), New Skills, Combat Skills (p. 9).
 Added: Weak Spot (Combat), from the Marienburg Annual (Broheim, Mutiny in Marienburg), New Skills, Combat Skills (p. 9).
 Added: Resilience (Strength), from the Marienburg Annual (Broheim, Mutiny in Marienburg), Errata (p. 7).
+Added: Lightning Speed (Battle Monks of Cathay), from Border Town Burning (mordheimer's Battle Monks of Cathay page), the warband's special skills, which our table lacked: the items audit, 7 Dec 2026.
+Added: Leap of Faith (Battle Monks of Cathay), from Border Town Burning (mordheimer's Battle Monks of Cathay page), the warband's special skills, which our table lacked: the items audit, 7 Dec 2026.
+Added: Human Shield (Battle Monks of Cathay), from Border Town Burning (mordheimer's Battle Monks of Cathay page), the warband's special skills, which our table lacked: the items audit, 7 Dec 2026.
+Added: Warmonger (Battle Monks of Cathay), from Border Town Burning (mordheimer's Battle Monks of Cathay page), the warband's special skills, which our table lacked: the items audit, 7 Dec 2026.
 Description put right: Mutant (Beastmen Raiders).
 Description put right: Quick Thinker (Dwarf Exiled Engineers).
 Description put right: Slaver (Low Kings).
@@ -372,7 +376,7 @@ Description put right: Beastmaster (Strength).
 
 ## Skill groups
 
-`out/skills.json` is 528 skills, one per name; `out/skill-groups.json` is 112 groups holding them (676 links), the five core groups first.
+`out/skills.json` is 532 skills, one per name; `out/skill-groups.json` is 112 groups holding them (680 links), the five core groups first.
 
 ### Merged by name
 
@@ -435,7 +439,7 @@ Who learns from a group: `skill_group_learners`, else its list's decision (`skil
 | Arabyan Nomads | Arabyan Nomads | new group | - | Sand Worm, Weather Tolerant, Hit and Run |
 | Arabyan Thieves | Arabyan Thieves | new group | - | Infiltration, Trap Expert, Sticky Fingers, Knife Fighting (Arabyan Thieves), Hide in Shadows (Arabyan Thieves), Sheer Speed |
 | Assassin Squad | Assassin Squad, Knives from the Dark | new group | - | Infiltration, Silent Strike (Assassin Squad), Ultimate Kill, Master of Poisons (Assassin Squad), Shadow Defense, Ultimate Specialist, Play Dead |
-| Battle Monks of Cathay | Battle Monks of Cathay | intersection | - | Heron Strike, Swallow Kick, Water Form, Inch Punch |
+| Battle Monks of Cathay | Battle Monks of Cathay | intersection | - | Heron Strike, Swallow Kick, Water Form, Inch Punch, Lightning Speed, Leap of Faith, Human Shield, Warmonger |
 | Beastmen Raiders | Beastmen Raiders | intersection | - | Shaggy Hide, Mutant, Fearless, Horned One, Bellowing Roar, Manhater |
 | Black Dwarfs | Black Dwarfs | new group | - | Extra Tough, Resource Hunter, True Grit, Thick Skull, Chaos Engineer, Tyrant |
 | Bretonnian Chapel Guard | Bretonnian Chapel Guard | new group | - | Renowned Virtue, Questing Vow, Shield Bash, Bulging Muscles, Untiring |

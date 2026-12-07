@@ -940,6 +940,22 @@
     "description": "The warrior shrugs off blows that would fell a lesser fighter: when he suffers a critical wound, the attacker is at -1 on the critical hit chart."
   },
   {
+    "name": "Lightning Speed",
+    "description": "The monk may triple his Movement whilst running or charging and may run even when there are enemy models within 8\"."
+  },
+  {
+    "name": "Leap of Faith",
+    "description": "The Hero cannot be intercepted whilst charging. He may escape from combat (as described on p. 161 in the Mordheim rulebook) by leaping away without having to pass an Ld test and may declare a leaping charge at the same time in the same turn."
+  },
+  {
+    "name": "Human Shield",
+    "description": "If two or more models are engaged in close combat with the monk, he may choose to grab one to use it as a shield instead of his normal attacks. To do this, he must pass an Initiative test after the first model has attacked, but before the second model attacks. On a successful roll, the monk grabs the first model: the second model directs its full attacks on the friendly model. After the combat phase, the model breaks free and the battle goes on as usual. On a failed roll, the monk and the second model use their normal attacks."
+  },
+  {
+    "name": "Warmonger",
+    "description": "Emissary only. The Emissary may make an Ld test before the battle. If the test is successful, D3+1 Raging Peasants join the warband for the next game (this may exceed the maximum number of warriors). Each Raging Peasant in the warband is subject to Hatred for the duration of the battle."
+  },
+  {
     "name": "Chaos Engineer",
     "description": "The Hero has great technical skill and can use this to craft wicked armours and weapons. Whenever a Hero with this skill searches for Chaos armour (including Mechanical Suits) or Obsidian Weapons, he gets +3 on the roll. This represents the Engineer’s ability to craft these items himself. The Hero ignores the Rarity and Gift of Chaos special rules and may never wear the Chaos Armours."
   },

@@ -107,3 +107,11 @@ def set_stats(items: list[dict[str, Any]], decisions: dict[str, Any]) -> None:
         if not stats:
             raise ValueError(f"overrides.json item_stats {name!r}: sets no range or strength")
         by_name[name].update(stats)
+
+
+def tidy_ranges(items: list[dict[str, Any]]) -> None:
+    """One spelling of a close combat weapon's range, "Close Combat", as the books and 112 of our weapons print it
+    (the items audit, 7 Dec 2026: eight PDF and template weapons read "Close combat")."""
+    for item in items:
+        if item.get("range", "").lower() == "close combat":
+            item["range"] = "Close Combat"

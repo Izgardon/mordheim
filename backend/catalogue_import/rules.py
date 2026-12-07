@@ -1,6 +1,7 @@
 """Item rules: a name used by two or more mordheimer items becomes a shared rule, kept in its most common wording.
 Every other rule stays on its item."""
 
+import re
 from dataclasses import dataclass
 from typing import Any
 
@@ -17,9 +18,18 @@ class Rule:
     tables: list[Table]
 
 
+def _summary(snippet: str | None) -> str:
+    """A rule's one line, without any table in it: the full text holds the table (the items audit, 7 Dec 2026: the
+    Rat Familiar's summary was its profile table as lines of cells, shown bold over the table itself)."""
+    summary, tables = clean_text(snippet)
+    if not tables:
+        return summary
+    return " ".join(re.sub(r"\{\{table:\d+\}\}", " ", summary).split())
+
+
 def parse_rule(entry: dict[str, Any], item: str) -> Rule:
     text, tables = clean_text(entry.get("ruleFull"))
-    return Rule(item, clean_inline(entry.get("rulename")), clean_inline(entry.get("ruleAbbreviated")), text, tables)
+    return Rule(item, clean_inline(entry.get("rulename")), _summary(entry.get("ruleAbbreviated")), text, tables)
 
 
 def _wording(rule: Rule) -> str:

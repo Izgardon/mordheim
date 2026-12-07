@@ -97,3 +97,19 @@ def without_source_tags(text: str) -> str:
 def same_text(left: str, right: str) -> bool:
     """Equal once spacing and case are ignored, so only a real rewording counts as different."""
     return " ".join(left.lower().split()) == " ".join(right.lower().split())
+
+
+def item_rule_tables(text: str, tables: list[Table]) -> tuple[str, list[Table]]:
+    """An item rule's tables written as lines of cells ("D6 | Effect", then a line a row) made the `{columns, rows}`
+    tables an item's rules hold, each standing where it was as `{{table:N}}` after any tables the rule already has
+    (the items audit, 7 Dec 2026: Skavenbrew's and Experimental Technology's charts were left as text, so no page
+    drew them as tables and a pre-battle roll couldn't read them)."""
+    blocks, made = [], list(tables)
+    for block in text.split("\n\n"):
+        lines = block.split("\n")
+        if len(lines) > 1 and all(" | " in line for line in lines):
+            cells = [[cell.strip() for cell in line.split("|")] for line in lines]
+            made.append({"columns": cells[0], "rows": cells[1:]})
+            block = TABLE_MARKER % len(made)
+        blocks.append(block)
+    return "\n\n".join(blocks), made

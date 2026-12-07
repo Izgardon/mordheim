@@ -29,9 +29,7 @@ from apps.spells.models import Spell
 from apps.spells.prayers import is_prayer_lore
 from apps.spells.rolls import book_roll_taken
 
-SKILL_NAME_ALIASES = {  # the Ninja's and the Knight of the White Wolf's skills under their book names (BUG-54)
-    "lightning speed": "lightning reflexes",
-    "leap of faith": "leap",
+SKILL_NAME_ALIASES = {  # the Knight of the White Wolf's skill under its book name (BUG-54)
     "ride warhorse": "ride [animal]",
 }
 SPELL_PREFIX = re.compile(r"^(\d+)\s*-\s*")  # "1 - Banishment": the Dark Mage's D6 roll (BUG-54)

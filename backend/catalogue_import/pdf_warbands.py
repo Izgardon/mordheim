@@ -68,7 +68,7 @@ from catalogue_import.common import load_json, loose_key, norm_name, slugify
 from catalogue_import.earliest import setting_rank
 from catalogue_import.sources import SOURCES
 from catalogue_import.template_lists import ItemIndex, line_price
-from catalogue_import.text import clean_inline
+from catalogue_import.text import clean_inline, item_rule_tables
 from catalogue_import.warband_items import _item, _row
 
 PDF_SOURCES = SOURCES / "pdf-warbands"
@@ -321,31 +321,39 @@ def _stub_cost(slug: str, page: dict[str, Any], name: str, own: Any = NO_COST) -
 def page_item_rules(pages: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
     """The shared item rules the pages bring (`itemRules`), in out/item-rules.json's shape: one rule, which several
     items link (the Metal Mongers' Experimental Technology, its Experimental Weapon chart a table)."""
-    return [
-        {
-            "slug": slugify(row["name"]),
-            "name": row["name"],
-            "aliases": [],
-            "summary": row.get("summary") or "",
-            "text": row["text"],
-            "tables": row.get("tables") or [],
-            "used_by": 0,
-            "wordings": 1,
-        }
-        for page in pages.values()
-        for row in page.get("itemRules") or []
-    ]
+    rules = []
+    for page in pages.values():
+        for row in page.get("itemRules") or []:
+            text, tables = item_rule_tables(row["text"], row.get("tables") or [])
+            rules.append(
+                {
+                    "slug": slugify(row["name"]),
+                    "name": row["name"],
+                    "aliases": [],
+                    "summary": row.get("summary") or "",
+                    "text": text,
+                    "tables": tables,
+                    "used_by": 0,
+                    "wordings": 1,
+                }
+            )
+    return rules
 
 
 def _stub_rule(slug: str, stub: str, row: dict[str, Any], rules: dict[str, dict[str, Any]]) -> dict[str, Any]:
     """A stub's rule as an item's rules hold it: a shared rule linked by name, in the item's own words where it gives
     them (the Ratling Gun's Save Modifier is -1, ours the handgun's -2), or its own rule."""
     if "rule" not in row:
-        return {"name": row["name"], "summary": "", "text": row["text"], "tables": row.get("tables") or []}
+        text, tables = item_rule_tables(row["text"], row.get("tables") or [])
+        return {"name": row["name"], "summary": "", "text": text, "tables": tables}
     shared = rules.get(norm_name(row["rule"]))
     if shared is None:
         raise ValueError(f"pdf-warbands/{slug}.json: the stub {stub!r} links {row['rule']!r}, no shared item rule")
-    return {"rule": shared["slug"], **{key: row[key] for key in ("summary", "text", "tables") if row.get(key)}}
+    own = {key: row[key] for key in ("summary", "text", "tables") if row.get(key)}
+    if "text" in own:
+        own["text"], tables = item_rule_tables(own["text"], own.get("tables") or [])
+        own.update({"tables": tables} if tables else {})
+    return {"rule": shared["slug"], **own}
 
 
 def give_page_rules(pages: dict[str, dict[str, Any]], items: list[dict[str, Any]]) -> None:

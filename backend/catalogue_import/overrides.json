@@ -1495,8 +1495,26 @@
       "why": "William, 1 Dec 2026: from its own rules, \"Maximum Range: 36\\\"; Strength: 5; Armour Save -2\" (its Ball Shot, the longest; the other shots' ranges and effects stay in its rules)"
     },
     "Warp Blades": {
+      "range": "Close Combat",
       "strength": "As user +1",
-      "why": "William, 1 Dec 2026: from its own rules, \"Their bearer has +1 Strength\""
+      "why": "William, 1 Dec 2026: from its own rules, \"Their bearer has +1 Strength\". Its range is Close Combat, as every blade fitted to a spear, staff or halberd is (the items audit, 7 Dec 2026: it was blank)"
+    },
+    "Scourge": {
+      "range": "Close Combat",
+      "strength": "As user",
+      "why": "the items audit, 7 Dec 2026: its stat line was blank; its own rules call it \"a blunt close combat weapon\" and move the user's Strength by 1 either way (Biting Teeth)"
+    },
+    "Greenwood Scythe": {
+      "strength": "As user +1",
+      "why": "the items audit, 7 Dec 2026: the Fen Guard PDF's \"+1\", written as every other weapon's \"As user +1\""
+    },
+    "Great Scimitar": {
+      "strength": "As user +2",
+      "why": "the items audit, 7 Dec 2026: the Arabyan Nomads PDF's \"+2\", written as every other weapon's \"As user +2\""
+    },
+    "Bagh Nakh": {
+      "strength": "As user +1",
+      "why": "the items audit, 7 Dec 2026: the Arabyan Nomads PDF's \"+1\", written as every other weapon's \"As user +1\""
     }
   },
   "miscellaneous_subtypes": {
@@ -2502,6 +2520,30 @@
       "type": "Strength",
       "description": "The warrior shrugs off blows that would fell a lesser fighter: when he suffers a critical wound, the attacker is at -1 on the critical hit chart.",
       "source": "the Marienburg Annual (Broheim, Mutiny in Marienburg), Errata (p. 7)"
+    },
+    {
+      "name": "Lightning Speed",
+      "type": "Battle Monks of Cathay",
+      "description": "The monk may triple his Movement whilst running or charging and may run even when there are enemy models within 8\".",
+      "source": "Border Town Burning (mordheimer's Battle Monks of Cathay page), the warband's special skills, which our table lacked: the items audit, 7 Dec 2026"
+    },
+    {
+      "name": "Leap of Faith",
+      "type": "Battle Monks of Cathay",
+      "description": "The Hero cannot be intercepted whilst charging. He may escape from combat (as described on p. 161 in the Mordheim rulebook) by leaping away without having to pass an Ld test and may declare a leaping charge at the same time in the same turn.",
+      "source": "Border Town Burning (mordheimer's Battle Monks of Cathay page), the warband's special skills, which our table lacked: the items audit, 7 Dec 2026"
+    },
+    {
+      "name": "Human Shield",
+      "type": "Battle Monks of Cathay",
+      "description": "If two or more models are engaged in close combat with the monk, he may choose to grab one to use it as a shield instead of his normal attacks. To do this, he must pass an Initiative test after the first model has attacked, but before the second model attacks. On a successful roll, the monk grabs the first model: the second model directs its full attacks on the friendly model. After the combat phase, the model breaks free and the battle goes on as usual. On a failed roll, the monk and the second model use their normal attacks.",
+      "source": "Border Town Burning (mordheimer's Battle Monks of Cathay page), the warband's special skills, which our table lacked: the items audit, 7 Dec 2026"
+    },
+    {
+      "name": "Warmonger",
+      "type": "Battle Monks of Cathay",
+      "description": "Emissary only. The Emissary may make an Ld test before the battle. If the test is successful, D3+1 Raging Peasants join the warband for the next game (this may exceed the maximum number of warriors). Each Raging Peasant in the warband is subject to Hatred for the duration of the battle.",
+      "source": "Border Town Burning (mordheimer's Battle Monks of Cathay page), the warband's special skills, which our table lacked: the items audit, 7 Dec 2026"
     }
   ],
   "skill_descriptions": {
@@ -3624,6 +3666,22 @@
   "setting_assignments": {
     "skills": {
       "Master Inventor (Dwarf Exiled Engineers)": "mutiny-in-marienburg",
+      "Falconer (Animal)": "mutiny-in-marienburg",
+      "Heron Strike (Battle Monks of Cathay)": "border-town-burning",
+      "Swallow Kick (Battle Monks of Cathay)": "border-town-burning",
+      "Water Form (Battle Monks of Cathay)": "border-town-burning",
+      "Inch Punch (Battle Monks of Cathay)": "border-town-burning",
+      "Virtue of the Squire (Bretonnian Knights)": "mordheim-1b",
+      "Tunneler (Dwarf Exiled Engineers)": "mutiny-in-marienburg",
+      "Tinkerer (Dwarf Exiled Engineers)": "mutiny-in-marienburg",
+      "Quick Thinker (Dwarf Exiled Engineers)": "mutiny-in-marienburg",
+      "Pick Locks (Low Kings)": "mutiny-in-marienburg",
+      "Slaver (Low Kings)": "mutiny-in-marienburg",
+      "Cutpurse (Low Kings)": "mutiny-in-marienburg",
+      "Unblinking Eye (Skaven Metal Mongers)": "mutiny-in-marienburg",
+      "Metallic Body (Skaven Metal Mongers)": "mutiny-in-marienburg",
+      "Respirator (Skaven Metal Mongers)": "mutiny-in-marienburg",
+      "Tinker-Rat (Skaven Metal Mongers)": "mutiny-in-marienburg",
       "Mutant (Beastmen Raiders)": "empire-in-flames",
       "Bellowing Roar (Beastmen Raiders)": "empire-in-flames",
       "Infiltration (Dark Elf)": "mordheim",
