@@ -29,7 +29,7 @@ describe("IconButton", () => {
 
     const stud = screen.getByRole("button", { name: "More" });
     expect(stud).toHaveAttribute("data-variant", "stud");
-    expect(stud).toHaveClass("bg-fill-key", "shadow-forged", "active:translate-y-0.5");
+    expect(stud).toHaveClass("bg-fill-key", "shadow-forged", "active:translate-y-px");
     expect(screen.getByRole("button", { name: "Fold" })).toHaveAttribute("data-variant", "ghost");
   });
 });

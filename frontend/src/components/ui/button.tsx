@@ -15,10 +15,10 @@ const CARVED =
 
 /**
  * A forged key (William, 7 Dec 2026: "i am not the biggest fan of our buttons ... they just feel a
- * bit flat"): a bevelled rim lit at its top and left, a crisp drop under it, pressed 2 px in with
+ * bit flat"): a bevelled rim lit at its top and left, a shallow drop under it (toned down, William, 7 Dec 2026: "slightly tone down the 3dness"), pressed 1 px in with
  * the light falling the other way; disabled, a cold plate whose letters still read, nothing pressed.
  */
-const PRESS = "active:translate-y-0.5";
+const PRESS = "active:translate-y-px";
 const COLD =
   "disabled:translate-y-0 disabled:bg-raised disabled:bg-fill-cold disabled:text-muted-foreground disabled:opacity-100 disabled:shadow-forged-cold disabled:[border-color:var(--key-rim-cold)] disabled:[text-shadow:none]";
 
@@ -27,7 +27,7 @@ const COLD =
  * dark letters AA on every stop (index-css.test.ts), never a glow.
  */
 const EMBER = cn(
-  "bg-ember bg-fill-ember text-on-ember shadow-ember-key [border-color:var(--ember-rim)] [text-shadow:0_1px_0_rgba(255,210,160,0.45)]",
+  "bg-ember bg-fill-ember text-on-ember shadow-ember-key [border-color:var(--ember-rim)] [text-shadow:0_1px_0_rgba(255,210,160,0.3)]",
   "hover:bg-fill-ember-hover",
   PRESS,
   "active:bg-fill-ember-press active:shadow-ember-press active:[border-color:var(--ember-rim-press)]"

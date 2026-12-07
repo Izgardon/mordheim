@@ -550,9 +550,9 @@ table tbody tr:nth-child(even) {
        primary is hot metal, white-hot at its top to a deep ember below, a little hotter hovered and
        sunk darker pressed in; dark letters AA on every stop. Its depth is its rim's, never its
        face's: a lit top and left, a dark bottom and right (--ember-rim) */
-    --fill-ember: linear-gradient(180deg, #f0a35e 0%, #e98a3d 28%, #d9772b 58%, #c8661f 100%);
-    --fill-ember-hover: linear-gradient(180deg, #f7b676 0%, #f09649 28%, #e3843a 58%, #d0712a 100%);
-    --fill-ember-press: linear-gradient(180deg, #c8661f 0%, #d0712a 40%, #d6772d 100%);
+    --fill-ember: linear-gradient(180deg, #eb9b55 0%, #e5893f 35%, #da7a2f 70%, #cf6e26 100%);
+    --fill-ember-hover: linear-gradient(180deg, #f2ab69 0%, #ec954b 35%, #e2853a 70%, #d6772e 100%);
+    --fill-ember-press: linear-gradient(180deg, #cf6e26 0%, #d5752c 40%, #da7a2f 100%);
     /* an iron key: faintly hammered and brushed (styles/forge/hammered-iron.svg) over iron lit
        from above; a danger key the same in old blood */
     --key-grain: url("./styles/forge/hammered-iron.svg");
@@ -564,14 +564,14 @@ table tbody tr:nth-child(even) {
     --fill-danger-key-hover: linear-gradient(180deg, #43201a 0%, #2c1410 100%);
     /* a key's bevelled rim (top, right, bottom, left): lit top and left, dark bottom and right;
        pressed, the light falls the other way */
-    --ember-rim: #ffd3a4 #8a3c12 #4a1d06 #f0a868;
-    --ember-rim-press: #5a2408 #e89a5a #f0ae70 #7a3410;
-    --key-rim: #6d6052 #2a241e #0b0a09 #5a4f43;
-    --key-rim-hover: #8a6c43 #2e2720 #0b0a09 #6d6052;
-    --key-rim-press: #0b0a09 #4a4137 #5a4f43 #0b0a09;
+    --ember-rim: #f6bd84 #a2501d #6b2c0c #e59a58;
+    --ember-rim-press: #7a3410 #d98a4a #e29a5c #8a3c12;
+    --key-rim: #5a4f43 #2e2720 #15120f #4a4137;
+    --key-rim-hover: #76603f #332b23 #15120f #5a4f43;
+    --key-rim-press: #15120f #3a332c #4a4137 #15120f;
     --key-rim-cold: #4a4137 #1e1a16 #0b0a09 #3a332c;
-    --danger-rim: #a5503f #4a1b13 #2a0d08 #8a3e30;
-    --danger-rim-press: #2a0d08 #8a3e30 #a5503f #2a0d08;
+    --danger-rim: #8a4334 #4a1b13 #33120c #763629;
+    --danger-rim-press: #33120c #6d3226 #8a4334 #33120c;
     /* a disabled key: a dull, cold plate whose letters still read */
     --fill-cold: linear-gradient(180deg, #2a251f, #201c17);
     --fill-well: linear-gradient(180deg, #0e0c0a, #15120f);
@@ -584,14 +584,15 @@ table tbody tr:nth-child(even) {
     --shadow-lift: 0 10px 24px rgba(0, 0, 0, 0.5);
     --shadow-plate: inset 0 0 0 1px var(--iron-dark), var(--shadow-bevel), var(--shadow-lift);
     --shadow-key: var(--shadow-bevel), 0 2px 0 #000;
-    /* a forged key's bevel and its crisp drop off the page; pressed 2 px in, the drop gone */
-    --shadow-forged: inset 1px 1px 0 rgba(255, 240, 220, 0.13),
-      inset -1px -1px 0 rgba(0, 0, 0, 0.55), 0 3px 0 #000, 0 5px 8px rgba(0, 0, 0, 0.5);
-    --shadow-forged-press: inset 0 2px 4px rgba(0, 0, 0, 0.75), 0 1px 0 #000;
-    --shadow-forged-cold: inset 1px 1px 0 rgba(255, 240, 220, 0.05), 0 2px 0 #000;
-    --shadow-ember-key: inset 1px 1px 0 rgba(255, 232, 200, 0.55),
-      inset -1px -1px 0 rgba(90, 34, 6, 0.6), 0 3px 0 #160a03, 0 5px 8px rgba(0, 0, 0, 0.55);
-    --shadow-ember-press: inset 0 2px 4px rgba(60, 20, 2, 0.65), 0 1px 0 #160a03;
+    /* a forged key's bevel and its drop off the page, kept shallow (William, 7 Dec 2026: "can we
+       slightly tone down the 3dness of the buttons"); pressed 1 px in, the drop gone */
+    --shadow-forged: inset 0 1px 0 rgba(255, 240, 220, 0.09), inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+      0 2px 0 #000, 0 3px 5px rgba(0, 0, 0, 0.35);
+    --shadow-forged-press: inset 0 1px 3px rgba(0, 0, 0, 0.6), 0 1px 0 #000;
+    --shadow-forged-cold: inset 0 1px 0 rgba(255, 240, 220, 0.04), 0 1px 0 #000;
+    --shadow-ember-key: inset 0 1px 0 rgba(255, 232, 200, 0.35),
+      inset 0 -1px 0 rgba(90, 34, 6, 0.35), 0 2px 0 #160a03, 0 3px 5px rgba(0, 0, 0, 0.4);
+    --shadow-ember-press: inset 0 1px 3px rgba(60, 20, 2, 0.5), 0 1px 0 #160a03;
     --shadow-well: inset 0 2px 4px rgba(0, 0, 0, 0.7);
     --shadow-float: var(--shadow-bevel), 0 14px 30px rgba(0, 0, 0, 0.6);
     /* two brass rivets in a card's top corners (a background layer: forge.css) */

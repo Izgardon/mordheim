@@ -26,7 +26,7 @@ describe("Button", () => {
     expect(primary).toHaveClass("[border-color:var(--ember-rim)]");
     expect(primary).toHaveClass("hover:bg-fill-ember-hover", "active:bg-fill-ember-press");
     expect(primary).toHaveClass(
-      "active:translate-y-0.5",
+      "active:translate-y-px",
       "active:[border-color:var(--ember-rim-press)]"
     );
     // disabled, it never fades into a dim ember: a cold plate whose letters still read
@@ -41,7 +41,7 @@ describe("Button", () => {
 
     const button = screen.getByRole("button", { name: "Store" });
     expect(button).toHaveClass("bg-fill-key", "shadow-forged", "[border-color:var(--key-rim)]");
-    expect(button).toHaveClass("active:translate-y-0.5", "active:shadow-forged-press");
+    expect(button).toHaveClass("active:translate-y-px", "active:shadow-forged-press");
     expect(button.className).not.toMatch(/ember/);
   });
 
