@@ -26,7 +26,9 @@ export function ReferenceDetail({ title, kind, isMobile, aside, children }: Refe
       className={cn(
         "flex break-words",
         !isMobile &&
-          "flex-wrap items-start gap-x-10 gap-y-5 border-t border-accent-line bg-panel px-6 pb-6 pt-5 shadow-[inset_2px_0_0_var(--color-accent)]",
+          "flex-wrap items-start gap-x-10 gap-y-5 border-t border-accent-line bg-panel px-6 pb-6 pt-5 shadow-[inset_2px_0_0_var(--color-accent)] [--nest-l:22px]",
+        // a nested list reaches out to the band and, with nothing beside it, the right edge
+        !isMobile && (aside ? "[--nest-r:0px]" : "[--nest-r:24px]"),
         isMobile && "flex-col gap-3"
       )}
     >

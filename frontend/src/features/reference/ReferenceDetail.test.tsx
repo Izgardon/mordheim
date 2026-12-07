@@ -43,6 +43,25 @@ describe("ReferenceDetail", () => {
     expect(main).not.toHaveClass("w-full");
     expect(aside).toHaveClass("flex-[1_1_300px]");
   });
+
+  // William, 7 Dec 2026: "reduce the loss of width between each dropdown". A nested list reaches
+  // out to the web's band, and to its right edge only with nothing beside it; a phone's is the row's.
+  it("tells a nested list how far to reach on the web", () => {
+    const { root } = renderDetail(false);
+    expect(root).toHaveClass("[--nest-l:22px]", "[--nest-r:0px]");
+
+    const { container } = render(
+      <ReferenceDetail title="Combat" isMobile={false}>
+        <p>Step Aside</p>
+      </ReferenceDetail>
+    );
+    expect(container.firstElementChild).toHaveClass("[--nest-l:22px]", "[--nest-r:24px]");
+  });
+
+  it("leaves a phone's reach to the row around it", () => {
+    const { root } = renderDetail(true);
+    expect(root.className).not.toMatch(/--nest-/);
+  });
 });
 
 /**

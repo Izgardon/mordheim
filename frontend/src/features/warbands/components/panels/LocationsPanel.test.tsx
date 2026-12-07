@@ -82,6 +82,9 @@ describe("LocationsPanel", () => {
     // plates bind the outer list alone, never the children's well
     expect(children.closest("[data-metal]")).not.toBe(children);
     expect(children.querySelector("[data-metal]")).toBeNull();
+    // the open row's body names how far the well reaches: to its band and its right edge
+    // (William, 7 Dec 2026: "reduce the loss of width between each dropdown")
+    expect(children.closest(".\\[--nest-l\\:10px\\]")).toHaveClass("px-3", "[--nest-r:12px]");
   });
 
   it("picks nobody at first, and sends the hero picked once Visit is confirmed", async () => {

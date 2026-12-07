@@ -67,7 +67,7 @@ export default function SettingsDisclosure({
         hidden={!open}
         className={
           open
-            ? "mb-4 flex flex-col gap-4 border-l-2 border-accent-line pb-1 pl-4 max-[960px]:pl-3"
+            ? "mb-4 flex flex-col gap-4 border-l-2 border-accent-line pb-1 pl-4 [--nest-l:16px] [--nest-r:0px] max-[960px]:pl-3 max-[960px]:[--nest-l:12px]"
             : undefined
         }
       >

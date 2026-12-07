@@ -208,7 +208,10 @@ export function ReferenceRow(props: ReferenceRowProps) {
         button
       )}
       {open && props.children ? (
-        <div className={props.cells ? "" : "px-3 pb-3.5"}>{props.children}</div>
+        // a nested list inside reaches out to the row's edges, short of its open band (nested-list.tsx)
+        <div className={props.cells ? "" : "px-3 pb-3.5 [--nest-l:10px] [--nest-r:12px]"}>
+          {props.children}
+        </div>
       ) : null}
     </li>
   );
