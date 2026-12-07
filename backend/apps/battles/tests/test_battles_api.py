@@ -1454,7 +1454,7 @@ class BattleApiTests(APITestCase):
             action="Upkeep",
         ).first()
         assert upkeep_trade is not None
-        self.assertEqual(upkeep_trade.description, "Post-battle upkeep")
+        self.assertEqual(upkeep_trade.description, "Post battle upkeep")
         self.assertEqual(upkeep_trade.price, -15)
         self.assertEqual(upkeep_trade.notes, "Johann: 15 gc")
 

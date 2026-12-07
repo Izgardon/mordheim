@@ -92,10 +92,10 @@ class FixturePostbattleTests(BattleTestCase):
         self.assertEqual(self.resource.amount, 3)  # dice total 7: 2 shards
         self.assertEqual(
             trade_rows(self.warband),
-            [("Upkeep", "Post-battle upkeep", -30, None), ("Reward", "Battle reward", 25, None)],
+            [("Upkeep", "Post battle upkeep", -30, None), ("Reward", "Battle reward", 25, None)],
         )
         notes = list(self.warband.trades.order_by("id").values_list("notes", flat=True))
-        self.assertEqual(notes, ["Sword 0: 15 gc\nSword 1: 15 gc", "Postbattle finds from Bridge"])
+        self.assertEqual(notes, ["Sword 0: 15 gc\nSword 1: 15 gc", "Post battle finds from Bridge"])
         self.assertEqual(Warband.objects.get(id=self.warband.id).gold, -5)
         stash = WarbandItem.objects.filter(warband=self.warband).order_by("cost")
         self.assertEqual(

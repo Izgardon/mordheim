@@ -111,7 +111,7 @@ def upkeep_charge(context: FinaliseContext, upkeep: dict) -> Upkeep:
     total = sum(row.gold for row in owed)
     if total <= 0 and not lines and not any(row.settled for row in owed):
         return Upkeep(None, payment.warnings)
-    entry = ledger.Entry(context.warband, LedgerAction.UPKEEP, -total, "Post-battle upkeep", notes="\n".join(notes))
+    entry = ledger.Entry(context.warband, LedgerAction.UPKEEP, -total, "Post battle upkeep", notes="\n".join(notes))
     return Upkeep(entry, payment.warnings)
 
 
@@ -160,7 +160,7 @@ def apply_upkeep_and_finds(context: FinaliseContext, upkeep: dict, finds: dict) 
 def _finds_entry(context: FinaliseContext, gold: int) -> ledger.Entry:
     """The finds' gold: a Battle reward, or a sum lost or spent (William, 7 Dec 2026: "we should allow negative gold
     here") as a signed Adjustment, since a reward row is only ever gold in."""
-    notes = f"Postbattle finds from {context.battle.scenario}"[:2000]
+    notes = f"Post battle finds from {context.battle.scenario}"[:2000]
     if gold > 0:
         return ledger.Entry(context.warband, LedgerAction.REWARD, gold, "Battle reward", notes=notes)
     return ledger.Entry(context.warband, LedgerAction.ADJUSTMENT, gold, "Battle finds", notes=notes)
