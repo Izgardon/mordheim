@@ -34,7 +34,7 @@ vi.mock("@/features/items/api/who-can-queries", async (importOriginal) => ({
 
 const CAMPAIGN = 7;
 
-function renderForm(editing?: Item) {
+function renderForm(editing?: Item, canDelete = false) {
   const queryClient = createTestQueryClient();
   queryClient.setQueryData(catalogueListKey(CAMPAIGN, "item-rules"), []);
   queryClient.setQueryData(catalogueListKey(CAMPAIGN, "items"), editing ? [editing] : []);
@@ -46,6 +46,7 @@ function renderForm(editing?: Item) {
         campaignId={CAMPAIGN}
         onUpdated={vi.fn()}
         onDeleted={vi.fn()}
+        canDelete={canDelete}
       />
     ) : (
       <ItemFormDialog mode="create" campaignId={CAMPAIGN} onCreated={vi.fn()} />
@@ -54,8 +55,8 @@ function renderForm(editing?: Item) {
   );
 }
 
-async function openForm(user: ReturnType<typeof setupUser>, editing?: Item) {
-  renderForm(editing);
+async function openForm(user: ReturnType<typeof setupUser>, editing?: Item, canDelete = false) {
+  renderForm(editing, canDelete);
   await user.click(screen.getByRole("button", { name: editing ? "Edit item" : "Add item" }));
   return screen.findByRole("dialog", { name: editing ? "Edit Wargear" : "Add Wargear" });
 }
@@ -197,6 +198,24 @@ describe("The item form's fields", () => {
         variant: "",
         tags: [],
       })
+    );
+  });
+
+  // William, 7 Dec 2026: "save and cancel should be right aligned and next to eachother. revert to
+  // book and other 3rd actions should really live in the header"
+  it("puts Delete in the header, and Cancel and Save together in the footer", async () => {
+    const own = item({ id: 42, campaign_id: CAMPAIGN, name: "Lucky Charm" });
+    const user = setupUser();
+    const form = await openForm(user, own, true);
+
+    const header = within(form).getByRole("heading", { name: "Edit Wargear" }).parentElement!;
+    expect(within(header).getByRole("button", { name: "Delete" })).toBeInTheDocument();
+    const cancel = within(form).getByRole("button", { name: "Cancel" });
+    expect(cancel.nextElementSibling).toBe(
+      within(form).getByRole("button", { name: "Save changes" })
+    );
+    expect(cancel.parentElement).not.toContainElement(
+      within(form).getByRole("button", { name: "Delete" })
     );
   });
 

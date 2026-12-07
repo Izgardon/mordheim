@@ -101,13 +101,37 @@ export function CatalogueFormDialog({
     <Dialog open={dialog.open} onOpenChange={handleOpenChange}>
       {triggerNode !== null ? <DialogTrigger asChild>{triggerNode}</DialogTrigger> : null}
       <DialogContent className="max-w-[750px]">
+        {/* Delete and Revert sit in the header, the footer kept to Cancel and Save, right-aligned
+            together on the web (William, 7 Dec 2026: "save and cancel should be right aligned and
+            next to eachother. revert to book and other 3rd actions should really live in the
+            header") */}
         <DialogHeader
           className={
-            headerAside ? "flex-row flex-wrap items-center justify-between gap-3" : undefined
+            headerAside || offersDelete || offersRevert
+              ? "flex-row flex-wrap items-center justify-between gap-3"
+              : undefined
           }
         >
           <DialogTitle>{title}</DialogTitle>
-          {headerAside}
+          {headerAside || offersDelete || offersRevert ? (
+            <div className="flex flex-wrap items-center gap-2">
+              {headerAside}
+              {offersRevert && revert ? (
+                <RevertButton revert={revert} disabled={form.isSaving} />
+              ) : null}
+              {offersDelete && deleteConfirm ? (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  type="button"
+                  onClick={deleteConfirm.open}
+                  disabled={form.isSaving}
+                >
+                  {editing?.campaign_id == null ? "Remove" : "Delete"}
+                </Button>
+              ) : null}
+            </div>
+          ) : null}
         </DialogHeader>
         <div className="space-y-4">
           {children}
@@ -119,23 +143,7 @@ export function CatalogueFormDialog({
             />
           ) : null}
         </div>
-        <DialogFooter
-          className={editing ? "flex flex-wrap items-center justify-between gap-3" : undefined}
-        >
-          {offersDelete && deleteConfirm ? (
-            <Button
-              variant="secondary"
-              type="button"
-              onClick={deleteConfirm.open}
-              disabled={form.isSaving}
-              className="mr-auto"
-            >
-              {editing?.campaign_id == null ? "Remove" : "Delete"}
-            </Button>
-          ) : null}
-          {offersRevert && revert ? (
-            <RevertButton revert={revert} disabled={form.isSaving} />
-          ) : null}
+        <DialogFooter>
           <Button
             variant="secondary"
             type="button"

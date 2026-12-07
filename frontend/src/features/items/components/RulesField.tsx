@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import { Button } from "@components/button";
 import { FieldError } from "@components/field-error";
 import { Label } from "@components/label";
@@ -17,7 +19,8 @@ type RulesFieldProps = {
 
 /**
  * A house item's rules, in order: shared rules picked from the campaign's list (the book's and its
- * own: Parry, Concussion), or rules of its own, each with an optional D6 table.
+ * own: Parry, Concussion), or rules of its own (Add a rule: William, 7 Dec 2026), each with an
+ * optional D6 table, folded to its name until opened.
  */
 export default function RulesField({
   rules,
@@ -27,18 +30,26 @@ export default function RulesField({
   idPrefix,
 }: RulesFieldProps) {
   const picked = new Set(rules.map((rule) => rule.ruleId));
+  // the rules it was opened with start folded, one added starts open, and a rule with an error opens
+  const [openKeys, setOpenKeys] = useState<Set<number>>(() => new Set());
+  const toggle = (key: number) =>
+    setOpenKeys((now) => {
+      const next = new Set(now);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  const add = (rule: RuleDraft) => {
+    setOpenKeys((now) => new Set(now).add(rule.key));
+    onChange([...rules, rule]);
+  };
 
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
         <Label>Rules</Label>
-        <Button
-          type="button"
-          size="sm"
-          variant="secondary"
-          onClick={() => onChange([...rules, blankRule()])}
-        >
-          Add a rule of its own
+        <Button type="button" size="sm" variant="secondary" onClick={() => add(blankRule())}>
+          Add a rule
         </Button>
       </div>
       <FieldError message={errorOf("rules")} />
@@ -49,6 +60,8 @@ export default function RulesField({
           index={index}
           idPrefix={idPrefix}
           error={errorOf(`rules.${index}.name`)}
+          open={openKeys.has(rule.key) || Boolean(errorOf(`rules.${index}.name`))}
+          onToggle={() => toggle(rule.key)}
           onChange={(next) => onChange(rules.map((entry, at) => (at === index ? next : entry)))}
           onRemove={() => onChange(rules.filter((_, at) => at !== index))}
         />
@@ -60,7 +73,7 @@ export default function RulesField({
         options={shared
           .filter((rule) => !picked.has(rule.id))
           .map((rule) => ({ id: rule.id, title: rule.name, subtitle: rule.summary || undefined }))}
-        onPick={(option) => onChange([...rules, blankRule(Number(option.id), option.title)])}
+        onPick={(option) => add(blankRule(Number(option.id), option.title))}
       />
     </div>
   );

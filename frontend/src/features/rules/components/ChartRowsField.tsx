@@ -3,6 +3,7 @@ import { Trash2 } from "lucide-react";
 import { Button } from "@components/button";
 import { IconButton } from "@components/icon-button";
 import { Input } from "@components/input";
+import { nextRoll, tabFill } from "@/lib/tab-fill";
 
 import type { CampaignChartRow } from "../types/rule-types";
 
@@ -31,7 +32,10 @@ export default function ChartRowsField({
           <li key={index} className="flex flex-wrap items-start gap-2">
             <Input
               aria-label={`Result ${index + 1} roll`}
-              placeholder="3-4"
+              placeholder={nextRoll(rows[index - 1]?.result, "1")}
+              onKeyDown={tabFill(nextRoll(rows[index - 1]?.result, "1"), (result) =>
+                setRow(index, { result })
+              )}
               maxLength={40}
               className="w-20"
               value={row.result}
