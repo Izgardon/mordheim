@@ -26,7 +26,7 @@ export function EditXpField({ form }: { form: UnitEditDraft }) {
         </label>
         <Switch
           look="plain"
-          className="min-h-5 text-xs"
+          className="min-h-5 whitespace-nowrap text-xs"
           checked={Boolean(draft.half_rate)}
           onCheckedChange={(on) => set("half_rate", on)}
         >
@@ -38,7 +38,7 @@ export function EditXpField({ form }: { form: UnitEditDraft }) {
         inputSize="sm"
         min={0}
         step={draft.half_rate ? 0.5 : 1}
-        containerClassName="h-auto min-h-9 flex-1"
+        containerClassName="h-11"
         value={String(draft.xp ?? "")}
         onChange={(event) => set("xp", event.target.value)}
       />

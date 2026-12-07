@@ -60,14 +60,14 @@ export default function EditUnitFields({
         <NumberInput
           inputSize="sm"
           min={0}
-          containerClassName="h-auto min-h-9 flex-1"
+          containerClassName="h-11"
           value={String(draft[key] ?? "")}
           onChange={(event) => set(key, event.target.value)}
         />
       ) : (
         <Input
           inputSize="sm"
-          className="h-auto min-h-9 flex-1 md:h-auto"
+          className="h-11 md:h-11"
           value={String(draft[key] ?? "")}
           onChange={(event) => set(key, event.target.value)}
         />
@@ -115,7 +115,9 @@ export default function EditUnitFields({
           </span>
         ) : null}
       </div>
-      <div className="grid grid-cols-2 gap-2 min-[720px]:grid-cols-[1fr_1fr_1.3fr_0.7fr_0.9fr]">
+      {/* every box 44 px, as tall as the race's picker, and set on one line at the foot of the
+          row, so a label that wraps (Experience's Half rate) never pushes its box down */}
+      <div className="grid grid-cols-2 items-end gap-2 min-[720px]:grid-cols-[1fr_1fr_1.25fr_0.75fr_1.1fr]">
         {field("Name", "name")}
         {field("Type", "unit_type")}
         <RaceField
