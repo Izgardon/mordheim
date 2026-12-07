@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 
 import type { BattlePostbattleState } from "@/features/battles/types/battle-types";
 
-import { NO_LOCKS, aftermathLocks, receivedLine } from "./aftermath-locks";
+import { NO_LOCKS, aftermathLocks, receivedLine, receivedSentence } from "./aftermath-locks";
 
 const draft = (aftermath?: BattlePostbattleState["aftermath"]): BattlePostbattleState => ({
   exploration: { dice_values: [], resource_id: null },
@@ -54,5 +54,16 @@ describe("receivedLine", () => {
     );
     expect(receivedLine({ gold: 20 })).toBe("20 gc");
     expect(receivedLine({})).toBe("Nothing was found");
+  });
+});
+
+describe("receivedSentence", () => {
+  it("says a sum lost as lost, never as gold that went to the warband", () => {
+    expect(receivedSentence({ gold: -20 })).toBe("Your warband lost 20 gc.");
+    expect(receivedSentence({ gold: -20, items: 1 })).toBe(
+      "1 item went to your warband, and it lost 20 gc."
+    );
+    expect(receivedSentence({ gold: 20 })).toBe("20 gc went to your warband.");
+    expect(receivedSentence({})).toBe("Nothing was found.");
   });
 });

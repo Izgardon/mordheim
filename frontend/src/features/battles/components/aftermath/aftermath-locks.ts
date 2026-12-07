@@ -65,3 +65,18 @@ export function receivedLine(received: AftermathLocks["received"]) {
   if (parts.length === 1) return parts[0];
   return `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
 }
+
+/**
+ * What the locked Explore step handed over, as a sentence: a sum lost said as lost, never "-20 gc
+ * went to your warband" (William, 7 Dec 2026: "we should allow negative gold here").
+ */
+export function receivedSentence(received: AftermathLocks["received"]) {
+  const gold = received.gold ?? 0;
+  const lost = gold < 0 ? -gold : 0;
+  const gained = { ...received, gold: lost ? 0 : gold };
+  const anything = Boolean(gained.shards || gained.gold || gained.items);
+  if (lost && anything)
+    return `${receivedLine(gained)} went to your warband, and it lost ${lost} gc.`;
+  if (lost) return `Your warband lost ${lost} gc.`;
+  return anything ? `${receivedLine(gained)} went to your warband.` : "Nothing was found.";
+}

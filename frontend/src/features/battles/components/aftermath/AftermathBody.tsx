@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 
 import AftermathAside, { opponentsOf, resultText } from "./AftermathAside";
 import { AFTERMATH_BODY, AFTERMATH_MAIN } from "./aftermath-layout";
-import { receivedLine } from "./aftermath-locks";
+import { receivedSentence } from "./aftermath-locks";
 import { STEP_PARAM, stepChips, stepFromParam } from "./aftermath-tabs";
 import AftermathHeader, { AFTERMATH_TABS, type AftermathTab } from "./AftermathHeader";
 import AftermathMenu from "./AftermathMenu";
@@ -48,7 +48,7 @@ function settled(tab: AftermathTab, locks: PostgameDraft["locks"]) {
   if (tab === "injuries" && locks.injuries) return "Locked in. Change a unit on their card.";
   if (tab === "xp" && locks.xp) return "Locked in. Change a unit on their card.";
   if (tab === "explore" && locks.explore) {
-    return `${receivedLine(locks.received)} went to your warband. Sell or move an item from the stash, and change gold in the warband's ledger.`;
+    return `${receivedSentence(locks.received)} Sell or move an item from the stash, and change gold in the warband's ledger.`;
   }
   return null;
 }
