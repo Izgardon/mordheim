@@ -77,18 +77,21 @@ export default function EncampmentTree({
         isMobile={isMobile}
       />
       <section aria-label="Encampments" className="flex flex-col gap-3">
-        {canManage ? (
-          <Button variant="secondary" className="self-start" onClick={() => setEditingGroup(null)}>
-            Add group
-          </Button>
-        ) : null}
-        <Input
-          type="search"
-          aria-label="Search encampments"
-          placeholder="Search encampments"
-          value={tree.search}
-          onChange={(event) => tree.setSearch(event.target.value)}
-        />
+        <div className="flex items-center gap-2">
+          <Input
+            type="search"
+            aria-label="Search encampments"
+            placeholder="Search encampments"
+            value={tree.search}
+            onChange={(event) => tree.setSearch(event.target.value)}
+            className="h-11 min-w-0 flex-1 md:h-11"
+          />
+          {canManage ? (
+            <Button variant="secondary" className="h-11" onClick={() => setEditingGroup(null)}>
+              Add group
+            </Button>
+          ) : null}
+        </div>
         {page.error ? (
           <p className="m-0 text-sm text-danger">{getErrorMessage(page.error)}</p>
         ) : null}

@@ -38,7 +38,7 @@ export default function LocationsPanel(props: LocationsPanelProps) {
     >
       <LocationTree
         searchEnd={
-          <Button asChild variant="secondary" className="shrink-0">
+          <Button asChild variant="secondary" className="h-11 shrink-0">
             <Link to={`/campaigns/${campaignId}/locations`}>Go to page</Link>
           </Button>
         }
