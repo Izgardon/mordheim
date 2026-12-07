@@ -277,14 +277,15 @@ def _by_warband(rows: Iterable, entry) -> defaultdict[int, list[dict]]:
 
 def _item_rolls() -> ArraySubquery:
     """A copy's item's rules with a pre-battle roll, in the item's order, read with the copy: a shared rule's with
-    its name, a rule of the item's own with none (the item names it)."""
+    its name, a rule of the item's own with none (the item names it), each with its D6 tables."""
     own = Q(rule__isnull=True, prebattle_roll__gt="")
     rules = ItemRuleLink.objects.filter(own | Q(rule__prebattle_roll__gt=""), item_id=OuterRef("item_id"))
 
     def of(field: str) -> Case:
         return Case(When(rule__isnull=True, then=F(field)), default=F(f"rule__{field}"))
 
-    columns = JSONObject(rule="rule__name", roll=of("prebattle_roll"), text=of("prebattle_text"))
+    # the rule's D6 tables ride with its roll, so prebattle shows the table it is rolled on (William, 7 Dec 2026)
+    columns = JSONObject(rule="rule__name", roll=of("prebattle_roll"), text=of("prebattle_text"), tables="table")
     return ArraySubquery(rules.order_by("position", "id").values(entry=columns))
 
 

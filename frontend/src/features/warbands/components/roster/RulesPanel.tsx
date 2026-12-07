@@ -3,7 +3,9 @@ import { X } from "lucide-react";
 import { BOX_TRIM, type BoxTileKind } from "@/components/ui/box-tile";
 import { ENTRY_TITLE, RULE_SUB, RULE_TEXT, RULE_TITLE } from "@/components/ui/entry-text";
 import { IconButton } from "@/components/ui/icon-button";
-import type { Item } from "@/features/items/types/item-types";
+import { RuleTableView } from "@/features/items/components/ItemRuleBlock";
+import type { Item, ItemRuleLink } from "@/features/items/types/item-types";
+import { ruleParts } from "@/features/items/utils/item-rules";
 import { ProfileStrip, type CatalogueProfile } from "@/features/reference/profile";
 import PsychologyRuleLink from "@/features/rules/components/PsychologyRuleLink";
 
@@ -36,6 +38,39 @@ type RulesPanelProps = {
 };
 
 /**
+ * One of an item's rules on the card, all of it (William, 7 Dec 2026: "this part should show all the
+ * items rules"): its name and text, its D6 tables where they stand, and its pre-battle roll.
+ */
+function ItemRuleText({ rule, itemName }: { rule: ItemRuleLink; itemName: string }) {
+  const [first, ...rest] = ruleParts(rule);
+  const lead = first?.kind === "text" ? first.text : "";
+  const after = first && first.kind !== "text" ? [first, ...rest] : rest;
+  return (
+    <div className="flex flex-col gap-1">
+      <p className={cn("m-0 whitespace-pre-line", RULE_TEXT)}>
+        <span className={ENTRY_TITLE}>{rule.name.trim() || itemName}</span>
+        {lead ? ` · ${lead}` : ""}
+      </p>
+      {after.map((part, index) =>
+        part.kind === "text" ? (
+          <p key={index} className={cn("m-0 whitespace-pre-line", RULE_TEXT)}>
+            {part.text}
+          </p>
+        ) : (
+          <RuleTableView key={index} table={part.table} />
+        )
+      )}
+      {rule.prebattle_roll ? (
+        <p className={cn("m-0 whitespace-pre-line", RULE_TEXT)}>
+          <span className={ENTRY_TITLE}>Before the battle · {rule.prebattle_roll}</span>
+          {rule.prebattle_text ? ` · ${rule.prebattle_text}` : ""}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/**
  * A box's rules under its row; for an item its actions come first, in one row above its rules
  * (William, 25 Nov 2026).
  */
@@ -43,6 +78,7 @@ export default function RulesPanel({ detail, onClose, itemActions }: RulesPanelP
   // a group sells a loadout row: a copy for each member who carries it (henchmen loadouts)
   const copies = itemActions && isGroup(itemActions.owner) ? (detail.item?.carriers ?? 1) : 1;
   const suggested = (detail.item?.suggested_sale_price ?? detail.item?.cost ?? 0) * copies;
+  const itemRules = detail.item?.rules ?? [];
 
   return (
     <div
@@ -65,7 +101,12 @@ export default function RulesPanel({ detail, onClose, itemActions }: RulesPanelP
         <ItemActionRow actions={itemActions} suggested={suggested ?? 0} />
       ) : null}
       {detail.profile ? <ProfileStrip profile={detail.profile} /> : null}
-      {detail.rules?.map((rule) => (
+      {itemRules.length
+        ? itemRules.map((rule) => (
+            <ItemRuleText key={rule.id} rule={rule} itemName={detail.item?.name ?? ""} />
+          ))
+        : null}
+      {(itemRules.length ? [] : (detail.rules ?? [])).map((rule) => (
         <p key={rule.name} className={cn("m-0 whitespace-pre-line", RULE_TEXT)}>
           <span className={ENTRY_TITLE}>{rule.name}</span>
           {rule.text ? ` · ${rule.text}` : ""}

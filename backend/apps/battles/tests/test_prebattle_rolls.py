@@ -12,6 +12,7 @@ from apps.warbands.models import Henchman, HenchmenGroup, Hero, Hireling
 
 from .battle_support import BattleTestCase, catalogue_item
 
+LEER_TABLE = {"columns": ["D6", "Result"], "rows": [["1-5", "Nothing"], ["6", "Frenzy"]]}
 WOUND = "The warrior survives, but on a 1 on a D6 at the start of any battle he can't fight."
 
 
@@ -27,7 +28,13 @@ class PrebattleRollsRosterTests(BattleTestCase):
         ItemRuleLink.objects.create(item=self.mask, position=0, name="Its own", text="No roll here.")
         ItemRuleLink.objects.create(item=self.mask, position=1, rule=self.grin)
         ItemRuleLink.objects.create(
-            item=self.mask, position=2, name="Leer", text="On a 6, frenzy.", prebattle_roll="D6", prebattle_text="Six."
+            item=self.mask,
+            position=2,
+            name="Leer",
+            text="On a 6, frenzy.",
+            prebattle_roll="D6",
+            prebattle_text="Six.",
+            table=[LEER_TABLE],
         )
         self.hero = Hero.objects.create(warband=self.warband, name="Gunther", unit_type="Champion")
         self.hero.hero_specials.create(special=self.wound)
@@ -58,7 +65,11 @@ class PrebattleRollsRosterTests(BattleTestCase):
         mask = next(item for item in hero["items"] if item["id"] == self.mask.id)
         self.assertEqual(
             mask["prebattleRolls"],
-            [{"rule": "Grin", "roll": "D6", "text": "On a 1, stupid."}, {"rule": None, "roll": "D6", "text": "Six."}],
+            [
+                {"rule": "Grin", "roll": "D6", "text": "On a 1, stupid.", "tables": []},
+                # the table it is rolled on rides with the roll (William, 7 Dec 2026)
+                {"rule": None, "roll": "D6", "text": "Six.", "tables": [LEER_TABLE]},
+            ],
         )
         sword = next(item for item in hero["items"] if item["id"] == self.sword.id)
         self.assertNotIn("prebattleRolls", sword)

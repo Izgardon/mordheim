@@ -85,3 +85,33 @@ describe("An opened item's actions", () => {
     expect(row.compareDocumentPosition(text) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });
+
+// William, 7 Dec 2026: "i gave this item a pre battle roll, it doesnt show it in the description
+// when it should. this part should show all the items rules"
+describe("An item's panel", () => {
+  it("shows each rule whole: its text, its table and its pre-battle roll", () => {
+    const abacus = makeItem({
+      id: 70,
+      name: "Abacus",
+      rules: [
+        {
+          id: 1,
+          rule_id: null,
+          shared: false,
+          name: "Abacus",
+          summary: "",
+          text: "He may re-roll one D6 when haggling.{{table:1}}",
+          table: [{ columns: ["D6", "Result"], rows: [["1-3", "Nothing"]] }],
+          prebattle_roll: "D6",
+          prebattle_text: "On a 6 he finds 5 gc.",
+        },
+      ],
+    });
+    renderPanel({ name: "Abacus", kind: "Miscellaneous", item: abacus, rules: [] });
+
+    expect(screen.getByText(/He may re-roll one D6 when haggling\./)).toBeInTheDocument();
+    expect(screen.getByRole("table")).toHaveTextContent("1-3Nothing");
+    expect(screen.getByText("Before the battle · D6")).toBeInTheDocument();
+    expect(screen.getByText(/On a 6 he finds 5 gc\./)).toBeInTheDocument();
+  });
+});

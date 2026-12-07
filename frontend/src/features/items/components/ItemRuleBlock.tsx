@@ -4,8 +4,8 @@ import { cn } from "@/lib/utils";
 import type { ItemRuleLink, RuleTable } from "../types/item-types";
 import { ruleName, ruleParts } from "../utils/item-rules";
 
-/** A D6 table as a real table: its headings, then its rows with the roll first. */
-export function RuleTableView({ table }: { table: RuleTable }) {
+/** A D6 table as a real table: its headings, then its rows with the roll first; `highlight` the row a roll landed on. */
+export function RuleTableView({ table, highlight }: { table: RuleTable; highlight?: number }) {
   return (
     <table className="my-1 w-full max-w-[72ch] border-collapse text-[13px]">
       {table.columns.length ? (
@@ -24,7 +24,11 @@ export function RuleTableView({ table }: { table: RuleTable }) {
       ) : null}
       <tbody>
         {table.rows.map((row, index) => (
-          <tr key={index}>
+          <tr
+            key={index}
+            aria-current={index === highlight ? "true" : undefined}
+            className={index === highlight ? "bg-[var(--ember-tint)]" : undefined}
+          >
             {row.map((cell, at) => (
               <td
                 key={at}
@@ -47,7 +51,7 @@ export function RuleTableView({ table }: { table: RuleTable }) {
  * One of an item's rules on its card: a shared rule's name tagged "shared rule", the item's own
  * under its own name or, unnamed, the item's (William, 7 Nov 2026: "on items with their own rule
  * can we change the Rule title to the items name and drop the this item pill"), its summary, and
- * its text with its D6 tables where they stand.
+ * its text with its D6 tables where they stand, and its pre-battle roll (William, 7 Dec 2026).
  */
 export default function ItemRuleBlock({
   rule,
@@ -83,6 +87,12 @@ export default function ItemRuleBlock({
           <RuleTableView key={index} table={part.table} />
         )
       )}
+      {rule.prebattle_roll ? (
+        <span className="block">
+          <span className="font-semibold text-ink">Before the battle · {rule.prebattle_roll}</span>
+          {rule.prebattle_text ? ` · ${rule.prebattle_text}` : ""}
+        </span>
+      ) : null}
     </RuleBlock>
   );
 }

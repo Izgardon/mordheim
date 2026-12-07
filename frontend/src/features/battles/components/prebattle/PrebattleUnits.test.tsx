@@ -28,7 +28,22 @@ const mask = {
   name: "Jester Mask",
   count: 1,
   singleUse: false,
-  prebattleRolls: [{ rule: "Grin", roll: "2D6", text: "On a 2, stupid." }],
+  prebattleRolls: [
+    {
+      rule: "Grin",
+      roll: "2D6",
+      text: "On a 2, stupid.",
+      tables: [
+        {
+          columns: ["2D6", "Result"],
+          rows: [
+            ["2", "Stupid"],
+            ["3-12", "Nothing"],
+          ],
+        },
+      ],
+    },
+  ],
 };
 const STATS = {
   movement: 4,
@@ -117,6 +132,19 @@ describe("Your units' rolls before the battle", () => {
     expect(screen.getByText("On a 2, stupid.")).toBeInTheDocument();
     expect(screen.queryByRole("group", { name: "Hardened roll" })).not.toBeInTheDocument();
     expect(screen.queryByRole("group", { name: "Strike to Injure roll" })).not.toBeInTheDocument();
+  });
+
+  // William, 7 Dec 2026: "i also cant see the roll table in the pre battle area where it is most important"
+  it("show an item rule's table under its roll, the row it landed on lit", async () => {
+    const user = setupUser();
+    vi.mocked(rollDie).mockReturnValueOnce(3).mockReturnValueOnce(5);
+    render(<Page />);
+    const grin = line("Grin (Jester Mask)").closest("li")!;
+    expect(within(grin).getByRole("table")).toBeInTheDocument();
+    expect(within(grin).queryByRole("row", { current: true })).toBeNull();
+
+    await user.click(within(line("Grin (Jester Mask)")).getByRole("button", { name: "Roll 2D6" }));
+    expect(within(grin).getByRole("row", { current: true })).toHaveTextContent("3-12Nothing");
   });
 
   it("roll or take the faces typed, keep them while the page is open and change nothing", async () => {

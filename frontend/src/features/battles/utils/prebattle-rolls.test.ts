@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { PrebattleUnit } from "@/features/battles/components/prebattle/prebattle-types";
 
-import { groupRolls, rollReading, unitRolls } from "./prebattle-rolls";
+import { groupRolls, rollReading, tableRow, unitRolls } from "./prebattle-rolls";
 
 const WOUND = "On a 1 on a D6 at the start of any battle he can't fight.";
 
@@ -92,5 +92,22 @@ describe("What a roll's faces read", () => {
     expect(rollReading("2D6", [3, 4])).toBe(7);
     expect(rollReading("D6", [5])).toBe(5);
     expect(rollReading("D66", [3, 4])).toBe(34);
+  });
+});
+
+describe("The row a roll lands on", () => {
+  const table = {
+    columns: ["D6", "Result"],
+    rows: [
+      ["1-2", "a"],
+      ["3", "b"],
+      ["4 or 5", "c"],
+      ["6+", "d"],
+    ],
+  };
+
+  it("reads spans, single faces, either-or and a floor", () => {
+    expect([1, 2, 3, 4, 5, 6, 7].map((n) => tableRow(table, n))).toEqual([0, 0, 1, 2, 2, 3, 3]);
+    expect(tableRow({ columns: [], rows: [["Special", "x"]] }, 3)).toBe(-1);
   });
 });

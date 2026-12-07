@@ -658,7 +658,13 @@ export type BattleState = BattleStateOf<BattleParticipant> & {
  * An item's pre-battle roll: a shared rule's (its name) or the item's own rule's (null), its dice
  * ("D6") and what the roll does.
  */
-export type BattleRosterItemRoll = { rule: string | null; roll: string; text: string };
+/** An item rule's pre-battle roll, with the D6 tables it is rolled on. */
+export type BattleRosterItemRoll = {
+  rule: string | null;
+  roll: string;
+  text: string;
+  tables?: { columns: string[]; rows: string[][] }[];
+};
 
 export type BattleRosterItem = {
   id: number;

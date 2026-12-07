@@ -1,7 +1,12 @@
 import { Button } from "@/components/ui/button";
 import DiceEntry from "@/components/ui/dice-entry";
 import type { PrebattleRolls } from "@/features/battles/hooks/usePrebattleRolls";
-import { rollReading, type PrebattleRollLine } from "@/features/battles/utils/prebattle-rolls";
+import {
+  rollReading,
+  tableRow,
+  type PrebattleRollLine,
+} from "@/features/battles/utils/prebattle-rolls";
+import { RuleTableView } from "@/features/items/components/ItemRuleBlock";
 import { cn } from "@/lib/utils";
 
 type PrebattleRollLinesProps = {
@@ -14,7 +19,9 @@ type PrebattleRollLinesProps = {
 
 /**
  * A unit's rolls before the battle, one line each: the rule that asks for it, the dice boxes
- * (Roll, or the faces rolled at the table) and what the roll does. Nothing is applied or saved.
+ * (Roll, or the faces rolled at the table) and what the roll does, then an item rule's table, its
+ * row lit once rolled (William, 7 Dec 2026: "i also cant see the roll table in the pre battle area
+ * where it is most important"). Nothing is applied or saved.
  */
 export default function PrebattleRollLines({
   lines,
@@ -29,6 +36,7 @@ export default function PrebattleRollLines({
         const key = `${owner}|${line.key}`;
         const faces = rolls.faces[key];
         const total = faces ? faces.reduce((sum, face) => sum + face, 0) : null;
+        const reading = faces ? rollReading(line.dice, faces) : null;
         return (
           <li key={line.key} className="flex flex-col gap-1 border-l-2 border-accent-line pl-2.5">
             <div
@@ -62,6 +70,13 @@ export default function PrebattleRollLines({
             {line.text ? (
               <p className="m-0 whitespace-pre-line text-xs text-muted-foreground">{line.text}</p>
             ) : null}
+            {line.tables?.map((table, index) => (
+              <RuleTableView
+                key={index}
+                table={table}
+                highlight={reading === null ? undefined : tableRow(table, reading)}
+              />
+            ))}
           </li>
         );
       })}
