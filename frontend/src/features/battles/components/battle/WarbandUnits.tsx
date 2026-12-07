@@ -2,6 +2,8 @@ import { Fragment, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import type { PrebattleUnit } from "@/features/battles/components/prebattle/prebattle-types";
+import type { SideRoundMarks } from "@/features/battles/hooks/useRoundMarks";
+import { titleCase } from "@/lib/title-case";
 import { cn } from "@/lib/utils";
 
 import {
@@ -44,28 +46,38 @@ export type WarbandUnitActions = {
  * and Add a unit at the end of your own. An empty section has no heading.
  *
  * A model whose status has just changed is marked for a moment, whoever changed it
- * (`useRecentStatus`).
+ * (`useRecentStatus`), and one the new round stood up or knocked down wears its chip for the
+ * round (`roundMarks`).
  */
 export default function WarbandUnits({
   sections,
   isMobile,
   onOpen,
   actions,
+  roundMarks,
 }: {
   sections: BattleSections;
   isMobile: boolean;
   onOpen: (unit: PrebattleUnit, tab: GearTab) => void;
   actions?: WarbandUnitActions;
+  roundMarks?: SideRoundMarks;
 }) {
   const recent = useRecentStatus(
     allViews(sections).map((view) => [view.unit.key, view.status] as const)
   );
+  const markOf = (view: BattleUnitView) => {
+    const mark = roundMarks?.of(view.unit.key, view.status);
+    return mark ? { mark, onDismiss: () => roundMarks?.dismiss(view.unit.key) } : null;
+  };
   const card = (view: BattleUnitView) => (
     <UnitCard
       key={view.unit.key}
       view={view}
       recent={recent.has(view.unit.key)}
-      typeLine={[distinctType(view.unit), TYPE_SUFFIX[view.unit.kind]].filter(Boolean).join(" · ")}
+      roundMark={markOf(view)}
+      typeLine={titleCase(
+        [distinctType(view.unit), TYPE_SUFFIX[view.unit.kind]].filter(Boolean).join(" · ")
+      )}
       onOpen={(tab) => onOpen(view.unit, tab)}
       actions={
         actions && {
@@ -91,6 +103,7 @@ export default function WarbandUnits({
           key={entry.group.id}
           entry={entry}
           recentKeys={recent}
+          roundMarks={roundMarks}
           onOpen={(tab) => onOpen(entry.members[0].unit, tab)}
           actions={
             actions && {

@@ -6,7 +6,10 @@ battle don't count), the round goes up. Anyone in the fight can take the request
 or a battle manager can start it anyway (`force`, William; the view refuses the others and the `force_round`
 capability says who may). Each change is a timeline event broadcast like every shared write. The new round's step
 happens here, on the server: every knocked down model stands up and every stunned one is knocked down, the players'
-units and the neutral creatures alike. Kills and out-of-action events carry the round they happened in.
+units and the neutral creatures alike, and the `round_started` event names each model it changed (`changes`:
+`{warband_id, unit_key, status}` or `{neutral_key, status}`, his new status), which the battle cards mark for that
+round (William, 7 Dec 2026: "an individual marker on units that stood up/went to being knocked down"). Kills and
+out-of-action events carry the round they happened in.
 """
 
 from ..models import Battle, BattleEvent, BattleParticipant
@@ -27,27 +30,30 @@ def _fighters(battle: Battle) -> list[BattleParticipant]:
     return list(locked(rows.order_by("id")))
 
 
-def _stand_up(participant: BattleParticipant) -> None:
+def _stand_up(participant: BattleParticipant) -> list[dict]:
+    """The new round's step for his units: each changed one's `{warband_id, unit_key, status}`."""
     unit_information = normalize_unit_information(participant.unit_information_json)
-    changed = False
+    changed: list[dict] = []
     for key, entry in list(unit_information.items()):
-        if stand_up(entry):
-            changed = True
+        if now := stand_up(entry):
+            changed.append({"warband_id": participant.warband_id, "unit_key": key, "status": now})
             if is_empty(entry):
                 unit_information.pop(key)
     if changed:
         participant.unit_information_json = unit_information
         participant.save(update_fields=["unit_information_json", "updated_at"])
+    return changed
 
 
 def _start_next(battle: Battle, fighters: list[BattleParticipant], actor, *, forced: bool) -> dict:
     battle.round = (battle.round or 1) + 1
     battle.round_request = None
-    for participant in fighters:
-        _stand_up(participant)
-    stand_up_creatures(battle)
+    changes = [change for participant in fighters for change in _stand_up(participant)]
+    changes += stand_up_creatures(battle)
     battle.save(update_fields=["round", "round_request", "neutral_groups_json"])
-    payload = {"round": battle.round, "forced": forced}
+    payload: dict = {"round": battle.round, "forced": forced}
+    if changes:
+        payload["changes"] = changes
     return append_event(battle, BattleEvent.TYPE_ROUND_STARTED, actor_user=actor, payload=payload)
 
 

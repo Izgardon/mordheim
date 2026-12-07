@@ -216,19 +216,22 @@ def put_back(battle: Battle, creature_key: str) -> None:
         battle.save(update_fields=["neutral_groups_json"])
 
 
-def stand_up_creatures(battle: Battle) -> bool:
-    """A new round's step for every creature (knocked down stands, stunned is knocked down); whether any changed.
-    The caller saves the battle."""
+def stand_up_creatures(battle: Battle) -> list[dict[str, str]]:
+    """A new round's step for every creature (knocked down stands, stunned is knocked down): each changed one's
+    `{neutral_key, status}` (its new status). The caller saves the battle."""
     groups = neutral_groups(battle)
-    changed = False
+    changed: list[dict[str, str]] = []
     for group in groups:
         for creature in group.get("creatures", []):
             if not isinstance(creature, dict):
                 continue
             if creature.get("status") == KNOCKED_DOWN:
-                creature["status"], changed = STANDING, True
+                creature["status"] = STANDING
             elif creature.get("status") == STUNNED:
-                creature["status"], changed = KNOCKED_DOWN, True
+                creature["status"] = KNOCKED_DOWN
+            else:
+                continue
+            changed.append({"neutral_key": str(creature.get("key", "")), "status": creature["status"]})
     if changed:
         battle.neutral_groups_json = groups
     return changed

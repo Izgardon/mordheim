@@ -200,6 +200,7 @@ export default function BattleScreen({ screen, isMobile }: { screen: Screen; isM
       isMobile={isMobile}
       onOpen={(unit, tab) => openGear(unit, tab)}
       actions={myActions}
+      roundMarks={me ? screen.roundMarks.warband(me.warband.id) : undefined}
     />
   ) : (
     <p className="m-0 text-sm text-muted-foreground">You aren't fighting in this battle.</p>
@@ -221,6 +222,7 @@ export default function BattleScreen({ screen, isMobile }: { screen: Screen; isM
         setPanel("add");
       }}
       onRemove={() => void screen.removeGroup(side.group.key)}
+      roundMarks={screen.roundMarks.creatures}
     />
   ) : side.mine ? (
     mine
@@ -230,6 +232,7 @@ export default function BattleScreen({ screen, isMobile }: { screen: Screen; isM
       roster={rosters[side.participant.user.id]}
       isMobile={isMobile}
       onOpen={(unit, tab) => openGear(unit, tab, true)}
+      roundMarks={screen.roundMarks.warband(side.participant.warband.id)}
     />
   );
 

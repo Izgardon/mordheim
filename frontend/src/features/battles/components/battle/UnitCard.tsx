@@ -2,6 +2,8 @@ import { StatStrip } from "@/components/ui/stat-strip";
 import { cn } from "@/lib/utils";
 
 import { statValues, type BattleUnitView } from "./battle-units";
+import type { RoundMark } from "./round-marks";
+import RoundMarkChip from "./RoundMarkChip";
 import {
   HorseIcon,
   KillButton,
@@ -20,7 +22,7 @@ import {
 export type UnitCardActions = {
   canAct: boolean;
   saving: boolean;
-  /** Left out for a temporary unit or a pet: a killer is always one of the warband's own. */
+  /** Left out for a pet: it never scores a kill. */
   onKill?: () => void;
   onCycle: () => void;
   onWounds: (delta: number) => void;
@@ -35,6 +37,8 @@ type UnitCardProps = {
   typeLine: string;
   /** His status changed a moment ago: the card and its status row are marked briefly. */
   recent?: boolean;
+  /** The new round stood him up or knocked him down: a chip until closed or the round ends. */
+  roundMark?: { mark: RoundMark; onDismiss: () => void } | null;
   onOpen: (tab: GearTab) => void;
   actions?: UnitCardActions;
 };
@@ -51,7 +55,14 @@ type UnitCardProps = {
  * `recent` marks the model and its status row for a moment after the status changes (William, 12
  * Nov 2026); the mark clears itself, whoever changed it.
  */
-export default function UnitCard({ view, typeLine, recent, onOpen, actions }: UnitCardProps) {
+export default function UnitCard({
+  view,
+  typeLine,
+  recent,
+  roundMark,
+  onOpen,
+  actions,
+}: UnitCardProps) {
   const { unit, status } = view;
   const out = status === "out_of_action";
   const note = view.info?.notes?.trim() ?? "";
@@ -80,6 +91,13 @@ export default function UnitCard({ view, typeLine, recent, onOpen, actions }: Un
           />
         ) : null}
       </div>
+      {roundMark ? (
+        <RoundMarkChip
+          mark={roundMark.mark}
+          name={unit.displayName}
+          onDismiss={roundMark.onDismiss}
+        />
+      ) : null}
       {out ? null : (
         <StatStrip values={statValues(view.stats, view.written)} highlighted={view.highlighted} />
       )}

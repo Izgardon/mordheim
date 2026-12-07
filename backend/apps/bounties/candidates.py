@@ -10,6 +10,7 @@ from typing import Any
 from django.db.models import Q, QuerySet
 
 from apps.battles.models import Battle, BattleKill, BattleParticipant
+from apps.battles.models.kill import TEMPORARY
 from apps.campaigns.selectors import format_short_date
 from apps.warbands.models import HenchmenGroup, Hero, Hireling, not_dismissed
 
@@ -24,7 +25,8 @@ def _since(bounty: Bounty, prefix: str = "") -> Q:
 
 
 def kill_candidates(bounty: Bounty, warband_id: int) -> QuerySet[BattleKill]:
-    """His warband's live kills of the target since the bounty was posted, newest first (one query)."""
+    """His warband's live kills of the target since the bounty was posted, newest first (one query): a temporary unit's
+    are left out, as no claim can name one."""
     if bounty.target_hero_id is None:
         return BattleKill.objects.none()
     kills = BattleKill.objects.filter(
@@ -33,7 +35,8 @@ def kill_candidates(bounty: Bounty, warband_id: int) -> QuerySet[BattleKill]:
         voided_at__isnull=True,
         created_at__gte=bounty.created_at,
     )
-    return kills.exclude(battle__status=Battle.STATUS_CANCELED).select_related("battle").order_by("-created_at", "-id")
+    kills = kills.exclude(battle__status=Battle.STATUS_CANCELED).exclude(killer_kind=TEMPORARY)
+    return kills.select_related("battle").order_by("-created_at", "-id")
 
 
 def out_of_action_battles(bounty: Bounty, warband_id: int) -> QuerySet[Battle]:

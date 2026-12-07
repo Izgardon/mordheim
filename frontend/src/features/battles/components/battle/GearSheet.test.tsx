@@ -62,6 +62,39 @@ describe("GearSheet", () => {
   });
 });
 
+describe("the spells quick reference", () => {
+  it("leads each spell with its difficulty, and a spell or prayer with none with nothing", () => {
+    // William, 7 Dec 2026: "make the DC more clear and pop more as thats the most important"
+    const caster = {
+      ...unit,
+      spells: [
+        { id: 7, name: "Hammer of Sigmar", dc: 7 },
+        { id: 8, name: "Healing Hand", dc: "Auto" },
+        { id: 9, name: "Potion of Speed", dc: "" },
+      ],
+    } as unknown as PrebattleUnit;
+    renderWithQueryClient(
+      <GearSheet
+        campaignId={1}
+        target={{ unit: caster, tab: "spells" }}
+        canAct
+        usedCount={() => 0}
+        busyKey={null}
+        onOpenChange={vi.fn()}
+        onUse={vi.fn()}
+        onUndoUse={vi.fn()}
+      />
+    );
+
+    const hammer = screen.getByRole("button", { name: /Hammer of Sigmar/ });
+    expect(hammer.firstElementChild).toHaveAccessibleName("Difficulty 7");
+    expect(screen.getByRole("img", { name: "Difficulty Auto" })).toBeInTheDocument();
+    expect(screen.getAllByRole("img", { name: /^Difficulty/ })).toHaveLength(2);
+    // the figure is the block's alone, never repeated in the line under the name
+    expect(hammer).not.toHaveTextContent("Spell · 7");
+  });
+});
+
 describe("the gear quick reference", () => {
   // William, 12 Nov 2026: "gear ref without the fluff"
   it("reads out an item's rules and leaves its flavour on its page", async () => {

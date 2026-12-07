@@ -1,11 +1,13 @@
 """A kill (next step 9): one row per kill, written in the same transaction as its `unit_kill_recorded` event.
 
 The event stays the feed and the undo log, its payload as before; everything that counts or reads kills reads this
-table. The killer is always one of a warband's own units in the battle: a hero, a henchman (with his group) or a hired
-sword (dramatis personae among them), never a temporary unit, a pet or a creature. The victim is a unit of a warband,
-or a victim that isn't a row (a temporary unit or a pet, a neutral creature, someone named by hand), kept as columns
-only. Exactly the unit keys matching each kind are set (check constraints); they are SET_NULL, so a kill outlives the
-unit's row with the names and traits saved at the time. Undo sets `voided_at`: the row stays, and nothing counts it.
+table. The killer is one of a warband's own units in the battle: a hero, a henchman (with his group) or a hired sword
+(dramatis personae among them), or a temporary unit (William, 7 Dec 2026: "let temporary units track kills, only really
+need the button to do it"), kept by its battle key (`killer_key`) and names alone, so nothing that counts a row's kills
+(taken out, accolades, bounties, the fallen) reads it; never a pet or a creature. The victim is a unit of a warband, or
+a victim that isn't a row (a temporary unit or a pet, a neutral creature, someone named by hand), kept as columns only.
+Exactly the unit keys matching each kind are set (check constraints); they are SET_NULL, so a kill outlives the unit's
+row with the names and traits saved at the time. Undo sets `voided_at`: the row stays, and nothing counts it.
 A take-down becomes a kill (`killed`) when its victim's owner rolls him Dead in his aftermath (William, 29 Nov 2026:
 "just dead result").
 """
@@ -21,7 +23,8 @@ from .event import BattleEvent
 
 HERO, HENCHMAN, HIRELING = "hero", "henchman", "hireling"
 TEMPORARY, CREATURE, SOMEONE_ELSE = "temporary", "creature", "someone_else"
-KILLER_KINDS = (HERO, HENCHMAN, HIRELING)
+ROW_KINDS = (HERO, HENCHMAN, HIRELING)  # a warband's own units, each a row
+KILLER_KINDS = (*ROW_KINDS, TEMPORARY)
 VICTIM_KINDS = (HERO, HENCHMAN, HIRELING, TEMPORARY, CREATURE, SOMEONE_ELSE)
 UNKEYED_VICTIMS = (TEMPORARY, CREATURE, SOMEONE_ELSE)  # victims that aren't rows
 KEYED_VICTIMS = (TEMPORARY, CREATURE)  # a battle-scoped key, so undo can stand the victim back up
@@ -69,6 +72,7 @@ class BattleKill(models.Model):
     killer_henchman = _unit("warbands.Henchman", "kills_scored")
     killer_group = _unit("warbands.HenchmenGroup", "kills_scored")
     killer_hireling = _unit("warbands.Hireling", "kills_scored")
+    killer_key = models.TextField(null=True, blank=True)  # a temporary unit's key in the battle
     killer_name = models.CharField(max_length=120, blank=True)
     killer_type = models.CharField(max_length=120, blank=True)  # "Youngblood": a nameless killer can still be told
     killer_leader = models.BooleanField(default=False)  # the warband's leader at the time (There can be only one)
@@ -93,6 +97,11 @@ class BattleKill(models.Model):
             models.CheckConstraint(check=_unit_keys("killer", KILLER_KINDS), name="battle_kill_killer_keys"),
             models.CheckConstraint(check=_unit_keys("victim", VICTIM_KINDS), name="battle_kill_victim_keys"),
             models.CheckConstraint(
+                check=Q(killer_kind=TEMPORARY, killer_key__isnull=False)
+                | (~Q(killer_kind=TEMPORARY) & Q(killer_key__isnull=True)),
+                name="battle_kill_killer_key",
+            ),
+            models.CheckConstraint(
                 check=~Q(victim_kind__in=(CREATURE, SOMEONE_ELSE)) | Q(victim_warband__isnull=True),
                 name="battle_kill_victim_warband",
             ),
@@ -112,7 +121,10 @@ class BattleKill(models.Model):
 
     @property
     def killer_unit_key(self) -> str | None:
-        """The killer's unit key in the battle ("hero:12", "henchman:88"), None once his row is gone."""
+        """The killer's unit key in the battle ("hero:12", "henchman:88", a temporary unit's own), None once his row is
+        gone."""
+        if self.killer_kind == TEMPORARY:
+            return self.killer_key
         unit_id = {HERO: self.killer_hero_id, HENCHMAN: self.killer_henchman_id, HIRELING: self.killer_hireling_id}
         found = unit_id.get(self.killer_kind)
         return f"{self.killer_kind}:{found}" if found else None

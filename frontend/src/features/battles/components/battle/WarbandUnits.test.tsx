@@ -3,7 +3,7 @@
  * your own side and another warband's alike; a type nobody brought has no heading. A model whose
  * status has just changed wears a brief mark (item 10).
  */
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { toParticipantRosters } from "@/features/battles/api/battle-queries";
@@ -18,7 +18,8 @@ import {
 
 import { battleSections } from "./battle-units";
 import { STATUS_MARK_MS } from "./use-recent-status";
-import WarbandUnits from "./WarbandUnits";
+import WarbandUnits, { type WarbandUnitActions } from "./WarbandUnits";
+import { setupUser } from "@/test/user-event";
 
 const headings = () => screen.getAllByRole("heading", { level: 2 }).map((node) => node.textContent);
 
@@ -39,6 +40,17 @@ const marks = (name: string) =>
   screen.getByRole("article", { name }).querySelectorAll(".status-flash").length;
 
 afterEach(() => vi.useRealTimers());
+
+const actions = (): WarbandUnitActions => ({
+  canAct: true,
+  savingKeys: {},
+  onKill: vi.fn(),
+  onStatus: vi.fn(),
+  onWounds: vi.fn(),
+  onDismount: vi.fn(),
+  onNote: vi.fn(),
+  onAdd: vi.fn(),
+});
 
 describe("WarbandUnits", () => {
   it("heads each section of your own side, in the cards' order", () => {
@@ -122,5 +134,77 @@ describe("WarbandUnits", () => {
 
     expect(headings()).toEqual(["Heroes"]);
     expect(screen.queryByRole("button", { name: "Add a unit" })).toBeNull();
+  });
+
+  it("gives a temporary unit the Kill button, and every type line its capitals", async () => {
+    // William, 7 Dec 2026: "let temporary units track kills, only really need the button to do it"
+    // and "battle mode unit type subtitle can we capitalise it"
+    const stats = {
+      movement: 9,
+      weapon_skill: 3,
+      ballistic_skill: 0,
+      strength: 4,
+      toughness: 3,
+      wounds: 1,
+      initiative: 4,
+      attacks: 1,
+      leadership: 5,
+      armour_save: null,
+    };
+    const wolf = { key: "custom:wolf", name: "Grey", unit_type: "giant wolf", stats };
+    const rosters = toParticipantRosters(battleRosters());
+    const sections = battleSections(
+      myParticipant({
+        selected_unit_keys_json: ["hero:1", "custom:wolf"],
+        custom_units_json: [wolf],
+      }),
+      rosters[ME.id]
+    );
+    const mine = actions();
+    const user = setupUser();
+    render(<WarbandUnits sections={sections} isMobile onOpen={vi.fn()} actions={mine} />);
+
+    const card = screen.getByRole("article", { name: "Grey" });
+    expect(within(card).getByText("Giant Wolf · Temporary")).toBeInTheDocument();
+    await user.click(within(card).getByRole("button", { name: "Log a kill for Grey, 0 so far" }));
+    expect(mine.onKill).toHaveBeenCalledWith("Grey", [
+      expect.objectContaining({ unit: expect.objectContaining({ key: "custom:wolf" }) }),
+    ]);
+  });
+
+  it("marks the models the new round stood up or knocked down, each closed by its X", async () => {
+    // William, 7 Dec 2026: "an individual marker on units that stood up/went to being knocked down"
+    const dismiss = vi.fn();
+    const roundMarks = {
+      of: (key: string) =>
+        key === "hero:1"
+          ? ("stood_up" as const)
+          : key === "henchman:2"
+            ? ("knocked_down" as const)
+            : null,
+      dismiss,
+    };
+    const user = setupUser();
+    render(
+      <WarbandUnits
+        sections={sectionsOf(true)}
+        isMobile
+        onOpen={vi.fn()}
+        actions={actions()}
+        roundMarks={roundMarks}
+      />
+    );
+
+    const wolf = screen.getByRole("article", { name: "Captain Wolf" });
+    expect(within(wolf).getByText("Stood up")).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("article", { name: "Youngbloods" })).getByText("Now knocked down")
+    ).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("article", { name: "Rolf" })).queryByText("Stood up")
+    ).toBeNull();
+
+    await user.click(within(wolf).getByRole("button", { name: "Close Stood up on Captain Wolf" }));
+    expect(dismiss).toHaveBeenCalledWith("hero:1");
   });
 });

@@ -141,11 +141,11 @@ export const distinctType = (unit: { unitType?: string | null; displayName: stri
     : "";
 
 /**
- * Whether a unit can log a kill: always one of the warband's own heroes, henchmen or hired
- * swords, never a temporary unit, a pet or a neutral creature (next step 9).
+ * Whether a unit can log a kill: the warband's own heroes, henchmen and hired swords, and its
+ * temporary units (William, 7 Dec 2026: "let temporary units track kills, only really need the
+ * button to do it"); never a pet or a neutral creature.
  */
-export const canScore = (unit: PrebattleUnit) =>
-  unit.kind === "hero" || unit.kind === "henchman" || unit.kind === "hireling";
+export const canScore = (unit: PrebattleUnit) => unit.kind !== "pet";
 
 /** A henchmen group as the battle shows it: the group and its members in this battle. */
 export type BattleGroupView = { group: HenchmenGroupRoster; members: BattleUnitView[] };

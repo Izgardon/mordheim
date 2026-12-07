@@ -49,6 +49,34 @@ class RoundTests(FightCase):
         self.assertNotIn(self.r, self.participant(self.battle_id, self.viewer).unit_information_json)  # stood up
         self.assertEqual(self.sent()[-1], "round_started")
 
+    def test_the_round_started_event_names_each_model_its_step_changed(self):
+        # William, 7 Dec 2026: "an individual marker on units that stood up/went to being knocked down"
+        self.set_status(self.player, self.a, "stunned")
+        self.set_status(self.viewer, self.r, "knocked_down")
+        self.ok(self.post_as(self.viewer, self.url(self.battle_id, "neutral-groups"), {"name": "Zombies"}), 201)
+        zombie = {"add": {"creature_type": "Zombie", "count": 2, "wounds": 1}}
+        self.ok(self.post_as(self.viewer, self.url(self.battle_id, "neutral-groups/n1"), zombie), 201)
+        self.ok(
+            self.post_as(self.player, self.url(self.battle_id, "neutral-creatures/n1-2"), {"status": "knocked_down"})
+        )
+
+        started = self.round(self.player, "force")["events"][-1]["payload_json"]
+
+        self.assertEqual(
+            started["changes"],
+            [
+                {"warband_id": self.warband.id, "unit_key": self.a, "status": "knocked_down"},
+                {"warband_id": self.rival.id, "unit_key": self.r, "status": "standing"},
+                {"neutral_key": "n1-2", "status": "standing"},
+            ],
+        )
+        # the next round changes only who is still down
+        self.assertEqual(
+            self.round(self.player, "force")["events"][-1]["payload_json"]["changes"],
+            [{"warband_id": self.warband.id, "unit_key": self.a, "status": "standing"}],
+        )
+        self.assertNotIn("changes", self.round(self.player, "force")["events"][-1]["payload_json"])
+
     def test_start_anyway_withdraw_and_agreeing_to_nothing(self):
         self.ok(self.post_as(self.viewer, self.url(self.battle_id, "round"), {"action": "agree"}), 400)
         self.round(self.player, "ask")

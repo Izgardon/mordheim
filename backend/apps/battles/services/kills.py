@@ -17,6 +17,7 @@ from django.db.models import OuterRef, QuerySet
 from django.db.models.functions import JSONObject
 
 from ..models import Battle, BattleEvent, BattleKill
+from ..models.kill import TEMPORARY
 
 UNDOABLE_TYPES = {
     BattleEvent.TYPE_UNIT_KILL_RECORDED: BattleEvent.TYPE_UNIT_KILL_VOIDED,
@@ -58,11 +59,15 @@ def count_by_unit(kills: Iterable[BattleKill], warband_id: int | None = None, *,
 
 
 def live_killers(battle: Any, warband: Any) -> ArraySubquery:
-    """One column: the killer (kind and row ids) of each live kill the warband scored in the battle (ids or
+    """One column: the killer (kind and row ids, a temporary unit's key) of each live kill the warband scored in the battle (ids or
     OuterRefs), so a read that already loads the warband or its participant counts kills in the same query."""
     kills = BattleKill.objects.filter(battle_id=battle, killer_warband_id=warband, voided_at__isnull=True)
     killer = JSONObject(
-        kind="killer_kind", hero="killer_hero_id", henchman="killer_henchman_id", hireling="killer_hireling_id"
+        kind="killer_kind",
+        hero="killer_hero_id",
+        henchman="killer_henchman_id",
+        hireling="killer_hireling_id",
+        key="killer_key",
     )
     return ArraySubquery(kills.order_by("id").values(json=killer))
 
@@ -71,6 +76,8 @@ def _killer_key(killer: Any) -> str | None:
     if not isinstance(killer, dict):
         return None
     kind = killer.get("kind")
+    if kind == TEMPORARY:  # a temporary unit's own battle key
+        return killer.get("key") if isinstance(killer.get("key"), str) else None
     unit_id = killer.get(kind) if isinstance(kind, str) else None
     return f"{kind}:{unit_id}" if isinstance(unit_id, int) else None
 

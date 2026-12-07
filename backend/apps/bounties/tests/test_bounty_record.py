@@ -66,6 +66,16 @@ class CandidateTests(BountyTestCase):
         self.assertEqual((claim["kill_id"], claim["unit_name"], claim["battle"]["id"]), (shot.id, "Kreech", street.id))
         self.assertEqual(claim["unit"], {"kind": "hero", "id": self.kreech.id, "name": "Kreech"})
 
+    def test_a_temporary_units_kill_of_the_target_is_no_claim(self):
+        # a temporary unit tracks kills (William, 7 Dec 2026) but is on no warband: no claim can name it
+        street = self.battle(self.crows, self.rival_warband)
+        dog = self.kill(street, self.kreech, self.seer, round=1)
+        BattleKill.objects.filter(id=dog.id).update(killer_kind="temporary", killer_hero=None, killer_key="custom:dog")
+
+        self.assertEqual(self.candidates()["candidates"], [])
+        refused = self.claim(self.admin, self.bounty, {"kill_id": dog.id})
+        self.assertEqual(refused.status_code, 400, refused.content)
+
     def test_an_out_of_action_on_record_needs_no_warning(self):
         ford = self.battle(self.crows, self.rival_warband, ooa=self.seer)
 

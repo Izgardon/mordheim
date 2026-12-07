@@ -52,9 +52,14 @@ class MomentTestCase(CampaignTestCase):
         )
 
     def kill(self, battle: Battle, killer: Any, victim: Any, round: int | None = 1, **fields: Any) -> BattleKill:
-        """A live kill of `killer` (a hero, henchman or hired sword) over `victim` (a hero, or a dict of columns)."""
+        """A live kill of `killer` (a hero, henchman or hired sword, or a temporary unit's `(key, name, warband)`)
+        over `victim` (a hero, or a dict of columns)."""
         event = BattleEvent.objects.create(battle=battle, type=BattleEvent.TYPE_UNIT_KILL_RECORDED, payload_json={})
-        if isinstance(killer, Henchman):
+        name = getattr(killer, "name", "")
+        if isinstance(killer, tuple):
+            key, name, warband = killer
+            keys = {"killer_kind": "temporary", "killer_key": key}
+        elif isinstance(killer, Henchman):
             keys = {"killer_kind": "henchman", "killer_henchman": killer, "killer_group": killer.group}
             warband = killer.group.warband
         else:
@@ -80,7 +85,7 @@ class MomentTestCase(CampaignTestCase):
             round=round,
             phase="fight" if round or fields.pop("legacy", False) else "after",
             killer_warband=warband,
-            killer_name=killer.name,
+            killer_name=name,
             killer_type=getattr(killer, "unit_type", ""),
             killer_leader=leader,
             **keys,

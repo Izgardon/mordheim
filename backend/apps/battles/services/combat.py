@@ -3,8 +3,8 @@ services/finishing.py).
 
 A kill is a battle_kill row (next step 9) written with the `unit_kill_recorded` event that names the killer and the
 victim (decision 5): tapped in battle (phase "fight"), or added in the killer's own postbattle (`source:
-"postbattle"`, phase "after"). The killer is one of the player's own heroes, henchmen or hired swords, never a
-temporary unit, a pet or a creature.
+"postbattle"`, phase "after"). The killer is one of the player's own heroes, henchmen or hired swords, or one of his
+temporary units (William, 7 Dec 2026), kept by its battle key; never a pet or a creature.
 """
 
 from typing import Any
@@ -12,8 +12,9 @@ from typing import Any
 from apps.warbands.models import Henchman, Hero, Hireling
 
 from ..models import Battle, BattleEvent, BattleKill, BattleParticipant
-from ..models.kill import AFTER, CREATURE, FIGHT, KILLER_KINDS, SOMEONE_ELSE, TEMPORARY
+from ..models.kill import AFTER, CREATURE, FIGHT, ROW_KINDS, SOMEONE_ELSE, TEMPORARY
 from ..validation.config import normalize_unit_information
+from ..validation.unit_keys import is_temporary
 from .errors import Refused, battle_status_changed
 from .events import append_event
 from .item_use import item_use_payload
@@ -26,7 +27,7 @@ from .selection import custom_unit_entry, selected_unit_keys
 from .unit_information import is_empty, unit_entry
 
 CASTERS = {"Wizard", "Priest"}
-NOT_A_KILLER = "Only your warband's own heroes, henchmen and hired swords score kills"
+NOT_A_KILLER = "Only your warband's own heroes, henchmen, hired swords and temporary units score kills"
 
 
 def _blank_unit_payload(unit: dict, warband_id: int | None) -> dict:
@@ -168,7 +169,7 @@ def _victim_columns(payload: dict, rows: dict[str, int], warband_id: int | None)
     }
     if payload.get("neutral_key"):
         return {**columns, "victim_kind": CREATURE, "victim_key": payload["neutral_key"]}
-    if payload.get("unit_type") in KILLER_KINDS:
+    if payload.get("unit_type") in ROW_KINDS:
         return {
             **columns,
             **_keys("victim", rows),
@@ -188,7 +189,8 @@ def record_kill(battle: Battle, participant: BattleParticipant, kill: dict, acto
     killer, victim, source = kill["killer"], kill["victim"], kill["source"]
     if killer["unit_key"] not in selected_unit_keys(participant):
         raise Refused("killer_unit_key is not selected for this participant")
-    if killer["unit_type"] not in KILLER_KINDS:
+    temporary = is_temporary(killer["unit_key"])
+    if killer["unit_type"] not in ROW_KINDS and not temporary:
         raise Refused(NOT_A_KILLER, code="not_a_killer")
     killer_info = normalize_unit_information(participant.unit_information_json).get(killer["unit_key"], {})
     if killer_info.get("out_of_action") and source == "battle":  # in postbattle he may have scored before
@@ -198,8 +200,8 @@ def record_kill(battle: Battle, participant: BattleParticipant, kill: dict, acto
     if victim is None and kill.get("victim_neutral_key"):
         find_creature(neutral_groups(battle), kill["victim_neutral_key"])  # refused before anything is written
     killer_payload, killer_rows = read_unit(participant, killer)
-    if not killer_rows:  # selected, but his row is gone from the warband
-        raise Refused(NOT_A_KILLER, code="not_a_killer")
+    if not killer_rows and not (temporary and custom_unit_entry(participant, killer["unit_key"])):
+        raise Refused(NOT_A_KILLER, code="not_a_killer")  # selected, but his row (or temporary unit) is gone
     participant.save(update_fields=["updated_at"])  # a kill is the player's activity (his row's last write)
     changed, taken_out = [participant.id], False
     victim_rows: dict[str, int] = {}
@@ -230,7 +232,8 @@ def record_kill(battle: Battle, participant: BattleParticipant, kill: dict, acto
         took_out_victim=taken_out,
         killed=bool(victim_rows) and killed_on_record(victim_participant, battle.id, victim),
         killer_warband_id=participant.warband_id,
-        killer_kind=killer["unit_type"],
+        killer_kind=TEMPORARY if temporary else killer["unit_type"],
+        killer_key=killer["unit_key"] if temporary else None,
         **_keys("killer", killer_rows),
         killer_name=_text(killer_payload.get("name")),
         killer_type=_text(killer_payload.get("type_name")),

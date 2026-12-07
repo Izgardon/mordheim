@@ -31,7 +31,7 @@ from apps.accolades.battle import Award, battle_awards
 from apps.accolades.rules import ACCOLADES, BATTLE
 from apps.accolades.services.awarding import rebuild_battle_accolades
 from apps.battles.models import Battle, BattleKill, BattleParticipant
-from apps.battles.models.kill import CREATURE, HENCHMAN, HERO, KILLER_KINDS
+from apps.battles.models.kill import CREATURE, HENCHMAN, HERO, ROW_KINDS
 from apps.battles.services.fighters import Fighter, Unit, fight_order, killer, unit_id
 from apps.battles.services.kills import live_kills
 
@@ -84,7 +84,7 @@ def _taken_out_by(kills: list[BattleKill], martyrs: dict[str, int]) -> dict[int,
     found: dict[str, int] = {}
     for kill in kills:
         key = kill.victim_unit_key
-        if kill.victim_kind in KILLER_KINDS and key in martyrs and kill.victim_warband_id == martyrs[key]:
+        if kill.victim_kind in ROW_KINDS and key in martyrs and kill.victim_warband_id == martyrs[key]:
             found[key] = kill.id
     by_kill: dict[int, list[str]] = {}
     for key, kill_id in found.items():

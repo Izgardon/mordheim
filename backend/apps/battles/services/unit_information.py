@@ -126,16 +126,17 @@ def is_empty(entry: dict[str, Any]) -> bool:
     )
 
 
-def stand_up(entry: dict[str, Any]) -> bool:
-    """A new round's step for one unit: knocked down stands up, stunned becomes knocked down. Whether it changed."""
+def stand_up(entry: dict[str, Any]) -> str | None:
+    """A new round's step for one unit: knocked down stands up, stunned becomes knocked down. His new status
+    ("standing" or "knocked_down"), None when it didn't change."""
     status = entry.get("status")
     if status == KNOCKED_DOWN:
         entry.pop("status")
-        return True
+        return "standing"
     if status == STUNNED:
         entry["status"] = KNOCKED_DOWN
-        return True
-    return False
+        return KNOCKED_DOWN
+    return None
 
 
 def _new_entry() -> dict[str, Any]:

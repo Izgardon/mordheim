@@ -36,6 +36,7 @@ KILL_FIELDS = (
     "killer_hero_id",
     "killer_henchman_id",
     "killer_hireling_id",
+    "killer_key",
     "victim_kind",
     "victim_warband_id",
     "victim_hero_id",

@@ -1,4 +1,6 @@
 import { StatStrip } from "@/components/ui/stat-strip";
+import type { SideRoundMarks } from "@/features/battles/hooks/useRoundMarks";
+import { titleCase } from "@/lib/title-case";
 import { cn } from "@/lib/utils";
 
 import {
@@ -15,6 +17,7 @@ import {
   WoundsControl,
   type GearTab,
 } from "./UnitCardParts";
+import RoundMarkChip from "./RoundMarkChip";
 
 /**
  * What a group card may do. Left out for another warband's group: everything about it is visible,
@@ -35,6 +38,8 @@ type GroupCardProps = {
   entry: BattleGroupView;
   /** The members whose status changed a moment ago: their tiles are marked briefly. */
   recentKeys?: ReadonlySet<string>;
+  /** The members the new round stood up or knocked down: a chip on each tile. */
+  roundMarks?: SideRoundMarks;
   onOpen: (tab: GearTab) => void;
   actions?: GroupCardActions;
 };
@@ -70,7 +75,13 @@ const TILE = "flex min-h-14 flex-col gap-px px-2 py-1.5 text-left text-ink";
  * A member in `recentKeys` wears a brief mark on his tile, which is both the model and the card's
  * section holding his status (William, 12 Nov 2026).
  */
-export default function GroupCard({ entry, recentKeys, onOpen, actions }: GroupCardProps) {
+export default function GroupCard({
+  entry,
+  recentKeys,
+  roundMarks,
+  onOpen,
+  actions,
+}: GroupCardProps) {
   const { group, members } = entry;
   const kills = members.reduce((sum, member) => sum + member.kills, 0);
   const allOut = members.every((member) => member.status === "out_of_action");
@@ -93,7 +104,7 @@ export default function GroupCard({ entry, recentKeys, onOpen, actions }: GroupC
             <h3 className="m-0 font-display text-[17px] font-semibold text-head">{group.name}</h3>
             <span className="font-mono text-xs text-accent-text">×{members.length}</span>
           </div>
-          <span className="text-xs text-muted-foreground">{group.unitType}</span>
+          <span className="text-xs text-muted-foreground">{titleCase(group.unitType)}</span>
         </div>
         {actions ? (
           <KillButton
@@ -120,52 +131,65 @@ export default function GroupCard({ entry, recentKeys, onOpen, actions }: GroupC
       ) : null}
       {note && onNote ? <NotePreview text={note} onOpen={onNote} /> : null}
       <div className="grid grid-cols-[repeat(auto-fill,minmax(100px,1fr))] gap-1.5">
-        {members.map((member) => (
-          <div
-            key={member.unit.key}
-            className={cn(
-              "flex flex-col border",
-              STATUS_TONE[member.status],
-              recentKeys?.has(member.unit.key) && "status-flash"
-            )}
-          >
-            {actions ? (
-              <button
-                type="button"
-                aria-label={`${member.unit.displayName}: ${STATUS_LABEL[member.status]}. Tap for the next`}
-                disabled={!actions.canAct || Boolean(actions.savingKeys[member.unit.key])}
-                onClick={() => actions.onCycle(member.unit.key)}
-                className={cn(TILE, "disabled:opacity-60")}
-              >
-                <MemberLines member={member} />
-              </button>
-            ) : (
-              <div className={TILE}>
-                <MemberLines member={member} />
-              </div>
-            )}
-            <div className="px-1 pb-1">
-              {actions ? (
-                <WoundsControl
-                  compact
-                  name={member.unit.displayName}
-                  wounds={member.wounds}
-                  max={member.maxWounds}
-                  disabled={
-                    !actions.canAct ||
-                    Boolean(actions.savingKeys[member.unit.key]) ||
-                    member.status === "out_of_action"
-                  }
-                  onChange={(delta) => actions.onWounds(member.unit.key, delta)}
-                />
-              ) : (
-                <span className="block text-center font-mono text-[11px] font-bold text-ink">
-                  W {member.wounds}/{member.maxWounds}
-                </span>
+        {members.map((member) => {
+          const mark = roundMarks?.of(member.unit.key, member.status);
+          return (
+            <div
+              key={member.unit.key}
+              className={cn(
+                "flex flex-col border",
+                STATUS_TONE[member.status],
+                recentKeys?.has(member.unit.key) && "status-flash"
               )}
+            >
+              {actions ? (
+                <button
+                  type="button"
+                  aria-label={`${member.unit.displayName}: ${STATUS_LABEL[member.status]}. Tap for the next`}
+                  disabled={!actions.canAct || Boolean(actions.savingKeys[member.unit.key])}
+                  onClick={() => actions.onCycle(member.unit.key)}
+                  className={cn(TILE, "disabled:opacity-60")}
+                >
+                  <MemberLines member={member} />
+                </button>
+              ) : (
+                <div className={TILE}>
+                  <MemberLines member={member} />
+                </div>
+              )}
+              {mark ? (
+                <div className="px-1 pt-1">
+                  <RoundMarkChip
+                    compact
+                    mark={mark}
+                    name={member.unit.displayName}
+                    onDismiss={() => roundMarks?.dismiss(member.unit.key)}
+                  />
+                </div>
+              ) : null}
+              <div className="px-1 pb-1">
+                {actions ? (
+                  <WoundsControl
+                    compact
+                    name={member.unit.displayName}
+                    wounds={member.wounds}
+                    max={member.maxWounds}
+                    disabled={
+                      !actions.canAct ||
+                      Boolean(actions.savingKeys[member.unit.key]) ||
+                      member.status === "out_of_action"
+                    }
+                    onChange={(delta) => actions.onWounds(member.unit.key, delta)}
+                  />
+                ) : (
+                  <span className="block text-center font-mono text-[11px] font-bold text-ink">
+                    W {member.wounds}/{member.maxWounds}
+                  </span>
+                )}
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </article>
   );

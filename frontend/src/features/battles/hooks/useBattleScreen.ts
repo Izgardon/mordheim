@@ -25,6 +25,7 @@ import { useCreatorCancel } from "@/features/battles/hooks/useCreatorCancel";
 import { useEventUndo } from "@/features/battles/hooks/useEventUndo";
 import { useFinishMine } from "@/features/battles/hooks/useFinishMine";
 import { useHappenings } from "@/features/battles/hooks/useHappenings";
+import { useRoundMarks } from "@/features/battles/hooks/useRoundMarks";
 import {
   useSingleUseItemActions,
   useUsedSingleUseItems,
@@ -89,6 +90,8 @@ export function useBattleScreen() {
     userId,
     applyBattleResponse,
   });
+
+  const roundMarks = useRoundMarks(battleId, events, round);
 
   const myRoster = me ? rosters[me.user.id] : undefined;
   const sections = useMemo(() => (me ? battleSections(me, myRoster) : null), [me, myRoster]);
@@ -234,6 +237,7 @@ export function useBattleScreen() {
     finishing,
     creatorCancel,
     happenings,
+    roundMarks,
     setStatus,
     setDismounted,
     recordKill,

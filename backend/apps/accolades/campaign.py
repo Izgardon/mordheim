@@ -10,7 +10,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 
 from apps.battles.models import BattleKill
-from apps.battles.models.kill import KILLER_KINDS
+from apps.battles.models.kill import ROW_KINDS
 
 from .battle import is_enemy
 from .services.history import Fought, History, Holder
@@ -66,7 +66,7 @@ def _wanted(found: list[CampaignAward], holder: Holder, fought: list[Fought]) ->
 
 def _row_victim(kill: BattleKill) -> str | None:
     """A victim who is one of a warband's own rows ("hero:9"): a battle's own units are named afresh each battle."""
-    return kill.victim_unit_key if kill.victim_kind in KILLER_KINDS else None
+    return kill.victim_unit_key if kill.victim_kind in ROW_KINDS else None
 
 
 def _kills(

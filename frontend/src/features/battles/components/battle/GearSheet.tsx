@@ -11,6 +11,7 @@ import { ProfileStrip, type CatalogueProfile } from "@/features/reference/profil
 import { cameThrough, unitGroups, useSkillGroups } from "@/features/skills/skill-groups";
 import { cn } from "@/lib/utils";
 
+import SpellDifficulty, { spellDifficulty } from "./SpellDifficulty";
 import type { GearTab } from "./UnitCardParts";
 
 type GearEntry = {
@@ -20,6 +21,8 @@ type GearEntry = {
   rules: { name: string; text: string }[];
   /** An Animal item's beast's profile (its specials are among `rules`). */
   profile?: CatalogueProfile | null;
+  /** A spell's difficulty ("7", "Auto"), shown first on its line; "" or left out for none. */
+  difficulty?: string;
   /** A single-use item: its id, how many it has and how many are used. */
   single?: { itemId: number; quantity: number; used: number };
 };
@@ -115,13 +118,11 @@ export default function GearSheet({
           ]
         : (unit.spells ?? []).map((owned) => {
             const spell = spells.find((entry) => entry.id === owned.id);
-            const difficulty = owned.dc ?? spell?.dc;
             return {
               key: `spell:${owned.id}`,
               name: owned.name,
-              kind:
-                [spell?.type, difficulty ? String(difficulty) : null].filter(Boolean).join(" · ") ||
-                "Spell",
+              kind: spell?.type || "Spell",
+              difficulty: spellDifficulty(owned.dc ?? spell?.dc),
               rules: spell?.description ? [{ name: "Effect", text: spell.description }] : [],
             };
           });
@@ -154,9 +155,13 @@ export default function GearSheet({
                 type="button"
                 aria-expanded={isOpen}
                 onClick={() => setOpenKey(isOpen ? null : entry.key)}
-                className="flex min-h-12 items-center justify-between gap-2.5 px-3 text-left"
+                className={cn(
+                  "flex min-h-12 items-center justify-between gap-2.5 pr-3 text-left",
+                  entry.difficulty ? "pl-0" : "pl-3"
+                )}
               >
-                <span className="flex flex-col">
+                {entry.difficulty ? <SpellDifficulty value={entry.difficulty} /> : null}
+                <span className="flex flex-1 flex-col">
                   <span className="text-sm font-bold text-ink">{entry.name}</span>
                   <span className="text-xs text-muted-foreground">
                     {entry.kind}

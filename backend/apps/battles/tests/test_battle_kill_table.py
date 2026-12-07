@@ -59,13 +59,20 @@ class KillConstraintTests(KillTableTestCase):
         self.row(victim_kind="creature", victim_hero=None, victim_warband=None, victim_key="n1-2")
         self.row(victim_kind="someone_else", victim_hero=None, victim_warband=None, victim_name="Ogre")
         self.row(phase="after", round=None, victim_caster="Wizard")
-        self.assertEqual(BattleKill.objects.count(), 7)
+        self.row(killer_kind="temporary", killer_hero=None, killer_key="custom:dog", killer_name="War Dog")
+        self.assertEqual(BattleKill.objects.count(), 8)
 
     def test_only_the_keys_matching_each_kind_may_be_set(self):
         cases: dict[str, dict[str, Any]] = {
             "killer_keys": {"killer_henchman": self.sister},  # a hero killer with a henchman's key
             "killer_keys ": {"killer_kind": "creature", "killer_hero": None},  # never a creature
             "killer_keys  ": {"killer_kind": "hireling"},  # a hired sword with a hero's key
+            "killer_keys   ": {
+                "killer_kind": "temporary",
+                "killer_key": "custom:dog",
+            },  # a temporary killer isn't a row
+            "killer_key": {"killer_kind": "temporary", "killer_hero": None},  # it needs its key
+            "killer_key ": {"killer_key": "custom:dog"},  # a row's killer has none
             "victim_keys": {"victim_kind": "henchman", "victim_hireling": self.ogre},
             "victim_keys ": {"victim_kind": "temporary", "victim_key": "custom:dog"},  # a temporary victim isn't a row
             "victim_keys  ": {"victim_kind": "dragon", "victim_hero": None},
@@ -221,6 +228,34 @@ class KillWriteTests(BattleTestCase):
         creature = state["battle"]["neutral_groups"][0]["creatures"][1]
         self.assertEqual(creature["status"], "standing")  # the undo stood it back up from its key
         self.assertTrue(BattleKill.objects.filter(event_id=dog["events"][0]["id"], voided_at__isnull=True).exists())
+
+    def test_a_temporary_unit_scores_counts_on_its_card_and_undoes(self):
+        # William, 7 Dec 2026: "let temporary units track kills, only really need the button to do it"
+        wolf = {"key": "bestiary:wolf", "name": "Wolf", "unit_type": "Dire Wolf", "stats": {}}
+        body = {"selected_unit_keys_json": [self.a, "bestiary:wolf"], "custom_units_json": [wolf]}
+        self.ok(self.post_as(self.player, self.url(self.battle_id, "config"), body))
+
+        killed = self.ok(self.kill(self.player, self.battle_id, "bestiary:wolf", self.r, how="melee"), 201).data
+        kill = BattleKill.objects.get()
+        self.assertEqual(
+            (kill.killer_kind, kill.killer_key, kill.killer_name, kill.killer_type, kill.killer_unit_key),
+            ("temporary", "bestiary:wolf", "Wolf", "Dire Wolf", "bestiary:wolf"),
+        )
+        self.assertEqual((kill.killer_hero_id, kill.killer_henchman_id, kill.killer_hireling_id), (None, None, None))
+        self.assertEqual(self.counts(), {"bestiary:wolf": 1})
+        self.assertTrue(killed["events"][0]["payload_json"]["victim_ooa"])
+
+        undo = self.post_as(self.player, f"{self.url(self.battle_id, 'events')}{killed['events'][0]['id']}/void/")
+        self.assertEqual(self.ok(undo).data["events"][-1]["payload_json"]["unit_key"], "bestiary:wolf")
+        self.assertIsNotNone(BattleKill.objects.get().voided_at)
+        self.assertEqual(self.counts(), {})
+        viewer = self.participant(self.battle_id, self.viewer).unit_information_json
+        self.assertNotIn(self.r, viewer)  # the undo stood the rat back up
+
+    def test_a_temporary_unit_that_is_not_in_the_battle_scores_nothing(self):
+        refused = self.kill(self.player, self.battle_id, "custom:ghost", self.r)
+        self.assertEqual(refused.status_code, 400)
+        self.assertFalse(BattleKill.objects.exists())
 
     def test_a_kill_after_the_fight_has_no_round(self):
         self.ok(self.finish_mine(self.player, self.battle_id, "won"))

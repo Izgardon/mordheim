@@ -5,6 +5,7 @@ moments, so an undone take-down takes its accolade back."""
 from datetime import UTC, datetime
 
 from apps.accolades.models import UnitAccolade
+from apps.accolades.services.campaign import check_after_battle
 from apps.battles.models import Battle
 from apps.campaigns.models import Campaign, CampaignSettings
 from apps.campaigns.pivotal_moments import regenerate_pivotal_moments
@@ -182,4 +183,22 @@ class AccoladeMomentTests(AccoladeTestCase):
         regenerate_pivotal_moments(battle)
 
         self.assertEqual([moment["kind"] for moment in self.moments(battle)], ["giant_slayer"])
+        self.assertFalse(UnitAccolade.objects.exists())
+
+    def test_a_temporary_units_take_downs_are_moments_naming_it_and_nobodys_accolade(self):
+        # William, 7 Dec 2026: temporary units track kills; they are on no warband, so they hold no medal
+        battle = self.battle([self.warband.id])
+        self.fighter(battle, self.player, self.warband, [f"hero:{self.abbess.id}", "custom:dog"], [])
+        rats = [f"hero:{hero.id}" for hero in (self.brute, self.skritch, self.rat)]
+        self.fighter(battle, self.rival, self.rival_warband, rats, rats)
+        for victim in (self.brute, self.skritch, self.rat):
+            self.kill(battle, ("custom:dog", "War Dog", self.warband), victim, round=1, how="melee")
+        regenerate_pivotal_moments(battle)
+
+        moments = [(moment["kind"], moment["detail"]) for moment in self.moments(battle)]
+        self.assertIn(("first_blood", "War Dog drew first blood against Brute."), moments)
+        self.assertIn(("rampage", "War Dog took 3 enemies out of action."), moments)
+        self.assertIn(("giant_slayer", "War Dog took large target Brute out of action."), moments)
+        self.assertFalse(UnitAccolade.objects.exists())
+        check_after_battle(battle)  # the campaign accolades read it and pass it by
         self.assertFalse(UnitAccolade.objects.exists())

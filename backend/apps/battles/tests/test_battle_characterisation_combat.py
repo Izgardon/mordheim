@@ -245,7 +245,7 @@ class BattleKillAndOoaTests(BattleTestCase):
 
     def test_henchmen_custom_units_and_named_victims(self):
         by_henchman = self.ok(self.kill(self.player, self.battle_id, self.s, victim_name=" Ogre "), 201).data
-        by_dog = self.kill(self.player, self.battle_id, "custom:dog", self.r)
+        by_dog = self.kill(self.player, self.battle_id, "custom:dog", victim_name="Rat")
 
         self.assertEqual(
             by_henchman["events"][0]["payload_json"],
@@ -257,9 +257,9 @@ class BattleKillAndOoaTests(BattleTestCase):
                 "round": 1,
             },
         )
-        # a temporary unit never scores a kill (next step 9: the killer is always one of the warband's own)
-        detail = "Only your warband's own heroes, henchmen and hired swords score kills"
-        self.assertEqual((by_dog.status_code, by_dog.data), (400, {"detail": detail, "code": "not_a_killer"}))
+        # a temporary unit scores too (William, 7 Dec 2026), named from his battle entry
+        killer = self.ok(by_dog, 201).data["events"][0]["payload_json"]["killer"]
+        self.assertEqual((killer["unit_key"], killer["name"], killer["type_name"]), ("custom:dog", "War Dog", "Dog"))
         kill = BattleKill.objects.get(event_id=by_henchman["events"][0]["id"])
         self.assertEqual((kill.killer_henchman_id, kill.killer_group_id), (self.sister.id, self.sister.group_id))
         self.assertEqual((kill.victim_kind, kill.victim_name, kill.victim_warband_id), ("someone_else", "Ogre", None))

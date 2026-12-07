@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from ..models import BattleKill, BattleParticipant
-from ..models.kill import FIGHT, HENCHMAN, KILLER_KINDS
+from ..models.kill import FIGHT, HENCHMAN, ROW_KINDS
 
 
 @dataclass(frozen=True)
@@ -26,6 +26,10 @@ class Unit:
 
 
 def killer(kill: BattleKill) -> Unit:
+    """The kill's killer: one of a warband's own with his keys, or a temporary unit by its name alone (so a moment
+    names him and no accolade is his)."""
+    if kill.killer_kind not in ROW_KINDS:
+        return Unit(kill.killer_called(start=True))
     return Unit(
         kill.killer_called(start=True),
         kill.killer_kind,
@@ -76,7 +80,7 @@ class Fighter:
                 if member.get("key") == unit_key:
                     return Unit(member.get("displayName") or "A henchman", HENCHMAN, henchman=row_id, group=group["id"])
         for entry in [*roster.get("heroes", []), *roster.get("hirelings", [])]:
-            if entry.get("key") == unit_key and kind in KILLER_KINDS:
+            if entry.get("key") == unit_key and kind in ROW_KINDS:
                 return Unit(entry.get("displayName") or kind.title(), kind, **{kind: row_id})
         for owner in [*roster.get("heroes", []), *roster.get("hirelings", []), *roster.get("henchmenGroups", [])]:
             for pet in owner.get("pets", []):
