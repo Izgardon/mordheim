@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 
 import { useAftermathReadOnly } from "./aftermath-read-only";
 import AftermathTalent, { type TalentContext } from "./AftermathTalent";
+import { statGain } from "./aftermath-stat-gain";
 import {
   advanceLabel,
   awaitsFollowUp,
@@ -24,7 +25,8 @@ const PILL = "min-h-9 min-w-10 border px-2 text-xs font-bold";
  * One advance already rolled in the Experience step: the XP it came at, the 2D6 that gave it, and,
  * where a hero's 2D6 needs his D6, an arrow to a highlighted "Roll D6: Strength or Attacks" with
  * the D6 rolled or typed right there (William, 29 Nov 2026: "just better highlighting and
- * arrows"), then an arrow to what it gives ("Needs a D6" until it is in), and Undo. A repeat — the
+ * arrows"), then an arrow to what it gives ("Needs a D6" until it is in; a stat from and to,
+ * "+1 Strength 3 → 4"), and Undo. A repeat — the
  * lad's got talent on a group that has just had it — is greyed with the warning and a 2D6 to roll
  * again (William, 12 Nov 2026: "greyed with a warning, and a prompt to re-roll"), the same bar the
  * warband page's advance dialog puts on the table before the roll. Nothing is refused.
@@ -50,6 +52,8 @@ export default function XpAdvanceLine({
   const choosable = !row.group && done.rolls.length === 2 && done.rolls[0] + done.rolls[1] === 7;
   const choice = row.group ? null : followUpChoice(done.rolls);
   const waiting = awaitsFollowUp(done);
+  // a stat it raises, from and to (William, 7 Dec 2026)
+  const gain = statGain(row.stats ?? null, row.advances, index);
   const arrow = <ArrowRight className="h-4 w-4 shrink-0 text-accent-text" aria-hidden="true" />;
 
   return (
@@ -106,6 +110,14 @@ export default function XpAdvanceLine({
         >
           {done.label}
         </span>
+        {gain ? (
+          <span className="font-mono text-[13px] font-bold text-head">
+            {gain.from} → {gain.to}
+          </span>
+        ) : null}
+        {gain?.overMax ? (
+          <span className="text-xs font-semibold text-danger">Above their race maximum</span>
+        ) : null}
         {choosable && !readOnly
           ? (["WS", "BS"] as const).map((stat) => (
               <button

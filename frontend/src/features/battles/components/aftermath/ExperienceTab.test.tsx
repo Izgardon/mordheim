@@ -169,6 +169,23 @@ describe("a repeat advance", () => {
     vi.mocked(rollDie).mockReset();
   });
 
+  // William, 7 Dec 2026: "if a unit gets a stat increase can we see what its going from and to"
+  it("shows a stat advance going from and to, warned past his race's maximum", () => {
+    show(
+      row(
+        [
+          { id: "S", label: "+1 Strength", at: 6, rolls: [3, 3, 2] },
+          { id: "S", label: "+1 Strength", at: 8, rolls: [3, 3, 1] },
+        ],
+        { stats: { values: { strength: 3 }, max: { strength: 4 }, applied: false } }
+      )
+    );
+
+    expect(screen.getByText("3 → 4")).toBeInTheDocument();
+    expect(screen.getByText("4 → 5")).toBeInTheDocument();
+    expect(screen.getAllByText("Above their race maximum")).toHaveLength(1);
+  });
+
   it("greys the lad's got talent when the group has just had it, and prompts a roll again", () => {
     show(group([TALENT], ["I", "LGT"]));
 

@@ -142,7 +142,8 @@ export default function AftermathBody({
             postgame.sheet,
             campaign,
             battleState.suggested_postbattle,
-            postgame.locks.xp
+            postgame.locks.xp,
+            postgame.races
           )}
           isMobile={isMobile}
           talent={talentContext(campaignId, me.warband.id, postgame.sheet, campaign, draft)}

@@ -17,6 +17,7 @@ import type {
 import { toastBattleWarnings } from "@/features/battles/utils/battle-warnings";
 import { warbandSheetQuery } from "@/features/warbands/api/warband-queries";
 import type { WarbandResource } from "@/features/warbands/types/warband-types";
+import { useCatalogue } from "@/lib/catalogue-queries";
 import { getErrorMessage } from "@/lib/get-error-message";
 import { useAppStore } from "@/stores/app-store";
 
@@ -48,6 +49,8 @@ export function usePostgameDraft({
   const warbandId = participant.warband.id;
   const sheet = useQuery(warbandSheetQuery(campaignId, warbandId));
   const resources = sheet.data?.summary.resources ?? NO_RESOURCES;
+  // the race maximums a stat advance is read against on the Experience step
+  const races = useCatalogue("races", campaignId).data;
   const { applyBattleResponse, roster } = battle;
   const drafting = usePostbattleDraft({
     campaignId,
@@ -138,6 +141,7 @@ export function usePostgameDraft({
 
   return {
     sheet: sheet.data,
+    races,
     resources,
     drafting,
     explore,

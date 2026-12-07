@@ -4,6 +4,7 @@ import type {
   BattlePostbattleState,
   BattlePostbattleSuggestion,
 } from "@/features/battles/types/battle-types";
+import type { Race } from "@/features/races/types/race-types";
 import type { WarbandSheet } from "@/features/warbands/types/warband-sheet";
 import {
   DEFAULT_HENCHMEN_LEVEL_THRESHOLDS,
@@ -19,6 +20,8 @@ import {
   resolveHero1d6Stat,
   resolveHero2d6Stat,
 } from "@/features/warbands/utils/levelup-utils";
+
+import type { XpStats } from "./aftermath-stat-gain";
 
 /** One unit's line on the Experience tab: a hero, a hired sword, or a henchmen group. */
 export type XpRow = {
@@ -38,6 +41,8 @@ export type XpRow = {
   advances: BattlePostbattleAdvance[];
   /** A group's level-up codes before this battle, oldest first: what a repeat is measured against. */
   history: string[];
+  /** What a stat advance raises from (`statGain`); none known: left out. */
+  stats?: XpStats | null;
 };
 
 const idOf = (unitKey: string) => Number(unitKey.split(":")[1]);
@@ -48,15 +53,23 @@ const reasonText = (reasons?: { label: string; xp: number }[]) =>
  * The Experience tab's rows from the draft: each unit's XP before the battle (its sheet), what it
  * earns (half for a slow learner), why, its table (a hired sword's own, William, 7 Nov 2026)
  * and the advances already rolled. Once the step is `applied` the sheet already holds the battle's
- * XP, so it is taken back off to show where each unit started.
+ * XP, so it is taken back off to show where each unit started. Each row keeps the unit's profile
+ * and his race's maximum (`races`, the catalogue's), which a stat advance reads from and to.
  */
 export function buildXpRows(
   draft: BattlePostbattleState,
   sheet: WarbandSheet | undefined,
   campaign: CampaignSummary | null,
   suggestion: BattlePostbattleSuggestion | undefined,
-  applied = false
+  applied = false,
+  races: Race[] = []
 ): XpRow[] {
+  const statsOf = (unit: { race_id: number | null; written_stats?: XpStats["written"] }) => ({
+    values: unit,
+    written: unit.written_stats,
+    max: races.find((race) => race.id === unit.race_id) ?? null,
+    applied,
+  });
   const heroTable = normalizeThresholdList(
     campaign?.hero_level_thresholds,
     DEFAULT_HERO_LEVEL_THRESHOLDS
@@ -92,6 +105,7 @@ export function buildXpRows(
         thresholds: groupTable,
         advances: result.advances ?? [],
         history: group.talent_used ? [LADS_GOT_TALENT] : [],
+        stats: statsOf(group),
       });
       groups.set(group.id, row);
       rows.push(row);
@@ -113,6 +127,7 @@ export function buildXpRows(
         thresholds: result.unit_kind === "hero" ? heroTable : hiredSwordTable,
         advances: result.advances ?? [],
         history: [],
+        stats: statsOf(unit),
       })
     );
   }
