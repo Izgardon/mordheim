@@ -64,15 +64,23 @@ export const feeOf = (fee: Fee | null | undefined): Fee => ({ ...blankFee(), ...
 /** The words a fee asks that nothing charges, which Paid records (the server's `settle`). */
 export const feeSettle = (fee: Fee | null | undefined): string => feeOf(fee).settle?.trim() ?? "";
 
-/** "70 gc + 3D6", "90 gc + 5 Campaign points", "1 Wyrdstone", "Takes a hero's place", "-". */
+/** A fee's gold and dice as one price, the way the store writes one: "70 + 3D6 gc", "2D6×5 gc". */
+function goldAndDice(fee: Fee) {
+  const dice = fee.dice
+    ? `${fee.dice === 1 ? "" : fee.dice}D6${fee.dice_multiplier ? `×${fee.dice_multiplier}` : ""}`
+    : "";
+  const price = [fee.gold !== null ? String(fee.gold) : "", dice].filter(Boolean).join(" + ");
+  return price ? `${price} gc` : "";
+}
+
+/** "70 + 3D6 gc", "90 gc + 5 Campaign points", "1 Wyrdstone", "Takes a hero's place", "-". */
 export function formatFee(raw: Fee | null | undefined) {
   const fee = feeOf(raw);
   if (fee.kind === "none") return "None";
   if (fee.kind === "replaces_hero") return "Takes a hero's place";
   if (fee.kind === "special") return "See their rules";
   const parts = [
-    fee.gold !== null ? `${fee.gold} gc` : "",
-    fee.dice ? `${fee.dice}D6${fee.dice_multiplier ? `×${fee.dice_multiplier}` : ""}` : "",
+    goldAndDice(fee),
     ...fee.resources.map((line) => `${line.amount} ${line.resource}`),
   ].filter(Boolean);
   return parts.join(" + ") || "-";
@@ -93,12 +101,8 @@ export function upkeepWords(raw: Fee | null | undefined) {
 export function feeReads(raw: Fee | null | undefined) {
   const fee = feeOf(raw);
   if (fee.kind !== "gold") return formatFee(fee);
-  const dice = fee.dice
-    ? `${fee.dice === 1 ? "" : fee.dice}D6${fee.dice_multiplier ? `×${fee.dice_multiplier}` : ""}`
-    : "";
-  const gold = [fee.gold !== null ? String(fee.gold) : "", dice].filter(Boolean).join(" + ");
   const parts = [
-    gold ? `${gold} gc` : "",
+    goldAndDice(fee),
     ...fee.resources.map((line) => `${line.amount} ${line.resource}`),
   ];
   return parts.filter(Boolean).join(" and ") || "-";

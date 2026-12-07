@@ -10,6 +10,9 @@ import {
   TagList,
 } from "@/features/reference/ReferenceDetail";
 import { ProfileStrip } from "@/features/reference/profile";
+import { useSettingsById } from "@/features/campaigns/api/settings-queries";
+import { entrySettingName } from "@/features/reference/in-play";
+import { useOwnWords } from "@/features/reference/own-words";
 
 import { formatFee } from "../fees";
 import { hirelingRace, type HirelingCatalogueConfig } from "../hireling-catalogue-kinds";
@@ -37,6 +40,8 @@ export default function HirelingDetail(props: HirelingDetailProps) {
   const { config, entry, access } = props;
   const detail = useHirelingProfileDetail(config.kind, props.campaignId, entry.id);
   const full = detail.entry;
+  const settings = useSettingsById();
+  const own = useOwnWords().Place;
   const terms = config.hasPersonaTerms ? personaTermsLine(entry) : "";
   const rules = full
     ? [
@@ -80,11 +85,10 @@ export default function HirelingDetail(props: HirelingDetailProps) {
           />
         </DetailSection>
       ) : null}
-      {entry.grade ? (
-        <DetailSection title="Source">
-          <span className="text-[13px] text-ink">Grade {entry.grade}</span>
-        </DetailSection>
-      ) : null}
+      {/* his setting by name, as Wargear's Source names an item's ("Grade 1c" said less) */}
+      <DetailSection title="Source">
+        <span className="text-[13px] text-ink">{entrySettingName(entry, settings, own)}</span>
+      </DetailSection>
       {props.onEdit ? (
         <Button variant="secondary" className="min-h-10 self-start" onClick={props.onEdit}>
           Edit {config.labels.noun}

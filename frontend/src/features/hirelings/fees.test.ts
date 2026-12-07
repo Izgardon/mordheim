@@ -15,7 +15,9 @@ const fee = (change: Partial<Fee>): Fee => ({ ...blankFee(), ...change });
 
 describe("structured fees", () => {
   it("reads a fee in words", () => {
-    expect(formatFee(fee({ gold: 70, dice: 3 }))).toBe("70 gc + 3D6");
+    expect(formatFee(fee({ gold: 70, dice: 3 }))).toBe("70 + 3D6 gc");
+    // one die is D6, as the store writes it (7 Dec 2026 audit: it read "20 gc + 1D6")
+    expect(formatFee(fee({ gold: 20, dice: 1 }))).toBe("20 + D6 gc");
     expect(
       formatFee(fee({ gold: 90, resources: [{ resource: "Campaign points", amount: 5 }] }))
     ).toBe("90 gc + 5 Campaign points");
