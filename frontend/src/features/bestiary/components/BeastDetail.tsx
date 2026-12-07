@@ -70,7 +70,7 @@ export default function BeastDetail({
       ) : null}
       {onEdit ? (
         <Button variant="secondary" className="min-h-10 self-start" onClick={onEdit}>
-          Edit entry
+          Edit beast
         </Button>
       ) : null}
     </>

@@ -308,7 +308,7 @@ describe("Adding a special", () => {
     fakeApi.on(`PATCH /special/${wound.id}/`, version);
     const user = setupUser();
     renderApp(`${PAGE}?open=${wound.id}`);
-    await user.click(await screen.findByRole("button", { name: "Edit" }));
+    await user.click(await screen.findByRole("button", { name: "Edit special" }));
     const form = await screen.findByRole("dialog", { name: "Edit special" });
 
     expect(within(form).getByRole("textbox", { name: "Name" })).toHaveValue("Old Battle Wound");

@@ -191,7 +191,7 @@ export default function BoonsBanes() {
                     onDeleted={params.close}
                     trigger={
                       <Button variant="secondary" className="min-h-10 self-start">
-                        Edit
+                        Edit special
                       </Button>
                     }
                   />

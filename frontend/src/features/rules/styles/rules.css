@@ -10,6 +10,13 @@
   -webkit-overflow-scrolling: touch;
 }
 
+/* a readable measure, as a rule block's (ReferenceDetail: max-w-[72ch]); tables keep the width */
+.rules-content p,
+.rules-content ul,
+.rules-content ol {
+  max-width: 72ch;
+}
+
 .rules-content > * + * {
   margin-top: 0.75rem;
 }

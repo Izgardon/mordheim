@@ -89,7 +89,7 @@ describe("A beast's rating", () => {
     expect(fakeApi.bodyOf("POST /bestiary/")).toMatchObject({ name: "Ymir", rating: 35 });
 
     await user.click(await row("Dragon Ogre"));
-    await user.click(await screen.findByRole("button", { name: "Edit entry" }));
+    await user.click(await screen.findByRole("button", { name: "Edit beast" }));
     const editing = await screen.findByRole("dialog", { name: "Edit bestiary entry" });
     const rating = within(editing).getByRole("spinbutton", { name: "Rating" });
     expect(rating).toHaveValue(40);
@@ -111,7 +111,7 @@ describe("A mount's armour save steps", () => {
     renderApp(PAGE);
 
     await user.click(await row("Warhorse"));
-    await user.click(await screen.findByRole("button", { name: "Edit entry" }));
+    await user.click(await screen.findByRole("button", { name: "Edit beast" }));
     const editing = await screen.findByRole("dialog", { name: "Edit bestiary entry" });
     const steps = within(editing).getByRole("spinbutton", {
       name: "Armour save steps for the rider",
@@ -129,7 +129,7 @@ describe("A mount's armour save steps", () => {
     renderApp(PAGE);
 
     await user.click(await row("Dragon Ogre"));
-    await user.click(await screen.findByRole("button", { name: "Edit entry" }));
+    await user.click(await screen.findByRole("button", { name: "Edit beast" }));
     const editing = await screen.findByRole("dialog", { name: "Edit bestiary entry" });
 
     expect(
