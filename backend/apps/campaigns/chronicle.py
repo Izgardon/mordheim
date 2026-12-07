@@ -97,10 +97,16 @@ def _gained(payload: dict[str, Any]) -> str:
     return str(name) if name else _label(payload.get("advance"))
 
 
+# an advance whose label is only the kind of pick it gives ("Skill", "New skill") reads as a sentence
+_PICK_KINDS = {"skill", "spell", "special", "prayer"}
+
+
 def _label(advance: Any) -> str:
-    if isinstance(advance, dict):
-        return str(advance.get("label") or advance.get("id") or "an advance")
-    return str(advance or "an advance")
+    label = str((advance.get("label") or advance.get("id")) if isinstance(advance, dict) else advance or "")
+    kind = label.lower().removeprefix("new ").strip()
+    if kind in _PICK_KINDS:
+        return f"a new {kind}"
+    return label or "an advance"
 
 
 def _sent(offer: Any) -> str:

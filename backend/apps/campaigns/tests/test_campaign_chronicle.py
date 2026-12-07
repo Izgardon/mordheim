@@ -160,7 +160,16 @@ class ChronicleTests(ChronicleTestCase):
 
         texts = sorted(entry["text"] for entry in self.get("chronicle/?kind=level"))
 
-        self.assertEqual(texts, ["Dieter gained Step Aside", "Ott gained Skill"])
+        self.assertEqual(texts, ["Dieter gained Step Aside", "Ott gained a new skill"])
+
+    def test_an_advance_labelled_new_skill_reads_as_a_sentence(self):
+        # the Aftermath labels a pick advance "New skill": the line reads "gained a new skill", never "gained New skill"
+        payload = {"hero": "Skritt", "advance": {"id": "Skill", "label": "New skill"}}
+        WarbandLog.objects.create(warband=self.warband, feature="advance", entry_type="hero", payload=payload)
+
+        texts = [entry["text"] for entry in self.get("chronicle/?kind=level")]
+
+        self.assertEqual(texts, ["Skritt gained a new skill"])
 
 
 class ReadinessTests(ChronicleTestCase):
