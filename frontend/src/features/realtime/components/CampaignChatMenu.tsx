@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Send } from "lucide-react";
 import { Slot } from "@radix-ui/react-slot";
 
+import { Button } from "@/components/ui/button";
 import { SidePanel } from "@/components/ui/side-panel";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
@@ -63,15 +64,15 @@ export default function CampaignChatMenu({ campaignId, open, onOpenChange, trigg
                 }}
                 maxLength={2000}
               />
-              <button
-                type="button"
+              <Button
+                size="icon"
+                className="shrink-0"
                 onClick={() => void chat.handleSend()}
                 disabled={!chat.draft.trim() || chat.isSending}
-                className="flex h-11 w-11 shrink-0 items-center justify-center border border-primary bg-primary text-on-accent transition-colors hover:border-accent-hi hover:bg-accent-hi disabled:opacity-40"
                 aria-label="Send message"
               >
-                <Send className="h-4 w-4" />
-              </button>
+                <Send />
+              </Button>
             </div>
             {chat.sendError ? (
               <p role="alert" className="text-xs text-danger">
