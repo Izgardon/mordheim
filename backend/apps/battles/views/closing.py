@@ -13,7 +13,7 @@ from .rules import only, refused, snapshot_when
 def _creator_or_manager(scope: Scope) -> Response | None:
     if scope.is_creator or scope.manages_battles:
         return None
-    detail = "Only the battle's creator or a battle manager can close postbattle"
+    detail = "Only the battle's creator or a battle manager can close the post battle."
     return refused(detail, code="not_allowed", status=403)
 
 

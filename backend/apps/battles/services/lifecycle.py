@@ -117,7 +117,7 @@ def end_battle(
     check_after_battle(battle, participants)  # the campaign accolades its end earned (William, 3 Dec 2026)
 
 
-POSTBATTLE_APPLIED = "A player has applied their postbattle, so this battle can't be cancelled; end it instead"
+POSTBATTLE_APPLIED = "A player has finished his post battle, so this battle can't be cancelled. End it instead."
 
 
 def someone_finalised(battle_id: int) -> bool:

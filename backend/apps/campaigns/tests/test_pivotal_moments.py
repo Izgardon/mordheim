@@ -130,10 +130,10 @@ class MomentRuleTests(MomentTestCase):
             [(m["tag"], m["headline"], m["detail"], m["warband_name"], m["unit"]) for m in self.moments(battle)],
             [
                 ("Turn 1", "First Blood", "Ana drew first blood against Rat.", "Monks", group),
-                ("Turn 1", "Spellbreaker", "Ana brought down caster Rat.", "Monks", group),
+                ("Turn 1", "Spellbreaker", "Ana took the caster Rat out of action.", "Monks", group),
                 ("Turn 1", "Hero Slayer", "Ana took Rat out of action.", "Monks", group),
                 ("Turn 1", "Monster Hunter", "Gorg slew Zombie 2.", "Monks", gorg),  # a creature: no accolade
-                ("Turn 2", "Giant Slayer", "Gorg took large target Brute out of action.", "Monks", gorg),
+                ("Turn 2", "Giant Slayer", "Gorg took the large target Brute out of action.", "Monks", gorg),
                 ("Turn 3", "Spellslinger", "Abbess took 2 enemies out of action with magic.", "Monks", abbess),
                 ("Turn 3", "Kingslayer", "Abbess took the enemy leader Skritch out of action.", "Monks", abbess),
                 ("Turn 3", "There can be only one", "Abbess slew the enemy leader Skritch.", "Monks", abbess),

@@ -68,9 +68,9 @@ def _tallies(found: _Found, kills: list[BattleKill]) -> None:
                 detail = f"{name} took {rows[0].victim_called()} out of action with magic."
             found.add(low_code, rows[low - 1], detail)
     firsts: tuple[tuple[str, Callable[[BattleKill], bool], str], ...] = (
-        ("giant_slayer", lambda kill: kill.victim_large, "{name} took large target {victim} out of action."),
+        ("giant_slayer", lambda kill: kill.victim_large, "{name} took the large target {victim} out of action."),
         ("kingslayer", lambda kill: kill.victim_leader, "{name} took the enemy leader {victim} out of action."),
-        ("spellbreaker", lambda kill: bool(kill.victim_caster), "{name} brought down caster {victim}."),
+        ("spellbreaker", lambda kill: bool(kill.victim_caster), "{name} took the caster {victim} out of action."),
     )
     for code, test, line in firsts:
         if first := next((kill for kill in kills if test(kill)), None):

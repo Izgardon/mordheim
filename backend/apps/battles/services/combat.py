@@ -269,10 +269,10 @@ def put_back_victim(battle: Battle, kill: BattleKill) -> list[int]:
 def item_use_refusal(battle: Battle, participant: BattleParticipant) -> None:
     """Items are used in prebattle or in the fight, by a player who is in that phase."""
     if battle.status not in (Battle.STATUS_PREBATTLE, Battle.STATUS_ACTIVE):
-        raise battle_status_changed(battle, "Items can only be used in prebattle or active battle")
+        raise battle_status_changed(battle, "Items can only be used before or during the battle.")
     in_prebattle = (BattleParticipant.STATUS_JOINED_PREBATTLE, BattleParticipant.STATUS_READY)
     if battle.status == Battle.STATUS_PREBATTLE and participant.status not in in_prebattle:
-        raise Refused("You are not currently in prebattle")
+        raise Refused("You aren't in this battle's pre-battle.")
     if battle.status == Battle.STATUS_ACTIVE and participant.status != BattleParticipant.STATUS_IN_BATTLE:
         raise Refused("You are not currently in battle")
 

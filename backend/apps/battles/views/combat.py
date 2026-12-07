@@ -145,7 +145,7 @@ def _kill_refusal(scope: Scope, source: str) -> Response | None:
         in_own_postbattle = participant.status == BattleParticipant.STATUS_FINISHED_BATTLE
         if battle.status in (Battle.STATUS_ACTIVE, Battle.STATUS_POSTBATTLE, Battle.STATUS_ENDED) and in_own_postbattle:
             return None
-        detail = "Kills can be added in postbattle only until you finalise"
+        detail = "Kills can be added in the post battle only until you finish it."
         return Response({"detail": detail, "code": "not_in_postbattle"}, status=400)
     if battle.status != Battle.STATUS_ACTIVE:
         return battle_status_changed(battle, NOT_ACTIVE).response()

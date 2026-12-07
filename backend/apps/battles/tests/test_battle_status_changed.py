@@ -22,7 +22,7 @@ class BattleStatusChangedTests(BattleTestCase):
         response = self.kill(self.player, battle_id, a, r)
         self.assertEqual((response.status_code, response.data), (400, status_changed("Battle is not active", "ended")))  # fmt: skip
         response = self.use_item(self.player, battle_id, {"unit_key": a, "item_id": 1})
-        detail = "Items can only be used in prebattle or active battle"
+        detail = "Items can only be used before or during the battle."
         self.assertEqual((response.status_code, response.data), (400, status_changed(detail, "ended")))
 
     def test_a_skip_or_close_outside_postbattle_and_the_codes_that_stay(self):

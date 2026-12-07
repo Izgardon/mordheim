@@ -42,7 +42,7 @@ def _bad_draft(exc: ValueError) -> Response:
 
 def _skipped(scope: Scope) -> Response | None:
     if scope.player.status == CONFIRMED and scope.player.skipped_postbattle:
-        detail = "Your postbattle was skipped, so its results can't be applied now"
+        detail = "Your post battle was skipped, so its results can't be applied now."
         return refused(detail, code="postbattle_skipped")
     return None
 
