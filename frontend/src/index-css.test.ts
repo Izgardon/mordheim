@@ -168,6 +168,14 @@ describe("global stylesheet", () => {
    * the select carries, so the stylesheet draws the chevron itself, off the edge, for every native
    * select in the app at once.
    */
+  it("recesses a field once: a bare input inside a box that draws the field gets no well of its own", () => {
+    const rule =
+      stylesheet.match(
+        /(input:not\(\[type="checkbox"\]\)[\s\S]*?)\{\s*box-shadow: var\(--shadow-well\);/
+      )?.[1] ?? "";
+    expect(rule).toMatch(/:not\(\.bg-transparent\)/);
+  });
+
   it("draws every native select's chevron itself, clear of the right edge", () => {
     const rule =
       stylesheet.match(/\nselect:not\(\[multiple\]\):not\(\[size\]\) \{([\s\S]*?)\n\}/)?.[1] ?? "";
