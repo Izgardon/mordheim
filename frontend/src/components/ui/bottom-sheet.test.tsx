@@ -61,6 +61,8 @@ describe("BottomSheet", () => {
 
   it("closes when the handle is dragged down far enough, and stays for a short drag", () => {
     const onOpenChange = vi.fn();
+    // one moment for the whole drag: a slow machine's gap between its events read as a flick
+    const now = vi.spyOn(performance, "now").mockReturnValue(1000);
     render(<Harness onOpenChange={onOpenChange} />);
 
     drag(SHEET_DISMISS_MIN - 10);
@@ -70,6 +72,7 @@ describe("BottomSheet", () => {
     drag(SHEET_DISMISS_MIN + 10);
     expect(onOpenChange).toHaveBeenCalledWith(false);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    now.mockRestore();
   });
 
   it("may fill the screen but for the status bar, the handle and × still on it", () => {
@@ -94,6 +97,27 @@ describe("BottomSheet", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
 
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+});
+
+// William, 7 Dec 2026: "make first click on mobile outside of modal just close it": a tap on the
+// scrim bubbled through React's tree out of the portal to whatever held the sheet (a unit card's
+// head, which folded)
+describe("A tap outside the sheet", () => {
+  it("closes the sheet and reaches nothing that holds it", () => {
+    const held = vi.fn();
+    const onOpenChange = vi.fn();
+    render(
+      <div onClick={held}>
+        <Harness onOpenChange={onOpenChange} />
+      </div>
+    );
+
+    fireEvent.click(screen.getByTestId("sheet-scrim"));
+
+    expect(held).not.toHaveBeenCalled();
+    expect(onOpenChange).toHaveBeenCalledWith(false);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 });

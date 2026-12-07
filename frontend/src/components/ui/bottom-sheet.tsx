@@ -4,6 +4,7 @@ import { X } from "lucide-react";
 
 import { closeListFirst, DialogKicker, keepOpenForPortals } from "@/components/ui/dialog";
 import { IconButton } from "@/components/ui/icon-button";
+import { scrimTap } from "@/components/ui/scrim-tap";
 import { useSheetDrag } from "@/components/ui/use-sheet-drag";
 import { useStackHeight } from "@/components/ui/use-stack-height";
 import { keyboardSheetStyle, useKeyboardFrame } from "@/lib/use-keyboard-frame";
@@ -62,9 +63,12 @@ export function BottomSheet({
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
-        {/* Taps outside close the sheet through onInteractOutside (pointerdown), so the scrim takes
-            no clicks: iOS's delayed ghost clicks can't land on it and close the next sheet. */}
-        <DialogPrimitive.Overlay className="pointer-events-none fixed inset-0 z-50 bg-scrim data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
+        {/* a tap outside closes it there and goes no further (scrimTap) */}
+        <DialogPrimitive.Overlay
+          data-testid="sheet-scrim"
+          onClick={scrimTap(() => onOpenChange(false))}
+          className="pointer-events-none fixed inset-0 z-50 bg-scrim data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0"
+        />
         <DialogPrimitive.Content
           ref={contentRef}
           data-stack="sheet"

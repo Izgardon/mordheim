@@ -8,6 +8,7 @@ import { useMediaQuery } from "@/lib/use-media-query";
 // other
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Tooltip } from "@components/tooltip";
+import { scrimTap } from "@/components/ui/scrim-tap";
 import { useSheetDrag } from "@/components/ui/use-sheet-drag";
 import { useStackHeight } from "@/components/ui/use-stack-height";
 import { keyboardSheetStyle, useKeyboardFrame } from "@/lib/use-keyboard-frame";
@@ -134,14 +135,15 @@ const DialogContent = React.forwardRef<
     return (
       <DialogPortal>
         {isMobile ? (
-          // On mobile: use pointer-events-none overlay — closing is handled by
-          // onInteractOutside (pointerdown-based), not by a click on the overlay.
-          // This avoids iOS ghost-click events (300ms delayed synthetic clicks) and
-          // pointer-capture release events from dropdowns firing on the overlay.
-          <DialogOverlay className="mobile-dialog-overlay pointer-events-none" />
+          // a tap outside closes it there and goes no further (scrimTap)
+          <DialogOverlay
+            data-testid="dialog-scrim"
+            onClick={scrimTap(() => closeRef.current?.click())}
+            className="mobile-dialog-overlay pointer-events-none"
+          />
         ) : (
           <DialogClose asChild>
-            <DialogOverlay />
+            <DialogOverlay onClick={(event) => event.stopPropagation()} />
           </DialogClose>
         )}
         <DialogPrimitive.Content
@@ -175,7 +177,14 @@ const DialogContent = React.forwardRef<
           >
             <div className="mb-3 flex justify-center min-[960px]:hidden">
               <span className="h-1 w-10 bg-brass-dim" />
-              <DialogPrimitive.Close ref={closeRef} hidden tabIndex={-1} aria-hidden="true" />
+              {/* its click (a drag down, a tap outside) closes the dialog and goes no further */}
+              <DialogPrimitive.Close
+                ref={closeRef}
+                hidden
+                tabIndex={-1}
+                aria-hidden="true"
+                onClick={(event) => event.stopPropagation()}
+              />
             </div>
             {/* the side padding is the body's own (William: "modal scroll bar is in a bad place as
                 it sits on top of content"): its scrollbar runs down the modal's edge, a gutter

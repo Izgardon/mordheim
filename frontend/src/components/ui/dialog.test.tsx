@@ -4,7 +4,8 @@
  * form scrolled its buttons out of sight; the phone's bottom sheet already keeps its footer below
  * the scrolling body.
  */
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { fakeVisualViewport } from "@/test/visual-viewport";
@@ -57,6 +58,29 @@ describe("a dialog on a phone", () => {
     expect(dialog.className).not.toContain("max-h-[85dvh]");
     // nor an inline cap of 85% of the screen over it, as it had (William, 20 Nov 2026)
     expect(dialog.style.maxHeight).toBe("");
+  });
+
+  // William, 7 Dec 2026: "make first click on mobile outside of modal just close it"
+  it("closes on a tap outside it, which reaches nothing that holds it", () => {
+    const held = vi.fn();
+    function Held() {
+      const [open, setOpen] = useState(true);
+      return (
+        <div onClick={held}>
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogContent>
+              <DialogTitle>First Blood</DialogTitle>
+            </DialogContent>
+          </Dialog>
+        </div>
+      );
+    }
+    render(<Held />);
+
+    fireEvent.click(screen.getByTestId("dialog-scrim"));
+
+    expect(held).not.toHaveBeenCalled();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   // William, 1 Dec 2026, of the phone's confirms: "Sure"
