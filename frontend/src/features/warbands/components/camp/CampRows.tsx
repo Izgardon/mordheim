@@ -106,7 +106,7 @@ export default function CampRows({
         sub={
           lastSale
             ? `Sold ${lastSale.quantity} ${lastSale.name} for ${lastSale.gold} gc`
-            : "Sell resource"
+            : "Nothing sold yet"
         }
         action="Sell"
         done={done.sell}
@@ -115,7 +115,7 @@ export default function CampRows({
       <Row
         {...row("recruit")}
         title="Veterans"
-        sub={vet ? `${pool} XP available` : "Roll for available XP"}
+        sub={vet ? `${pool} XP available` : "XP not rolled"}
         action="Recruit"
         primary={Boolean(vet) && !done.recruit}
         done={done.recruit}
