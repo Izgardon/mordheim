@@ -27,7 +27,7 @@ export default function SearchEverythingField({
     <form
       role="search"
       className={cn(
-        "flex min-h-9 items-stretch border border-strong bg-page focus-within:ring-2 focus-within:ring-inset focus-within:ring-ring",
+        "flex min-h-9 items-stretch border border-strong bg-page shadow-well focus-within:ring-2 focus-within:ring-inset focus-within:ring-ring",
         className
       )}
       onSubmit={(event) => {
@@ -45,7 +45,7 @@ export default function SearchEverythingField({
         placeholder="Search"
         value={typed}
         onChange={(event) => setTyped(event.target.value)}
-        className="min-w-0 flex-1 bg-transparent px-2.5 text-sm text-ink outline-none placeholder:text-faint"
+        className="min-w-0 flex-1 bg-transparent px-2.5 text-sm text-ink outline-none !shadow-none placeholder:text-faint"
       />
       <button
         type="submit"

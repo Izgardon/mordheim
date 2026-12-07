@@ -123,7 +123,7 @@ export default function SearchEverything() {
           <TitleRule />
         </header>
       )}
-      <label className="flex min-h-12 items-center gap-2.5 border border-strong bg-rail px-3.5 text-muted-foreground">
+      <label className="flex min-h-12 items-center gap-2.5 border border-strong bg-rail px-3.5 text-muted-foreground shadow-well">
         <Search className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
         <input
           id={SEARCH_FIELD_ID}
@@ -133,7 +133,7 @@ export default function SearchEverything() {
           onChange={(event) => url.set({ q: event.target.value })}
           placeholder="Search everything"
           aria-label="Search everything"
-          className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-faint"
+          className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none !shadow-none placeholder:text-faint"
         />
         {isMobile ? null : (
           <span className="shrink-0 border border-border px-1.5 font-mono text-[11px] text-faint">

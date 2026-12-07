@@ -62,7 +62,7 @@ export function ReferenceSearch({
 }: ReferenceSearchProps) {
   const actions = useReferenceActions();
   const box = (
-    <label className="flex min-h-11 min-w-0 items-center gap-2 border border-strong bg-rail px-3 text-muted-foreground">
+    <label className="flex min-h-11 min-w-0 items-center gap-2 border border-strong bg-rail px-3 text-muted-foreground shadow-well">
       <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
       <input
         type="search"
@@ -70,7 +70,8 @@ export function ReferenceSearch({
         placeholder={placeholder}
         aria-label={label}
         onChange={(event) => onChange(event.target.value)}
-        className="min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-faint"
+        // the box is the well; the field inside draws none of its own (a frame in a frame)
+        className="min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none !shadow-none placeholder:text-faint"
       />
     </label>
   );
