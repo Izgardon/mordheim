@@ -47,7 +47,7 @@ function RoutRoll({ heroes }: { heroes: BattleUnitView[] }) {
             </Button>
           )}
         />
-        <label className="flex items-center gap-2 text-sm text-text2">
+        <label className="flex items-center gap-2 whitespace-nowrap text-sm text-text2">
           against Ld
           <NumberInput
             aria-label="Leadership"
@@ -55,7 +55,10 @@ function RoutRoll({ heroes }: { heroes: BattleUnitView[] }) {
             max={12}
             value={ld}
             onChange={(event) => setLd(event.target.value)}
-            className="w-16 font-mono"
+            compact
+            // the Roll and its dice boxes' height, on their line
+            containerClassName="h-10"
+            className="font-mono"
           />
         </label>
       </div>
