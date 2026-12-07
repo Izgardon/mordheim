@@ -96,7 +96,7 @@ describe("FeedbackReportCard", () => {
   it("renders the feedback section", () => {
     render(<FeedbackReportCard />);
 
-    expect(screen.getByRole("heading", { name: "Feedback/Bug Report" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Feedback" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Send report" })).toBeInTheDocument();
   });
 
@@ -174,7 +174,7 @@ describe("FeedbackReportCard", () => {
     fireEvent.change(within(dialog).getByLabelText("Report"), { target: { value: "Hit a bug" } });
     fireEvent.click(within(dialog).getByRole("button", { name: "Send" }));
 
-    expect(await screen.findByRole("status")).toHaveTextContent("Thanks, report sent");
+    expect(await screen.findByRole("status")).toHaveTextContent("Report sent. Thanks.");
     fireEvent.click(screen.getByRole("button", { name: "Send report" }));
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });

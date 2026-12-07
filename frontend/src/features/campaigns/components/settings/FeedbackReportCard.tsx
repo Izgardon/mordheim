@@ -92,14 +92,14 @@ export default function FeedbackReportCard({
   return (
     <section aria-label="Feedback and bug report">
       <Card className="flex flex-col items-start gap-4 p-5 max-[960px]:p-4">
-        <h3 className={SECTION_TITLE}>Feedback/Bug Report</h3>
+        <h3 className={SECTION_TITLE}>Feedback</h3>
         <Dialog open={open} onOpenChange={handleOpenChange}>
           <DialogTrigger asChild>
             <Button variant="secondary">Send report</Button>
           </DialogTrigger>
           <DialogContent className="sm:max-w-[32rem]">
             <DialogHeader>
-              <DialogTitle className="text-xl">Feedback/Bug Report</DialogTitle>
+              <DialogTitle className="text-xl">Send a report</DialogTitle>
             </DialogHeader>
             <div className="flex flex-col gap-3">
               <div className="flex flex-col gap-1.5">
@@ -159,7 +159,7 @@ export default function FeedbackReportCard({
         </Dialog>
         {isSent ? (
           <p role="status" className="text-sm text-good">
-            Thanks, report sent
+            Report sent. Thanks.
           </p>
         ) : null}
       </Card>

@@ -40,6 +40,6 @@ describe("FeedbackReportCard length (AUTH-TEST-29)", () => {
 
     const body = fakeApi.bodyOf("POST /auth/feedback-report/") as { message: string };
     expect(body.message).toHaveLength(2000);
-    expect(await screen.findByRole("status")).toHaveTextContent("Thanks, report sent");
+    expect(await screen.findByRole("status")).toHaveTextContent("Report sent. Thanks.");
   });
 });

@@ -222,11 +222,11 @@ describe("Feedback on the campaigns page (CAMP-NEW-08)", () => {
     await screen.findByText("2 campaigns");
 
     await user.click(screen.getByRole("button", { name: "Send report" }));
-    const dialog = screen.getByRole("dialog", { name: "Feedback/Bug Report" });
+    const dialog = screen.getByRole("dialog", { name: "Send a report" });
     await user.type(within(dialog).getByLabelText("Report"), "The list is slow");
     await user.click(within(dialog).getByRole("button", { name: "Send" }));
 
-    expect(await screen.findByText("Thanks, report sent")).toBeInTheDocument();
+    expect(await screen.findByText("Report sent. Thanks.")).toBeInTheDocument();
     expect(fakeApi.bodyOf("POST /auth/feedback-report/")).toEqual({
       report_type: "Bug",
       message: "The list is slow",
