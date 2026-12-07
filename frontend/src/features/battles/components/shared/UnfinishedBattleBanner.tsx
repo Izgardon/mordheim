@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useOpenCampaignBattles } from "@/features/battles/hooks/useOpenCampaignBattles";
 import type { BattleState } from "@/features/battles/types/battle-types";
 import { idleLabel } from "@/features/battles/utils/battle-timing";
-import { yourOpenBattles } from "@/features/battles/utils/open-battles";
+import { PHASE_ACTION, yourOpenBattles } from "@/features/battles/utils/open-battles";
 import { cn } from "@/lib/utils";
 
 /**
@@ -14,15 +14,11 @@ export function findUnfinishedBattle(battles: BattleState[], excludeBattleId?: n
   return yourOpenBattles(battles, excludeBattleId)[0]?.state ?? null;
 }
 
-/** "invitation", "prebattle", "active" or "postbattle": where you carry on. */
-const phaseOf = ({ battle, viewer }: BattleState) =>
-  battle.status === "inviting" ? "invitation" : (viewer?.page ?? battle.status);
-
 /**
- * Your unfinished battle, with a way back (BATL-NEW-01): "You have an unfinished battle: #40,
- * postbattle, idle 6 days. Go to it". From the open battles list's `viewer`; the link opens the
- * page where you carry on. Shown on an invitation (its page and the bell's card), where the
- * rejoin banner is not.
+ * Your unfinished battle, with a way back (BATL-NEW-01): "Still open: Street Fight, Battle 3, idle
+ * 6 days. To the post battle". From the open battles list's `viewer`; the link opens the page where
+ * you carry on, named as the rejoin banner names it. Shown on an invitation (its page and the
+ * bell's card), where the rejoin banner is not.
  */
 export default function UnfinishedBattleBanner({
   campaignId,
@@ -38,14 +34,11 @@ export default function UnfinishedBattleBanner({
   className?: string;
 }) {
   const { data } = useOpenCampaignBattles(campaignId);
-  const unfinished = findUnfinishedBattle(data ?? [], excludeBattleId);
-  if (!unfinished?.viewer?.page) {
+  const open = yourOpenBattles(data ?? [], excludeBattleId)[0];
+  if (!open) {
     return null;
   }
-  const { battle } = unfinished;
-  const details = [`#${battle.id}`, phaseOf(unfinished), idleLabel(battle.last_activity_at)]
-    .filter(Boolean)
-    .join(", ");
+  const idle = idleLabel(open.state.battle.last_activity_at);
   return (
     <p
       role="status"
@@ -54,13 +47,14 @@ export default function UnfinishedBattleBanner({
         className
       )}
     >
-      You have an unfinished battle: {details}.{" "}
+      Still open: {open.title}
+      {idle ? `, ${idle}` : ""}.{" "}
       <Link
-        to={`/campaigns/${battle.campaign_id}/battles/${battle.id}/${unfinished.viewer.page}`}
+        to={open.href}
         onClick={onGo}
         className="font-semibold text-ink underline underline-offset-2"
       >
-        Go to it
+        {PHASE_ACTION[open.phase]}
       </Link>
     </p>
   );

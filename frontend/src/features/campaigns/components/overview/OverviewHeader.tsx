@@ -97,12 +97,13 @@ export default function OverviewHeader(props: OverviewHeaderProps) {
         battle={props.battle}
         onStartBattle={props.onStartBattle}
         icon={!isMobile}
-        className={isMobile ? "min-h-12 px-3" : "min-w-[168px]"}
+        // on a phone a battle's way back ("Answer the invitation") takes a row of its own, never wrapped
+        className={isMobile ? cn("min-h-12 px-3", props.battle && "col-span-3") : "min-w-[168px]"}
       />
       <Button
         size="lg"
         variant="secondary"
-        className={isMobile ? "min-h-12" : "min-w-[168px]"}
+        className={isMobile ? cn("min-h-12", props.battle && "col-span-2") : "min-w-[168px]"}
         onClick={props.onReportResult}
       >
         {isMobile ? null : <Flag aria-hidden="true" />}

@@ -182,9 +182,9 @@ describe("NotificationsMenu", () => {
     fireEvent.click(screen.getByRole("button", { name: "Notifications" }));
 
     expect(screen.getByRole("status")).toHaveTextContent(
-      "You have an unfinished battle: #40, postbattle."
+      "Still open: Street Fight. To the post battle"
     );
-    fireEvent.click(screen.getByRole("link", { name: "Go to it" }));
+    fireEvent.click(screen.getByRole("link", { name: "To the post battle" }));
     expect(screen.queryByRole("dialog", { name: "Notifications" })).toBeNull();
   });
 });
