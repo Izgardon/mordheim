@@ -2,6 +2,7 @@ import { useMemo, useState, type ReactNode } from "react";
 
 import { Slot } from "@radix-ui/react-slot";
 
+import { Button } from "@/components/ui/button";
 import { SidePanel } from "@/components/ui/side-panel";
 import { getErrorMessage } from "@/lib/get-error-message";
 import {
@@ -130,20 +131,15 @@ export default function NotificationsMenu({
         title="Notifications"
         description="Battle invites, battle results and bounty claims waiting for your answer, and trade requests."
         actions={
-          onClear ? (
-            <button
-              type="button"
-              onClick={handleClear}
-              disabled={unreadCount === 0}
-              className="text-xs font-bold text-muted-foreground transition hover:text-head disabled:opacity-50"
-            >
+          onClear && unreadCount > 0 ? (
+            <Button variant="ghost" size="sm" onClick={handleClear}>
               Clear
-            </button>
+            </Button>
           ) : null
         }
       >
         {unreadCount === 0 ? (
-          <p className="text-sm text-muted-foreground">You are all caught up.</p>
+          <p className="text-sm text-muted-foreground">Nothing new.</p>
         ) : (
           <div className="space-y-3">
             {sortedBattleResultRequests.map((notification) => (

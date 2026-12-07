@@ -59,6 +59,32 @@ function renderMenu(onAcceptTrade: (notification: TradeNotification) => Promise<
 }
 
 describe("NotificationsMenu", () => {
+  it("offers Clear only while something is waiting, and says Nothing new when nothing is", () => {
+    const onClear = vi.fn();
+    const props = {
+      tradeRequestNotifications: [],
+      battleInviteNotifications: [],
+      battleResultRequestNotifications: [],
+      onAcceptTrade: vi.fn(),
+      onDeclineTrade: vi.fn(),
+      onAcceptBattleInvite: vi.fn(),
+      onDeclineBattleInvite: vi.fn(),
+      onAcceptBattleResultRequest: vi.fn(),
+      onDeclineBattleResultRequest: vi.fn(),
+      onClear,
+    };
+    const { unmount } = render(<NotificationsMenu {...props} />);
+    fireEvent.click(screen.getByRole("button", { name: "Notifications" }));
+    expect(screen.getByText("Nothing new.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Clear" })).not.toBeInTheDocument();
+    unmount();
+
+    render(<NotificationsMenu {...props} tradeRequestNotifications={[trade]} />);
+    fireEvent.click(screen.getByRole("button", { name: "Notifications" }));
+    fireEvent.click(screen.getByRole("button", { name: "Clear" }));
+    expect(onClear).toHaveBeenCalled();
+  });
+
   it("describes the bell's dialog to screen readers (BUG-126)", () => {
     renderMenu(vi.fn());
 
