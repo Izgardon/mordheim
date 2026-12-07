@@ -139,7 +139,7 @@ export default function StoreList(props: StoreListProps) {
         filter={
           list
             ? { label: "Their list", checked: onlyHis, onChange: setOnlyHis }
-            : { label: "Warband Only", checked: onlyMine, onChange: setOnlyMine }
+            : { label: "Warband only", checked: onlyMine, onChange: setOnlyMine }
         }
         category={category}
         onCategory={setCategory}

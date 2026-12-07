@@ -380,7 +380,7 @@ describe("StorePanel, buying for a unit from the template", () => {
       "aria-checked",
       "true"
     );
-    expect(screen.queryByRole("switch", { name: "Warband Only" })).toBeNull();
+    expect(screen.queryByRole("switch", { name: "Warband only" })).toBeNull();
     // the Rope & Hook is nobody's: generally usable, so a hero sees it beside their list's lines;
     // Gromril Armour counts as their Heavy Armour; a line they aren't meant to take is dimmed
     expect(names()).toEqual([
@@ -536,7 +536,7 @@ describe("StorePanel, buying for a unit from the template", () => {
   it("has only Warband Only for a unit typed by hand", () => {
     renderHisStore({ key: "heroes:6", name: "Typed" });
     expect(screen.queryByRole("switch", { name: "Their list" })).toBeNull();
-    expect(screen.getByRole("switch", { name: "Warband Only" })).toBeInTheDocument();
+    expect(screen.getByRole("switch", { name: "Warband only" })).toBeInTheDocument();
     expect(names()).toEqual([
       "Dagger",
       "Heavy Armour",
@@ -831,7 +831,7 @@ describe("StorePanel materials", () => {
 
     // commons first, then by rarity: the Rare 11 material after the Rare 8 Lance
     expect(names()).toEqual(["Lance", "Gromril Weapon"]);
-    await user.click(screen.getByRole("switch", { name: "Warband Only" }));
+    await user.click(screen.getByRole("switch", { name: "Warband only" }));
     expect(screen.getByText("Not available for Dwarfs.")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Gromril Weapon/ }));
 
