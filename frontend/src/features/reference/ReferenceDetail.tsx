@@ -2,7 +2,10 @@ import type { ReactNode } from "react";
 
 import { ENTRY_BODY, ENTRY_SUB, ENTRY_TITLE } from "@/components/ui/entry-text";
 import { SpecialIcon, type SpecialCategory, type SpecialKind } from "@/components/ui/game-icons";
+import { RuleTableView } from "@/features/items/components/ItemRuleBlock";
 import { cn } from "@/lib/utils";
+
+import { ruleTextParts } from "./rule-text";
 
 type ReferenceDetailProps = {
   /** The web's heading: the name again, big, with its kind line. */
@@ -108,9 +111,30 @@ export function RuleBlock({
         {kind ? <SpecialIcon category={category} kind={kind} /> : null}
         {name}
       </h3>
-      {children ? (
+      {typeof children === "string" ? (
+        <RuleText text={children} />
+      ) : children ? (
         <div className={cn("max-w-[72ch] whitespace-pre-line text-sm", ENTRY_BODY)}>{children}</div>
       ) : null}
+    </div>
+  );
+}
+
+/** A rule's text, its tables written as lines of cells shown as tables (`ruleTextParts`). */
+function RuleText({ text }: { text: string }) {
+  return (
+    <div className="flex max-w-[72ch] flex-col gap-2 text-sm">
+      {ruleTextParts(text).map((part, index) =>
+        part.kind === "text" ? (
+          <p key={index} className={cn("m-0 whitespace-pre-line", ENTRY_BODY)}>
+            {part.text}
+          </p>
+        ) : (
+          <div key={index} className="[&_td]:whitespace-pre-line">
+            <RuleTableView table={part.table} />
+          </div>
+        )
+      )}
     </div>
   );
 }
