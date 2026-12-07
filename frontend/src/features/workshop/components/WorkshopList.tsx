@@ -60,7 +60,7 @@ export default function WorkshopList() {
           <TitleRule />
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <CopyCode code={row.share_code} label="share code" />
+          <CopyCode code={row.share_code} label="share code" buttonClassName="h-11 w-11" />
           <ReferenceMenu
             workshopId={workshopId}
             from={{ path: workshopListPath(workshopId, templateId), label: name }}
