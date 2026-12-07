@@ -5,6 +5,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ModalSheet } from "@/components/ui/modal-sheet";
 import type { BattleParticipant } from "@/features/battles/types/battle-types";
 import { deadlineLabel, idleDuration, idleLabel } from "@/features/battles/utils/battle-timing";
+import { openBattleTitle } from "@/features/battles/utils/open-battles";
 import { cn } from "@/lib/utils";
 import { formatDate } from "@/lib/dates";
 
@@ -97,7 +98,7 @@ function BattleCard({ entry, tools }: { entry: CampaignActiveBattle; tools: Acti
     >
       <div className="flex flex-wrap items-baseline gap-2">
         <span className="font-display text-[17px] font-semibold text-head">
-          {battle.scenario || `Battle #${battle.id}`}
+          {openBattleTitle(battle)}
         </span>
         {battle.flow_type === "reported_result" ? <Tag>Reported result</Tag> : null}
         {entry.stuck ? <Tag tone="accent">Stuck</Tag> : null}
@@ -270,7 +271,7 @@ export default function BattlesSection({ campaignId }: { campaignId: number }) {
           <p className="m-0 text-ink">
             Cancel{" "}
             <span className="font-bold">
-              {tools.cancel.target?.battle.scenario || "this battle"}
+              {tools.cancel.target ? openBattleTitle(tools.cancel.target.battle) : "this battle"}
             </span>{" "}
             for everyone in it? Nothing from it is recorded.
           </p>
