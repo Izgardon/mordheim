@@ -56,9 +56,11 @@ export const listNames = (fighter: TemplateFighter, lists: TemplateList[]) =>
     .filter(Boolean)
     .join(", ");
 
-/** "1 of 0–2": what the warband has of him, against how many it may have. */
-export const haveText = (fighter: TemplateFighter) =>
-  `${fighter.have.count} of ${countLabel(fighter)}`;
+/** "Have 1 of 0–2": what the warband has of him, against how many it may have ("Have 3": any). */
+export function haveText(fighter: TemplateFighter) {
+  const most = countLabel(fighter);
+  return most === "any" ? `Have ${fighter.have.count}` : `Have ${fighter.have.count} of ${most}`;
+}
 
 /** Past his most (a warning, never a block): adding `adding` more (a hero 1, a group its models). */
 export function overCount(fighter: TemplateFighter, adding: number): string | null {

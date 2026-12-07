@@ -323,7 +323,7 @@ describe("Recruiting from the warband's template", () => {
     const picker = await screen.findByRole("radiogroup", { name: "Recruit as" });
     const champion = within(picker).getByRole("radio", { name: /Champion/ });
     expect(
-      within(champion).getByText("0 of 0–2 · 8 XP · Combat, Shooting, Strength")
+      within(champion).getByText("Have 0 of 0–2 · 8 XP · Combat, Shooting, Strength")
     ).toBeInTheDocument();
     expect(picker).not.toHaveTextContent(/WS \d/);
 
@@ -350,7 +350,7 @@ describe("Recruiting from the warband's template", () => {
     const user = setupUser();
     const picker = await screen.findByRole("radiogroup", { name: "Recruit as" });
     expect(
-      within(picker).getByText("0 of any · groups of 1–5 · 0 XP · Combat, Shooting, Strength")
+      within(picker).getByText("Have 0 · groups of 1–5 · 0 XP · Combat, Shooting, Strength")
     ).toBeInTheDocument();
 
     await user.click(within(picker).getByRole("radio", { name: /Warrior/ }));
@@ -409,7 +409,7 @@ describe("Recruiting from the warband's template", () => {
     expect(screen.queryByText("Someone not in the list")).toBeNull();
     const chosen = screen.getByRole("article", { name: "Champion" });
     expect(within(chosen).getByText("35 gc")).toBeInTheDocument();
-    expect(within(chosen).getByText("0 of 0–2 · 8 XP · Human")).toBeInTheDocument();
+    expect(within(chosen).getByText("Have 0 of 0–2 · 8 XP · Human")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Change" }));
     expect(screen.getByRole("radiogroup", { name: "Recruit as" })).toBeInTheDocument();

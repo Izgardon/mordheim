@@ -10,7 +10,7 @@ import { haveText, overCount } from "./hire-draft";
 export const BY_HAND = "by-hand";
 
 /**
- * "1 of 0–2 · 8 XP · Combat, Shooting, Strength" (a group: "groups of 1–5"); no profile, which
+ * "Have 1 of 0–2 · 8 XP · Combat, Shooting, Strength" (a group: "groups of 1–5"); no profile, which
  * the fighter's card shows once picked (William, 28 Nov 2026: the stat line "clutters").
  */
 function meta(fighter: TemplateFighter) {
