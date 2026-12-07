@@ -128,14 +128,11 @@ export function useWargearRows(filters: WargearFilters) {
   );
   const restricted = rows.filter((row) => row.warning).length;
   const name = filters.warbandName;
-  const summary = `${rows.length} ${rows.length === 1 ? "item" : "items"} shown${
-    !name
-      ? ""
-      : onlyMine
-        ? `, what ${name} can buy`
-        : restricted
-          ? `, ${restricted} not usually`
-          : ""
-  }`;
+  const counted = `${rows.length} ${rows.length === 1 ? "item" : "items"}`;
+  // "128 items The Black Eagles can buy", not "128 items shown, what The Black Eagles can buy"
+  const summary =
+    name && onlyMine
+      ? `${counted} ${name} can buy`
+      : `${counted} shown${name && restricted ? `, ${restricted} not usually available` : ""}`;
   return { rows, counts, settingOptions, summary };
 }

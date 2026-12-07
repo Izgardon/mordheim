@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { ExternalLink } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -133,9 +134,10 @@ export default function WargearDetail(props: WargearDetailProps) {
               href={item.link_url}
               target="_blank"
               rel="noreferrer"
-              className="text-[13px] font-semibold text-accent-text hover:text-accent-hi"
+              className="inline-flex w-fit items-center gap-1 text-[13px] font-semibold text-accent-text hover:text-accent-hi"
             >
-              Open its page
+              Source page
+              <ExternalLink className="h-3 w-3" aria-hidden="true" />
             </a>
           ) : null}
         </DetailSection>
