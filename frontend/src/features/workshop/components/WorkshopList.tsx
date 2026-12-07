@@ -14,11 +14,14 @@ import { queryKeys } from "@/lib/query-keys";
 import { useMediaQuery } from "@/lib/use-media-query";
 
 import { useWorkshop } from "../api/workshop-queries";
+import { workshopListPath } from "../paths";
+import ReferenceMenu from "./ReferenceMenu";
 
 /**
  * A warband list in my workshop (`/workshop/:id/lists/:templateId`): its name, its share code
- * with Copy, then the list as Reference → Warbands shows it, and Edit list, the template editor
- * on it. No line of the types it serves (William, 26 Nov 2026).
+ * with Copy, Reference (the workshop's catalogue pages, each with the way back here), then the list
+ * as Reference → Warbands shows it, and Edit list, the template editor on it. No line of the
+ * types it serves (William, 26 Nov 2026).
  */
 export default function WorkshopList() {
   const { campaign: workshop } = useOutletContext<CampaignLayoutContext>();
@@ -40,6 +43,7 @@ export default function WorkshopList() {
       </p>
     );
   }
+  const name = template.data?.name ?? row.name;
   const close = () => {
     setEditing(null);
     // its name and the types it serves are my workshop's rows too
@@ -51,12 +55,17 @@ export default function WorkshopList() {
       <header className="flex flex-wrap items-end justify-between gap-5">
         <div className="flex min-w-0 flex-col gap-1.5">
           <h1 className="m-0 break-words font-display text-[32px] font-bold leading-tight text-head min-[960px]:text-[40px]">
-            {template.data?.name ?? row.name}
+            {name}
           </h1>
           <TitleRule />
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <CopyCode code={row.share_code} label="share code" />
+          <ReferenceMenu
+            workshopId={workshopId}
+            from={{ path: workshopListPath(workshopId, templateId), label: name }}
+            className="max-[960px]:flex-1"
+          />
           {canEdit ? (
             <Button
               variant="secondary"

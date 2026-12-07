@@ -2,12 +2,12 @@ import { useState } from "react";
 import { useNavigate, useOutletContext, useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 
-import { CopyCode } from "@/components/ui/copy-code";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import type { StoreOpening } from "@/features/items/store/StorePanel";
 import type { CampaignLayoutContext } from "@/features/campaigns/routes/CampaignLayout";
 import { useCopyToWorkshop } from "@/features/workshop/api/useCopyToWorkshop";
 import WarbandSettingsDialog from "@/features/workshop/components/WarbandSettingsDialog";
+import WorkshopWarbandTools from "@/features/workshop/components/WorkshopWarbandTools";
 import { useMediaQuery } from "@/lib/use-media-query";
 
 import { warbandStashQuery } from "../api/economy-queries";
@@ -131,7 +131,7 @@ export default function Warband() {
             .filter(Boolean)
             .join(" · ")}
           name={warband.name}
-          code={workshop ? <CopyCode code={workshop.share_code} label="share code" /> : null}
+          code={workshop ? <WorkshopWarbandTools warband={warband} workshop={workshop} /> : null}
           banner={
             <WarbandBanner
               warband={warband}

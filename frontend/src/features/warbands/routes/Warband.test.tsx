@@ -2,7 +2,9 @@
  * The warband page's workshop parts (apps/workshop): my own warband in a campaign offers Copy to
  * my workshop, which opens the copy there; a workshop's warband shows its code and its running cost
  * alone (no budget: William, 27 Nov 2026), offers no copy and no rating breakdown, and Settings:
- * its name, type and most warriors. The menu holds none of the campaign's pages.
+ * its name, type and most warriors. The menu holds none of the campaign's pages. It has the page to
+ * itself, with the way back to the workshop (William, 7 Dec 2026: "it should be fully focused on
+ * that one"), and its Reference opens a workshop catalogue page that leads back to it.
  */
 import { screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -18,6 +20,7 @@ import "@/features/campaigns/routes/CampaignLayout";
 import "@/features/workshop/routes/WorkshopLayout";
 import "./Warband";
 import "./WarbandPrint";
+import "@/features/special/routes/BoonsBanes";
 
 vi.mock("@/lib/api-client", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/api-client")>()),
@@ -70,6 +73,7 @@ beforeEach(() => {
   );
   fakeApi.on("GET /warbands/9/sheet/", sheet(9, CAMPAIGN_ID, false));
   fakeApi.on("GET /warbands/41/sheet/", sheet(41, WORKSHOP_ID, true));
+  fakeApi.on(`GET /special/?campaign_id=${WORKSHOP_ID}`, []);
 });
 
 afterEach(() => {
@@ -190,5 +194,42 @@ describe("the warband page and the workshop", () => {
 
     await waitFor(() => expect(fakeApi.bodyOf("PATCH /warbands/41/")).toEqual({ max_units: 12 }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  it.each([
+    ["web", false],
+    ["phone", true],
+  ])(
+    "gives a workshop warband the page to itself on the %s, its Reference leading back",
+    async (_device, phone) => {
+      media.phone = phone;
+      const user = setupUser();
+      const app = renderApp(`/workshop/${WORKSHOP_ID}/warbands/41`);
+
+      const heading = await screen.findByRole("heading", { level: 1, name: "Iron Vultures" });
+      expect(screen.queryByRole("navigation", { name: "Workshop" })).toBeNull();
+      const back = screen.getByRole("link", { name: "Workshop" });
+      expect(back).toHaveAttribute("href", `/workshop/${WORKSHOP_ID}`);
+      const header = heading.closest("header") as HTMLElement;
+      await user.click(within(header).getByRole("button", { name: "Reference" }));
+      await user.click(await screen.findByRole("menuitem", { name: "Specials" }));
+
+      await waitFor(() =>
+        expect(app.location().pathname).toBe(`/workshop/${WORKSHOP_ID}/boons-banes`)
+      );
+      await user.click(await screen.findByRole("link", { name: "Iron Vultures" }));
+      await waitFor(() =>
+        expect(app.location().pathname).toBe(`/workshop/${WORKSHOP_ID}/warbands/41`)
+      );
+    }
+  );
+
+  it("offers no Reference on a campaign warband", async () => {
+    renderApp(`/campaigns/${CAMPAIGN_ID}/warbands/9`);
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Iron Vultures" })
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Reference" })).toBeNull();
   });
 });
