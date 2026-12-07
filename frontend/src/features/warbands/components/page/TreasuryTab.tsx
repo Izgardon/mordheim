@@ -157,7 +157,9 @@ export default function TreasuryTab({ campaignId, warbandId, canEdit }: Treasury
                       type="button"
                       aria-expanded={open}
                       onClick={() => toggle(row.id)}
-                      className="flex items-center gap-1 self-start text-left text-sm text-ink hover:underline"
+                      // a button drops the body's x-height lift, so a header row read smaller than
+                      // the rows beside it; it takes the lift back
+                      className="flex items-center gap-1 self-start text-left text-sm text-ink [font-size-adjust:var(--text-adjust)] hover:underline"
                     >
                       {row.description}
                       <ChevronDown
