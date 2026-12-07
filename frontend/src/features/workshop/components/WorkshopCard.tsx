@@ -68,11 +68,12 @@ export default function WorkshopCard({ to, name, kind, shareCode, onDelete }: Wo
         <p className="m-0 min-w-0 break-words text-[11px] font-semibold uppercase tracking-[0.28em] text-brass">
           {kind}
         </p>
+        {/* quiet until asked, as a card's Dismiss is: a red key on every card shouted Delete */}
         <Button
-          variant="danger"
+          variant="ghost"
           size="sm"
           aria-label={`Delete ${name}`}
-          className="relative z-[2] shrink-0"
+          className="relative z-[2] shrink-0 text-danger"
           onClick={() => setConfirming(true)}
         >
           <Trash2 aria-hidden="true" />
