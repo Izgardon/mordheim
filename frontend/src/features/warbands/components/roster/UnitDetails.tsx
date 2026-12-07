@@ -70,7 +70,6 @@ const pickBox = (rows: Row[], list?: PendingList): OpenBox | null => {
 /** An open card's body: experience across the top, then design E's columns on the web (items, skills and the rest). */
 export default function UnitDetails(props: UnitDetailsProps) {
   const { entry, campaign, canEdit, others } = props;
-  const { kind } = entry;
   // undefined until a box is opened or closed: the box of the pick he came to make, if any
   const [chosen, setOpen] = useState<OpenBox | null>();
   // on a phone a box's detail opens under the line of boxes holding it (William, 25 Nov 2026);
@@ -90,7 +89,8 @@ export default function UnitDetails(props: UnitDetailsProps) {
 
   const itemsRow: Row = {
     key: "items",
-    label: kind === "henchmen_group" ? "Each carries" : "Items",
+    // a group's too (William, 7 Dec 2026: "rename each carries to just Items")
+    label: "Items",
     icon: "items",
     boxes: lists.items.map((item) => ({
       name: itemLabel(entry.unit, item),
@@ -200,7 +200,9 @@ export default function UnitDetails(props: UnitDetailsProps) {
           <div className="flex flex-col gap-3.5">{skillRows.map((line) => row(line))}</div>
         ) : null}
         {members ? (
-          <div className="flex flex-col gap-3.5">
+          // on the web a group's members come first after experience (William, 7 Dec 2026:
+          // "can members be the first thing after experience, not kit or special")
+          <div className="flex flex-col gap-3.5 min-[960px]:order-first">
             <GroupMembers
               group={entry.unit}
               campaignId={props.campaignId}

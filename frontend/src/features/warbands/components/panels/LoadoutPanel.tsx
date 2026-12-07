@@ -84,7 +84,7 @@ export default function LoadoutPanel(props: LoadoutPanelProps) {
       {entry ? (
         <>
           <section aria-label="Carrying" className="flex flex-col">
-            <h3 className={SECTION}>{group ? "Each carries" : "Carrying"}</h3>
+            <h3 className={SECTION}>Carrying</h3>
             {carrying.length === 0 ? <p className="text-sm text-text2">Nothing carried.</p> : null}
             {carrying.map((line) => {
               const key = `carried:${line.key}`;

@@ -496,6 +496,35 @@ describe("An open group's members", () => {
     expect(await within(list).findByText("Snikrit")).toBeInTheDocument();
     expect(within(list).queryByText(/Skab/)).not.toBeInTheDocument();
   });
+
+  // William, 7 Dec 2026: "can members be the first thing after experience, not kit or special.
+  // also rename each carries to just Items"
+  it("come first on the web, and their kit reads Items", () => {
+    renderWithQueryClient(
+      <MemoryRouter>
+        <UnitDetails
+          entry={knives}
+          campaign={{ id: 1 } as CampaignSummary}
+          canEdit
+          others={[]}
+          onXp={vi.fn()}
+          onMoveItem={vi.fn()}
+          onSellItem={vi.fn()}
+          onBuyAgain={vi.fn()}
+          onRide={vi.fn()}
+          onLoadout={vi.fn()}
+          campaignId={1}
+          warbandId={9}
+          onPick={vi.fn()}
+        />
+      </MemoryRouter>
+    );
+
+    const members = screen.getByText("Members").closest(".grid > div");
+    expect(members).toHaveClass("min-[960px]:order-first");
+    expect(screen.getByText("Items")).toBeInTheDocument();
+    expect(screen.queryByText("Each carries")).toBeNull();
+  });
 });
 
 // William, 25 Nov 2026: section icons in their kind's colour; creatures and pets stand out like a
