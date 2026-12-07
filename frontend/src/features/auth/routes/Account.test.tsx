@@ -58,7 +58,7 @@ describe("reaching the account page (AUTH-NEW-01)", () => {
     renderApp("/account");
     await accountPage();
 
-    for (const name of ["Display name", "Password", "Sign out everywhere else", "Delete account"]) {
+    for (const name of ["Name", "Password", "Sign out everywhere else", "Delete account"]) {
       expect(section(name)).toBeInTheDocument();
     }
     expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute("href", "/campaigns");
@@ -83,8 +83,8 @@ describe("the display name (AUTH-NEW-02)", () => {
     const user = setupUser();
     renderApp("/account");
     await accountPage();
-    const field = within(section("Display name")).getByLabelText("Display name");
-    const save = within(section("Display name")).getByRole("button", { name: "Save name" });
+    const field = within(section("Name")).getByLabelText("Display name");
+    const save = within(section("Name")).getByRole("button", { name: "Save name" });
     expect(field).toHaveValue("Raider");
     expect(save).toBeDisabled();
 
@@ -105,12 +105,12 @@ describe("the display name (AUTH-NEW-02)", () => {
     const user = setupUser();
     renderApp("/account");
     await accountPage();
-    const field = within(section("Display name")).getByLabelText("Display name");
+    const field = within(section("Name")).getByLabelText("Display name");
 
     await user.type(field, " the Bold");
-    await user.click(within(section("Display name")).getByRole("button", { name: "Save name" }));
+    await user.click(within(section("Name")).getByRole("button", { name: "Save name" }));
 
-    expect(await within(section("Display name")).findByRole("alert")).toHaveTextContent(
+    expect(await within(section("Name")).findByRole("alert")).toHaveTextContent(
       /^40 characters at most\.$/
     );
     expect(field).toHaveAccessibleDescription("40 characters at most.");

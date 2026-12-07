@@ -32,7 +32,7 @@ export function LoginForm({ form, error, onForgot }: LoginFormProps) {
       </div>
       <AuthFormError message={error} />
       <Button type="submit" className="h-12 w-full text-[15px]" disabled={form.isSubmitting}>
-        {form.isSubmitting ? "Working..." : "Sign in"}
+        {form.isSubmitting ? "Signing in…" : "Sign in"}
       </Button>
     </form>
   );

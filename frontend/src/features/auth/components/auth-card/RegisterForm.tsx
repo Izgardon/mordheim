@@ -35,7 +35,7 @@ export function RegisterForm({ form, error }: RegisterFormProps) {
       />
       <AuthFormError message={error} />
       <Button type="submit" className="h-12 w-full text-[15px]" disabled={form.isSubmitting}>
-        {form.isSubmitting ? "Working..." : "Create my account"}
+        {form.isSubmitting ? "Creating account…" : "Create my account"}
       </Button>
     </form>
   );

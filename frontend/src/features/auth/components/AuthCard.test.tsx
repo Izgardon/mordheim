@@ -62,7 +62,7 @@ beforeEach(() => {
 });
 
 describe("signing in", () => {
-  it("sends what was typed, says Working... meanwhile, then goes to /campaigns", async () => {
+  it("sends what was typed, says Signing in… meanwhile, then goes to /campaigns", async () => {
     const user = setupUser();
     const login = deferred<ReturnType<typeof loginAnswer>>();
     fakeApi.on("POST /auth/login/", () => login.promise);
@@ -73,7 +73,7 @@ describe("signing in", () => {
     await user.type(screen.getByLabelText("Password"), "wyrdstone");
     await user.click(submitButton());
 
-    expect(submitButton()).toHaveTextContent("Working...");
+    expect(submitButton()).toHaveTextContent("Signing in…");
     expect(submitButton()).toBeDisabled();
     expect(fakeApi.bodyOf("POST /auth/login/")).toEqual({
       email: "Raider@Example.com",

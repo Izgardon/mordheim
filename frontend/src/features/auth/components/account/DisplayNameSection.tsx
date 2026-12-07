@@ -17,7 +17,7 @@ export function DisplayNameSection({ user }: { user: AuthUser }) {
   const isUnchanged = form.name.trim() === (user.name ?? "").trim();
 
   return (
-    <AccountSection title="Display name">
+    <AccountSection title="Name">
       <form className={ACCOUNT_FORM} onSubmit={form.save}>
         <DisplayNameField value={form.name} onChange={form.setName} error={form.nameError} />
         <AuthFormError message={form.error} />

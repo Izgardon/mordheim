@@ -27,7 +27,7 @@ vi.mock("@/lib/realtime/client", async () => (await import("@/test/fake-realtime
 vi.mock("@/lib/use-media-query", () => ({ useMediaQuery: () => media.mobile }));
 
 const BASE = `/campaigns/${CAMPAIGN_ID}`;
-const SECTIONS = ["Display name", "Password", "Sign out everywhere else", "Delete account"];
+const SECTIONS = ["Name", "Password", "Sign out everywhere else", "Delete account"];
 
 /** The page's own heading (a phone's top bar carries a second "Account"). */
 const accountPage = () => screen.findAllByRole("heading", { name: "Account", level: 1 });
