@@ -39,8 +39,8 @@ describe("battleMenu", () => {
       ["Add a unit", "Your warband or a creature group"],
       ["Add a creature group", "Monsters or bystanders"],
       ["Battle notes", "Only you see them"],
-      ["End my battle", "To your Post battle; others play on"],
-      ["End the fight for everyone", "Pick winners; all go to Post battle"],
+      ["End my battle", "To your post battle; the others play on"],
+      ["End the fight for everyone", "Pick the winners; all go to the post battle"],
       ["Cancel the battle", "For everyone; nothing is kept"],
     ]);
     expect(rows.every((row) => !/Aftermath/.test(row.detail))).toBe(true);

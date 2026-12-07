@@ -55,14 +55,14 @@ export function battleMenu(flags: BattleMenuFlags): BattleMenuSection[] {
       {
         action: "finish-mine",
         label: "End my battle",
-        detail: "To your Post battle; others play on",
+        detail: "To your post battle; the others play on",
       },
     ]),
     ...when<BattleMenuItem>(flags.canEndForEveryone, [
       {
         action: "end",
         label: "End the fight for everyone",
-        detail: "Pick winners; all go to Post battle",
+        detail: "Pick the winners; all go to the post battle",
         danger: true,
       },
     ]),

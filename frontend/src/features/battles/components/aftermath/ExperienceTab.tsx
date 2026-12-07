@@ -114,7 +114,13 @@ function XpCard({
             )}
           >
             {row.name}{" "}
-            <span className="font-sans text-[13px] font-medium text-muted-foreground">
+            <span
+              className={cn(
+                "font-sans text-[13px] font-medium text-muted-foreground",
+                // a phone gives the type its own line, never half of it beside the name
+                isMobile && "block"
+              )}
+            >
               {row.type}
             </span>
           </h2>

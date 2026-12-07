@@ -95,7 +95,8 @@ export default function RollCard({
             <Button
               size="sm"
               variant="secondary"
-              className="h-9 text-xs text-muted-foreground"
+              // the dice boxes' height, on their line
+              className="h-10 text-xs text-muted-foreground"
               onClick={rolled.onUndo}
             >
               Undo

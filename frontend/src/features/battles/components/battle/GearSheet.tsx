@@ -39,11 +39,7 @@ type GearSheetProps = {
   onUndoUse: (unit: PrebattleUnit, itemId: number) => void;
 };
 
-const TITLE: Record<GearTab, string> = { gear: "gear", skills: "skills", spells: "spells" };
-
-function firstName(name: string) {
-  return name.split(" ")[0] || name;
-}
+const TITLE: Record<GearTab, string> = { gear: "Gear", skills: "Skills", spells: "Spells" };
 
 /**
  * The quick-gear sheet (design E): each item, skill or spell with its type, opening to its rules
@@ -132,7 +128,8 @@ export default function GearSheet({
       open={target !== null}
       onOpenChange={onOpenChange}
       kicker="Quick reference"
-      title={unit ? `${firstName(unit.displayName)}’s ${TITLE[target.tab]}` : "Gear"}
+      // his whole name, as the note sheet's: a first word may be a title ("Count Mara")
+      title={unit ? `${TITLE[target.tab]} · ${unit.displayName}` : "Gear"}
     >
       {entries.length === 0 ? (
         <p className="m-0 text-sm text-muted-foreground">Nothing here.</p>

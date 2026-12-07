@@ -261,7 +261,8 @@ export default function BattleScreen({ screen, isMobile }: { screen: Screen; isM
     <Button
       disabled={!canAct}
       onClick={() => void nextRound()}
-      className="min-h-11 shrink-0 gap-1.5 px-3"
+      // on the web it sits in the tools' row, at their height
+      className={cn("shrink-0 gap-1.5 px-3", isMobile && "min-h-11")}
     >
       Next round
       <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />

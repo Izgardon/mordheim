@@ -41,6 +41,12 @@ function renderSheet(canAct: boolean) {
 }
 
 describe("GearSheet", () => {
+  it("names the unit in full, never by a first word that may be a title", () => {
+    renderSheet(true);
+
+    expect(screen.getByRole("heading", { name: "Gear · Black Fang" })).toBeInTheDocument();
+  });
+
   it("offers Use for a single-use item while the player can act", async () => {
     const user = setupUser();
     const { onUse } = renderSheet(true);
