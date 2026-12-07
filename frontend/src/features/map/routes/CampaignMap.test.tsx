@@ -191,7 +191,7 @@ describe("The map's own rules", () => {
     expect(articles[1]).toHaveAttribute("data-opened");
     expect(articles[0]).not.toHaveAttribute("data-opened");
     expect(within(articles[1]).getByText("1/2 price to hire Luthor.")).toBeInTheDocument();
-    expect(within(modal).queryByRole("button", { name: "Edit" })).toBeNull();
+    expect(within(modal).queryByRole("button", { name: /^Edit/ })).toBeNull();
   });
 
   it("shows no pills when the map has no rules", async () => {

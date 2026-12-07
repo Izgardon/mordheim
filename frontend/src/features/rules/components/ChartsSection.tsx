@@ -12,6 +12,7 @@ import type { useCampaignChartWrites } from "../hooks/useCampaignChartWrites";
 import type { CampaignChart } from "../types/rule-types";
 import CampaignChartDialog from "./CampaignChartDialog";
 import CampaignChartsModal from "./CampaignChartsModal";
+import RuleEditButton from "./RuleEditButton";
 import RuleOpenRow from "./RuleOpenRow";
 
 /**
@@ -97,11 +98,7 @@ export default function ChartsSection({
                       chart={chart}
                       writes={writes}
                       onDeleted={onClose}
-                      trigger={
-                        <Button variant="secondary" className="min-h-10">
-                          Edit
-                        </Button>
-                      }
+                      trigger={<RuleEditButton title={chart.title} />}
                     />
                     <Button
                       variant="ghost"

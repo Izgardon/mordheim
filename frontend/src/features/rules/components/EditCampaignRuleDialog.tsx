@@ -17,6 +17,7 @@ import { getErrorMessage } from "@/lib/get-error-message";
 import type { useCampaignRuleWrites } from "../hooks/useCampaignRuleWrites";
 import type { CampaignRule, CampaignRuleKind, CampaignRulePayload } from "../types/rule-types";
 import CampaignRuleFields from "./CampaignRuleFields";
+import RuleEditButton from "./RuleEditButton";
 import RuleTableField from "./RuleTableField";
 
 const KICKERS: Record<CampaignRuleKind, string> = {
@@ -88,9 +89,7 @@ export default function EditCampaignRuleDialog({
   return (
     <Dialog open={open} onOpenChange={openChange}>
       <DialogTrigger asChild>
-        <Button variant="secondary" className="min-h-10 self-start">
-          Edit
-        </Button>
+        <RuleEditButton title={rule.title} />
       </DialogTrigger>
       <DialogContent className="max-w-[750px]">
         <DialogHeader>

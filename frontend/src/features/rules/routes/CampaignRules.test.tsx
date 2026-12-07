@@ -137,7 +137,7 @@ describe("The Campaign rules page", () => {
     const one = await screen.findByRole("dialog", { name: "Curfew" });
     expect(within(one).getByText(curfew.body)).toBeInTheDocument();
     expect(within(one).queryByText(comet.body)).toBeNull();
-    expect(within(one).queryByRole("button", { name: "Edit" })).toBeNull();
+    expect(within(one).queryByRole("button", { name: /^Edit/ })).toBeNull();
 
     await user.click(within(one).getByRole("button", { name: "Close" }));
     await user.click(await screen.findByRole("button", { name: /^Weather/ }));
@@ -256,7 +256,10 @@ describe("The Campaign rules page", () => {
       expect(fakeApi.bodyOf(`PUT ${RULES}order/`)).toEqual({ ids: [4, 3, 5, 6, 8] })
     );
 
-    await user.click(within(modal).getByRole("button", { name: "Edit" }));
+    // the moves' quiet key, not an iron one (William, 7 Dec 2026)
+    const edit = within(modal).getByRole("button", { name: "Edit Curfew" });
+    expect(edit.className).toBe(within(modal).getByRole("button", { name: "Move up" }).className);
+    await user.click(edit);
     const dialog = await screen.findByRole("dialog", { name: "Edit the rule" });
     await user.clear(within(dialog).getByLabelText("Title"));
     await user.type(within(dialog).getByLabelText("Title"), "Curfew Bell");
