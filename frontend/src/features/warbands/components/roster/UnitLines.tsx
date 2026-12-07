@@ -3,6 +3,7 @@ import { GameIcon, type GameIconName } from "@/components/ui/game-icons";
 import { cn } from "@/lib/utils";
 import type { Item } from "@/features/items/types/item-types";
 
+import { countedNames } from "./counted-names";
 import { spellSections } from "./spell-sections";
 import { sectionIconColour } from "./UnitSectionLabel";
 import { boxRows, type RosterUnit } from "./unit-view";
@@ -18,7 +19,8 @@ export type UnitLine = { label: string; icon: GameIconName; names: string[] };
 export function unitLines(entry: RosterUnit, itemName: (item: Item) => string): UnitLine[] {
   const lists = boxRows(entry);
   const lines: UnitLine[] = [
-    { label: "Items", icon: "items", names: lists.items.map(itemName) },
+    // two of one item read once, counted, as the printed roster has them ("Sword ×2")
+    { label: "Items", icon: "items", names: countedNames(lists.items.map(itemName)) },
     { label: "Skills", icon: "skills", names: lists.skills.map((skill) => skill.name) },
     ...spellSections(lists.spells, 0, false).map((section) => ({
       label: section.label,

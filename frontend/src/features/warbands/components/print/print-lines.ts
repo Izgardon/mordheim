@@ -5,6 +5,7 @@ import type { Item } from "@/features/items/types/item-types";
 import { spellDifficulty } from "../roster/advance/advance-table";
 import { spellSections } from "../roster/spell-sections";
 import { pendingPicksText } from "../roster/UnitPendingPicks";
+import { countedNames } from "../roster/counted-names";
 import {
   boxRows,
   formatXp,
@@ -21,11 +22,7 @@ const prays = ({ unit }: RosterUnit) => "caster" in unit && unit.caster === "Pri
 export type PrintLine = { label: string; text: string };
 
 /** Names in order, a repeat counted on the first ("Dagger ×2"). */
-export function counted(names: string[]) {
-  const counts = new Map<string, number>();
-  for (const name of names) counts.set(name, (counts.get(name) ?? 0) + 1);
-  return [...counts].map(([name, count]) => (count > 1 ? `${name} ×${count}` : name)).join(", ");
-}
+export const counted = (names: string[]) => countedNames(names).join(", ");
 
 /**
  * What a unit carries and knows, as lines for paper: his kit (a group's is each member's), skills,

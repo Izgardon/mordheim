@@ -94,7 +94,7 @@ describe("A closed card's lines", () => {
     renderCard({ kind: "henchmen_group", unit: makeVeteranHenchmenGroup() });
 
     expect(lines()).toEqual([
-      ["Items", "Club, Club, Club, Dagger, Dagger, Dagger"],
+      ["Items", "Club ×3, Dagger ×3"],
       ["Skills", "Resilient"],
       ["Specials", "Animosity"],
     ]);
@@ -108,6 +108,14 @@ describe("A closed card's lines", () => {
     renderCard({ kind: "hireling", unit: grukk });
 
     expect(lines().map(([label]) => label)).toEqual(["Items", "Skills", "Specials"]);
+  });
+
+  // the audit of 7 Dec 2026: an ogre's two swords read "Sword, Sword"; the printed roster counts them
+  it("count two of one item once", () => {
+    const grukk = { ...wizard, id: 3, name: "Grukk", items: [sword, { ...sword, id: 99 }, dagger] };
+    renderCard({ kind: "hireling", unit: grukk as WarbandHireling });
+
+    expect(lines()[0]).toEqual(["Items", "Sword ×2, Dagger"]);
   });
 
   it("keep his XP when he has nothing to list", () => {
