@@ -37,20 +37,20 @@ const unitAdvance =
     const roll2Dice = payload.roll2?.dice;
 
     if (roll1Total === null && roll2Total === null) {
-      return `${heroName} levelled up and gained a ${advanceLabel}`;
+      return `${heroName} levelled up and gained ${advanceLabel}`;
     }
     if (roll2Total === null) {
       return (
         <>
           {heroName} levelled up with a roll of {roll1Total} ({renderDiceBadge(roll1Dice)}) and
-          gained a {advanceLabel}
+          gained {advanceLabel}
         </>
       );
     }
     return (
       <>
         {heroName} levelled up with a roll of {roll1Total} ({renderDiceBadge(roll1Dice)}), followed
-        by a {roll2Total} ({renderDiceBadge(roll2Dice)}) and gained a {advanceLabel}
+        by a {roll2Total} ({renderDiceBadge(roll2Dice)}) and gained {advanceLabel}
       </>
     );
   };

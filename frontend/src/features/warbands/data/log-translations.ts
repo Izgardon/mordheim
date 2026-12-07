@@ -8,7 +8,7 @@ export const logTranslations = {
       new_henchman: "Recruited {name} into {group}",
     },
     advance: {
-      hero: "{hero} levelled up and gained a {advance_label}",
+      hero: "{hero} levelled up and gained {advance_label}",
       henchmen: "{group} levelled up and gained {advance_label}",
     },
     loadout: {

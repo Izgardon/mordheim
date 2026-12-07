@@ -183,10 +183,10 @@ describe("log formatters, by feature", () => {
   it("name a missing hero or hired sword by kind in a level-up", () => {
     const advance = { advance: { id: "ws", label: "+1 WS" } };
     expect(textOf(log("advance", "hero", advance))).toBe(
-      "Unknown Hero levelled up and gained a +1 WS"
+      "Unknown Hero levelled up and gained +1 WS"
     );
     expect(textOf(log("advance", "hireling", advance))).toBe(
-      "Unknown Hired Sword levelled up and gained a +1 WS"
+      "Unknown Hired Sword levelled up and gained +1 WS"
     );
     expect(textOf(log("advance", "henchmen", { group: "Knives", advance: "+1 BS" }))).toBe(
       "Knives levelled up and gained +1 BS"
@@ -320,7 +320,7 @@ describe("log formatters, by feature", () => {
       roll2: { dice: "1d6", result: { total: 2 } },
     };
     expect(textOf(log("advance", "hero", stored))).toBe(
-      "Aldric levelled up with a roll of 6 (2D6), followed by a 2 (D6) and gained a +1 Strength"
+      "Aldric levelled up with a roll of 6 (2D6), followed by a 2 (D6) and gained +1 Strength"
     );
     const group = {
       group: "Marksmen",
