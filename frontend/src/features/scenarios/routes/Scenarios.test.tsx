@@ -113,7 +113,12 @@ describe("The Scenarios page", () => {
     fakeApi.on(`POST ${LIST}`, makeRow(20, 1, raid));
     openAs("owner");
 
-    await user.click(await screen.findByRole("button", { name: "Add scenario" }));
+    // on the campaign's list it adds to, while Add new stays at the top (William, 7 Dec 2026)
+    const list = await screen.findByRole("region", { name: "The campaign's scenarios" });
+    expect(await within(list).findByRole("button", { name: /Wyrdstone Hunt/ })).toBeInTheDocument();
+    expect(within(list).queryByRole("button", { name: "Add new" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Add new" })).toBeInTheDocument();
+    await user.click(within(list).getByRole("button", { name: "Add scenario" }));
     const dialog = await screen.findByRole("dialog", { name: "Add scenario" });
     const listbox = within(dialog).getByRole("listbox");
     expect(await within(listbox).findByText("Raid")).toBeInTheDocument();

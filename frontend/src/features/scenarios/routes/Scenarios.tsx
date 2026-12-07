@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useParams } from "react-router-dom";
+import { Plus } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { useCampaignCapabilities } from "@/features/campaigns/capabilities";
-import AddNewMenu from "@/features/reference/AddNewMenu";
 import { FilterLine, FilterSelect } from "@/features/reference/FilterLine";
 import { FilterRow, ReferenceSearch } from "@/features/reference/ReferenceFilters";
 import { ReferenceList, type ColumnSort } from "@/features/reference/ReferenceList";
@@ -65,29 +65,16 @@ export default function Scenarios() {
       section="scenarios"
       eyebrow="Campaign"
       actions={
-        !canManage ? null : isMobile ? (
-          // one button beside a phone's search box, its menu naming both
-          <AddNewMenu
-            className="min-h-10"
-            entries={[
-              { label: "From the catalogue", onSelect: () => setAdding("pick") },
-              ...(capabilities.edit_catalogue
-                ? [{ label: "New scenario", onSelect: () => setAdding("new") }]
-                : []),
-            ]}
-          />
-        ) : (
-          <>
-            <Button variant="secondary" onClick={() => setAdding("pick")}>
-              Add scenario
-            </Button>
-            {capabilities.edit_catalogue ? (
-              <Button variant="secondary" onClick={() => setAdding("new")}>
-                Add new
-              </Button>
-            ) : null}
-          </>
-        )
+        canManage && capabilities.edit_catalogue ? (
+          // writes a scenario of the campaign's own; Add scenario sits on the list it adds to
+          <Button
+            variant="secondary"
+            className="max-[960px]:min-h-10"
+            onClick={() => setAdding("new")}
+          >
+            Add new
+          </Button>
+        ) : null
       }
       filters={
         <>
@@ -128,33 +115,49 @@ export default function Scenarios() {
           {getErrorMessage(list.error, "Unable to load the scenarios")}
         </p>
       ) : null}
-      <ReferenceList
-        nameLabel="Scenario"
-        nameSort={isMobile ? undefined : columnSort("name")}
-        columns={
-          isMobile
-            ? undefined
-            : [
-                { label: "Source", className: SOURCE, sort: columnSort("source") },
-                { label: "Weight", className: WEIGHT, sort: columnSort("weight") },
-              ]
-        }
-        isEmpty={!list.isLoading && rows.length === 0}
-        empty={all.length ? "No scenarios match." : "The campaign has no scenarios."}
-      >
-        {list.isLoading ? <ReferenceRowBones cells={2} /> : null}
-        {rows.map((row) => (
-          <ScenarioRow
-            key={row.id}
-            campaignId={campaignId}
-            row={row}
-            open={params.isOpen(String(row.id))}
-            onToggle={() => params.toggle(String(row.id))}
-            canManage={canManage}
-            isMobile={isMobile}
-          />
-        ))}
-      </ReferenceList>
+      {/* Add scenario sits on the campaign's list it adds to (William, 7 Dec 2026: "add scenario
+          to the list should be closer to the table so its clear you are adding it into this
+          campaign. creating a new should then stay at the top") */}
+      <section aria-label="The campaign's scenarios" className="flex flex-col gap-2">
+        {canManage ? (
+          <Button
+            variant="dashed"
+            size="fit"
+            className="min-h-10 w-full justify-start px-4"
+            onClick={() => setAdding("pick")}
+          >
+            <Plus aria-hidden="true" />
+            Add scenario
+          </Button>
+        ) : null}
+        <ReferenceList
+          nameLabel="Scenario"
+          nameSort={isMobile ? undefined : columnSort("name")}
+          columns={
+            isMobile
+              ? undefined
+              : [
+                  { label: "Source", className: SOURCE, sort: columnSort("source") },
+                  { label: "Weight", className: WEIGHT, sort: columnSort("weight") },
+                ]
+          }
+          isEmpty={!list.isLoading && rows.length === 0}
+          empty={all.length ? "No scenarios match." : "The campaign has no scenarios."}
+        >
+          {list.isLoading ? <ReferenceRowBones cells={2} /> : null}
+          {rows.map((row) => (
+            <ScenarioRow
+              key={row.id}
+              campaignId={campaignId}
+              row={row}
+              open={params.isOpen(String(row.id))}
+              onToggle={() => params.toggle(String(row.id))}
+              canManage={canManage}
+              isMobile={isMobile}
+            />
+          ))}
+        </ReferenceList>
+      </section>
       <AddScenarioDialog
         campaignId={campaignId}
         open={adding === "pick"}
