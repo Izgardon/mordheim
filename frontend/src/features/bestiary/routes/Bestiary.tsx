@@ -22,8 +22,8 @@ import { useMediaQuery } from "@/lib/use-media-query";
 
 import { BEAST_SORTS, beastRows } from "../bestiary-rows";
 import BeastDetail, { kindLine } from "../components/BeastDetail";
+import BeastPrice, { beastPriceCells } from "../components/BeastPrice";
 import BestiaryEntryFormDialog from "../components/BestiaryEntryFormDialog";
-import { shopLine } from "../utils/beast-shop";
 
 /**
  * The Bestiary (design E's reference layout): every beast in play in the campaign, searched by
@@ -106,11 +106,12 @@ export default function Bestiary() {
                 { label: "Kind", className: "w-[170px] shrink-0", sort: sort.heading("kind") },
                 { label: "Profile", className: "w-[210px] shrink-0" },
                 {
-                  label: "In the store",
-                  className: "w-[230px] shrink-0 max-[1180px]:hidden",
+                  label: "Price",
+                  className: "w-[120px] shrink-0",
                   sort: sort.heading("cost", "-cost"),
                   numeric: true,
                 },
+                { label: "Rarity", className: "w-[96px] shrink-0" },
               ]
         }
         isEmpty={!beasts.isLoading && rows.length === 0}
@@ -128,6 +129,7 @@ export default function Bestiary() {
               onToggle={() => params.toggle(key)}
               name={entry.name}
               sub={isMobile ? `${kindLine(entry)} · ${profile}` : undefined}
+              aside={<BeastPrice entry={entry} />}
               cells={
                 isMobile
                   ? undefined
@@ -136,7 +138,7 @@ export default function Bestiary() {
                       <span key="profile" className="font-mono text-xs">
                         {profile}
                       </span>,
-                      shopLine(entry),
+                      ...beastPriceCells(entry),
                     ]
               }
             >
