@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ChevronDown, Minus, Plus } from "lucide-react";
 import { toast } from "sonner";
 
+import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { PlotTrack } from "@/components/ui/plot-track";
 import { getErrorMessage } from "@/lib/get-error-message";
@@ -96,14 +97,15 @@ export default function WarbandPlotSection({
       </div>
       {open ? (
         <div className="flex flex-col gap-2.5">
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={() => setDetails(true)}
             disabled={!plot}
-            className="min-h-9 self-start border border-strong px-3 text-[13px] font-bold text-accent-text hover:bg-raised disabled:opacity-50"
+            className="h-9 self-start"
           >
             Plot details
-          </button>
+          </Button>
           <PlotTrack total={total} rungs={plot?.rungs ?? []} />
         </div>
       ) : null}

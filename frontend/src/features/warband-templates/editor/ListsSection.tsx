@@ -8,6 +8,7 @@ import { warningsFor } from "./editor-facts";
 import { listInput, usersOf } from "./list-draft";
 import ListForm from "./ListForm";
 import type { SectionProps } from "./section-props";
+import { Button } from "@/components/ui/button";
 
 type Open = { key: string } | "new" | null;
 
@@ -75,14 +76,15 @@ export default function ListsSection({ answer, campaignId, save }: SectionProps)
       </div>
       {open === "new" ? form(null) : null}
       {open === null ? (
-        <button
-          type="button"
+        <Button
+          variant="dashed"
+          size="fit"
           onClick={() => setOpen("new")}
-          className="inline-flex min-h-9 items-center gap-1.5 self-start border border-dashed border-strong px-3 text-[13px] font-bold text-accent-text hover:bg-raised"
+          className="min-h-9 gap-1.5 self-start px-3 text-[13px]"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           Equipment list
-        </button>
+        </Button>
       ) : null}
     </section>
   );

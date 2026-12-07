@@ -2,8 +2,8 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
-import { NumberInput } from "@/components/ui/number-input";
 import { Button } from "@/components/ui/button";
+import { NumberInput } from "@/components/ui/number-input";
 import { ModalSheet } from "@/components/ui/modal-sheet";
 import { getErrorMessage } from "@/lib/get-error-message";
 import { useRequestKey } from "@/lib/request-key";
@@ -161,13 +161,14 @@ function VeteransSheet({ camp, open, onClose }: Props) {
             </p>
           ) : null}
           <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
+            <Button
+              variant="dashed"
+              size="fit"
               onClick={() => setCount(count + 1)}
-              className="min-h-9 border border-dashed border-strong px-3 text-[13px] font-bold text-accent-text"
+              className="min-h-9 px-3 text-[13px]"
             >
               Add new
-            </button>
+            </Button>
             <label className="ml-auto flex items-center gap-2 text-xs font-bold text-muted-foreground">
               Each costs
               <NumberInput

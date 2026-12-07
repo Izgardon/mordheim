@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ChevronDown } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { ModalSheet } from "@/components/ui/modal-sheet";
 import type { PrebattleUnit } from "@/features/battles/components/prebattle/prebattle-types";
 import { useCatalogue } from "@/lib/catalogue-queries";
@@ -186,14 +187,15 @@ export default function GearSheet({
                   ))}
                   {single && unit && canAct ? (
                     <div className="flex gap-2">
-                      <button
-                        type="button"
+                      <Button
+                        variant="secondary"
+                        size="sm"
                         disabled={usedUp || busy}
                         onClick={() => onUse(unit, single.itemId)}
-                        className="min-h-10 self-start border border-strong px-3 text-xs font-bold text-ink disabled:opacity-50"
+                        className="h-10 self-start"
                       >
                         {usedUp ? "Used" : "Use"}
-                      </button>
+                      </Button>
                       {single.used ? (
                         <button
                           type="button"

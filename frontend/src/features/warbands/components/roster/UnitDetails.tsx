@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 
+import { Button } from "@/components/ui/button";
 import { ItemKindIcon } from "@/components/ui/game-icons";
 import { accoladesOn } from "@/features/accolades/accolade-view";
 import type { CampaignSummary } from "@/features/campaigns/types/campaign-types";
@@ -178,16 +179,14 @@ export default function UnitDetails(props: UnitDetailsProps) {
             {row(
               itemsRow,
               addsItems ? (
-                <button
-                  type="button"
+                <Button
+                  variant="dashed"
+                  size="fit"
                   onClick={props.onLoadout}
-                  className={cn(
-                    "min-h-12 border border-dashed border-strong px-3 text-[13px] font-bold text-accent-text hover:bg-raised",
-                    PILL
-                  )}
+                  className={cn("min-h-12 px-3 text-[13px]", PILL)}
                 >
                   Add item
-                </button>
+                </Button>
               ) : null
             )}
             {isGroup(entry) && lists.items.length ? (

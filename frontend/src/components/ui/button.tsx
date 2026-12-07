@@ -24,7 +24,7 @@ const EMBER =
 /**
  * Buttons (Forge): primary is the ember key, for the one main action of a screen; secondary an iron
  * key; both lettered in carved capitals. Ghost has no box until hovered; danger is a lossy action
- * in danger colours. For a button that holds only an icon use `IconButton`, which requires a label.
+ * in danger colours; dashed is an empty slot to add to. For a button that holds only an icon use `IconButton`, which requires a label.
  */
 const buttonVariants = cva(
   "inline-flex items-center justify-center gap-2 whitespace-nowrap border text-sm font-bold leading-none transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
@@ -38,6 +38,9 @@ const buttonVariants = cva(
         ),
         ghost: "border-transparent bg-transparent text-text2 hover:bg-raised hover:text-head",
         danger: cn(CARVED, "border-danger-line bg-transparent text-danger hover:bg-danger-bg"),
+        // an empty slot to add to (Add rule, Add item, Add a unit): dashed, in the book serif
+        dashed:
+          "border-dashed border-strong bg-transparent text-accent-text hover:bg-raised [&_svg]:size-3.5",
       },
       size: {
         // a phone's button is a 44 px tap target, never less
@@ -45,6 +48,8 @@ const buttonVariants = cva(
         sm: "h-8 px-3 text-xs",
         lg: "h-11 px-5 max-[960px]:px-3.5",
         icon: "h-11 w-11 p-0 [&_svg]:size-[18px]",
+        // its height, padding and type set where it sits (a dashed slot inline with its row)
+        fit: "h-auto",
       },
     },
     defaultVariants: {

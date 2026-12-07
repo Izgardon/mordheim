@@ -1,6 +1,7 @@
-import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { forwardRef, type ReactNode } from "react";
 import { Bell, Dices, MessageSquare } from "lucide-react";
 
+import { IconButton, type IconButtonProps } from "@/components/ui/icon-button";
 import CampaignChatMenu from "@/features/realtime/components/CampaignChatMenu";
 import DicePanel from "@/features/realtime/components/DicePanel";
 import NotificationsMenu from "@/features/realtime/components/NotificationsMenu";
@@ -9,31 +10,26 @@ import { cn } from "@/lib/utils";
 
 export type CampaignTool = "dice" | "chat" | "bell";
 
-type ToolButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+type ToolButtonProps = Omit<IconButtonProps, "look"> & {
   look: "rail" | "bar";
   icon: ReactNode;
   /** Shows the accent dot. */
   marked?: boolean;
 };
 
-/** One of the three table tools: a 44 px box on the rail's surface, or outlined in a bar. */
+/** One of the three table tools: an iron stud, filling its cell on the rail, 44 px in a bar. */
 const ToolButton = forwardRef<HTMLButtonElement, ToolButtonProps>(
   ({ look, icon, marked = false, className, ...props }, ref) => (
-    <button
+    <IconButton
       ref={ref}
-      type="button"
-      className={cn(
-        "relative flex min-h-11 items-center justify-center border border-border text-text2 transition-colors hover:bg-raised hover:text-head focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-[18px]",
-        look === "rail" ? "bg-surface" : "w-11 bg-transparent",
-        className
-      )}
+      className={cn("relative", look === "rail" && "w-full", className)}
       {...props}
     >
       {icon}
       {marked ? (
         <span aria-hidden="true" className="absolute right-2.5 top-2 h-[7px] w-[7px] bg-primary" />
       ) : null}
-    </button>
+    </IconButton>
   )
 );
 ToolButton.displayName = "ToolButton";

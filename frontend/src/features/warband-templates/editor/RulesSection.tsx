@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Pencil } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import RuleForm from "@/features/warbands/components/rules/RuleForm";
 
@@ -183,13 +184,14 @@ export default function RulesSection({ answer, save }: SectionProps) {
         </RuleForm>
       ) : null}
       {editing === null ? (
-        <button
-          type="button"
+        <Button
+          variant="dashed"
+          size="fit"
           onClick={() => start("add")}
-          className="min-h-9 self-start border border-dashed border-strong px-3 text-xs font-bold text-accent-text"
+          className="min-h-9 self-start px-3 text-xs"
         >
           Add rule
-        </button>
+        </Button>
       ) : null}
     </section>
   );

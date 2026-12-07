@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { toast } from "sonner";
 
+import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { IconButton } from "@/components/ui/icon-button";
 import { ruleRowKey, ruleRows } from "@/features/rules/campaign-rule-rows";
@@ -84,13 +85,14 @@ export default function MapRules({
         </IconButton>
       ) : null}
       {addable ? (
-        <button
-          type="button"
+        <Button
+          variant="dashed"
+          size="fit"
           onClick={() => setAdding(true)}
-          className="min-h-[34px] shrink-0 border border-dashed border-strong px-2.5 text-xs font-bold text-accent-text"
+          className="min-h-[34px] shrink-0 px-2.5 text-xs"
         >
           Add rule
-        </button>
+        </Button>
       ) : null}
       <MapRulesModal
         rows={rows}

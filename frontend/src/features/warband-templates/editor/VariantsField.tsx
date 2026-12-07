@@ -1,5 +1,6 @@
 import { Plus, X } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
 
@@ -100,14 +101,15 @@ export default function VariantsField({
           </p>
         ) : null;
       })}
-      <button
-        type="button"
+      <Button
+        variant="dashed"
+        size="fit"
         onClick={() => onChange([...variants, { ...BLANK }])}
-        className="inline-flex min-h-9 items-center gap-1.5 self-start border border-dashed border-strong px-3 text-[13px] font-bold text-accent-text hover:bg-raised"
+        className="min-h-9 gap-1.5 self-start px-3 text-[13px]"
       >
         <Plus className="h-3.5 w-3.5" aria-hidden="true" />
         Variant
-      </button>
+      </Button>
     </fieldset>
   );
 }

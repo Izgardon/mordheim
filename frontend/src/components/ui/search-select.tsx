@@ -3,6 +3,7 @@ import { ChevronDown, Plus, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
+import { Button } from "./button";
 import { SearchCombobox, type SearchComboboxProps, type SearchOption } from "./search-combobox";
 
 export { SearchCombobox, filterOptions, type SearchOption } from "./search-combobox";
@@ -228,14 +229,15 @@ export function SearchMultiSelect({
           onDismiss={() => setAdding(false)}
         />
       ) : (
-        <button
-          type="button"
+        <Button
+          variant="dashed"
+          size="fit"
           onClick={() => setAdding(true)}
-          className="inline-flex min-h-[38px] items-center gap-1.5 border border-dashed border-strong px-3 text-[13px] font-bold text-accent-text hover:bg-raised"
+          className="min-h-[38px] gap-1.5 px-3 text-[13px]"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           {addLabel}
-        </button>
+        </Button>
       )}
     </div>
   );

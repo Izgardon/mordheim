@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { Button } from "@/components/ui/button";
 import { ChipLabel } from "@/components/ui/chip";
 import { ItemKindIcon, type GameIconName } from "@/components/ui/game-icons";
 import { useSettingsById } from "@/features/campaigns/api/settings-queries";
@@ -93,13 +94,14 @@ export default function EditLists({
             </span>
           </ChipLabel>
         ))}
-        <button
-          type="button"
+        <Button
+          variant="dashed"
+          size="fit"
           onClick={onAddItem}
-          className="min-h-[34px] border border-dashed border-strong px-3 text-[13px] font-bold text-accent-text"
+          className="min-h-[34px] px-3 text-[13px]"
         >
           Add item
-        </button>
+        </Button>
       </div>
     </div>
   );

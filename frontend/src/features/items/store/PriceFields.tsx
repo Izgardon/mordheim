@@ -1,5 +1,6 @@
 import { Dices } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { CheckboxField } from "@/components/ui/checkbox";
 import DiceEntry from "@/components/ui/dice-entry";
 import { Input } from "@/components/ui/input";
@@ -61,15 +62,16 @@ export default function PriceFields({ item, row, ...props }: PriceFieldsProps) {
               disabled={props.free}
               onFaces={props.onRoll}
               button={(roll) => (
-                <button
-                  type="button"
+                <Button
+                  variant="secondary"
+                  size="sm"
                   onClick={roll}
                   disabled={props.free}
-                  className="flex min-h-9 items-center gap-1.5 border border-strong px-2.5 text-xs font-bold text-ink disabled:opacity-50"
+                  className="h-9 gap-1.5 px-2.5 [&_svg]:size-3.5"
                 >
                   <Dices className="h-3.5 w-3.5" aria-hidden="true" />
                   {props.rolled === null ? "Roll it" : "Roll again"}
-                </button>
+                </Button>
               )}
             />
           </div>

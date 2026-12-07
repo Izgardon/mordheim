@@ -7,6 +7,7 @@ import type { SectionProps } from "./section-props";
 import UpgradeForm from "./UpgradeForm";
 import type { TemplateUpgrade } from "../types/template-types";
 import { savedUpgrades, upgradeDraft, upgradeInput } from "./upgrade-draft";
+import { Button } from "@/components/ui/button";
 
 type Editing = { index: number } | "add" | null;
 
@@ -111,14 +112,15 @@ export default function UpgradesSection({ answer, campaignId, save }: SectionPro
         />
       ) : null}
       {editing === null ? (
-        <button
-          type="button"
+        <Button
+          variant="dashed"
+          size="fit"
           onClick={() => setEditing("add")}
-          className="inline-flex min-h-9 items-center gap-1.5 self-start border border-dashed border-strong px-3 text-[13px] font-bold text-accent-text hover:bg-raised"
+          className="min-h-9 gap-1.5 self-start px-3 text-[13px]"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           Upgrade
-        </button>
+        </Button>
       ) : null}
     </section>
   );

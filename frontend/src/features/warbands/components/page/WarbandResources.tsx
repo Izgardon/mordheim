@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { Button } from "@/components/ui/button";
 import { getErrorMessage } from "@/lib/get-error-message";
 
 import {
@@ -72,16 +73,17 @@ export default function WarbandResources({
       <div className="flex items-center justify-between gap-3">
         <h2 className={SECTION_TITLE}>Resources</h2>
         {canEdit && !editing ? (
-          <button
-            type="button"
+          <Button
+            variant="dashed"
+            size="fit"
             onClick={() => {
               setText("");
               setEditing({ kind: "add" });
             }}
-            className="min-h-8 border border-dashed border-strong px-2.5 text-xs font-bold text-accent-text"
+            className="min-h-8 px-2.5 text-xs"
           >
             Add resource
-          </button>
+          </Button>
         ) : null}
       </div>
       {editing ? (

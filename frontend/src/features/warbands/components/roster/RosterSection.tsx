@@ -1,6 +1,7 @@
 import { useId, useState, type ReactNode } from "react";
 import { ChevronDown, Plus } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { SectionTitle } from "@/components/ui/section-title";
 import { cn } from "@/lib/utils";
@@ -90,14 +91,10 @@ function WebHead({ title, meta, sigil, add, onAdd, form, extra }: RosterSectionP
       <div className="flex flex-wrap items-baseline justify-end gap-1">
         {extra}
         {add && !form ? (
-          <button
-            type="button"
-            onClick={onAdd}
-            className="flex min-h-9 items-center gap-1.5 border border-iron-hi bg-fill-iron px-3 text-[13px] font-bold text-accent-text shadow-key hover:bg-fill-iron-hover"
-          >
-            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+          <Button variant="secondary" size="sm" onClick={onAdd} className="h-9 gap-1.5">
+            <Plus className="text-accent-text" aria-hidden="true" />
             {add}
-          </button>
+          </Button>
         ) : null}
       </div>
     </div>

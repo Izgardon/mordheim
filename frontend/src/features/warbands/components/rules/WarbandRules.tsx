@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { IconButton } from "@/components/ui/icon-button";
 import { cn } from "@/lib/utils";
@@ -54,13 +55,14 @@ export default function WarbandRules({
       <div className="flex items-center justify-between gap-3">
         <h2 className={SECTION_TITLE}>Warband rules</h2>
         {editable ? (
-          <button
-            type="button"
+          <Button
+            variant="dashed"
+            size="fit"
             onClick={() => setAdding(true)}
-            className="min-h-8 border border-dashed border-strong px-2.5 text-xs font-bold text-accent-text"
+            className="min-h-8 px-2.5 text-xs"
           >
             Add rule
-          </button>
+          </Button>
         ) : null}
       </div>
       {rules.length ? (

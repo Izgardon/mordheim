@@ -2,6 +2,7 @@ import type {
   ParticipantRoster,
   PrebattleUnit,
 } from "@/features/battles/components/prebattle/prebattle-types";
+import { Button } from "@/components/ui/button";
 import type { BattleNeutralGroup } from "@/features/battles/types/battle-types";
 
 import {
@@ -76,13 +77,9 @@ export function NeutralGroupUnits({
           >
             Remove group
           </button>
-          <button
-            type="button"
-            onClick={onAdd}
-            className="min-h-10 border border-dashed border-strong px-3 text-xs font-bold text-accent-text"
-          >
+          <Button variant="dashed" size="fit" onClick={onAdd} className="min-h-10 px-3 text-xs">
             Add a unit
-          </button>
+          </Button>
         </div>
       ) : null}
       {group.creatures.map((creature) => (

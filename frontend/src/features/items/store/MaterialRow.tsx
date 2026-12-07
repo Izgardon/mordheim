@@ -12,6 +12,7 @@ import type { MaterialWeapon } from "./material-rows";
 import MaterialWeapons from "./MaterialWeapons";
 import { itemName } from "./store-items";
 import type { NewItemBasketLine, Recipient } from "./useStoreBasket";
+import GetButton from "./GetButton";
 
 type MaterialRowProps = {
   material: WeaponMaterial;
@@ -94,20 +95,7 @@ export default function MaterialRow(props: MaterialRowProps) {
           )}
         </button>
         {props.canBuy ? (
-          <button
-            type="button"
-            aria-expanded={props.open}
-            onClick={() => props.onOpen(!props.open)}
-            className={cn(
-              "shrink-0 border px-3 text-[13px] font-bold",
-              props.isMobile ? "min-h-11 min-w-16" : "min-h-10 min-w-[72px]",
-              props.open
-                ? "border-border bg-transparent text-muted-foreground"
-                : "border-accent-line bg-accent-soft text-accent-hi"
-            )}
-          >
-            {props.open ? "Close" : "Get"}
-          </button>
+          <GetButton open={props.open} isMobile={props.isMobile} onOpen={props.onOpen} />
         ) : null}
       </div>
       {shown ? (

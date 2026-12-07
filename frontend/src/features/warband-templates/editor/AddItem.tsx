@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { SearchCombobox } from "@/components/ui/search-select";
 import { warnedLast } from "@/features/catalogue/search-options";
 import { itemName, searchWords } from "@/features/items/store/store-items";
@@ -23,14 +24,15 @@ export default function AddItem({
   const [adding, setAdding] = useState(false);
   if (!adding) {
     return (
-      <button
-        type="button"
+      <Button
+        variant="dashed"
+        size="fit"
         onClick={() => setAdding(true)}
-        className="inline-flex min-h-9 items-center gap-1.5 self-start border border-dashed border-strong px-3 text-[13px] font-bold text-accent-text hover:bg-raised"
+        className="min-h-9 gap-1.5 self-start px-3 text-[13px]"
       >
         <Plus className="h-3.5 w-3.5" aria-hidden="true" />
         Add an item
-      </button>
+      </Button>
     );
   }
   const options = warnedLast(

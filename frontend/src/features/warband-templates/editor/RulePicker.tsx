@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { Button } from "@/components/ui/button";
 import { SpecialIcon } from "@/components/ui/game-icons";
 import { SearchCombobox, SelectedChip } from "@/components/ui/search-select";
 import { useCatalogue } from "@/lib/catalogue-queries";
@@ -75,13 +76,14 @@ export default function RulePicker({
           onDismiss={() => setAdding(false)}
         />
       ) : (
-        <button
-          type="button"
+        <Button
+          variant="dashed"
+          size="fit"
           onClick={() => setAdding(true)}
-          className="inline-flex min-h-[38px] items-center border border-dashed border-strong px-3 text-[13px] font-bold text-accent-text hover:bg-raised"
+          className="min-h-[38px] px-3 text-[13px]"
         >
           {single && rules.length ? "Change" : label}
-        </button>
+        </Button>
       )}
     </div>
   );

@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from "react";
 
+import { Button } from "@/components/ui/button";
 import type { PrebattleUnit } from "@/features/battles/components/prebattle/prebattle-types";
 import { cn } from "@/lib/utils";
 
@@ -139,13 +140,14 @@ export default function WarbandUnits({
           </Fragment>
         ))}
       {actions?.canAct ? (
-        <button
-          type="button"
+        <Button
+          variant="dashed"
+          size="fit"
           onClick={actions.onAdd}
-          className="col-span-full min-h-12 border border-dashed border-strong text-[13px] font-bold text-accent-text"
+          className="col-span-full min-h-12 text-[13px]"
         >
           Add a unit
-        </button>
+        </Button>
       ) : null}
     </div>
   );
