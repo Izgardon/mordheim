@@ -142,8 +142,9 @@ export default function HireDialog(props: HireDialogProps) {
             />
           )}
           {settle ? <FeeSettled settle={settle} paid={feePaid} onChange={setFeePaid} /> : null}
-          <label className="flex flex-col gap-1 text-xs font-bold text-muted-foreground">
-            Name (optional)
+          {/* labelled as the Gold above it; his own name stands until one is typed */}
+          <label className="flex flex-col gap-1 text-[11px] font-bold uppercase tracking-[0.12em] text-brass">
+            Name
             <Input
               value={name}
               maxLength={120}
