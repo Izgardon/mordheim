@@ -125,7 +125,7 @@ const finds: LogFormatter = (log) => {
         .map((entry) => (entry && typeof entry === "object" ? String(entry.name || "").trim() : ""))
         .filter((value): value is string => value.length > 0)
     : [];
-  const hasGold = Number.isFinite(goldCrowns) && goldCrowns > 0;
+  const hasGold = Number.isFinite(goldCrowns) && goldCrowns !== 0;
 
   if (hasGold && items.length > 0) {
     return (

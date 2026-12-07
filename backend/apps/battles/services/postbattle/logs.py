@@ -33,7 +33,7 @@ def write_battle_logs(
             "places": [row.get("place") for row in exploration.get("places") or []],
         }
         entries.append(("battle", "exploration", exploration_log))
-    if finds.gold_crowns > 0 or finds.items:
+    if finds.gold_crowns or finds.items:
         entries.append(("battle", "finds", {"gold_crowns": finds.gold_crowns, "items": finds.items}))
     # each serious injury was logged as its roll locked in (lock_logs.py); kept stat changes, before and after
     entries += [("personnel", "stats_kept", stat_log) for stat_log in units.stat_logs]

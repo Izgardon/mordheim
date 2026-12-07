@@ -25,6 +25,11 @@ const textOf = (entry: WarbandLog) => {
 };
 
 describe("log formatters, by feature", () => {
+  // William, 7 Dec 2026: "we should allow negative gold here"
+  it("words a sum lost in the finds as it words gold found", () => {
+    expect(textOf(log("battle", "finds", { gold_crowns: -20, items: [] }))).toContain("-20 gc");
+  });
+
   it("say what pass 3's battle entries record: no winner, kept stats, lost items, warnings", () => {
     expect(
       textOf(log("battle", "complete", { result: "no_winner", with: [], against: ["Rats"] }))

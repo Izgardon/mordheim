@@ -265,7 +265,7 @@ function getExistingFinds(existing: BattlePostbattleState | undefined) {
   const rawFinds = existing?.finds;
   const goldCrowns =
     typeof rawFinds?.gold_crowns === "number" && Number.isFinite(rawFinds.gold_crowns)
-      ? Math.max(0, Math.trunc(rawFinds.gold_crowns))
+      ? Math.trunc(rawFinds.gold_crowns) // a sum lost is negative (William, 7 Dec 2026)
       : 0;
   const items = Array.isArray(rawFinds?.items)
     ? rawFinds.items.flatMap((entry): BattlePostbattleFindItem[] => {
@@ -548,7 +548,7 @@ export function setPostbattleFindsGold(draft: BattlePostbattleState, goldCrowns:
     ...draft,
     finds: {
       ...draft.finds,
-      gold_crowns: Math.max(0, Math.trunc(goldCrowns)),
+      gold_crowns: Math.trunc(goldCrowns),
     },
   };
 }

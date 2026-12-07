@@ -1,6 +1,6 @@
 """What a postbattle adds to the warband besides its units: exploration shards, upkeep, finds and their gold.
 
-Upkeep (negative) and the battle reward (positive) are written together through the ledger
+Upkeep (negative) and the battle reward (positive, or a sum lost as a signed Adjustment) are written together through the ledger
 (`ledger.record_entries`: one INSERT, one balance UPDATE on the warband row finalise already holds); finds join the
 stash at their own cost (services/stash.py; BUG-117: nothing is re-priced).
 An upkeep's resources (the fees and skill lists step) are paid from the warband's counters, the one each line names or
@@ -19,6 +19,7 @@ from apps.hirelings.fees import settle_text
 from apps.items.models import Item
 from apps.warbands.models import LedgerAction, WarbandResource
 from apps.warbands.services import ledger
+from apps.warbands.services.purchases import gold_negative
 from apps.warbands.services.stash import add_costs
 from apps.warbands.units.services.fee_payments import Payment, ResourceLine, locked_counters, pay, sent_lines
 
@@ -136,7 +137,9 @@ def _found_items(context: FinaliseContext, item_ids: list[int]) -> tuple[list[di
 
 def apply_upkeep_and_finds(context: FinaliseContext, upkeep: dict, finds: dict) -> Finds:
     """Charge upkeep, add the found items to the stash and the gold found as the battle reward."""
-    gold = coerce_int(finds.get("gold_crowns", 0), field_name="postbattle finds gold_crowns", minimum=0, maximum=999999)
+    gold = coerce_int(
+        finds.get("gold_crowns", 0), field_name="postbattle finds gold_crowns", minimum=-999999, maximum=999999
+    )
     item_ids = [
         coerce_int(entry.get("item_id"), field_name="postbattle finds item_id", minimum=1)
         for entry in finds.get("items", [])
@@ -144,10 +147,20 @@ def apply_upkeep_and_finds(context: FinaliseContext, upkeep: dict, finds: dict) 
     logged, costs = _found_items(context, item_ids) if item_ids else ([], {})
     charged = upkeep_charge(context, upkeep)  # its resources first: finalise already holds the warband's row
     entries = [charged.entry]
-    if gold > 0:
-        notes = f"Postbattle finds from {context.battle.scenario}"[:2000]
-        entries.append(ledger.Entry(context.warband, LedgerAction.REWARD, gold, "Battle reward", notes=notes))
+    if gold:
+        entries.append(_finds_entry(context, gold))
     ledger.record_entries([entry for entry in entries if entry is not None])
     for item_id, item_costs in costs.items():
         add_costs(context.warband.id, item_id, item_costs)
-    return Finds(gold_crowns=gold, items=logged, warnings=charged.warnings)
+    # a sum lost may leave the warband below 0 gc: it goes ahead and says so
+    below = [gold_negative(context.warband)] if gold < 0 and context.warband.gold < 0 else []
+    return Finds(gold_crowns=gold, items=logged, warnings=charged.warnings + below)
+
+
+def _finds_entry(context: FinaliseContext, gold: int) -> ledger.Entry:
+    """The finds' gold: a Battle reward, or a sum lost or spent (William, 7 Dec 2026: "we should allow negative gold
+    here") as a signed Adjustment, since a reward row is only ever gold in."""
+    notes = f"Postbattle finds from {context.battle.scenario}"[:2000]
+    if gold > 0:
+        return ledger.Entry(context.warband, LedgerAction.REWARD, gold, "Battle reward", notes=notes)
+    return ledger.Entry(context.warband, LedgerAction.ADJUSTMENT, gold, "Battle finds", notes=notes)

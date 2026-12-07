@@ -96,7 +96,11 @@ def _find_item(entry: Any) -> dict[str, Any]:
 def _finds(raw: dict) -> dict[str, Any]:
     section = _section(raw, "finds", "postbattle finds")
     gold_crowns = coerce_int(
-        section.get("gold_crowns", 0), field_name="postbattle finds gold_crowns", minimum=0, maximum=999999
+        # a sum lost or spent is negative (William, 7 Dec 2026: "we should allow negative gold here")
+        section.get("gold_crowns", 0),
+        field_name="postbattle finds gold_crowns",
+        minimum=-999999,
+        maximum=999999,
     )
     items = _listed(section.get("items", []), "postbattle finds items must be a list")
     return {"gold_crowns": gold_crowns, "items": [_find_item(entry) for entry in items]}

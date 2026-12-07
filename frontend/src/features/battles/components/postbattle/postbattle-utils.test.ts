@@ -17,6 +17,7 @@ import {
   buildRenderableGroups,
   getPostbattleUpkeepTotal,
   getSelectedExplorationDiceValues,
+  setPostbattleFindsGold,
   setPostbattlePayUpkeep,
   setLocalExplorationDiceCount,
   setLocalExplorationDieSelected,
@@ -648,5 +649,33 @@ describe("postbattle-utils", () => {
     const unchecked = setLocalExplorationDieSelected(state, 0, false);
     const checked = setLocalExplorationDieSelected(unchecked, 6, true);
     expect(checked.selectedDice).toEqual([false, true, true, true, true, true, true]);
+  });
+});
+
+// William, 7 Dec 2026: "we should allow negative gold here"
+describe("the finds' gold", () => {
+  it("keeps a sum lost or spent as a negative, in whole crowns", () => {
+    const draft = { finds: { gold_crowns: 0, items: [] } } as unknown as BattlePostbattleState;
+
+    expect(setPostbattleFindsGold(draft, -20.6).finds.gold_crowns).toBe(-20);
+  });
+
+  it("reads a saved negative back as it was", () => {
+    const draft = buildPostbattleDraft(
+      {
+        ...participant,
+        postbattle_json: {
+          exploration: { dice_values: [], resource_id: null },
+          finds: { gold_crowns: -15, items: [] },
+          upkeep: { pay_upkeep: true, entries: {} },
+          unit_results: {},
+        },
+      },
+      roster,
+      [],
+      undefined
+    );
+
+    expect(draft.finds.gold_crowns).toBe(-15);
   });
 });

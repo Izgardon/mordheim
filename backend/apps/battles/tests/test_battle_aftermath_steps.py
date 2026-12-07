@@ -12,6 +12,7 @@ from decimal import Decimal
 from typing import Any
 
 from apps.warbands.models import Hero, Hireling, LedgerAction, WarbandItem, WarbandResource, WarbandTrade
+from apps.warbands.services import ledger
 
 from .battle_support import BattleTestCase, catalogue_item, draft, unit_result
 
@@ -136,6 +137,30 @@ class AftermathStepTests(BattleTestCase):
         self.warband.refresh_from_db()
         self.assertEqual((self.shards.amount, self.warband.gold, self.rewards()), (2, self.gold + 20, [20]))
         self.assertEqual(self.stashed(), 1)
+
+    def test_the_finds_may_be_a_sum_lost_a_signed_ledger_row_below_zero_with_a_warning(self):
+        # William, 7 Dec 2026: "we should allow negative gold here"
+        self.ok(self.save(**self.explored(gold=-5)))  # the draft keeps it
+        self.reach("explore")
+        lost = self.gold + 10
+        answer = self.press_next("explore", **self.explored(gold=-lost))
+
+        self.warband.refresh_from_db()
+        self.assertEqual(self.warband.gold, -10)  # it goes ahead
+        row = WarbandTrade.objects.get(warband=self.warband, description="Battle finds")
+        self.assertEqual((row.action, row.price), (LedgerAction.ADJUSTMENT, -lost))  # gold out, never a reward
+        self.assertEqual(self.rewards(), [])
+        self.assertIn("gold_negative", self.warnings(answer))
+        self.assertEqual(self.aftermath()["received"]["gold"], -lost)
+
+    def test_a_sum_lost_the_warband_can_spare_warns_of_nothing(self):
+        ledger.record(self.warband, LedgerAction.ADJUSTMENT, 50, "Saved up")
+        self.reach("explore")
+        answer = self.press_next("explore", **self.explored(gold=-5))
+
+        self.warband.refresh_from_db()
+        self.assertEqual(self.warband.gold, self.gold + 45)
+        self.assertNotIn("gold_negative", self.warnings(answer))
 
     def test_the_third_step_finishes_his_post_game_with_its_upkeep(self):
         # William, 29 Nov 2026: "Once injuries, experience or explore are all completed you should not be considered
