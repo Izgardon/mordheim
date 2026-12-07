@@ -74,4 +74,10 @@ describe("Wargear's orders", () => {
     expect(order("-cost")).toEqual(["Crossbow", "Dragon Bow", "Banner", "Axe", "Elven Cloak"]);
     expect(order("rarity")).toEqual(["Axe", "Crossbow", "Banner", "Dragon Bow", "Elven Cloak"]);
   });
+
+  // William, 7 Dec 2026: "i cant sort by rarity downwards"
+  it("sorts by rarity the other way, rarest first, an unpriced item still last", () => {
+    const rows = order("-rarity");
+    expect(rows).toEqual(["Dragon Bow", "Banner", "Axe", "Crossbow", "Elven Cloak"]);
+  });
 });

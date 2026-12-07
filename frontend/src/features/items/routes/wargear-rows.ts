@@ -33,7 +33,7 @@ export type WargearRowData = {
   settingName: string;
 };
 
-export type WargearSort = "name" | "cost" | "-cost" | "rarity";
+export type WargearSort = "name" | "cost" | "-cost" | "rarity" | "-rarity";
 
 /** Wargear's orders (William, 26 Nov 2026: "wargear doesn't need type or range"). */
 export const WARGEAR_SORTS: SortOption<WargearSort>[] = [
@@ -41,6 +41,8 @@ export const WARGEAR_SORTS: SortOption<WargearSort>[] = [
   { id: "cost", label: "Cost: low to high" },
   { id: "-cost", label: "Cost: high to low" },
   { id: "rarity", label: "Rarity: common first" },
+  // William, 7 Dec 2026: "i cant sort by rarity downwards"
+  { id: "-rarity", label: "Rarity: rarest first" },
 ];
 
 /** The price row's gold (dice left out), none for an item with no price. */
@@ -53,7 +55,12 @@ const rarityOf = (row: WargearRowData) =>
 const ORDERS: Record<
   Exclude<WargearSort, "name">,
   (a: WargearRowData, b: WargearRowData) => number
-> = { cost: byNumber(costOf), "-cost": byNumber(costOf, true), rarity: byNumber(rarityOf) };
+> = {
+  cost: byNumber(costOf),
+  "-cost": byNumber(costOf, true),
+  rarity: byNumber(rarityOf),
+  "-rarity": byNumber(rarityOf, true),
+};
 
 type WargearFilters = {
   items: Item[];

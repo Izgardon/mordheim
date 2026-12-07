@@ -145,7 +145,7 @@ export default function Wargear() {
             ? undefined
             : wargearColumns({
                 price: sort.heading("cost", "-cost"),
-                rarity: sort.heading("rarity"),
+                rarity: sort.heading("rarity", "-rarity"),
               })
         }
         isEmpty={!loading && rows.length === 0}
