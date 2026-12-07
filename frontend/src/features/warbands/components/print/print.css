@@ -13,6 +13,14 @@
   color: #000;
 }
 
+/* the app's table head is a dark sticky band; a profile's head is ruled cells on the paper */
+.print-sheet thead {
+  position: static;
+  border-bottom: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
 @media print {
   html,
   body {
