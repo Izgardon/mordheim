@@ -536,6 +536,8 @@ table tbody tr:nth-child(even) {
         transparent 70%
       ),
       linear-gradient(180deg, #1d1a16, #161411);
+    /* a raised list's face: a step lighter than the page, its light a set height (--shadow-raised) */
+    --fill-raised: linear-gradient(180deg, #2b251f 0, #231e19 400px, #211c17 100%);
     --fill-open: radial-gradient(
         ellipse 70% 45% at 50% 0%,
         rgba(255, 214, 160, 0.06),
@@ -583,6 +585,10 @@ table tbody tr:nth-child(even) {
     --shadow-bevel: inset 0 1px 0 rgba(255, 240, 220, 0.06);
     --shadow-lift: 0 10px 24px rgba(0, 0, 0, 0.5);
     --shadow-plate: inset 0 0 0 1px var(--iron-dark), var(--shadow-bevel), var(--shadow-lift);
+    /* a list raised off the stone (the reference lists): lighter than the page, a soft deep drop
+       (William, 7 Dec 2026: "go with 2 and 4") */
+    --shadow-raised: inset 0 0 0 1px #3a3229, inset 0 1px 0 rgba(255, 240, 220, 0.08),
+      0 14px 34px rgba(0, 0, 0, 0.75), 0 2px 0 #000;
     --shadow-key: var(--shadow-bevel), 0 2px 0 #000;
     /* a forged key's bevel and its drop off the page, kept shallow (William, 7 Dec 2026: "can we
        slightly tone down the 3dness of the buttons"); pressed 1 px in, the drop gone */

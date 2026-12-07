@@ -36,6 +36,7 @@ module.exports = {
       // The fills and shadows of the metal (index.css's tokens): `bg-fill-plate`, `shadow-key`...
       backgroundImage: {
         "fill-plate": "var(--fill-plate)",
+        "fill-raised": "var(--fill-raised)",
         "fill-open": "var(--fill-open)",
         "fill-iron": "var(--fill-iron)",
         "fill-iron-hover": "var(--fill-iron-hover)",
@@ -60,6 +61,7 @@ module.exports = {
         bevel: "var(--shadow-bevel)",
         lift: "var(--shadow-lift)",
         plate: "var(--shadow-plate)",
+        raised: "var(--shadow-raised)",
         key: "var(--shadow-key)",
         forged: "var(--shadow-forged)",
         "forged-press": "var(--shadow-forged-press)",

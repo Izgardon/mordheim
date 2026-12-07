@@ -17,17 +17,21 @@
  * its pieces in its ::after (plates) and ::before (rivets), which take no pointer.
  */
 
-/* The ground: a lamp's warmth from above, a vignette, the stone's grain and its two rune columns. */
+/* The ground: a lamp's warmth from above, a vignette, the stone's grain and its two rune columns.
+   The lamp lights the header alone, a set height whatever the page's length, and the stone darkens
+   under it, so a list below sits on dark stone (William, 7 Dec 2026: "at the top the table doesnt
+   stand out as much as id like", then "go with 2 and 4"; the glow was a share of the page's height,
+   so a long page stretched it down behind its list). */
 [data-scroll-root] {
   background-color: var(--color-page);
   background-image: radial-gradient(
-      ellipse 75% 55% at 50% -5%,
-      rgba(255, 214, 160, 0.07),
-      transparent 70%
+      ellipse 70% 300px at 50% -40px,
+      rgba(255, 214, 160, 0.09),
+      transparent 100%
     ),
     radial-gradient(ellipse 110% 95% at 50% 45%, transparent 55%, rgba(0, 0, 0, 0.55) 100%),
     url("./stone-grain.svg"), url("./runes-left.svg"), url("./runes-right.svg"),
-    linear-gradient(180deg, #1a1714, #0f0d0b 70%);
+    linear-gradient(180deg, #1c1815 0, #100e0c 380px, #0a0908 100%);
   background-position:
     0 0,
     0 0,

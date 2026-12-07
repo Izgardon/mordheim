@@ -48,8 +48,9 @@ type ReferenceListProps = {
 };
 
 /**
- * The reference pages' list (Forge): one iron plate of rows bound at its corners, with a sticky
- * heading band on the web.
+ * The reference pages' list (Forge): one iron plate of rows bound at its corners, raised off the
+ * stone (lighter than the page, a deep soft drop: William, 7 Dec 2026, "go with 2 and 4"), with a
+ * sticky heading band on the web.
  */
 export function ReferenceList({
   nameLabel,
@@ -63,7 +64,7 @@ export function ReferenceList({
     <ColumnsContext.Provider value={columns ?? NO_COLUMNS}>
       <div
         data-metal="plate"
-        className="relative border-2 border-iron bg-surface bg-fill-plate shadow-plate"
+        className="relative border-2 border-iron bg-surface bg-fill-raised shadow-raised"
       >
         {columns ? (
           <div className="sticky top-0 z-[3] flex min-h-[42px] items-center gap-3 border-b border-brass-deep bg-rail bg-fill-band px-4 shadow-[0_1px_0_#000]">
