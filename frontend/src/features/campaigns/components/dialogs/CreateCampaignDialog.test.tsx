@@ -83,7 +83,7 @@ describe("the campaign you are playing", () => {
     const onCreate = vi.fn().mockResolvedValue(undefined);
     const user = await openDialog(onCreate);
 
-    const picker = await screen.findByRole("combobox", { name: "Campaign" });
+    const picker = await screen.findByRole("combobox", { name: "Playing" });
     await waitFor(() => expect(picker).toHaveValue("1"));
     await user.click(screen.getByRole("button", { name: "Start campaign" }));
 
@@ -100,7 +100,7 @@ describe("the campaign you are playing", () => {
     const onCreate = vi.fn().mockResolvedValue(undefined);
     const user = await openDialog(onCreate);
 
-    await user.selectOptions(await screen.findByRole("combobox", { name: "Campaign" }), "2");
+    await user.selectOptions(await screen.findByRole("combobox", { name: "Playing" }), "2");
     expect(screen.getByText(/It sets Trade locations on\./)).toBeInTheDocument();
     const locations = screen.getByRole("button", { name: "Trade locations" });
     expect(locations).toHaveAttribute("aria-pressed", "true");

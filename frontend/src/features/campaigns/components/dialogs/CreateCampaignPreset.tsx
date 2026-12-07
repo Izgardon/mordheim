@@ -35,7 +35,7 @@ export default function CreateCampaignPreset({
 
   return (
     <Field
-      label="Campaign"
+      label="Playing"
       htmlFor="campaign-preset"
       hint={
         picked ? (
