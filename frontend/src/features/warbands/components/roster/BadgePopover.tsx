@@ -10,7 +10,9 @@ import { BADGE } from "./badge-style";
 
 /**
  * A badge on an open card that opens what it counts: a popover on the web, a sheet on a phone
- * (his Kills, his Advances, his accolades). `bare`: the trigger is its content alone (a medal).
+ * (his Kills, his Advances, his accolades), headed alike: a small brass kicker over the name as its
+ * title (William, 7 Dec 2026: "should the main title and the subtitle have the same font size").
+ * `bare`: the trigger is its content alone (a medal).
  */
 export default function BadgePopover({
   kicker,
@@ -32,7 +34,7 @@ export default function BadgePopover({
   align?: "start" | "end";
   badge: ReactNode;
   bare?: boolean;
-  /** `name` is what it opens, not whose: the web popover heads with it too (one accolade's sheet). */
+  /** `name` is what it opens, not whose (one accolade's sheet): the dialog is named by it alone. */
   titled?: boolean;
   children: ReactNode;
 }) {
@@ -91,11 +93,9 @@ export default function BadgePopover({
               <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-brass">
                 {kicker}
               </span>
-              {titled ? (
-                <span className="font-display text-[17px] font-semibold leading-tight text-head">
-                  {name}
-                </span>
-              ) : null}
+              <span className="font-display text-[17px] font-semibold leading-tight text-head">
+                {name}
+              </span>
             </span>
             <IconButton
               aria-label="Close"

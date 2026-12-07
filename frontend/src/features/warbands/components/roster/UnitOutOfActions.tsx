@@ -1,7 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 
+import { RULE_TITLE } from "@/components/ui/entry-text";
 import { GameIcon } from "@/components/ui/game-icons";
 import { queryKeys } from "@/lib/query-keys";
+import { cn } from "@/lib/utils";
 
 import { unitApi } from "../../units/unit-api";
 import BadgePopover from "./BadgePopover";
@@ -15,7 +17,8 @@ function takenOut(entry: RosterUnit) {
 /**
  * How many he has taken out of action, then his kills under their own title (William, 30 Nov 2026:
  * "it can still be a Kills card just with an out of actions count 'Units taken out of action: X'
- * and then a titled kill list"); the kills are read when shown.
+ * and then a titled kill list"); the card heads Battle record, so Kills is said once (William, 7 Dec
+ * 2026: "kills title is twice"); the kills are read when shown.
  */
 function KillList({
   campaignId,
@@ -44,9 +47,7 @@ function KillList({
   return (
     <div className="flex flex-col gap-2">
       <p className="m-0 text-[13px] text-ink">Units taken out of action: {count}</p>
-      <h4 className="m-0 mt-1 text-[11px] font-bold uppercase tracking-[0.12em] text-brass">
-        Kills
-      </h4>
+      <h4 className={cn(RULE_TITLE, "m-0 mt-1 border-t border-line pt-2")}>Kills</h4>
       {history.isError ? (
         <span className="text-[13px] text-danger">Couldn't read the kills.</span>
       ) : history.isPending ? null : killed.length ? (
@@ -95,7 +96,7 @@ export default function UnitOutOfActions({
   if (!count) return null;
   return (
     <BadgePopover
-      kicker="Kills"
+      kicker="Battle record"
       name={name}
       label={`Kills: ${count} taken out of action`}
       align={align}

@@ -27,7 +27,7 @@ const open = async (entry: RosterUnit) => {
   const user = setupUser();
   renderWithQueryClient(<UnitOutOfActions campaignId={1} warbandId={9} entry={entry} />);
   await user.click(screen.getByRole("button", { name: /^Kills: \d/ }));
-  return screen.findByRole("dialog", { name: "Kills of Abbess" });
+  return screen.findByRole("dialog", { name: "Battle record of Abbess" });
 };
 
 describe("UnitOutOfActions", () => {
@@ -51,6 +51,15 @@ describe("UnitOutOfActions", () => {
         .getAllByRole("listitem")
         .map((item) => item.textContent)
     ).toEqual(["Rat", "A Youngblood"]);
+  });
+
+  it("heads Battle record over his name, so Kills is said once", async () => {
+    fakeApi.on("GET /warbands/9/heroes/4/kill-history/", { taken_out: 1, killed: [] });
+    const dialog = await open(abbess(1));
+
+    expect(within(dialog).getByText("Battle record")).toBeInTheDocument();
+    expect(within(dialog).getByText("Abbess")).toBeInTheDocument();
+    expect(within(dialog).getAllByText("Kills")).toHaveLength(1);
   });
 
   it("says None under Kills when none of them died", async () => {

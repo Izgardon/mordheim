@@ -491,7 +491,7 @@ describe("An open group's members", () => {
     expect(screen.queryByRole("button", { name: "Dismiss" })).not.toBeInTheDocument();
 
     await user.click(blade);
-    const list = await screen.findByRole("dialog", { name: "Kills of Blade One" });
+    const list = await screen.findByRole("dialog", { name: "Battle record of Blade One" });
     expect(within(list).getByText("Units taken out of action: 2")).toBeInTheDocument();
     expect(await within(list).findByText("Snikrit")).toBeInTheDocument();
     expect(within(list).queryByText(/Skab/)).not.toBeInTheDocument();
