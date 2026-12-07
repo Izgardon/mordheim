@@ -59,6 +59,8 @@ export default function FindsCard({
     <span className="flex items-center gap-2">
       <NumberInput
         compact
+        // the items search's height, beside it on the web
+        inputSize="sm"
         aria-label="Gold crowns found"
         className="w-28 font-mono"
         value={gold ?? String(stored)}

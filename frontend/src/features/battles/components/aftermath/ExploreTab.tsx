@@ -28,6 +28,9 @@ import ExplorePlaceCard from "./ExplorePlaceCard";
  * finds; which resource they go to; and each multiple's place with what the campaign's chart says
  * it does.
  */
+/** The dice count's − and +, at the height of the Roll beside them (a phone's on a row of its own). */
+const STEP = "h-10 w-10 max-[960px]:h-11 max-[960px]:w-11";
+
 export default function ExploreTab({
   explore,
   chart,
@@ -86,7 +89,7 @@ export default function ExploreTab({
             <div className="flex items-center gap-2">
               <IconButton
                 aria-label="One die fewer"
-                className="h-9 w-9"
+                className={STEP}
                 disabled={exploration.diceCount <= 0}
                 onClick={() => explore.commitDiceCount(exploration.diceCount - 1)}
               >
@@ -97,7 +100,7 @@ export default function ExploreTab({
               </span>
               <IconButton
                 aria-label="One die more"
-                className="h-9 w-9"
+                className={STEP}
                 disabled={exploration.diceCount >= explore.limits.max}
                 onClick={() => explore.commitDiceCount(exploration.diceCount + 1)}
               >
@@ -106,9 +109,15 @@ export default function ExploreTab({
             </div>
             <DiceEntry
               dice={`${exploration.diceCount}D6`}
+              size={isMobile ? "lg" : "md"}
               onFaces={take}
               button={(roll) => (
-                <Button variant="secondary" disabled={exploration.diceCount <= 0} onClick={roll}>
+                <Button
+                  variant="secondary"
+                  className={isMobile ? "h-12" : undefined}
+                  disabled={exploration.diceCount <= 0}
+                  onClick={roll}
+                >
                   Roll {exploration.diceCount}D6
                 </Button>
               )}
@@ -123,9 +132,9 @@ export default function ExploreTab({
         >
           <div className="flex items-baseline justify-between gap-6">
             <span className="text-text2">Total {rolled ? total : "–"}</span>
-            {pays ? (
+            {pays && rolled ? (
               <span className="font-display text-[22px] font-semibold text-accent-hi">
-                {rolled ? `${amount} ${amount === 1 ? "shard" : "shards"}` : "Not rolled yet"}
+                {amount} {amount === 1 ? "shard" : "shards"}
               </span>
             ) : null}
           </div>
@@ -142,7 +151,7 @@ export default function ExploreTab({
                 isMobile ? "flex-col gap-1 text-xs font-bold" : "ml-auto items-center"
               )}
             >
-              {isMobile ? "Add them to" : "Add to"}
+              Add to
               <select
                 disabled={!resources}
                 value={exploration.resourceId ?? ""}

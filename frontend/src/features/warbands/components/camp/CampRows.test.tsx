@@ -59,6 +59,12 @@ describe("CampRows", () => {
     expect(save.mock.calls[1]).toEqual(save.mock.calls[0]);
   });
 
+  it("says nothing is sold yet, never repeats its own title", () => {
+    show();
+    expect(screen.getByText("Nothing sold yet")).toBeInTheDocument();
+    expect(screen.queryByText("Sell resource")).toBeNull();
+  });
+
   it("has no Blood pacts row unless the campaign has them on", () => {
     show();
     expect(screen.queryByText("Blood pacts")).toBeNull();
