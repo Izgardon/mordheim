@@ -2,16 +2,19 @@ import { useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 
 import { Button } from "@/components/ui/button";
-import { Chip } from "@/components/ui/chip";
 import { capitalDice } from "@/lib/dice";
+import { formatDate } from "@/lib/dates";
+import { useDebouncedValue } from "@/lib/use-debounced-value";
+import { useMediaQuery } from "@/lib/use-media-query";
 
 import { warbandLogsQuery } from "../../api/economy-queries";
 import { LOG_FORMATTERS } from "../../data/log-formatters";
 import { formatLogMessage } from "../../data/log-translations";
 import { useBackstory } from "../../hooks/warband/useBackstory";
-import { formatDate } from "@/lib/dates";
+import { entriesLine } from "./log-filters";
+import { LogFilters } from "./LogFilters";
 
-import { logFeatureLabel } from "../../utils/warband-utils";
+import type { LogOrder } from "../../api/warbands-logs";
 import type { Warband, WarbandLog } from "../../types/warband-types";
 
 /** The warband's story: read, or edited in place by those who may. */
@@ -74,39 +77,67 @@ const describe = (log: WarbandLog) => {
   return typeof line === "string" ? capitalDice(line) : line;
 };
 
-/** The warband log, newest first, a page at a time, filtered by feature. */
+/** One line of the log with its date; an undone one struck through, every part of it. */
+function LogLine({ entry }: { entry: WarbandLog }) {
+  return (
+    <li className="flex flex-col gap-0.5 border-b border-line py-2.5">
+      {entry.undone_at ? (
+        <span className="text-sm text-muted-foreground">
+          <s className="line-through [&_*]:line-through">{describe(entry)}</s> (undone)
+        </span>
+      ) : (
+        <span className="text-sm text-ink">{describe(entry)}</span>
+      )}
+      <span className="text-xs text-muted-foreground">{formatDate(entry.created_at)}</span>
+    </li>
+  );
+}
+
+/**
+ * The warband log, a page at a time, searched, filtered by category and ordered on the server
+ * (William, 7 Dec 2026: "so i could theoretically go and find something i needed"), with the
+ * count of the entries the filters keep.
+ */
 export function LogTab({ campaignId, warbandId }: { campaignId: number; warbandId: number }) {
+  const isMobile = useMediaQuery("(max-width: 960px)");
   const [feature, setFeature] = useState("");
-  const logs = useInfiniteQuery(warbandLogsQuery(campaignId, warbandId, feature));
-  const features = logs.data?.pages[0]?.features ?? [];
+  const [query, setQuery] = useState("");
+  const [order, setOrder] = useState<LogOrder>("newest");
+  const q = useDebouncedValue(query.trim());
+  const logs = useInfiniteQuery(warbandLogsQuery(campaignId, warbandId, { feature, q, order }));
+  const first = logs.data?.pages[0];
+  const features = first?.features ?? [];
   const entries = logs.data?.pages.flatMap((page) => page.results) ?? [];
+  const filtered = Boolean(feature || q);
 
   return (
     <div className="flex flex-col gap-4">
-      {features.length ? (
-        <div role="group" aria-label="Filter the log" className="flex flex-wrap gap-1.5">
-          {["", ...features].map((name) => (
-            <Chip key={name || "all"} pressed={feature === name} onClick={() => setFeature(name)}>
-              {name ? logFeatureLabel(name) : "All"}
-            </Chip>
-          ))}
-        </div>
+      {features.length || filtered ? (
+        <LogFilters
+          isMobile={isMobile}
+          query={query}
+          onQuery={setQuery}
+          features={features}
+          feature={feature}
+          onFeature={setFeature}
+          order={order}
+          onOrder={setOrder}
+        />
       ) : null}
-      {logs.isPending ? <p className="text-sm text-muted-foreground">Reading the log…</p> : null}
-      <ul className="m-0 flex list-none flex-col border-t border-line p-0">
-        {entries.map((entry) => (
-          <li key={entry.id} className="flex flex-col gap-0.5 border-b border-line py-2.5">
-            {entry.undone_at ? (
-              <span className="text-sm text-muted-foreground">
-                <s className="line-through [&_*]:line-through">{describe(entry)}</s> (undone)
-              </span>
-            ) : (
-              <span className="text-sm text-ink">{describe(entry)}</span>
-            )}
-            <span className="text-xs text-muted-foreground">{formatDate(entry.created_at)}</span>
-          </li>
-        ))}
-      </ul>
+      {logs.isPending ? (
+        <p className="m-0 text-sm text-muted-foreground">Reading the log…</p>
+      ) : first?.count !== undefined ? (
+        <p className="m-0 text-sm text-muted-foreground" aria-live="polite">
+          {entriesLine(first.count, filtered)}
+        </p>
+      ) : null}
+      {entries.length ? (
+        <ul className="m-0 flex list-none flex-col border-t border-line p-0">
+          {entries.map((entry) => (
+            <LogLine key={entry.id} entry={entry} />
+          ))}
+        </ul>
+      ) : null}
       {logs.hasNextPage ? (
         <Button
           variant="secondary"
@@ -114,7 +145,7 @@ export function LogTab({ campaignId, warbandId }: { campaignId: number; warbandI
           disabled={logs.isFetchingNextPage}
           onClick={() => void logs.fetchNextPage()}
         >
-          Older entries
+          {order === "oldest" ? "Newer entries" : "Older entries"}
         </Button>
       ) : null}
     </div>

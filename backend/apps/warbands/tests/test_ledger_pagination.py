@@ -45,9 +45,10 @@ class LogPageTests(RosterTestCase):
         second = self._get(f"?limit=2&cursor={first['next_cursor']}")
         last = self._get(f"?limit=2&cursor={second['next_cursor']}")
 
-        self.assertEqual(list(first), ["results", "next_cursor", "features"])
+        self.assertEqual(list(first), ["results", "next_cursor", "features", "count"])
+        self.assertEqual(first["count"], 5)
         self.assertEqual(first["features"], ["battle", "items", "warband"])  # dice_roll reads as warband
-        self.assertEqual(list(second), ["results", "next_cursor"])  # the features come with the first page only
+        self.assertEqual(list(second), ["results", "next_cursor"])  # the features and count: the first page only
         self.assertEqual(self._ids(first["results"] + second["results"] + last["results"]), newest_first)
         self.assertIsNone(last["next_cursor"])
 
@@ -102,8 +103,78 @@ class LogPageTests(RosterTestCase):
         with CaptureQueriesContext(connection) as next_page:
             self.client.get(f"{url}&cursor={first['next_cursor']}")
 
-        # access (2), the page, the features; a later page skips the features
-        self.assertEqual((len(before), len(after), len(next_page)), (4, 4, 3))
+        # access (2), the page, the features, the count; a later page skips the features and the count
+        self.assertEqual((len(before), len(after), len(next_page)), (5, 5, 3))
+
+
+class LogSearchAndOrderTests(RosterTestCase):
+    """The Log tab's search and Oldest first (William, 7 Dec 2026: "so i could theoretically go and find something
+    i needed")."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        lines = [
+            ("personnel", "new_hero", {"name": "Jorg", "type": "Champion"}),
+            ("loadout", "hero_item", {"hero": "Jorg", "item": "Sword", "reason": "Bought"}),
+            ("personnel", "serious_injury", {"unit_name": "Jorg", "result_label": "Leg Wound", "rolls": [3, 5]}),
+            ("loadout", "hero_item", {"hero": "Ana", "item": "Sword"}),
+            ("battle", "finds", {"gold_crowns": 35, "items": [{"item": "Lantern", "quantity": 1}]}),
+        ]
+        self.logs = []
+        for minute, (feature, entry_type, payload) in enumerate(lines):
+            log = WarbandLog.objects.create(
+                warband=self.warband, feature=feature, entry_type=entry_type, payload=payload
+            )
+            WarbandLog.objects.filter(id=log.id).update(created_at=START + timedelta(minutes=minute))
+            self.logs.append(log)
+        WarbandLog.objects.create(
+            warband=self.rival, feature="loadout", entry_type="hero_item", payload={"hero": "Jorg"}
+        )
+
+    def _get(self, query: str) -> Any:
+        response = self.client.get(f"/api/warbands/{self.warband.id}/logs/{query}")
+        self.assertEqual(response.status_code, 200, response.content)
+        return response.json()
+
+    def _found(self, query: str) -> list[int]:
+        """The setUp lines a query finds, by their place in it."""
+        place = {log.id: index for index, log in enumerate(self.logs)}
+        return sorted(place[row["id"]] for row in self._get(f"?limit=50&{query}")["results"])
+
+    def test_every_word_is_found_in_the_payload_values_in_any_case(self):
+        self.assertEqual(self._found("q=jorg"), [0, 1, 2])
+        self.assertEqual(self._found("q=SWORD jorg"), [1])
+        self.assertEqual(self._found("q=lantern"), [4])  # nested values too
+        self.assertEqual(self._found("q=35"), [4])  # numbers
+        self.assertEqual(self._found("q=hero"), [0, 1, 3])  # a type is searched, a key ("hero") never
+        self.assertEqual(self._found("q=unit_name"), [])
+
+    def test_a_line_is_found_by_its_type_and_its_opening_verb(self):
+        self.assertEqual(self._found("q=injury"), [2])
+        self.assertEqual(self._found("q=recruited"), [0])
+        self.assertEqual(self._found("q=found"), [4])
+
+    def test_the_search_and_the_filter_together_and_the_count(self):
+        first = self._get("?limit=1&feature=items&q=sword")
+
+        self.assertEqual(first["count"], 2)
+        self.assertEqual([row["id"] for row in first["results"]], [self.logs[3].id])
+        self.assertEqual(self._get("?limit=5&q=nothing-like-it")["count"], 0)
+
+    def test_oldest_first_pages_follow_the_cursor(self):
+        first = self._get("?limit=2&order=oldest")
+        second = self._get(f"?limit=2&order=OLDEST&cursor={first['next_cursor']}")
+        last = self._get(f"?limit=2&order=oldest&cursor={second['next_cursor']}")
+
+        rows = first["results"] + second["results"] + last["results"]
+        self.assertEqual([row["id"] for row in rows], [log.id for log in self.logs])
+        self.assertIsNone(last["next_cursor"])
+        self.assertEqual([row["id"] for row in self._get("?order=oldest&q=jorg")], [log.id for log in self.logs[:3]])
+
+    def test_an_unknown_order_is_refused(self):
+        response = self.client.get(f"/api/warbands/{self.warband.id}/logs/?limit=5&order=random")
+
+        self.assertEqual((response.status_code, list(response.json())), (400, ["order"]))
 
 
 class TreasuryPageTests(RosterTestCase):

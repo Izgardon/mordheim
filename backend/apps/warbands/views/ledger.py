@@ -23,8 +23,14 @@ from apps.warbands.serializers import (
 )
 from apps.warbands.services.dice_rolls import announce_roll
 from apps.warbands.services.ledger_manual import NotEditable, edit_row, enter_row
-from apps.warbands.services.ledger_reads import action_filter, log_features, log_rows, treasury_top_rows
-from apps.warbands.services.pagination import newest_first, paginate, requested_page
+from apps.warbands.services.ledger_reads import (
+    action_filter,
+    log_features,
+    log_order_oldest,
+    log_rows,
+    treasury_top_rows,
+)
+from apps.warbands.services.pagination import newest_first, oldest_first, paginate, requested_page
 from apps.warbands.services.resources import ResourceShortage, change_resource, sell_resource
 
 from .base import WORKSHOP_WRITES, WarbandScopedView
@@ -41,20 +47,24 @@ FIXED_RESOURCE = {"detail": "The campaign keeps this resource for every warband.
 
 
 class WarbandLogListView(WarbandScopedView):
-    """GET logs/[?feature=][&limit=&cursor=]: the whole log, or cursor pages (services/pagination.py) whose first
-    page also lists the log's features. POST logs/ takes the entries the client writes (a dice roll), and a roll is
+    """GET logs/[?feature=][&q=][&order=oldest][&limit=&cursor=]: the whole log, or cursor pages
+    (services/pagination.py) whose first page also lists the log's features and counts the lines the filters keep.
+    `q` searches the lines (services/log_search.py). POST logs/ takes the entries the client writes (a dice roll), and a roll is
     also told to the campaign's other members (`dice.rolled`, services/dice_rolls.py)."""
 
     def get(self, request: Request, warband_id: int) -> Response:
-        logs = log_rows(self.warband, request.query_params.get("feature"))
-        page = requested_page(request.query_params)
+        params = request.query_params
+        logs = log_rows(self.warband, params.get("feature"), params.get("q"))
+        oldest = log_order_oldest(params.get("order"))
+        page = requested_page(params)
         if page is None:
-            return Response(WarbandLogSerializer(newest_first(logs), many=True).data)
-        shown = paginate(logs, page)
+            return Response(WarbandLogSerializer((oldest_first if oldest else newest_first)(logs), many=True).data)
+        shown = paginate(logs, page, oldest)
         body: dict[str, Any] = {"results": WarbandLogSerializer(shown.rows, many=True).data}
         body["next_cursor"] = shown.next_cursor
         if page.after is None:
             body["features"] = log_features(self.warband)
+            body["count"] = logs.count()
         return Response(body)
 
     def post(self, request: Request, warband_id: int) -> Response:

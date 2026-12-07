@@ -62,6 +62,8 @@ type FilterLineProps<S extends string> = {
   children?: ReactNode;
   /** The list's orders: a phone's arrows button at the line's right edge (the web's headings sort). */
   sort?: ListSortMenu<S>;
+  /** A list with no column headings to sort from (the warband log): the web shows the button too. */
+  webSort?: boolean;
 };
 
 /**
@@ -69,16 +71,21 @@ type FilterLineProps<S extends string> = {
  * dropdowns on one line, and on a phone the sort's arrows button at the right edge, where the list
  * has more than one order.
  */
-export function FilterLine<S extends string>({ isMobile, children, sort }: FilterLineProps<S>) {
+export function FilterLine<S extends string>({
+  isMobile,
+  children,
+  sort,
+  webSort,
+}: FilterLineProps<S>) {
   const filters = Children.toArray(children);
-  const button = isMobile && sort && sort.options.length > 1;
+  const button = (isMobile || webSort) && sort && sort.options.length > 1;
   if (!filters.length && !button) return null;
   return (
     <div className={cn("flex items-end", isMobile ? "gap-2" : "flex-wrap gap-x-4 gap-y-2.5")}>
       {filters}
       {button ? (
         <div className="ml-auto flex shrink-0">
-          <SortMenu {...sort} className="h-9 w-10" />
+          <SortMenu {...sort} className={isMobile ? "h-9 w-10" : "h-11 w-11"} />
         </div>
       ) : null}
     </div>

@@ -1,4 +1,4 @@
-"""Cursor pages, newest first, for the warband log and the treasury (ECON-PERF-06).
+"""Cursor pages, newest first (the log's oldest first too), for the warband log and the treasury (ECON-PERF-06).
 
 A client asks for pages with `?limit=N` (1 to 100) and follows `next_cursor` with `?cursor=...` (the limit
 defaults to 25). The cursor is the last row's (created_at, id), so a page never repeats or skips rows when new
@@ -64,11 +64,19 @@ def newest_first(rows: QuerySet[Any]) -> QuerySet[Any]:
     return rows.order_by("-created_at", "-id")
 
 
-def paginate(rows: QuerySet[Any], page: PageRequest) -> Page:
-    """One page of `rows`, newest first, after the cursor; one query (it reads one row more to know if more)."""
+def oldest_first(rows: QuerySet[Any]) -> QuerySet[Any]:
+    return rows.order_by("created_at", "id")
+
+
+def paginate(rows: QuerySet[Any], page: PageRequest, oldest: bool = False) -> Page:
+    """One page of `rows`, newest first (oldest first with `oldest`), after the cursor; one query (it reads one row
+    more to know if more)."""
     if page.after is not None:
         created_at, row_id = page.after
-        rows = rows.filter(Q(created_at__lt=created_at) | Q(created_at=created_at, id__lt=row_id))
-    found: list[Model] = list(newest_first(rows)[: page.limit + 1])
+        if oldest:
+            rows = rows.filter(Q(created_at__gt=created_at) | Q(created_at=created_at, id__gt=row_id))
+        else:
+            rows = rows.filter(Q(created_at__lt=created_at) | Q(created_at=created_at, id__lt=row_id))
+    found: list[Model] = list((oldest_first if oldest else newest_first)(rows)[: page.limit + 1])
     shown = found[: page.limit]
     return Page(shown, _cursor(shown[-1]) if len(found) > page.limit else None)

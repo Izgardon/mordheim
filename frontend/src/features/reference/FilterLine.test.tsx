@@ -72,6 +72,11 @@ describe("FilterLine", () => {
     expect(screen.getByRole("button", { name: "Sorted by Name" })).toBeInTheDocument();
   });
 
+  it("ends the web's line with the sort button too for a list with no headings to sort from", () => {
+    render(<FilterLine isMobile={false} sort={SORT} webSort />);
+    expect(screen.getByRole("button", { name: "Sorted by Name" })).toBeInTheDocument();
+  });
+
   it("shows nothing on a phone with no filter and one order", () => {
     const { container } = render(
       <FilterLine isMobile sort={{ ...SORT, options: SORT.options.slice(0, 1) }} />

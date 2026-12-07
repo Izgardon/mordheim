@@ -49,11 +49,11 @@ describe("economy query keys", () => {
 
   it("give each read its key", () => {
     expect(warbandTreasuryQuery(7, 9).queryKey).toEqual(queryKeys.campaign.warbandTreasury(7, 9));
-    expect(warbandLogsQuery(7, 9).queryKey).toEqual([...queryKeys.campaign.warbandLogs(7, 9), ""]);
-    expect(warbandLogsQuery(7, 9, "battle").queryKey).toEqual([
-      ...queryKeys.campaign.warbandLogs(7, 9),
-      "battle",
-    ]);
+    const logs = queryKeys.campaign.warbandLogs(7, 9);
+    expect(warbandLogsQuery(7, 9).queryKey).toEqual([...logs, "", "", "newest"]);
+    expect(
+      warbandLogsQuery(7, 9, { feature: "battle", q: "jorg", order: "oldest" }).queryKey
+    ).toEqual([...logs, "battle", "jorg", "oldest"]);
     expect(warbandStashQuery(7, 9).queryKey).toEqual(queryKeys.campaign.warbandStash(7, 9));
   });
 

@@ -17,6 +17,7 @@ import {
 } from "./warbands-api";
 
 import type { CursorPage } from "./cursor-pages";
+import type { LogFilters } from "./warbands-logs";
 import type { WarbandTrade, WarbandTradeEdit, WarbandTradePayload } from "../types/warband-types";
 
 /* The Treasury's ledger and the Logs tab's entries as server state: re-exported by economy-queries. */
@@ -45,12 +46,21 @@ export const warbandTreasuryQuery = (campaignId: number, warbandId: number) =>
     ...LEDGER_PAGES,
   });
 
-/** The log, newest first, 12 entries a page, filtered on the server by feature ("" for all). */
-export const warbandLogsQuery = (campaignId: number, warbandId: number, feature = "") =>
+/** The log, 12 entries a page, filtered, searched and ordered on the server (newest first). */
+export const warbandLogsQuery = (
+  campaignId: number,
+  warbandId: number,
+  { feature = "", q = "", order = "newest" }: LogFilters = {}
+) =>
   infiniteQueryOptions({
-    queryKey: [...queryKeys.campaign.warbandLogs(campaignId, warbandId), feature] as const,
+    queryKey: [
+      ...queryKeys.campaign.warbandLogs(campaignId, warbandId),
+      feature,
+      q,
+      order,
+    ] as const,
     queryFn: ({ pageParam }) =>
-      listWarbandLogPage(warbandId, { limit: LOG_PAGE_SIZE, cursor: pageParam, feature }),
+      listWarbandLogPage(warbandId, { limit: LOG_PAGE_SIZE, cursor: pageParam, feature, q, order }),
     // Another filter's pages stay on screen until its first page answers.
     placeholderData: keepPreviousData,
     ...LEDGER_PAGES,

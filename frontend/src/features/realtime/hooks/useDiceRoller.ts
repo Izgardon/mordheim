@@ -37,7 +37,7 @@ export function useDiceRoller(
   const [last, setLast] = useState<{ faces: number[]; total: number; dice: string } | null>(null);
   const [error, setError] = useState("");
   const logs = useInfiniteQuery({
-    ...warbandLogsQuery(campaignId, warband?.id ?? 0, "dice_roll"),
+    ...warbandLogsQuery(campaignId, warband?.id ?? 0, { feature: "dice_roll" }),
     enabled: enabled && Boolean(warband),
   });
   const recent = (logs.data?.pages[0]?.results ?? []).slice(0, 8);

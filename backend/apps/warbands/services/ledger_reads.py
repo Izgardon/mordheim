@@ -9,6 +9,7 @@ from apps.warbands.models import LedgerAction, Warband, WarbandLog, WarbandTrade
 
 from .ledger_manual import treasury_rows
 from .ledger_names import parse_action
+from .log_search import search_logs
 
 # The Log tab's filters (William, 2 Dec 2026: "we have too many similar ones. items and loadout can be merged, can
 # have a generic warband one for resources, map, dice roll, personnel and advance can be merged as well"): each groups
@@ -23,8 +24,12 @@ LOG_CATEGORIES: dict[str, tuple[str, ...]] = {
 CATEGORY_OF = {feature: category for category, features in LOG_CATEGORIES.items() for feature in features}
 
 
-def log_rows(warband: Warband, category: str | None) -> QuerySet[WarbandLog]:
-    """The warband's log, of one filter (case-insensitive) when one is given: its category's features."""
+LOG_ORDERS = ("newest", "oldest")
+
+
+def log_rows(warband: Warband, category: str | None, search: str | None = None) -> QuerySet[WarbandLog]:
+    """The warband's log, of one filter (case-insensitive) when one is given: its category's features; with
+    `search`, only the lines holding every word of it (log_search.py)."""
     logs = WarbandLog.objects.filter(warband=warband)
     name = (category or "").strip().lower()
     if name:
@@ -32,7 +37,15 @@ def log_rows(warband: Warband, category: str | None) -> QuerySet[WarbandLog]:
         for feature in LOG_CATEGORIES.get(name, (name,)):
             wanted |= Q(feature__iexact=feature)
         logs = logs.filter(wanted)
-    return logs
+    return search_logs(logs, search)
+
+
+def log_order_oldest(value: str | None) -> bool:
+    """`?order=oldest` (the Log tab's Oldest first), else newest first; 400 for another order."""
+    order = (value or "newest").strip().lower()
+    if order not in LOG_ORDERS:
+        raise ValidationError({"order": ["Order the log by newest or oldest."]})
+    return order == "oldest"
 
 
 def log_features(warband: Warband) -> list[str]:

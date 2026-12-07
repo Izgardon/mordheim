@@ -67,7 +67,9 @@ QUERY_BUDGETS: dict[str, tuple[str, int]] = {
     ),  # constant in units
     "warband_items": ("/api/warbands/{warband}/items/", 3),
     "warband_logs": ("/api/warbands/{warband}/logs/", 3),
-    "warband_logs_page": ("/api/warbands/{warband}/logs/?limit=25", 4),  # + the features (first page only)
+    # + the features and the count (first page only); a search and an order are filters on the page's own query
+    "warband_logs_page": ("/api/warbands/{warband}/logs/?limit=25", 5),
+    "warband_logs_search": ("/api/warbands/{warband}/logs/?limit=25&q=sword+jorg&order=oldest&feature=items", 5),
     "warband_trades": ("/api/warbands/{warband}/trades/", 4),
     "warband_trades_page": ("/api/warbands/{warband}/trades/?limit=25", 4),
     "warband_resources": ("/api/warbands/{warband}/resources/", 3),
