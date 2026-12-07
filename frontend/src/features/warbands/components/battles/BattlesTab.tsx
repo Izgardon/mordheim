@@ -13,7 +13,9 @@ import { formatDate } from "@/lib/dates";
 import { RESULT_LABEL, RESULT_TONE, opponentsLine } from "../header/header-windows";
 import BattleNotes from "./BattleNotes";
 
-const ROW = "grid w-full grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 py-2.5 text-left";
+/** A row, a button or a link: the button takes back the body's x-height lift it drops, so both read alike. */
+const ROW =
+  "grid w-full grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 py-2.5 text-left [font-size-adjust:var(--text-adjust)]";
 
 /** A battle's line: its number and scenario, whom it fought and when, then how it went. */
 function BattleLine({ battle }: { battle: WarbandRecordBattle }) {
