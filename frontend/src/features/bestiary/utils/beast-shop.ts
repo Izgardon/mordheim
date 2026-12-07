@@ -35,7 +35,7 @@ export const shopPayload = (rows: PriceRowDraft[], sold: boolean): BestiaryAvail
 
 /**
  * What the shop sells a beast at, in a line: "80 gc · Rare 11 · For Reiklanders", "15 + D6 gc ·
- * Common · For everyone", or "Not sold". The first price stands for the rest.
+ * Common" (for everyone), or "Not sold". The first price stands for the rest.
  */
 export function shopLine(entry: Pick<BestiaryEntrySummary, "available_in_shop" | "item">) {
   if (!entry.available_in_shop) {
@@ -45,5 +45,5 @@ export function shopLine(entry: Pick<BestiaryEntrySummary, "available_in_shop" |
   if (!price) {
     return "Sold, no price yet";
   }
-  return `${priceLabel(price)} · ${rarityLabel(price.rarity)} · ${whoLine(price)}`;
+  return [priceLabel(price), rarityLabel(price.rarity), whoLine(price)].filter(Boolean).join(" · ");
 }

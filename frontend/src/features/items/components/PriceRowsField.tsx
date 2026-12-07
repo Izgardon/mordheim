@@ -121,7 +121,9 @@ export default function PriceRowsField(props: PriceRowsFieldProps) {
           <div key={row.key} className="space-y-3 border border-border bg-surface p-3">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs text-text2">
-                {priceLabel(preview)} · {rarityLabel(preview.rarity)} · {whoLine(listOf(row.who))}
+                {[priceLabel(preview), rarityLabel(preview.rarity), whoLine(listOf(row.who))]
+                  .filter(Boolean)
+                  .join(" · ")}
               </span>
               <button
                 type="button"

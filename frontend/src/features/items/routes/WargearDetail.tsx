@@ -43,7 +43,7 @@ function PriceRow({ row, chosen }: { row: ItemAvailability; chosen: boolean }) {
         <span className="text-[13px] font-semibold text-text2">{rarityLabel(row.rarity)}</span>
       </div>
       {longCostNote(row) ? <span className="text-xs text-text2">{row.cost_note}</span> : null}
-      <span className="text-xs text-text2">{whoLine(row)}</span>
+      {whoLine(row) ? <span className="text-xs text-text2">{whoLine(row)}</span> : null}
       {row.note ? <span className="text-xs italic text-muted-foreground">{row.note}</span> : null}
     </div>
   );

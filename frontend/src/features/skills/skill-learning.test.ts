@@ -29,6 +29,13 @@ describe("Who learns from a skill group", () => {
     expect(whoLearns(group)).toBe("Reaper only");
   });
 
+  it("says nothing of a group open to everyone (William, 7 Dec 2026)", () => {
+    expect(whoLearns(skillGroup({ for_everyone: true }))).toBe("");
+    expect(whoLearns(skillGroup({ for_everyone: true, large_only: true }))).toBe(
+      "Large units only"
+    );
+  });
+
   it("still says a group open to no warband and with no note is not available", () => {
     expect(whoLearns(skillGroup({ for_everyone: false }))).toBe("Not available for anyone");
   });

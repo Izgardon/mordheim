@@ -54,6 +54,9 @@ export default function HirelingDetail(props: HirelingDetailProps) {
         })),
       ]
     : [];
+  // nothing said of who can hire one open to everyone (William, 7 Dec 2026)
+  const who = whoLine(entry);
+  const refused = Boolean(access && !access.can_hire);
   const aside = (
     <>
       {props.onHire ? (
@@ -61,15 +64,17 @@ export default function HirelingDetail(props: HirelingDetailProps) {
           Hire from here
         </Button>
       ) : null}
-      <DetailSection title="Who can hire">
-        <span className="text-[13px] text-ink">{whoLine(entry)}</span>
-        {entry.hire_note ? (
-          <span className="text-xs italic text-text2">{entry.hire_note}</span>
-        ) : null}
-        {access && !access.can_hire ? (
-          <span className="text-xs font-semibold text-danger">{access.reason}</span>
-        ) : null}
-      </DetailSection>
+      {who || entry.hire_note || refused ? (
+        <DetailSection title="Who can hire">
+          {who ? <span className="text-[13px] text-ink">{who}</span> : null}
+          {entry.hire_note ? (
+            <span className="text-xs italic text-text2">{entry.hire_note}</span>
+          ) : null}
+          {refused ? (
+            <span className="text-xs font-semibold text-danger">{access?.reason}</span>
+          ) : null}
+        </DetailSection>
+      ) : null}
       {entry.available_skill_types.length ? (
         <DetailSection title="Skill groups">
           <TagList tags={entry.available_skill_types.map((type) => ({ label: type }))} />

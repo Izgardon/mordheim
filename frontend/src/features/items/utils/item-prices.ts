@@ -74,8 +74,9 @@ export function lineNames(lines: Pick<AccessLine, "name" | "source_code">[]) {
 }
 
 /**
- * Who may buy a price row (or hire, or learn): "For everyone", "Everyone except Dark Elves",
- * "For Skaven, Lizardmen", or "For Humans, not Witch Hunters".
+ * Who may buy a price row (or hire, or learn): "Everyone except Dark Elves", "For Skaven,
+ * Lizardmen", "For Humans, not Witch Hunters", or nothing for everyone (William, 7 Dec 2026: "does
+ * not need to say 'for everyone' that can be removed").
  */
 export function whoLine(list: { for_everyone: boolean; warbands: AccessLine[] }) {
   const named = lineNames(list.warbands);
@@ -84,7 +85,7 @@ export function whoLine(list: { for_everyone: boolean; warbands: AccessLine[] })
   const included = names(false);
   const excluded = names(true);
   if (list.for_everyone) {
-    return excluded ? `Everyone except ${excluded}` : "For everyone";
+    return excluded ? `Everyone except ${excluded}` : "";
   }
   if (!included) return "Not available for anyone";
   return excluded ? `For ${included}, not ${excluded}` : `For ${included}`;

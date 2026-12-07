@@ -80,7 +80,7 @@ describe("The Skills page", () => {
     const user = setupUser();
     const app = renderApp(PAGE);
 
-    expect(await groupRow("Combat")).toHaveTextContent("Combat2For everyone");
+    expect(await groupRow("Combat")).toHaveTextContent(/^Combat2$/);
     expect(await groupRow("Brutes")).toHaveTextContent(
       "Brutes0For Orcs · Large units only · Leader only"
     );

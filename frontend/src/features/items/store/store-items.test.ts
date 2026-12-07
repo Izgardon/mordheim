@@ -43,7 +43,7 @@ describe("price rows", () => {
   });
 
   it("say who may buy them", () => {
-    expect(whoLine(availability())).toBe("For everyone");
+    expect(whoLine(availability())).toBe("");
     expect(whoLine(availability({ warbands: [line("Dark Elves", true)] }))).toBe(
       "Everyone except Dark Elves"
     );

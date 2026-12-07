@@ -16,7 +16,8 @@ export const largeWarning = (group: Learning, unitIsLarge: boolean | null | unde
   group?.large_only && !unitIsLarge ? "For Large units only; this one isn't Large." : "";
 
 /**
- * Who learns from a group, Large units only and its note: "For Amazons · Vampire only". A group open
+ * Who learns from a group, Large units only and its note: "For Amazons · Vampire only", nothing
+ * for one open to everyone with no note. A group open
  * to no warband whose note says who learns it (a hired sword's own, "Reaper only": William, 1 Dec
  * 2026) reads as its note alone, not "Not available for anyone".
  */
@@ -24,5 +25,5 @@ export const whoLearns = (group: SkillGroup | null) => {
   if (!group) return "";
   const notes = learningNotes(group);
   const closed = !group.for_everyone && group.warbands.length === 0 && group.learn_note;
-  return (closed ? notes : [whoLine(group), ...notes]).join(" · ");
+  return (closed ? notes : [whoLine(group), ...notes]).filter(Boolean).join(" · ");
 };
