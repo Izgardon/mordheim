@@ -11,7 +11,6 @@ import type { OpenCamp } from "./camp-types";
 vi.mock("./SellDialog", () => ({ default: () => null }));
 vi.mock("./StillToDo", () => ({ default: () => null }));
 vi.mock("./VeteransDialog", () => ({ default: () => null }));
-vi.mock("@/features/battles/components/aftermath/PlaceRollPanel", () => ({ default: () => null }));
 vi.mock("@/features/exploration/api/exploration-queries", () => ({
   useCampaignExplorationChart: () => ({ data: undefined }),
 }));

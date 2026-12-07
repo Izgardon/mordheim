@@ -5,7 +5,7 @@ import { receivedLine } from "@/features/battles/components/aftermath/aftermath-
 import ExplorePlaceCard from "@/features/battles/components/aftermath/ExplorePlaceCard";
 import { getSelectedExplorationDiceValues } from "@/features/battles/components/postbattle/postbattle-utils";
 import type { ExplorationChart } from "@/features/exploration/types/exploration-types";
-import { placesFound, type FoundPlace } from "@/features/exploration/utils/places-found";
+import { placesFound } from "@/features/exploration/utils/places-found";
 
 import { cn } from "@/lib/utils";
 
@@ -14,17 +14,15 @@ import type { CampState } from "./camp-types";
 /**
  * What Explore found, kept on the warband page after the aftermath (William, 29 Nov 2026: "the
  * exploration result that they might need to refer back to"): the dice alone, and Result opening
- * what went to the warband and each place found with its text and Read and roll (William, 4 Dec
+ * what went to the warband and each place found with its text (William, 4 Dec
  * 2026: "just show the dice boxes with a button or dropdown that shows what that result was").
  */
 export default function ExplorationResult({
   camp,
   chart,
-  onReadAndRoll,
 }: {
   camp: CampState;
   chart?: ExplorationChart;
-  onReadAndRoll: (found: FoundPlace) => void;
 }) {
   const [showing, setShowing] = useState(false);
   const { exploration } = camp.postgame.explore;
@@ -64,7 +62,7 @@ export default function ExplorationResult({
             {items.length ? `: ${items.join(", ")}` : ""}
           </p>
           {placesFound(chart, dice).map((found) => (
-            <ExplorePlaceCard key={found.kicker} found={found} onReadAndRoll={onReadAndRoll} />
+            <ExplorePlaceCard key={found.kicker} found={found} />
           ))}
         </>
       ) : null}

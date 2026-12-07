@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 import type { PostgameBattle } from "@/features/battles/hooks/usePostgameBattle";
@@ -7,7 +6,6 @@ import type { BattleParticipant, BattleState } from "@/features/battles/types/ba
 import { numberedOr } from "@/features/battles/utils/battle-number";
 import type { CampaignSummary } from "@/features/campaigns/types/campaign-types";
 import { useCampaignExplorationChart } from "@/features/exploration/api/exploration-queries";
-import type { FoundPlace } from "@/features/exploration/utils/places-found";
 import { useTabScroll } from "@/lib/use-tab-scroll";
 import { cn } from "@/lib/utils";
 
@@ -30,7 +28,6 @@ import ExperienceTab from "./ExperienceTab";
 import ExploreTab from "./ExploreTab";
 import FindsCard from "./FindsCard";
 import InjuriesTab from "./InjuriesTab";
-import PlaceRollPanel from "./PlaceRollPanel";
 import ResultsBanner from "./ResultsBanner";
 import SettledNote from "./SettledNote";
 import StatChangesCard from "./StatChangesCard";
@@ -93,10 +90,6 @@ export default function AftermathBody({
     tabs.reveal();
     setTab(next);
   };
-  const [reading, setReading] = useState<{ found: FoundPlace | null; open: boolean }>({
-    found: null,
-    open: false,
-  });
   const navigate = useNavigate();
   const { drafting, explore } = postgame;
   const { draft, persistDraft } = drafting;
@@ -164,7 +157,6 @@ export default function AftermathBody({
           resources={postgame.sheet ? postgame.resources : undefined}
           why={why}
           isMobile={isMobile}
-          onReadAndRoll={(found) => setReading({ found, open: true })}
         />
         <FindsCard
           campaignId={campaignId}
@@ -236,13 +228,6 @@ export default function AftermathBody({
           {nav}
         </footer>
       ) : null}
-      <PlaceRollPanel
-        key={reading.found?.place.name}
-        campaignId={campaignId}
-        found={reading.found}
-        open={reading.open}
-        onOpenChange={(open) => setReading((now) => ({ ...now, open }))}
-      />
     </div>
   );
 }

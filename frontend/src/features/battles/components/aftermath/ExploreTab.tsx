@@ -13,7 +13,7 @@ import {
 } from "@/features/battles/components/postbattle/postbattle-utils";
 import type { ExplorationState } from "@/features/battles/hooks/useExploration";
 import type { ExplorationChart } from "@/features/exploration/types/exploration-types";
-import { placesFound, type FoundPlace } from "@/features/exploration/utils/places-found";
+import { placesFound } from "@/features/exploration/utils/places-found";
 import type { WarbandResource } from "@/features/warbands/types/warband-types";
 import { cn } from "@/lib/utils";
 
@@ -34,7 +34,6 @@ export default function ExploreTab({
   resources,
   why,
   isMobile,
-  onReadAndRoll,
 }: {
   explore: ExplorationState;
   /** The campaign's chart (`campaigns/:id/exploration/`): its places and their rules text. */
@@ -44,8 +43,6 @@ export default function ExploreTab({
   /** "3 heroes on their feet, +1 for winning". */
   why: string;
   isMobile: boolean;
-  /** Opens a place's text over the dice roller (Read and roll). */
-  onReadAndRoll: (found: FoundPlace) => void;
 }) {
   const { exploration, amount, rolled } = explore;
   const readOnly = useAftermathReadOnly();
@@ -181,7 +178,7 @@ export default function ExploreTab({
         )}
       </article>
       {found.map((entry) => (
-        <ExplorePlaceCard key={entry.face} found={entry} onReadAndRoll={onReadAndRoll} />
+        <ExplorePlaceCard key={entry.face} found={entry} />
       ))}
     </div>
   );

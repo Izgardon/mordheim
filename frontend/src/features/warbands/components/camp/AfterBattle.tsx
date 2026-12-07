@@ -5,9 +5,7 @@ import { ArrowUpRight, ChevronDown, X } from "lucide-react";
 import { ATTENTION_BAND, ATTENTION_TEXT } from "@/components/ui/attention";
 import { Card } from "@/components/ui/card";
 import { IconButton } from "@/components/ui/icon-button";
-import PlaceRollPanel from "@/features/battles/components/aftermath/PlaceRollPanel";
 import { useCampaignExplorationChart } from "@/features/exploration/api/exploration-queries";
-import type { FoundPlace } from "@/features/exploration/utils/places-found";
 import { cn } from "@/lib/utils";
 
 import { useAfterBattleView } from "./after-battle-view";
@@ -36,10 +34,6 @@ export default function AfterBattle({ camp }: { camp: OpenCamp }) {
   const { view, change } = useAfterBattleView(battleId);
   const { data: chart } = useCampaignExplorationChart(camp.campaignId);
   const [modal, setModal] = useState<"sell" | "recruit" | null>(null);
-  const [reading, setReading] = useState<{ found: FoundPlace | null; open: boolean }>({
-    found: null,
-    open: false,
-  });
   if (view === "dismissed") return null;
   const folds = camp.isMobile;
   const open = !folds || view === "open";
@@ -98,11 +92,7 @@ export default function AfterBattle({ camp }: { camp: OpenCamp }) {
             {camp.postgame.locks.explore ? (
               <div className="flex flex-col gap-2">
                 <span className={label}>Explore</span>
-                <ExplorationResult
-                  camp={camp}
-                  chart={chart}
-                  onReadAndRoll={(found) => setReading({ found, open: true })}
-                />
+                <ExplorationResult camp={camp} chart={chart} />
               </div>
             ) : null}
             <div className="flex flex-col border border-border bg-surface">
@@ -118,13 +108,6 @@ export default function AfterBattle({ camp }: { camp: OpenCamp }) {
       </div>
       <SellDialog camp={camp} open={modal === "sell"} onClose={() => setModal(null)} />
       <VeteransDialog camp={camp} open={modal === "recruit"} onClose={() => setModal(null)} />
-      <PlaceRollPanel
-        key={reading.found?.place.name}
-        campaignId={camp.campaignId}
-        found={reading.found}
-        open={reading.open}
-        onOpenChange={(next) => setReading((now) => ({ ...now, open: next }))}
-      />
     </Card>
   );
 }
