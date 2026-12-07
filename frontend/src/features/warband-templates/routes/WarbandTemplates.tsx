@@ -30,7 +30,7 @@ import {
 
 const counted = (count: number) => `${count} warband type${count === 1 ? "" : "s"}`;
 
-/** A phone row's setting, and its grade where the setting's name doesn't already say it. */
+/** A phone row's setting under its name, and its grade where the setting's name doesn't already say it. */
 const asideLabel = (setting: string, grade: string) =>
   grade && !setting.endsWith(grade) ? `${setting} · ${grade}` : setting;
 
@@ -139,13 +139,16 @@ export default function WarbandTemplates() {
             open={params.isOpen(row.id)}
             onToggle={() => params.toggle(row.id)}
             name={row.typeName}
-            sub={row.sub}
-            dim={!row.template}
-            aside={
-              <span className="text-xs text-muted-foreground">
-                {asideLabel(rowSettingLabel(row, settings), rowGrade(row, settings))}
-              </span>
+            // a phone's setting rides the line under the name, as the other pages' do, leaving
+            // the name the row's width
+            sub={
+              isMobile
+                ? [row.sub, asideLabel(rowSettingLabel(row, settings), rowGrade(row, settings))]
+                    .filter(Boolean)
+                    .join(" · ")
+                : row.sub
             }
+            dim={!row.template}
             cells={
               isMobile
                 ? undefined

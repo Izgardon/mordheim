@@ -26,7 +26,8 @@ vi.mock("@/lib/api-client", async (importOriginal) => ({
   apiRequest: (await import("@/test/fake-api")).fakeApi.apiRequest,
 }));
 vi.mock("@/lib/realtime/client", async () => (await import("@/test/fake-realtime")).fakeClient);
-vi.mock("@/lib/use-media-query", () => ({ useMediaQuery: () => false }));
+const media = vi.hoisted(() => ({ phone: false }));
+vi.mock("@/lib/use-media-query", () => ({ useMediaQuery: () => media.phone }));
 
 const PAGE = `/campaigns/${CAMPAIGN_ID}/warband-templates`;
 const type = (id: number, name: string, variant: string, in_play = true) => ({
@@ -198,6 +199,7 @@ const tags = (label: string) =>
     ?.textContent;
 
 beforeEach(() => {
+  media.phone = false;
   localStorage.clear();
   fakeApi.reset();
   fakeRealtime.reset();
@@ -533,5 +535,18 @@ describe("Making and editing templates on the Warbands page", () => {
 
     await waitFor(() => expect(app.location().pathname).toBe("/workshop/90/lists/61"));
     expect(fakeApi.calls()).toContain("POST /warband-templates/8/to-workshop/");
+  });
+});
+
+// 7 Dec 2026 audit: a phone's row put the setting at its right in small grey, squeezing the name
+describe("A phone's warband list row", () => {
+  it("names the setting under the warband's name, as the other reference pages do", async () => {
+    media.phone = true;
+    renderApp(PAGE);
+
+    const reiklanders = await row("Reiklanders");
+    expect(reiklanders.querySelector("span > span:nth-child(2)")?.textContent).toBe(
+      "Mercenaries · Mordheim"
+    );
   });
 });
