@@ -12,11 +12,14 @@ export function CopyCode({
   code,
   label,
   className,
+  buttonClassName,
 }: {
   code: string;
   /** What the code is, for the button ("join code", "share code"). */
   label: string;
   className?: string;
+  /** The copy button's size where it sits beside full-height keys (a warband header's 44 px). */
+  buttonClassName?: string;
 }) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
@@ -35,7 +38,7 @@ export function CopyCode({
       </span>
       <IconButton
         aria-label={copied ? `${capitalised(label)} copied` : `Copy ${label}`}
-        className="h-9 w-9"
+        className={cn("h-9 w-9", buttonClassName)}
         onClick={() => void copy()}
       >
         {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}

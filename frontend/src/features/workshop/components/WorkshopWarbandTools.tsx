@@ -13,7 +13,8 @@ export default function WorkshopWarbandTools({
 }) {
   return (
     <div className="flex flex-1 items-center justify-between gap-3">
-      <CopyCode code={workshop.share_code} label="share code" />
+      {/* its copy key as tall as Reference, Store and Stash beside it */}
+      <CopyCode code={workshop.share_code} label="share code" buttonClassName="h-11 w-11" />
       <ReferenceMenu
         workshopId={warband.campaign_id}
         from={{
