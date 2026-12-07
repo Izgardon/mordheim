@@ -1,10 +1,10 @@
 import { useState } from "react";
 
+import { Button } from "@/components/ui/button";
 import { SectionHead } from "@/components/ui/section-title";
 import { Bone, SkeletonPage } from "@/components/ui/skeleton";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { getErrorMessage } from "@/lib/get-error-message";
-import { cn } from "@/lib/utils";
 
 import { useCampaignBounties } from "../api/bounty-queries";
 import { useBountyActions } from "../hooks/useBountyActions";
@@ -59,18 +59,20 @@ export default function OpenBounties({
   const canPost = Boolean(list?.my_warband);
 
   const post = canPost ? (
-    <button
-      type="button"
-      onClick={() => setPosting(true)}
-      className={cn(
-        "font-bold text-accent-text hover:bg-raised",
-        isMobile
-          ? "min-h-12 border border-dashed border-strong text-sm"
-          : "min-h-[34px] border border-strong px-3 text-[13px]"
-      )}
-    >
-      Post a bounty
-    </button>
+    isMobile ? (
+      <Button
+        variant="dashed"
+        size="fit"
+        className="min-h-12 w-full text-sm"
+        onClick={() => setPosting(true)}
+      >
+        Post a bounty
+      </Button>
+    ) : (
+      <Button variant="secondary" size="sm" onClick={() => setPosting(true)}>
+        Post a bounty
+      </Button>
+    )
   ) : null;
 
   return (
