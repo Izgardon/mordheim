@@ -14,4 +14,22 @@ describe("IconButton", () => {
     const button = screen.getByRole("button", { name: "Dice roller" });
     expect(button).toHaveClass("h-11", "w-11");
   });
+
+  it("is a forged iron stud by default, and no box when plain", () => {
+    render(
+      <>
+        <IconButton aria-label="More">
+          <svg aria-hidden="true" />
+        </IconButton>
+        <IconButton aria-label="Fold" look="plain">
+          <svg aria-hidden="true" />
+        </IconButton>
+      </>
+    );
+
+    const stud = screen.getByRole("button", { name: "More" });
+    expect(stud).toHaveAttribute("data-variant", "stud");
+    expect(stud).toHaveClass("bg-fill-key", "shadow-forged", "active:translate-y-0.5");
+    expect(screen.getByRole("button", { name: "Fold" })).toHaveAttribute("data-variant", "ghost");
+  });
 });

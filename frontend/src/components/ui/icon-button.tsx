@@ -1,12 +1,11 @@
 import * as React from "react";
 
 import { Button, type ButtonProps } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 
 export type IconButtonProps = Omit<ButtonProps, "size" | "variant" | "aria-label"> & {
   /** Required: the icon is all a sighted user sees, so this is all a screen reader gets. */
   "aria-label": string;
-  /** "outline" (the default) is an iron stud; "plain" has no box, for a dense bar. */
+  /** "outline" (the default) is a forged iron stud; "plain" has no box, for a dense bar. */
   look?: "outline" | "plain";
 };
 
@@ -15,13 +14,9 @@ const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
   ({ look = "outline", className, ...props }, ref) => (
     <Button
       ref={ref}
-      variant="ghost"
+      variant={look === "outline" ? "stud" : "ghost"}
       size="icon"
-      className={cn(
-        look === "outline" &&
-          "border-iron-hi bg-fill-iron text-text2 shadow-bevel hover:bg-fill-iron-hover",
-        className
-      )}
+      className={className}
       {...props}
     />
   )

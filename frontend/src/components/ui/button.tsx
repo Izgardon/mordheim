@@ -6,41 +6,70 @@ import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 
 /**
- * Carved capitals (Forge: `uppercase` is Cinzel's), spaced; on a phone 12 px and closer set (William,
- * 6 Dec 2026, from his phone: "font size still seems too high on most buttons and tabs").
+ * Carved capitals (Forge: `uppercase` is Cinzel's), at 700 and closely set (William, 7 Dec 2026:
+ * "go with A and 1", the forged plate); on a phone 12 px and closer still (William, 6 Dec 2026, from
+ * his phone: "font size still seems too high on most buttons and tabs").
  */
 const CARVED =
-  "font-semibold uppercase tracking-[0.1em] max-[960px]:text-[12px] max-[960px]:tracking-[0.06em]";
+  "font-bold uppercase tracking-[0.07em] max-[960px]:text-[12px] max-[960px]:tracking-[0.045em]";
 
 /**
- * The one main action of a screen (William, 6 Dec 2026: "Go with b, forge ember"): a hot ember key
- * with dark letters, a darker rim and a faint heat at its top, never a glow; pressed in, it darkens
- * and sinks; disabled, it is a cold plate whose letters still read. Extras on the same screen are
- * secondary (iron).
+ * A forged key (William, 7 Dec 2026: "i am not the biggest fan of our buttons ... they just feel a
+ * bit flat"): a bevelled rim lit at its top and left, a crisp drop under it, pressed 2 px in with
+ * the light falling the other way; disabled, a cold plate whose letters still read, nothing pressed.
  */
-const EMBER =
-  "border-ember-deep bg-ember bg-fill-ember text-on-ember shadow-ember-key [text-shadow:0_1px_0_rgba(255,214,170,0.35)] hover:bg-fill-ember-hover active:translate-y-px active:bg-fill-ember-press active:shadow-ember-press disabled:border-iron-hi disabled:bg-raised disabled:bg-fill-cold disabled:text-muted-foreground disabled:opacity-100 disabled:shadow-bevel disabled:[text-shadow:none]";
+const PRESS = "active:translate-y-0.5";
+const COLD =
+  "disabled:translate-y-0 disabled:bg-raised disabled:bg-fill-cold disabled:text-muted-foreground disabled:opacity-100 disabled:shadow-forged-cold disabled:[border-color:var(--key-rim-cold)] disabled:[text-shadow:none]";
+
+/**
+ * The one main action of a screen (William, 6 Dec 2026: "Go with b, forge ember"): hot metal, its
+ * dark letters AA on every stop (index-css.test.ts), never a glow.
+ */
+const EMBER = cn(
+  "bg-ember bg-fill-ember text-on-ember shadow-ember-key [border-color:var(--ember-rim)] [text-shadow:0_1px_0_rgba(255,210,160,0.45)]",
+  "hover:bg-fill-ember-hover",
+  PRESS,
+  "active:bg-fill-ember-press active:shadow-ember-press active:[border-color:var(--ember-rim-press)]"
+);
+
+/** An iron key: faintly hammered and brushed iron (styles/forge/hammered-iron.svg). */
+const IRON = cn(
+  "bg-surface bg-fill-key shadow-forged [border-color:var(--key-rim)]",
+  "hover:bg-fill-key-hover hover:[border-color:var(--key-rim-hover)]",
+  PRESS,
+  "active:bg-fill-key-press active:shadow-forged-press active:[border-color:var(--key-rim-press)]"
+);
 
 /**
  * Buttons (Forge): primary is the ember key, for the one main action of a screen; secondary an iron
  * key; both lettered in carved capitals. Ghost has no box until hovered; danger is a lossy action
- * in danger colours; dashed is an empty slot to add to. For a button that holds only an icon use `IconButton`, which requires a label.
+ * on a key of old blood; dashed is an empty slot to add to; stud is `IconButton`'s iron square. For
+ * a button that holds only an icon use `IconButton`, which requires a label.
  */
 const buttonVariants = cva(
   "inline-flex items-center justify-center gap-2 whitespace-nowrap border text-sm font-bold leading-none transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        primary: cn(CARVED, EMBER),
-        secondary: cn(
-          CARVED,
-          "border-iron-hi bg-surface bg-fill-iron text-ink shadow-key hover:border-brass-dim hover:bg-fill-iron-hover"
+        primary: cn(CARVED, EMBER, COLD),
+        secondary: cn(CARVED, IRON, "text-ink", COLD),
+        ghost: cn(
+          "border-transparent bg-transparent text-text2 hover:bg-raised hover:text-head hover:shadow-forged-cold hover:[border-color:var(--key-rim-cold)]",
+          "active:translate-y-px active:shadow-forged-press"
         ),
-        ghost: "border-transparent bg-transparent text-text2 hover:bg-raised hover:text-head",
-        danger: cn(CARVED, "border-danger-line bg-transparent text-danger hover:bg-danger-bg"),
+        danger: cn(
+          CARVED,
+          "bg-fill-danger-key text-danger shadow-forged [border-color:var(--danger-rim)] hover:bg-fill-danger-key-hover",
+          PRESS,
+          "active:shadow-forged-press active:[border-color:var(--danger-rim-press)]",
+          COLD
+        ),
         // an empty slot to add to (Add rule, Add item, Add a unit): dashed, in the book serif
         dashed:
-          "border-dashed border-strong bg-transparent text-accent-text hover:bg-raised [&_svg]:size-3.5",
+          "border-dashed border-strong bg-transparent text-accent-text hover:bg-raised active:translate-y-px [&_svg]:size-3.5",
+        // IconButton's iron stud
+        stud: cn(IRON, "text-text2 hover:text-head", COLD),
       },
       size: {
         // a phone's button is a 44 px tap target, never less
