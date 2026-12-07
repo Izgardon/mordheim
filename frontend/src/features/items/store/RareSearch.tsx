@@ -129,7 +129,8 @@ export default function RareSearch(props: RareSearchProps) {
     <Button
       onClick={search ? undefined : roll}
       disabled={cannotRoll}
-      variant={search ? "secondary" : "primary"}
+      // a roll is iron, as every roll button is; the store's one ember key is Buy all
+      variant="secondary"
       className={cn(
         props.isMobile ? "h-12 px-5" : "h-10",
         search && "border-border bg-raised text-muted-foreground disabled:opacity-100"

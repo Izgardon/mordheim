@@ -47,7 +47,8 @@ export default function PriceFields({ item, row, ...props }: PriceFieldsProps) {
           />
         </label>
         {row.dice ? (
-          <div className="flex min-h-10 items-center gap-2">
+          // as tall as the price's box beside it, so its roll and die sit on that box's middle
+          <div className="flex min-h-11 items-center gap-2">
             {props.isMobile ? null : (
               <span className="font-mono text-[13px] text-text2">
                 {row.cost ?? 0} + {diceLabel(row)}
