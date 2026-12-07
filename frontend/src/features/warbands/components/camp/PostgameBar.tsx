@@ -59,7 +59,7 @@ export default function PostgameBar({ camp }: { camp: CampState }) {
         <span className="truncate text-xs text-text2">{camp.subtitle}</span>
       </div>
       <nav
-        aria-label="Post-game steps"
+        aria-label="Post battle steps"
         className="flex min-w-0 flex-auto items-center gap-2.5 overflow-x-auto [scrollbar-width:none]"
       >
         <AftermathSteps steps={steps} />

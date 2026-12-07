@@ -19,7 +19,7 @@ const STATUS: Record<string, string> = {
   reported_result_pending: "Result awaiting replies",
   prebattle: "Getting ready",
   active: "Fighting",
-  postbattle: "Post-game",
+  postbattle: "Post battle",
 };
 
 const PLAYER_STATUS: Record<string, string> = {
@@ -33,7 +33,7 @@ const PLAYER_STATUS: Record<string, string> = {
   canceled_prebattle: "backed out",
   declined: "declined",
   in_battle: "fighting",
-  finished_battle: "in their post-game",
+  finished_battle: "in their post battle",
   confirmed_postbattle: "done",
 };
 
@@ -75,7 +75,7 @@ function battleActions(entry: CampaignActiveBattle, tools: ActiveBattleTools) {
       ? { label: "End the fight", danger: false, run: () => tools.askResults(entry, "end") }
       : null,
     actions.close_postbattle
-      ? { label: "Close post-game", danger: true, run: () => tools.askClose(entry) }
+      ? { label: "Close post battle", danger: true, run: () => tools.askClose(entry) }
       : null,
     actions.cancel ? { label: "Cancel", danger: true, run: () => tools.askCancel(entry) } : null,
   ].filter((action): action is BattleAction => action !== null);
@@ -188,7 +188,7 @@ function ResultsSheet({ tools }: { tools: ActiveBattleTools }) {
     >
       <p className="m-0 text-sm text-text2">
         {ending
-          ? "Everyone still fighting goes to their post-game, and the battle ends with these results. Pick the warbands that won; none picked is no winner."
+          ? "Everyone still fighting goes to their post battle, and the battle ends with these results. Pick the warbands that won; none picked is no winner."
           : "Pick the warbands that won; none picked is no winner. This ends the battle."}
       </p>
       <div className="flex flex-col gap-1.5">
@@ -284,13 +284,13 @@ export default function BattlesSection({ campaignId }: { campaignId: number }) {
       <ConfirmDialog
         open={Boolean(close)}
         onOpenChange={(open) => !open && tools.dismissClose()}
-        title="Close the post-game"
+        title="Close the post battle"
         description={
           <p className="m-0 text-ink">{`${ends} The results the players declared count.`}</p>
         }
         error={tools.close.error}
         cancelText="Back"
-        confirmText={tools.close.isClosing ? "Closing…" : "Close the post-game"}
+        confirmText={tools.close.isClosing ? "Closing…" : "Close the post battle"}
         isConfirming={tools.close.isClosing}
         onConfirm={() => void tools.confirmClose()}
       />

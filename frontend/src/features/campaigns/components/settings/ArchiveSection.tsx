@@ -13,7 +13,7 @@ import { SettingsCard } from "./settings-ui";
 
 /** What archiving does, said before the owner confirms (lossy actions say so). */
 const ARCHIVE_EFFECTS = [
-  "Open battles are cancelled. A battle already in its post-game ends as declared, and its post-game closes for everyone.",
+  "Open battles are cancelled. A battle already in its post battle ends as declared, and its post battle closes for everyone.",
   "Pending and accepted trades close.",
   "Its waiting notifications are cleared.",
   "The campaign becomes read-only for everyone: no settings, warbands, battles, trades or chat.",

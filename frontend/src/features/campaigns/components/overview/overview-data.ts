@@ -15,7 +15,7 @@ export type Readiness = "ready" | "post" | "battle";
 
 export const READINESS_LABEL: Record<Readiness, string> = {
   ready: "Ready",
-  post: "Post-game",
+  post: "Post battle",
   battle: "In battle",
 };
 

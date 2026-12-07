@@ -20,12 +20,13 @@ import { pickGame } from "./pairings-view";
 
 const LABEL = "flex flex-col gap-1 text-xs font-bold text-muted-foreground";
 
-/** A busy player's state beside him: "In battle 6" while he fights, else Post-game or Pre-battle. */
+/** A busy player's state beside him: "In battle 6" while he fights, else Post battle or "Before battle 6". */
 function stateLabel(player: CampaignPlayer, state: Readiness) {
   if (player.battle_fighting)
     return numberedOr(player.battle_busy_battle_number, "In battle", "In battle");
   if (state === "ready") return null;
-  return state === "post" ? READINESS_LABEL.post : "Pre-battle";
+  if (state === "post") return READINESS_LABEL.post;
+  return numberedOr(player.battle_busy_battle_number, "Before battle", "Before the battle");
 }
 
 /**
@@ -174,8 +175,8 @@ export default function StartBattleDialog({
           </div>
         ) : ready.openPostgame ? (
           <p className="m-0 border border-accent-line bg-accent-soft px-3 py-2 text-[13px] text-accent-hi">
-            Starting readies you up: your post-game for {ready.openPostgame.battle.scenario} is
-            applied as you saved it.
+            Starting finishes your post battle for {ready.openPostgame.battle.scenario} as you
+            saved it.
           </p>
         ) : null}
         {form.error ? <p className="m-0 text-sm text-danger">{form.error}</p> : null}

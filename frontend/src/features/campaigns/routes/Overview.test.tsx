@@ -222,8 +222,8 @@ describe("Start a battle's players", () => {
     const olga = row(dialog, "Olga · Olga's band");
     expect(within(olga).getByRole("checkbox")).toBeDisabled();
     expect(olga).toHaveTextContent("In battle 6");
-    expect(row(dialog, "Pia · Pia's band")).toHaveTextContent("Pre-battle");
-    expect(row(dialog, "Rex · Rex's band")).toHaveTextContent("Post-game");
+    expect(row(dialog, "Pia · Pia's band")).toHaveTextContent("Before battle 6");
+    expect(row(dialog, "Rex · Rex's band")).toHaveTextContent("Post battle");
     await user.click(within(row(dialog, "Pia · Pia's band")).getByRole("checkbox"));
     expect(within(row(dialog, "Pia · Pia's band")).getByRole("checkbox")).toBeChecked();
   });

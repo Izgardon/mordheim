@@ -42,7 +42,7 @@ const show = (open: OpenCamp) =>
   );
 
 const ticked = () =>
-  within(screen.getByRole("navigation", { name: "Post-game steps" }))
+  within(screen.getByRole("navigation", { name: "Post battle steps" }))
     .getAllByRole("link")
     .filter((link) => within(link).queryByLabelText("Done"))
     .map((link) => link.textContent);

@@ -41,7 +41,7 @@ export function useReadyUpBeforeStart(campaignId: number, userId: number | undef
       void queryClient.invalidateQueries({ queryKey: queryKeys.campaign.players(campaignId) });
       void invalidateOpenBattles(queryClient, campaignId);
     } catch (error) {
-      toast.warning("Your post-game is still open; the battle starts anyway.", {
+      toast.warning("Your post battle is still open; the battle starts anyway.", {
         description: getErrorMessage(error),
       });
     }

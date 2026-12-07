@@ -20,7 +20,7 @@ export const PHASE_ACTION: Record<OpenBattlePhase, string> = {
 /** Where you stand in it, beside it in a list. */
 export const PHASE_STATE: Record<OpenBattlePhase, string> = {
   fight: "In the fight",
-  postgame: "Post-game",
+  postgame: "Post battle",
   prebattle: "Pre-battle",
   invitation: "Invited",
 };

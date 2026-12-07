@@ -135,7 +135,7 @@ export default function AftermathHeader(props: AftermathHeaderProps) {
           {props.menu}
         </div>
       </div>
-      <nav aria-label="Post-game steps" className="flex flex-wrap items-center gap-x-2.5 pb-3">
+      <nav aria-label="Post battle steps" className="flex flex-wrap items-center gap-x-2.5 pb-3">
         <div ref={props.tabsRef}>
           <AftermathSteps steps={props.steps} current={tab} onPick={onTab} />
         </div>
