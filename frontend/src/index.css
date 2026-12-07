@@ -685,10 +685,11 @@ table tbody tr:nth-child(even) {
     @apply bg-page text-ink font-sans;
   }
 
-  /* Every field is recessed into the iron (Forge), wherever it is drawn */
+  /* Every field is recessed into the iron (Forge), wherever it is drawn; a transparent one sits in
+     a frame of its own (a search box with its icon), which is the well, so it draws no second one */
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not(
       [type="file"]
-    ):not([type="button"]):not([type="submit"]),
+    ):not([type="button"]):not([type="submit"]):not(.bg-transparent),
   select,
   textarea {
     box-shadow: var(--shadow-well);
