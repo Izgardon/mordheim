@@ -12,6 +12,8 @@ import { ReferenceRowBones } from "@/features/reference/ReferenceSkeleton";
 import { FilterRow, ReferenceSearch } from "@/features/reference/ReferenceFilters";
 import { ReferenceList, ReferenceRow } from "@/features/reference/ReferenceList";
 import { useReferenceParams } from "@/features/reference/useReferenceParams";
+import { useSettingFilter } from "@/features/reference/useSettingFilter";
+import { FilterLine } from "@/features/reference/FilterLine";
 import { useCatalogue } from "@/lib/catalogue-queries";
 import { useMediaQuery } from "@/lib/use-media-query";
 
@@ -40,7 +42,9 @@ export default function Spells() {
   const capabilities = campaignCapabilities(campaign);
 
   const inPlay = useMemo(() => inPlayOnly(spells.data), [spells.data]);
-  const lores = spellLores(inPlay, params.query, params.openId);
+  // a Setting dropdown, as Skills has (shown once the lores come from two settings or more)
+  const bySetting = useSettingFilter(inPlay, params, isMobile);
+  const lores = spellLores(inPlay.filter(bySetting.matches), params.query, params.openId);
   const types = useMemo(
     () => [...new Set(inPlay.map((spell) => spell.type ?? "").filter(Boolean))].sort(),
     [inPlay]
@@ -87,15 +91,18 @@ export default function Spells() {
       }
       actions={addButton}
       filters={
-        <FilterRow isMobile={isMobile}>
-          <ReferenceSearch
-            value={params.query}
-            onChange={params.setQuery}
-            placeholder="Search spells"
-            label="Search spells"
-            isMobile={isMobile}
-          />
-        </FilterRow>
+        <>
+          <FilterRow isMobile={isMobile}>
+            <ReferenceSearch
+              value={params.query}
+              onChange={params.setQuery}
+              placeholder="Search spells"
+              label="Search spells"
+              isMobile={isMobile}
+            />
+          </FilterRow>
+          <FilterLine isMobile={isMobile}>{bySetting.select}</FilterLine>
+        </>
       }
       summary={
         isMobile

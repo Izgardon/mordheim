@@ -13,6 +13,7 @@ import { CAMPAIGN_ID, campaignSummary } from "@/test/campaign-fixtures";
 import { spell } from "@/test/catalogue-fixtures";
 import { fakeApi } from "@/test/fake-api";
 import { fakeRealtime } from "@/test/fake-realtime";
+import { pickOption } from "@/test/select";
 import { setupUser } from "@/test/user-event";
 
 // The campaign's routes load on demand; importing them first lets each lazy() resolve at once.
@@ -245,5 +246,40 @@ describe("The Spells page", () => {
     const again = await screen.findByRole("dialog", { name: "Discard changes?" });
     await user.click(within(again).getByRole("button", { name: "Discard" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  it("filters by setting once the lores come from two, as Skills does (7 Dec 2026 audit)", async () => {
+    const setting = (id: number, slug: string, name: string) => ({
+      id,
+      slug,
+      name,
+      grade: "1a",
+      grade_label: "Official",
+      sort_order: id,
+      always_on: id === 1,
+      warband_types: 0,
+    });
+    fakeApi.on("GET /settings/", {
+      settings: [setting(1, "mordheim", "Mordheim 1a"), setting(11, "lustria", "Lustria")],
+      presets: [],
+    });
+    const PRIESTS = "Prayers of Sotek";
+    fakeApi.on(SPELLS, [
+      fires,
+      horror,
+      spell({ id: 8, name: "Blades of Sotek", type: PRIESTS, roll: 1, dc: 7, setting_id: 11 }),
+    ]);
+    const user = setupUser();
+    renderApp(PAGE);
+
+    expect(await loreRow(PRIESTS)).toBeInTheDocument();
+    const filter = await screen.findByRole("combobox", { name: "Setting" });
+    await pickOption(user, filter, "Lustria");
+    expect(queryLoreRow(LESSER)).toBeNull();
+    expect(queryLoreRow(DEAD)).toBeNull();
+    expect(await loreRow(PRIESTS)).toBeInTheDocument();
+    await pickOption(user, filter, "Mordheim");
+    expect(await loreRow(LESSER)).toBeInTheDocument();
+    expect(queryLoreRow(PRIESTS)).toBeNull();
   });
 });
