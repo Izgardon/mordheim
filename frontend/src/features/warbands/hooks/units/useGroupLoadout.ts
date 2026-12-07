@@ -44,7 +44,7 @@ export function useGroupLoadout(warbandId: number) {
     mutationFn: (vars: { group: HenchmenGroup; member: Henchman }) =>
       takeMemberKit(warbandId, vars.group.id, vars.member.id),
     onSuccess: apply,
-    onError: fail("Couldn't take their kit."),
+    onError: fail("Couldn't take his kit."),
   });
 
   const backToItem = useMutation({

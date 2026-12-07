@@ -26,7 +26,7 @@ const LABEL = "text-[11px] font-bold uppercase tracking-[0.12em] text-brass";
 
 /**
  * An open group's members (henchmen loadouts): each with the loadout rows he lacks (Buy one, Take
- * from stash, Leave it), Take their kit to the stash, Missing while he misses games, and a
+ * from stash, Leave it), Take his kit to the stash, Missing while he misses games, and a
  * creature's Send back to stash (William, 25 Nov 2026; dismissing a member is the edit form's),
  * and his own accolades (William, 3 Dec 2026).
  */
@@ -117,7 +117,7 @@ export default function GroupMembers({
                     disabled={loadout.busy || memberShare(group, member).length === 0}
                     onClick={() => loadout.takeKit(group, member)}
                   >
-                    Take their kit
+                    Take his kit
                   </Button>
                   {creature ? (
                     <Button

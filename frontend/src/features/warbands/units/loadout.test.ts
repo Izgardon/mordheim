@@ -21,7 +21,7 @@ const skritt: Henchman = {
 describe("henchmen loadouts", () => {
   it("words the loadout's cost", () => {
     expect(loadoutLine({ loadout_each: 45, loadout_total: 180 })).toBe(
-      "Loadout 45 gc each · 180 gc"
+      "Loadout 45 gc each, 180 gc in all"
     );
   });
 
@@ -33,7 +33,7 @@ describe("henchmen loadouts", () => {
   });
 
   it("says a member whose kit was taken sits out, and what his share is", () => {
-    expect(sitsOut(group, skritt)).toBe("Their kit went to the stash (Light Armour)");
+    expect(sitsOut(group, skritt)).toBe("His kit went to the stash (Light Armour)");
     expect(sitsOut(group, { ...skritt, gaps: [] })).toBeNull();
     expect(memberShare(group, skritt).map((item) => item.name)).toEqual(["Sword"]);
   });

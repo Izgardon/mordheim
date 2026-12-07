@@ -11,13 +11,13 @@ import type { GapReason, Henchman, HenchmenGroup } from "../types/warband-types"
 const REASON: Record<GapReason, string> = {
   lost: "lost after the last battle",
   used: "used up in the last battle",
-  kit_taken: "their kit went to the stash",
+  kit_taken: "his kit went to the stash",
   short: "joined without it",
 };
 
-/** "Loadout 45 gc each · 180 gc": one member's loadout, then the copies the group holds. */
+/** "Loadout 45 gc each, 180 gc in all": one member's loadout, then the copies the group holds. */
 export const loadoutLine = (group: Pick<HenchmenGroup, "loadout_each" | "loadout_total">) =>
-  `Loadout ${group.loadout_each ?? 0} gc each · ${group.loadout_total ?? 0} gc`;
+  `Loadout ${group.loadout_each ?? 0} gc each, ${group.loadout_total ?? 0} gc in all`;
 
 /** One of a member's gaps with the row it names: what he lacks, and why. */
 export type MemberGap = { id: number; row: Item; reason: GapReason; left: boolean; why: string };
@@ -40,7 +40,7 @@ export const gapLine = (member: Pick<Henchman, "name">, gap: MemberGap) =>
 export function sitsOut(group: Pick<HenchmenGroup, "items">, member: Henchman) {
   const taken = memberGaps(group, member).filter((gap) => gap.reason === "kit_taken");
   return taken.length
-    ? `Their kit went to the stash (${taken.map((gap) => gap.row.name).join(", ")})`
+    ? `His kit went to the stash (${taken.map((gap) => gap.row.name).join(", ")})`
     : null;
 }
 
