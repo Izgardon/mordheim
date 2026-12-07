@@ -1,5 +1,6 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 
+import { Button } from "@/components/ui/button";
 import { SidePanel } from "@/components/ui/side-panel";
 import { useCampaignCapabilities } from "@/features/campaigns/capabilities";
 import { useWarbandHireTemplate } from "@/features/warbands/api/warband-template-queries";
@@ -63,6 +64,7 @@ export default function StorePanel(props: StorePanelProps) {
     spent: hero.trading_action === false,
   }));
   const details = useShownItem(props.open);
+  const [getRequest, setGetRequest] = useState<{ itemId: number } | null>(null);
   const canAddItem = useCampaignCapabilities(props.campaignId).edit_catalogue && props.canBuy;
   // the weapon materials the server offers this warband, read once the store opens: the warband
   // page mounts it closed, and a cold page shouldn't pay for who-can/ (the e2e request budget)
@@ -140,6 +142,22 @@ export default function StorePanel(props: StorePanelProps) {
             item={details.shown.item}
             availability={details.shown.availability ?? null}
             onClose={details.close}
+            headerAction={
+              // William, 7 Dec 2026: "can we have the Get button in there as well next to the x"
+              props.canBuy && details.shown.key.startsWith("store:") ? (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => {
+                    const itemId = details.shown?.item.id;
+                    details.close();
+                    if (itemId !== undefined) setGetRequest({ itemId });
+                  }}
+                >
+                  Get
+                </Button>
+              ) : null
+            }
           />
         ) : null
       }
@@ -174,6 +192,7 @@ export default function StorePanel(props: StorePanelProps) {
           onPick={basket.add}
           isShown={details.isShown}
           onToggleShown={details.toggle}
+          getRequest={getRequest}
         />
       </RecipientChoiceContext.Provider>
     </SidePanel>

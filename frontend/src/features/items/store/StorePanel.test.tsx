@@ -174,6 +174,19 @@ describe("StorePanel", () => {
     expect(screen.queryByRole("region", { name: "Lance" })).not.toBeInTheDocument();
   });
 
+  // William, 7 Dec 2026: "can we have the Get button in there as well next to the x"
+  it("opens the acquire form from the details' own Get, beside their X", async () => {
+    const user = setupUser();
+    renderStore();
+
+    await user.click(screen.getByRole("button", { name: /^Lance/ }));
+    const info = screen.getByRole("region", { name: "Lance" });
+    await user.click(within(info).getByRole("button", { name: "Get" }));
+
+    expect(screen.getByLabelText("Price each for Lance")).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Lance" })).not.toBeInTheDocument();
+  });
+
   // William, 22 Nov 2026: the warband store's dropdown remembers the last unit picked
   it("starts each item's Who gets it on the unit picked last", async () => {
     const user = setupUser();

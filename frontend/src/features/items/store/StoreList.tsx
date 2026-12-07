@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import type { TemplateVariant } from "@/features/warband-templates/types/template-types";
 import type { TemplateUpgrade } from "@/features/warbands/types/hire-template-types";
@@ -14,7 +14,7 @@ import MaterialRow from "./MaterialRow";
 import StoreFilters from "./StoreFilters";
 import { storeEntries } from "./store-rows";
 import type { StoreCategory } from "./store-items";
-import StoreRow, { type StoreOffer } from "./StoreRow";
+import StoreRow, { storeRowId, type StoreOffer } from "./StoreRow";
 import StoreUpgrades from "./StoreUpgrades";
 import type { NewItemBasketLine, Recipient } from "./useStoreBasket";
 
@@ -44,6 +44,8 @@ export type StoreListProps = {
   /** Whether a row's item shows its details at the foot of the store. */
   isShown: (key: string) => boolean;
   onToggleShown: (next: ShownItem) => void;
+  /** The details' Get: open this item's buying form (a new object each press). */
+  getRequest?: { itemId: number } | null;
 };
 
 const NONE = () => 0;
@@ -68,6 +70,18 @@ export default function StoreList(props: StoreListProps) {
   const [category, setCategory] = useState<StoreCategory>("all");
   const [openId, setOpenId] = useState<number | null>(props.again?.itemId ?? null);
   const [openMaterial, setOpenMaterial] = useState<string | null>(null);
+  // the details' Get (William, 7 Dec 2026): opens that item's row and brings it into view
+  const [request, setRequest] = useState(props.getRequest ?? null);
+  if ((props.getRequest ?? null) !== request) {
+    setRequest(props.getRequest ?? null);
+    if (props.getRequest) setOpenId(props.getRequest.itemId);
+  }
+  useEffect(() => {
+    if (!request) return;
+    document
+      .getElementById(storeRowId(request.itemId))
+      ?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+  }, [request]);
   const offers = useMemo(
     () =>
       catalogue.data.filter(isSold).flatMap((item): StoreOffer[] => {

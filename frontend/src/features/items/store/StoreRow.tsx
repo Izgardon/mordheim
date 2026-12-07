@@ -22,6 +22,9 @@ export type StoreOffer = {
   countsAs?: number[];
 };
 
+/** A row's element id, so the details' Get can bring it into view. */
+export const storeRowId = (itemId: number) => `store-row-${itemId}`;
+
 /** What Their list adds to a row: their list's name for the item, why it is dimmed, the limit's warning. */
 export type HisRowView = { name: string; off: string; limit: string | null };
 
@@ -56,7 +59,7 @@ export default function StoreRow({ offer, his, ...props }: StoreRowProps) {
   const key = `store:${item.id}`;
   const warnings = [warning, his?.off ?? "", his?.limit ?? ""].filter(Boolean);
   return (
-    <li className="flex flex-col gap-2.5 border-b border-line py-2.5">
+    <li id={storeRowId(item.id)} className="flex flex-col gap-2.5 border-b border-line py-2.5">
       <div className="flex items-center gap-3">
         <ItemRowButton
           shown={props.isShown(key)}

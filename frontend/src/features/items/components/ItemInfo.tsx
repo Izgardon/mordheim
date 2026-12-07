@@ -20,6 +20,8 @@ type ItemInfoProps = {
   onClose: () => void;
   /** What the warband can do with the copy it holds, above the details (Recruit). */
   actions?: ReactNode;
+  /** A button beside the X (the store's Get). */
+  headerAction?: ReactNode;
 };
 
 /**
@@ -28,7 +30,13 @@ type ItemInfoProps = {
  * summaries and D6 tables as its Wargear card reads them, without the flavour. Its header closes
  * it, as the X does (William, 22 Nov 2026).
  */
-export default function ItemInfo({ item, availability, onClose, actions }: ItemInfoProps) {
+export default function ItemInfo({
+  item,
+  availability,
+  onClose,
+  actions,
+  headerAction,
+}: ItemInfoProps) {
   const heading = useId();
   const who = availability?.who_text ?? "";
   return (
@@ -47,9 +55,12 @@ export default function ItemInfo({ item, availability, onClose, actions }: ItemI
           </h3>
           <span className={cn("text-[13px]", ENTRY_SUB)}>{itemSubtype(item)}</span>
         </div>
-        <IconButton aria-label="Close details" look="plain" className="h-8 w-8" onClick={onClose}>
-          <X aria-hidden="true" />
-        </IconButton>
+        <div className="flex shrink-0 items-center gap-2">
+          {headerAction}
+          <IconButton aria-label="Close details" look="plain" className="h-8 w-8" onClick={onClose}>
+            <X aria-hidden="true" />
+          </IconButton>
+        </div>
       </div>
       {actions}
       <FactLine facts={itemFacts(item, availability)} />
