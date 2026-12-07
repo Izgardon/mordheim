@@ -77,7 +77,7 @@ describe("the warband's health check", () => {
   it("lists the server's lines and how many", () => {
     show();
 
-    expect(screen.getByRole("button", { name: /Health check/ })).toHaveTextContent(
+    expect(screen.getByRole("button", { name: /Needs attention/ })).toHaveTextContent(
       "4 things to look at"
     );
     for (const line of LINES) expect(screen.getByText(line.message)).toBeInTheDocument();
@@ -86,7 +86,7 @@ describe("the warband's health check", () => {
   it("shows nothing with nothing to say", () => {
     show({ lines: [] });
 
-    expect(screen.queryByRole("region", { name: "Health check" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Needs attention" })).toBeNull();
   });
 
   it("opens a unit's card, in its Edit form where the fix is, and scrolls to it", async () => {
@@ -125,17 +125,17 @@ describe("the warband's health check", () => {
     const user = setupUser();
     const first = show();
 
-    await user.click(screen.getByRole("button", { name: /Health check/ }));
+    await user.click(screen.getByRole("button", { name: /Needs attention/ }));
     expect(screen.queryByText("Magnus: 1 spell to choose.")).toBeNull();
     first.unmount();
 
     show();
-    expect(screen.getByRole("button", { name: /Health check/ })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: /Needs attention/ })).toHaveAttribute(
       "aria-expanded",
       "false"
     );
     show({ warbandId: 10 });
-    expect(screen.getAllByRole("button", { name: /Health check/ })[1]).toHaveAttribute(
+    expect(screen.getAllByRole("button", { name: /Needs attention/ })[1]).toHaveAttribute(
       "aria-expanded",
       "true"
     );
@@ -151,7 +151,7 @@ describe("the warband's health check", () => {
     const user = setupUser();
     show();
 
-    await user.click(screen.getByRole("button", { name: /Health check/ }));
+    await user.click(screen.getByRole("button", { name: /Needs attention/ }));
     expect(screen.queryByText("Magnus: 1 spell to choose.")).toBeNull();
     vi.restoreAllMocks();
   });

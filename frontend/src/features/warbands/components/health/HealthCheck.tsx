@@ -19,7 +19,8 @@ const scrollToId = (id: string) =>
  * about it and its units, one line each in its words, each leading where it is fixed: a unit's card
  * (opened, or in its Edit form), a roster section, or the most warriors setting (`onSettings` in a
  * workshop, the campaign's Settings otherwise). Only its editors get lines; with none it shows
- * nothing. Folded or not is remembered per warband in this browser.
+ * nothing. Folded or not is remembered per warband in this browser. Titled Needs attention
+ * (William, 7 Dec 2026: "don't call it health check on warband page").
  */
 export default function HealthCheck({
   warbandId,
@@ -86,7 +87,7 @@ export default function HealthCheck({
     <Card
       as="section"
       plate
-      aria-label="Health check"
+      aria-label="Needs attention"
       className="flex flex-col border-[#5a2019] bg-[#161212] bg-fill-warning"
     >
       <button
@@ -101,7 +102,7 @@ export default function HealthCheck({
         />
         <TriangleAlert aria-hidden="true" className="h-4 w-4 shrink-0 text-danger" />
         <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-danger">
-          Health check
+          Needs attention
         </span>
         <span className="text-xs text-muted-foreground">
           {lines.length} {lines.length === 1 ? "thing" : "things"} to look at

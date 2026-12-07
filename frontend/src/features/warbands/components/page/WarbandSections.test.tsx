@@ -145,7 +145,7 @@ describe("the warband page's sections", () => {
       ],
     } as typeof sheet);
 
-    const card = screen.getByRole("region", { name: "Health check" });
+    const card = screen.getByRole("region", { name: "Needs attention" });
     expect(card).toHaveTextContent("Konrad Adler: 1 skill to choose.");
     expect(card.compareDocumentPosition(screen.getByRole("region", { name: "Resources" }))).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING
@@ -165,7 +165,7 @@ describe("the warband page's sections", () => {
 
     const after = screen.getByRole("region", { name: "After the battle" });
     expect(
-      after.compareDocumentPosition(screen.getByRole("region", { name: "Health check" }))
+      after.compareDocumentPosition(screen.getByRole("region", { name: "Needs attention" }))
     ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(screen.getByRole("tablist").compareDocumentPosition(after)).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING
