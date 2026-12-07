@@ -38,10 +38,11 @@ export default function CampaignBasics({ campaign }: { campaign: CampaignSummary
           value={name}
           maxLength={120}
           onChange={(event) => setName(event.target.value)}
-          className="w-[280px] max-[960px]:min-w-0 max-[960px]:flex-1"
+          className="h-11 w-[280px] md:h-11 max-[960px]:min-w-0 max-[960px]:flex-1"
         />
         <Button
           variant="secondary"
+          className="h-11"
           disabled={saving || !trimmed || trimmed === campaign.name}
           onClick={() => void rename()}
         >

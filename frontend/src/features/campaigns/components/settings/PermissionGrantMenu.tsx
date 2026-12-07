@@ -35,7 +35,7 @@ export default function PermissionGrantMenu({
         disabled={disabled}
         aria-label={`Permissions for ${member.name}: ${label}`}
         className={cn(
-          "group flex min-h-10 w-[240px] min-w-0 items-center justify-between gap-2 border border-strong bg-page px-3 text-left text-[13px] text-ink max-[960px]:w-full",
+          "group flex min-h-11 w-[240px] min-w-0 items-center justify-between gap-2 border border-strong bg-page px-3 text-left text-[13px] text-ink max-[960px]:w-full",
           disabled ? "cursor-not-allowed text-muted-foreground" : "hover:bg-raised"
         )}
       >

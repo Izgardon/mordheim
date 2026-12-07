@@ -35,7 +35,7 @@ export default function SettingsDisclosure({
         aria-controls={panelId}
         data-settings-disclosure=""
         onClick={() => setOpen(!open)}
-        className="flex min-h-12 w-full items-center gap-3 py-3 text-left"
+        className="flex min-h-12 w-full items-center gap-3 py-3 text-left [font-size-adjust:var(--text-adjust)]"
       >
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span id={titleId} className="text-[15px] font-bold text-head">
