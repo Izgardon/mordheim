@@ -49,6 +49,7 @@ module.exports = {
         "fill-danger-key": "var(--fill-danger-key)",
         "fill-danger-key-hover": "var(--fill-danger-key-hover)",
         "fill-cold": "var(--fill-cold)",
+        "fill-brass-band": "var(--fill-brass-band)",
         "fill-well": "var(--fill-well)",
         "fill-band": "var(--fill-band)",
         "fill-tab": "var(--fill-tab)",
@@ -148,16 +149,25 @@ module.exports = {
           spell: "var(--color-kind-spell)",
         },
         boon: "var(--color-boon)",
+        // a roster card's metal by unit kind (index.css)
         metal: {
-          gold: "var(--color-metal-gold)",
+          brass: "var(--color-metal-brass)",
+          steel: "var(--color-metal-steel)",
+          copper: "var(--color-metal-copper)",
           silver: "var(--color-metal-silver)",
-          bronze: "var(--color-metal-bronze)",
         },
         edge: {
-          gold: "var(--color-edge-gold)",
+          brass: "var(--color-edge-brass)",
+          steel: "var(--color-edge-steel)",
+          copper: "var(--color-edge-copper)",
           silver: "var(--color-edge-silver)",
-          bronze: "var(--color-edge-bronze)",
           blood: "var(--color-edge-blood)",
+        },
+        rim: {
+          brass: "var(--color-rim-brass)",
+          steel: "var(--color-rim-steel)",
+          copper: "var(--color-rim-copper)",
+          silver: "var(--color-rim-silver)",
         },
         good: {
           DEFAULT: "var(--color-good)",

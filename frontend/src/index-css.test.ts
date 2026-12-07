@@ -89,6 +89,37 @@ describe("global stylesheet", () => {
     }
   });
 
+  // William, 7 Dec 2026: "make the unit cards clearer between heroes, hench and hired swords",
+  // then "go with A and 1": a metal per kind, lettering the marker and type line
+  it("letters each unit kind's metal AA on every ground and on a hero's brass band", () => {
+    const metals = ["brass", "steel", "copper", "silver"];
+    const band = stylesheet.match(/--fill-brass-band: ([^;]*);/)?.[1].match(/#[0-9a-f]{6}/g) ?? [];
+    const grounds = [
+      ...["page", "rail", "bar", "panel", "surface", "raised"].map((name) =>
+        token(`--color-${name}`)
+      ),
+      ...band,
+    ];
+
+    expect(band.length).toBeGreaterThanOrEqual(2);
+    for (const metal of metals) {
+      const text = token(`--color-metal-${metal}`);
+      expect(text).toMatch(/^#/);
+      expect(token(`--color-edge-${metal}`)).toMatch(/^#/);
+      expect(token(`--color-rim-${metal}`)).toMatch(/^#/);
+      for (const ground of grounds) expect(contrast(text, ground)).toBeGreaterThanOrEqual(4.5);
+    }
+    // the name on the band is the card's head colour
+    for (const ground of band) {
+      expect(contrast(token("--color-head"), ground)).toBeGreaterThanOrEqual(4.5);
+    }
+    // each metal's rivets and corner plates are drawn
+    for (const metal of metals) {
+      expect(forge).toContain(`[data-kind-metal="${metal}"] {`);
+      expect(forge).toContain(`url("./corners-${metal}.svg")`);
+    }
+  });
+
   it("stands the ember (the focus ring, the selected mark) 3:1 from every ground", () => {
     for (const name of ["page", "rail", "bar", "panel", "surface", "raised"]) {
       expect(contrast(token("--ember"), token(`--color-${name}`))).toBeGreaterThanOrEqual(3);

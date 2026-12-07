@@ -9,6 +9,7 @@ import type { CampaignSummary } from "@/features/campaigns/types/campaign-types"
 import { cn } from "@/lib/utils";
 
 import { useItemLabel } from "../../hooks/units/useItemLabel";
+import { ADVANCE, NAME_BAND } from "./card-classes";
 import UnitAccolades from "./UnitAccolades";
 import UnitBadges, { hasBadges, UnitBadgeRow } from "./UnitBadges";
 import UnitLines from "./UnitLines";
@@ -17,10 +18,14 @@ import UnitRecordBadges from "./UnitRecordBadges";
 import UnitPendingPicks, { type OnPendingPick } from "./UnitPendingPicks";
 import UnitTitle from "./UnitTitle";
 import UnitWarnings from "./UnitWarnings";
+import WaxSeal from "./WaxSeal";
 import {
   buysItems,
   isGroup,
+  kindMetal,
   liveMembers,
+  nameBanded,
+  sealMetal,
   statValues,
   unitDomId,
   unitEdge,
@@ -51,14 +56,6 @@ type UnitCardProps = {
 
 /** A click in the card's head that lands on none of its controls opens or closes the card. */
 const CONTROLS = "button, a, input, select, textarea, label, [role=switch], [role=dialog]";
-
-/**
- * Advance ready, centred on the card's top edge, half outside it (William: "on top, 50% or so
- * inside the card 50% outside centered so it is always top level visible and most prominent"),
- * open or closed; it pops in when the advance comes.
- */
-const ADVANCE =
-  "advance-pop absolute left-1/2 top-0 z-10 inline-flex min-h-[28px] -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 whitespace-nowrap border border-primary bg-primary px-3 text-[11px] font-bold uppercase tracking-[0.12em] text-primary-foreground shadow-[0_4px_14px_var(--color-shadow)]";
 
 /**
  * One unit of the roster (design E), the same card for every kind in the roster's grids (William,
@@ -111,6 +108,7 @@ export default function UnitCard(props: UnitCardProps) {
   ) : null;
 
   const name = unit.name;
+  const seal = sealMetal(entry);
   // the badges and (open) out of actions sit on the row under the head (William, 22 Nov 2026):
   // a hero's opposite his trading action, and a hired sword's and dramatis persona's on that same
   // row (William, 5 Dec 2026: "all cards have this structure where the kills and level ups live
@@ -182,14 +180,17 @@ export default function UnitCard(props: UnitCardProps) {
       as="article"
       id={unitDomId(entry)}
       expanded={open}
+      data-kind-metal={kindMetal(entry)}
       className={cn(
         "flex min-w-0 scroll-mt-24 flex-col gap-3 p-3.5",
-        open ? "col-span-full" : unitEdge(entry)
+        open && "col-span-full",
+        unitEdge(entry, open)
       )}
     >
       {advance}
+      {seal ? <WaxSeal metal={seal} open={open} /> : null}
       <div className="flex cursor-pointer flex-col gap-3" onClick={headClick}>
-        <div className="flex items-start gap-2.5">
+        <div className={cn("flex items-start gap-2.5", nameBanded(entry) && NAME_BAND)}>
           <div className="min-w-28 flex-1">
             <UnitTitle entry={entry} open={open} countText={countText} onToggle={props.onToggle} />
           </div>

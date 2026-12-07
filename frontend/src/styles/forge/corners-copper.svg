@@ -1,0 +1,45 @@
+<!-- Forge: the corner plates in copper, for a hired sword's open card (forge.css), drawn as iron-corners.svg
+     is: two rivets each, one in each 28 px corner of this 56 px square, a border-image sliced at 28. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 56 56">
+  <defs>
+    <linearGradient id="iron" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e3a074"/>
+      <stop offset=".45" stop-color="#9a5228"/>
+      <stop offset="1" stop-color="#3f1b0b"/>
+    </linearGradient>
+    <radialGradient id="rivet" cx=".35" cy=".35" r=".7">
+      <stop offset="0" stop-color="#e8a67a"/>
+      <stop offset=".5" stop-color="#a3592d"/>
+      <stop offset="1" stop-color="#44200d"/>
+    </radialGradient>
+  </defs>
+  <!-- top left, top right, bottom right, bottom left -->
+  <g transform="rotate(0 14 14)">
+    <path d="M1 1H27V10H10V27H1Z" fill="url(#iron)" stroke="#050404" stroke-width="1"/>
+    <path d="M2 2H26M2 2V26" stroke="#f1c09c" stroke-width=".8" opacity=".6"/>
+    <circle cx="5.5" cy="5.5" r="2.6" fill="url(#rivet)" stroke="#0b0a09" stroke-width=".6"/>
+    <circle cx="21" cy="5.5" r="2" fill="url(#rivet)" stroke="#0b0a09" stroke-width=".5"/>
+    <circle cx="5.5" cy="21" r="2" fill="url(#rivet)" stroke="#0b0a09" stroke-width=".5"/>
+  </g>
+  <g transform="rotate(90 42 14)">
+    <path d="M29 1H55V10H38V27H29Z" fill="url(#iron)" stroke="#050404" stroke-width="1"/>
+    <path d="M30 2H54M30 2V26" stroke="#f1c09c" stroke-width=".8" opacity=".6"/>
+    <circle cx="33.5" cy="5.5" r="2.6" fill="url(#rivet)" stroke="#0b0a09" stroke-width=".6"/>
+    <circle cx="49" cy="5.5" r="2" fill="url(#rivet)" stroke="#0b0a09" stroke-width=".5"/>
+    <circle cx="33.5" cy="21" r="2" fill="url(#rivet)" stroke="#0b0a09" stroke-width=".5"/>
+  </g>
+  <g transform="rotate(180 42 42)">
+    <path d="M29 29H55V38H38V55H29Z" fill="url(#iron)" stroke="#050404" stroke-width="1"/>
+    <path d="M30 30H54M30 30V54" stroke="#f1c09c" stroke-width=".8" opacity=".6"/>
+    <circle cx="33.5" cy="33.5" r="2.6" fill="url(#rivet)" stroke="#0b0a09" stroke-width=".6"/>
+    <circle cx="49" cy="33.5" r="2" fill="url(#rivet)" stroke="#0b0a09" stroke-width=".5"/>
+    <circle cx="33.5" cy="49" r="2" fill="url(#rivet)" stroke="#0b0a09" stroke-width=".5"/>
+  </g>
+  <g transform="rotate(270 14 42)">
+    <path d="M1 29H27V38H10V55H1Z" fill="url(#iron)" stroke="#050404" stroke-width="1"/>
+    <path d="M2 30H26M2 30V54" stroke="#f1c09c" stroke-width=".8" opacity=".6"/>
+    <circle cx="5.5" cy="33.5" r="2.6" fill="url(#rivet)" stroke="#0b0a09" stroke-width=".6"/>
+    <circle cx="21" cy="33.5" r="2" fill="url(#rivet)" stroke="#0b0a09" stroke-width=".5"/>
+    <circle cx="5.5" cy="49" r="2" fill="url(#rivet)" stroke="#0b0a09" stroke-width=".5"/>
+  </g>
+</svg>

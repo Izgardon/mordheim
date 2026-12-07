@@ -7,10 +7,10 @@ import { cn } from "@/lib/utils";
 
 import type { VictimOption } from "./battle-units";
 
-/** Each mark in its kind's metal, as the warband page's cards (heroes gold, hired swords silver). */
+/** Each mark in its kind's metal, as the warband page's cards (heroes brass, hired swords copper). */
 const MARKER_TONE: Partial<Record<UnitMarker, string>> = {
-  hero: "text-metal-gold",
-  hired: "text-metal-silver",
+  hero: "text-metal-brass",
+  hired: "text-metal-copper",
 };
 
 /** A victim's mark from the warband page (William, 25 Nov 2026: "as we have space to work with"). */
@@ -21,7 +21,7 @@ function VictimMarker({ marker }: { marker: UnitMarker }) {
       aria-hidden="true"
       focusable="false"
       data-marker={marker}
-      className={cn("h-5 w-5 shrink-0", MARKER_TONE[marker] ?? "text-metal-bronze")}
+      className={cn("h-5 w-5 shrink-0", MARKER_TONE[marker] ?? "text-metal-steel")}
     />
   );
 }

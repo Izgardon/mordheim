@@ -52,7 +52,7 @@ const CASES: [string, RosterUnit, string, string, string, string][] = [
     { kind: "hero", unit: makeHero({ name: "Aldric Voss", unit_type: "Mercenary Captain" }) },
     "Aldric Voss",
     "Mercenary Captain",
-    "gold",
+    "brass",
     "hero",
   ],
   [
@@ -60,7 +60,7 @@ const CASES: [string, RosterUnit, string, string, string, string][] = [
     { kind: "henchmen_group", unit: makeVeteranHenchmenGroup({ unit_type: "Warrior" }) },
     "Black Knives",
     "Warrior",
-    "bronze",
+    "steel",
     "henchmen",
   ],
   [
@@ -68,7 +68,7 @@ const CASES: [string, RosterUnit, string, string, string, string][] = [
     { kind: "hireling", unit: hired({ name: "Grukk", unit_type: "Ogre Bodyguard" }) },
     "Grukk",
     "Ogre Bodyguard",
-    "silver",
+    "copper",
     "hired",
   ],
   [
@@ -84,13 +84,29 @@ const CASES: [string, RosterUnit, string, string, string, string][] = [
   ],
 ];
 
+const SEALS: Record<string, string | null> = {
+  brass: null,
+  steel: null,
+  copper: "copper",
+  silver: "silver",
+};
+
+// William, 7 Dec 2026: "make the unit cards clearer between heroes, hench and hired swords", then
+// "go with A and 1": heroes brass, henchmen steel, hired swords copper, dramatis personae silver
 describe("A roster card's trim", () => {
   it.each(CASES)("is %s's metal", (_label, entry, name, typeLine, metal, marker) => {
     renderCard(entry);
     const card = screen.getByRole("article");
     const title = screen.getByRole("button", { name: new RegExp(`^${name}`) });
 
-    expect(card).toHaveClass(`border-t-edge-${metal}`);
+    // its metal down its left edge, and named for forge.css's rivets and corner plates
+    expect(card).toHaveClass("border-l-[3px]", `border-l-edge-${metal}`);
+    expect(card).toHaveAttribute("data-kind-metal", metal);
+    expect(card.className).not.toMatch(/border-t-edge/);
+    // a hireling's wax seal, red-brown or silver; none on a hero's or a group's card
+    const seal = card.querySelector("[data-seal]");
+    if (SEALS[metal]) expect(seal).toHaveAttribute("data-seal", SEALS[metal]);
+    else expect(seal).toBeNull();
     // William, 22 Nov 2026: "the diamond icon to be something different depending on whether
     // hero, hench or hired"; the type sits under the name, beside the one marker
     expect(title.querySelector("[data-marker]")).toHaveAttribute("data-marker", marker);
@@ -165,15 +181,33 @@ describe("A roster card's trim", () => {
     expect(screen.getByRole("img", { name: "Leader" })).toHaveAttribute("data-marker", "leader");
   });
 
-  // Forge (William, 6 Dec 2026): the open card is brass-edged and bound with iron plates
-  it("gives way to the brass edge and the iron plates on an open card", () => {
-    const [, entry] = CASES[0];
+  // Forge: an open card is rimmed and plated in its kind's metal, its ember at its crown
+  it.each(CASES)("rims and plates %s's open card in its metal", (_label, entry, _n, _t, metal) => {
     renderCard(entry, true);
     const card = screen.getByRole("article");
 
-    expect(card).toHaveClass("col-span-full", "border-brass-deep");
-    expect(card).not.toHaveClass("border-t-edge-gold");
+    expect(card).toHaveClass("col-span-full", `border-rim-${metal}`, `border-l-edge-${metal}`);
     expect(card).toHaveAttribute("data-metal", "plate");
+    expect(card).toHaveAttribute("data-kind-metal", metal);
+    expect(card.querySelector("[data-gem]")).not.toBeNull();
+  });
+
+  it("bands a hero's name in brass, and nobody else's", () => {
+    renderCard(CASES[0][1]);
+    renderCard(CASES[2][1]);
+    const [hero, hired] = screen.getAllByRole("article");
+
+    expect(hero.querySelector(".bg-fill-brass-band")).not.toBeNull();
+    expect(hired.querySelector(".bg-fill-brass-band")).toBeNull();
+  });
+
+  it("tags a group's models in iron beside its name, not in its type line", () => {
+    renderCard(CASES[1][1]);
+    const title = screen.getByRole("button", { name: /^Black Knives/ });
+    const count = within(title).getByText(/^×\d+$/);
+
+    expect(count).toHaveClass("bg-fill-iron", "border-iron-hi");
+    expect(within(title).getByText("Warrior")).toHaveTextContent(/^Warrior$/);
   });
 });
 
@@ -190,12 +224,11 @@ describe("A blood-pacted hired sword's card", () => {
     const drop = screen.getByRole("img", { name: "Blood pact" });
     expect(drop).toHaveAttribute("data-marker", "blood_pact");
     expect(drop).toHaveClass("text-danger");
-    expect(screen.getByRole("article")).toHaveClass("border-t-edge-blood");
-    expect(screen.getByRole("article")).not.toHaveClass("border-t-edge-silver");
+    expect(screen.getByRole("article")).toHaveClass("border-t-edge-blood", "border-l-edge-copper");
     expect(screen.queryByText("Blood pact")).toBeNull();
   });
 
-  it("leaves a hired sword without one his coin and silver edge", () => {
+  it("leaves a hired sword without one his coin and no blood along his top", () => {
     renderCard(
       { kind: "hireling", unit: hired({ name: "Free", unit_type: "Pit Fighter" }) },
       false,
@@ -203,7 +236,7 @@ describe("A blood-pacted hired sword's card", () => {
     );
 
     expect(screen.queryByRole("img", { name: "Blood pact" })).toBeNull();
-    expect(screen.getByRole("article")).toHaveClass("border-t-edge-silver");
+    expect(screen.getByRole("article").className).not.toMatch(/border-t-edge/);
   });
 });
 

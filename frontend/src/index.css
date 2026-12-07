@@ -495,15 +495,27 @@ table tbody tr:nth-child(even) {
     --color-kind-special: #e9e1d2; /* ink: a boon's icon keeps gold, a bane's red */
     --color-kind-spell: #aab2bf;
     --color-boon: #c9a45c;
-    /* a roster card's trim by unit kind: heroes gold, hired swords silver, henchmen bronze */
-    --color-metal-gold: #cfa95e;
-    --color-metal-silver: #bcc1c9;
-    --color-metal-bronze: #c08156;
-    /* a closed unit card's top edge in its kind's metal, darker; a blood pact's in old blood */
-    --color-edge-gold: #7a6235;
-    --color-edge-silver: #5f646b;
-    --color-edge-bronze: #6e4a30;
+    /* a roster card's metal by what it is (William, 7 Dec 2026: "make the unit cards clearer
+       between heroes, hench and hired swords", then "go with A and 1"): heroes polished brass,
+       henchmen dark steel, hired swords copper, dramatis personae silver. The metal letters its
+       marker and type line (AA on every ground), edges it down its left (--color-edge-*) and rims
+       it open (--color-rim-*); forge.css takes its rivets and corner plates. A blood pact's top
+       edge is old blood. */
+    --color-metal-brass: #d3a865;
+    --color-metal-steel: #a7b8ca;
+    --color-metal-copper: #d9946a;
+    --color-metal-silver: #c9ced5;
+    --color-edge-brass: #b88a4e;
+    --color-edge-steel: #5f7489;
+    --color-edge-copper: #a5603a;
+    --color-edge-silver: #c3c8cf;
     --color-edge-blood: #7a2a22;
+    --color-rim-brass: #6b5233;
+    --color-rim-steel: #3a434e;
+    --color-rim-copper: #4a2716;
+    --color-rim-silver: #5f646b;
+    /* a hero's warm brass band behind his name, fading out to the right */
+    --fill-brass-band: linear-gradient(90deg, #352a1c 0%, #261f18 55%, transparent 90%);
     --color-well: #0f0d0b; /* a field, recessed into the iron */
     --color-scrim: rgba(6, 5, 4, 0.74);
     --color-shadow: rgba(0, 0, 0, 0.55);

@@ -27,7 +27,7 @@ const KIND: Record<CampaignChronicleKind, { label: string; text: string; bar: st
   trade: { label: "Trade", text: "text-text2", bar: "bg-strong" },
   bounty_posted: { label: "Bounty posted", text: "text-accent-hi", bar: "bg-accent-line" },
   bounty_claimed: { label: "Bounty claimed", text: "text-good", bar: "bg-good-line" },
-  accolade: { label: "Accolade", text: "text-boon", bar: "bg-metal-gold" },
+  accolade: { label: "Accolade", text: "text-boon", bar: "bg-metal-brass" },
 };
 
 /** On the web the entries scroll inside this height (about nine), under the fixed filters. */

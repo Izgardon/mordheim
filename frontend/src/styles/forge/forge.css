@@ -9,6 +9,9 @@
  *                       unit card, dialogs, sheets and drawers, After the battle and the post-game
  *                       cards, the health check, the battle's sides, the reference lists).
  *   data-metal="rivets" an iron-edged card or small panel with a brass rivet in each top corner.
+ *   data-kind-metal     a roster card's metal by unit kind (UnitCard; William, 7 Dec 2026: "go with
+ *                       A and 1"): brass, steel, copper or silver, its rivets and its open card's
+ *                       corner plates in that metal (corners-<metal>.svg, drawn as iron-corners.svg).
  *
  * A plated or riveted element is positioned (the components set `relative` or `fixed`) and draws
  * its pieces in its ::after (plates) and ::before (rivets), which take no pointer.
@@ -71,4 +74,51 @@
   [data-metal="plate"] {
     --plate-size: 22px;
   }
+}
+
+/* A roster card's rivets and corner plates in its kind's metal: brass for a hero, plain iron
+   rivets and steel plates for a henchmen group, copper for a hired sword, silver for a dramatis
+   persona. The rivets are declared on the card itself, so they read its own metal. */
+[data-kind-metal] {
+  --kind-rivet: radial-gradient(
+    circle at 35% 35%,
+    var(--kind-rivet-hi) 0 1px,
+    var(--kind-rivet-mid) 1.6px,
+    var(--kind-rivet-deep) 2.6px,
+    transparent 3px
+  );
+  --rivets: var(--kind-rivet) left 5px top 5px / 6px 6px no-repeat,
+    var(--kind-rivet) right 5px top 5px / 6px 6px no-repeat;
+}
+[data-kind-metal="brass"] {
+  --kind-rivet-hi: #f0dcae;
+  --kind-rivet-mid: #b08a4f;
+  --kind-rivet-deep: #3a2a16;
+}
+[data-kind-metal="steel"] {
+  --kind-rivet-hi: #9a948b;
+  --kind-rivet-mid: #4f4943;
+  --kind-rivet-deep: #171513;
+}
+[data-kind-metal="copper"] {
+  --kind-rivet-hi: #f1bd97;
+  --kind-rivet-mid: #a3592d;
+  --kind-rivet-deep: #3d1a09;
+}
+[data-kind-metal="silver"] {
+  --kind-rivet-hi: #ffffff;
+  --kind-rivet-mid: #a3a9b1;
+  --kind-rivet-deep: #3c4046;
+}
+[data-kind-metal="brass"][data-metal="plate"]::after {
+  border-image-source: url("./corners-brass.svg");
+}
+[data-kind-metal="steel"][data-metal="plate"]::after {
+  border-image-source: url("./corners-steel.svg");
+}
+[data-kind-metal="copper"][data-metal="plate"]::after {
+  border-image-source: url("./corners-copper.svg");
+}
+[data-kind-metal="silver"][data-metal="plate"]::after {
+  border-image-source: url("./corners-silver.svg");
 }

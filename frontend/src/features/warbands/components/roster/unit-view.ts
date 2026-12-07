@@ -39,29 +39,55 @@ const KIND_WORD: Record<RosterUnit["kind"], string> = {
   hireling: "Hired sword",
 };
 
-const trim = (edge: string, text: string) => ({ edge, text });
-
 /**
- * A roster card's trim in its kind's metal (William, 7 Nov 2026: "heroes gold HS silver hench
- * bronze"): its closed card's top edge, and its marker and type line. A dramatis persona is a
- * hired sword here.
+ * A roster card's metal by what it is (William, 7 Dec 2026: "make the unit cards clearer between
+ * heroes, hench and hired swords", then "go with A and 1"): heroes polished brass, henchmen dark
+ * steel, hired swords copper, a dramatis persona silver, apart from the hired swords he is hired
+ * beside. forge.css reads it (`data-kind-metal`) for the card's rivets and corner plates.
  */
-export const KIND_TRIM: Record<RosterUnit["kind"], ReturnType<typeof trim>> = {
-  hero: trim("border-t-edge-gold", "text-metal-gold"),
-  henchmen_group: trim("border-t-edge-bronze", "text-metal-bronze"),
-  hireling: trim("border-t-edge-silver", "text-metal-silver"),
+export type KindMetal = "brass" | "steel" | "copper" | "silver";
+
+export function kindMetal(entry: RosterUnit): KindMetal {
+  if (entry.kind === "hero") return "brass";
+  if (entry.kind === "henchmen_group") return "steel";
+  return entry.unit.kind === "dramatis_persona" ? "silver" : "copper";
+}
+
+/** Each metal's classes: its letters (marker, type line), its left edge and its open card's rim. */
+const METAL: Record<KindMetal, { text: string; edge: string; rim: string }> = {
+  brass: { text: "text-metal-brass", edge: "border-l-edge-brass", rim: "border-rim-brass" },
+  steel: { text: "text-metal-steel", edge: "border-l-edge-steel", rim: "border-rim-steel" },
+  copper: { text: "text-metal-copper", edge: "border-l-edge-copper", rim: "border-rim-copper" },
+  silver: { text: "text-metal-silver", edge: "border-l-edge-silver", rim: "border-rim-silver" },
 };
 
-/** A hired sword sworn to a blood pact: no upkeep asked, and outside the hired-sword cap (the server's rule). */
+/** The letters of a card's marker and type line, in its kind's metal. */
+export const kindText = (entry: RosterUnit) => METAL[kindMetal(entry)].text;
+
+/** A blood-pacted hired sword: no upkeep asked, and outside the hired-sword cap (the server's rule). */
 export const isBloodPacted = (entry: RosterUnit) =>
   entry.kind === "hireling" && Boolean(entry.unit.blood_pacted);
 
 /**
- * A closed card's top edge: its kind's metal, a blood-pacted hired sword's the danger red
- * (William, 29 Nov 2026: "sounds good" to a blood drop and a dark red edge).
+ * A card's edges in its kind's metal: a 3 px edge down its left, and open, its rim; a blood-pacted
+ * hired sword's closed card keeps old blood along its top (William, 29 Nov 2026: "sounds good" to
+ * a blood drop and a dark red edge).
  */
-export const unitEdge = (entry: RosterUnit) =>
-  isBloodPacted(entry) ? "border-t-edge-blood" : KIND_TRIM[entry.kind].edge;
+export function unitEdge(entry: RosterUnit, open = false) {
+  const metal = METAL[kindMetal(entry)];
+  const top = !open && isBloodPacted(entry) ? "border-t-edge-blood" : null;
+  // the rim first: cn() lets a later border colour win over the left edge's
+  return [open ? metal.rim : null, "border-l-[3px]", metal.edge, top].filter(Boolean).join(" ");
+}
+
+/** A card whose name sits on a warm brass band: a hero's. */
+export const nameBanded = (entry: RosterUnit) => kindMetal(entry) === "brass";
+
+/** A card that carries a wax seal: a hired sword's (copper) or a dramatis persona's (silver). */
+export const sealMetal = (entry: RosterUnit) => {
+  const metal = kindMetal(entry);
+  return metal === "copper" || metal === "silver" ? metal : null;
+};
 
 /**
  * The game icon before a card's name: the leader's crown, a hero's helmet, a group, a hired sword
