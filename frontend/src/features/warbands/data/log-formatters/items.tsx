@@ -32,14 +32,14 @@ const UNNAMED: Record<string, string> = {
 const placeOf = ({ type, name }: Place) =>
   type === "stash" ? "the stash" : name || UNNAMED[type ?? ""] || "a unit";
 
-/** "Sword", or "Sword x 2". */
+/** "Sword", or "Sword ×2". */
 const copiesOf = ({ item, quantity }: ItemCopies) => {
   const count = Number(quantity ?? 1);
   const name = item || "Unknown Item";
-  return Number.isFinite(count) && count > 1 ? `${name} x ${count}` : name;
+  return Number.isFinite(count) && count > 1 ? `${name} ×${count}` : name;
 };
 
-/** "30 gc, Sword x 2", or "nothing". */
+/** "30 gc, Sword ×2", or "nothing". */
 const sideOf = (side: TradeSide = {}) => {
   const parts = [
     ...(Number(side.gold) > 0 ? [`${side.gold} gc`] : []),

@@ -88,7 +88,7 @@ class SaleDefaultPriceTests(RosterTestCase):
         self.assertEqual((stash.status_code, unit.status_code, chosen.status_code), (200, 200, 200))
         self.assertEqual(
             trade_rows(self.warband),
-            [("Sell", "Sword x 2", 10, None), ("Sell", "Axe", 3, None), ("Sell", "Sword", 1, None)],
+            [("Sell", "Sword ×2", 10, None), ("Sell", "Axe", 3, None), ("Sell", "Sword", 1, None)],
         )
 
     def test_an_item_with_no_known_price_needs_one(self):

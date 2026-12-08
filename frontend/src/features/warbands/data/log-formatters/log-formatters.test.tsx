@@ -276,7 +276,7 @@ describe("log formatters, by feature", () => {
 
   it("read the server's entries for item sales, moves and discards", () => {
     const sale = { item: "Sword", quantity: 2, price: 10, source_type: "stash", source_name: null };
-    expect(textOf(log("items", "sold", sale))).toBe("Sold Sword x 2 from the stash(10 gc)");
+    expect(textOf(log("items", "sold", sale))).toBe("Sold Sword ×2 from the stash(10 gc)");
     expect(
       textOf(
         log("items", "sold", { ...sale, quantity: 1, source_type: "hero", source_name: "Aldric" })
@@ -297,7 +297,7 @@ describe("log formatters, by feature", () => {
       "Moved Rope from the stash to a henchmen group"
     );
     expect(textOf(log("items", "discarded", { item: "Rope", quantity: 3 }))).toBe(
-      "Discarded Rope x 3"
+      "Discarded Rope ×3"
     );
   });
 
@@ -308,7 +308,7 @@ describe("log formatters, by feature", () => {
       received: { gold: 0, items: [] },
     };
     expect(textOf(log("trade", "completed", trade))).toBe(
-      "Traded with Rats: sent 30 gc, Sword x 2; received nothing"
+      "Traded with Rats: sent 30 gc, Sword ×2; received nothing"
     );
   });
 

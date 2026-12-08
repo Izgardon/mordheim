@@ -138,7 +138,7 @@ describe("Sell", () => {
     const user = setupUser();
     fakeApi.on("POST /warbands/9/resources/3/sell/", {
       resource: { ...resources[2], amount: 0 },
-      trade: { id: 1, action: "Sell", description: "Warpstone x 3", price: 72, children: [] },
+      trade: { id: 1, action: "Sell", description: "Warpstone ×3", price: 72, children: [] },
       summary: {},
     });
     renderResources();

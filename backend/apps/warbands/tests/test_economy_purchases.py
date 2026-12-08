@@ -40,7 +40,7 @@ class PurchaseTests(PurchaseTestCase):
         self.assertEqual(body["stash_item"]["costs"], [{"cost": 12, "quantity": 2}])
         self.assertEqual((body["trade"]["action"], body["trade"]["price"]), ("Buy", -24))
         self.assertEqual(body["summary"]["gold"], 76)
-        self.assertEqual(trade_rows(self.warband)[1:], [("Buy", "Sword x 2", -24, None)])
+        self.assertEqual(trade_rows(self.warband)[1:], [("Buy", "Sword ×2", -24, None)])
         self.assertEqual(
             log_rows(self.warband), [("loadout", "stash_item", {"item": "Sword", "price": 24, "quantity": 2}, None)]
         )

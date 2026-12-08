@@ -319,7 +319,7 @@ class RosterItemSaleCharacterisationTests(RosterTestCase):
                 self.assertEqual(
                     (body["target"], body["stash_item"], body["removed_stash_item_id"]), (None, None, None)
                 )
-                self.assertEqual(trade_rows(self.warband), [("Sell", "Sword x 2", 15, None)])
+                self.assertEqual(trade_rows(self.warband), [("Sell", "Sword ×2", 15, None)])
                 self.assertEqual(
                     (body["summary"]["gold"], body["summary"]),
                     (15, self.client.get(f"/api/warbands/{self.warband.id}/summary/").json()),

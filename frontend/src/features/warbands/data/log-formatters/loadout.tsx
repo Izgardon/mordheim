@@ -28,7 +28,7 @@ const formatLoadoutItem = (
   const quantity = Number(payload.quantity ?? 1);
   const itemName = payload.item || "Unknown Item";
   const itemLabel =
-    Number.isFinite(quantity) && quantity > 1 ? `${itemName} x ${quantity}` : itemName;
+    Number.isFinite(quantity) && quantity > 1 ? `${itemName} ×${quantity}` : itemName;
   const itemPrice = Number(payload.price ?? 0);
   const rawReason = typeof payload.reason === "string" ? payload.reason.trim() : "";
   const reasonText = rawReason || reasonFallback || "";

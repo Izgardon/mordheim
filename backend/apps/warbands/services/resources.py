@@ -53,7 +53,7 @@ def sell_resource(
     warnings = sold_again_warnings(warband, name)
     with transaction.atomic():
         # the gold first: it locks the warband before the resource row, as postbattle does
-        description = f"{name} x {quantity}" if quantity > 1 else name
+        description = f"{name} ×{quantity}" if quantity > 1 else name
         trade = ledger.record(warband, LedgerAction.SELL, price, description)
         if not rows.filter(amount__gte=quantity).update(amount=F("amount") - quantity):
             raise ResourceShortage(f"Not enough {name} to sell.")  # rolls the gold back

@@ -83,7 +83,7 @@ class RecruitStraightAwayTests(BeastPurchaseTestCase):
         self.assertEqual((group["name"], group["price"], len(group["henchmen"]), group["beast_kind"]), ("Kennel", 33, 2, "creature"))  # fmt: skip
         self.assertEqual((response.data["stash_item"], response.data["items"]), (None, None))
         self.assertFalse(WarbandItem.objects.filter(warband=self.warband).exists())
-        self.assertEqual(trade_rows(self.warband)[1:], [("Buy", "Wardogs x 2", -66, None)])  # no RECRUIT row
+        self.assertEqual(trade_rows(self.warband)[1:], [("Buy", "Wardogs ×2", -66, None)])  # no RECRUIT row
         logs = [(row[0], row[1]) for row in log_rows(self.warband)]
         self.assertEqual(logs, [("loadout", "stash_item"), ("personnel", "new_henchmen_group"), ("items", "moved")])
 

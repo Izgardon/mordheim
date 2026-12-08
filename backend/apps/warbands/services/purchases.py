@@ -171,7 +171,7 @@ def _log(warband: Warband, line: Line) -> None:
 def _description(line: Line) -> str:
     quantity = line.data["quantity"]
     name = named(line.data.get("material") or "", line.item.name)
-    return f"{name} x {quantity}" if quantity > 1 else name
+    return f"{name} ×{quantity}" if quantity > 1 else name
 
 
 def _header(warband: Warband, charged: Sequence[Line]) -> WarbandTrade | None:

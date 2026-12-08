@@ -223,7 +223,7 @@ def sell_item(warband: Warband, item: Item, data: Mapping[str, Any]) -> Outcome:
     name = copy_name(material, row.shown_as, item.name)
     with transaction.atomic():
         # the gold first: it locks the warband before the stash row, as postbattle and trade completion do
-        description = f"{name} x {quantity}" if quantity > 1 else name
+        description = f"{name} ×{quantity}" if quantity > 1 else name
         ledger.record(warband, LedgerAction.SELL, price, description)
         stash_item = removed = None
         if source_unit is None:

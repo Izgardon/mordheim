@@ -56,7 +56,7 @@ class RosterBatchItemTests(RosterTestCase):
                 ("Recruit", "New the Trooper", -30, None),
                 ("Group", header, 0, None),
                 ("Buy", "Axe", -5, header),
-                ("Buy", "Sword x 2", -20, header),
+                ("Buy", "Sword ×2", -20, header),
             ],
         )
         logged = [(feature, entry) for feature, entry, _payload, _parent in log_rows(self.warband)]

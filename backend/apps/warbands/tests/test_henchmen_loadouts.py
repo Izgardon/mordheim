@@ -76,7 +76,7 @@ class BuyingForAGroupTests(LoadoutTestCase):
 
         thugs = next(unit for unit in body["units"] if unit["name"] == "Thugs")
         self.assertEqual([(item["name"], item["carriers"]) for item in thugs["items"]], [("Sword", 2)])
-        self.assertIn(("Buy", "Sword x 2", -20, None), trade_rows(self.warband))
+        self.assertIn(("Buy", "Sword ×2", -20, None), trade_rows(self.warband))
 
 
 class NewMemberTests(LoadoutTestCase):
@@ -203,7 +203,7 @@ class SellingTests(LoadoutTestCase):
         response = self.client.post(url, {"item_id": self.sword.id, "quantity": 1, "source_type": "henchmen_group", "source_id": self.group.id}, format="json")  # fmt: skip
 
         self.assertEqual(response.status_code, 200, response.data)
-        self.assertEqual(trade_rows(self.warband)[-1], ("Sell", "Sword x 2", 10, None))  # half of 10, twice
+        self.assertEqual(trade_rows(self.warband)[-1], ("Sell", "Sword ×2", 10, None))  # half of 10, twice
         self.assertEqual(self.rows(), [])
 
 

@@ -66,7 +66,7 @@ describe("Camp's Sell", () => {
     const user = setupUser();
     fakeApi.on("POST /warbands/9/resources/3/sell/", {
       resource: { ...shards, amount: 3 },
-      trade: { id: 1, action: "Sell", description: "Wyrdstone x 2", price: 61, children: [] },
+      trade: { id: 1, action: "Sell", description: "Wyrdstone ×2", price: 61, children: [] },
       summary: {},
     });
     const save = open();

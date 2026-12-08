@@ -37,7 +37,7 @@ def sold_again_warnings(warband: Warband, name: str) -> list[dict[str, str]]:
     since = Coalesce(_last_battle(warband.id), Value(NEVER, output_field=DateTimeField()))
     earlier = (
         WarbandTrade.objects.filter(warband=warband, action=LedgerAction.SELL)
-        .filter(Q(description=name) | Q(description__startswith=f"{name} x "))
+        .filter(Q(description=name) | Q(description__startswith=f"{name} ×"))
         .alias(since=since)
         .filter(created_at__gte=since)
     )

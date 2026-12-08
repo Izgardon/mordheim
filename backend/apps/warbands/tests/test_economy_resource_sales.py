@@ -58,11 +58,11 @@ class ResourceSaleTests(RosterTestCase):
         )
         self.assertEqual(
             (body["trade"]["action"], body["trade"]["description"], body["trade"]["price"]),
-            ("Sell", "Wyrdstone x 2", 35),
+            ("Sell", "Wyrdstone ×2", 35),
         )
         self.assertEqual(body["summary"], self.client.get(f"/api/warbands/{self.warband.id}/summary/").json())
         self.assertEqual((self._amount(), warband_gold(self.warband.id), body["summary"]["gold"]), (1, 35, 35))
-        self.assertEqual(trade_rows(self.warband), [("Sell", "Wyrdstone x 2", 35, None)])
+        self.assertEqual(trade_rows(self.warband), [("Sell", "Wyrdstone ×2", 35, None)])
 
         last = self._sell(quantity=1, price=0)
         self.assertEqual((last.json()["resource"]["amount"], last.json()["trade"]["description"]), (0, "Wyrdstone"))
