@@ -13,7 +13,8 @@ A list says whether it is for everyone and names warband types or groups, each i
 3. otherwise a row for everyone, unless an excluded line names one of its types or groups;
 4. otherwise, for an item its own warband template list sells in its variant, every row of the item, ranked among
    themselves as step 1: a warband's own list is the strongest statement that it may buy the thing, whatever the
-   rows name (William: the rows the Nehekharan arrows and the Sea Dragon Cloak name are another warband's);
+   rows name (William: the rows the Nehekharan arrows and the Sea Dragon Cloak name are another warband's; 8 Dec
+   2026: "yes if on a list then available", the template editor's who-can reading its own lists so too);
 5. otherwise the item is not usually available ("Not available for Skaven."): it can still be bought at its first row,
    with the reason.
 

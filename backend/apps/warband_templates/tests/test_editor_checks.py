@@ -8,13 +8,14 @@ from django.db import connection
 from django.test.utils import CaptureQueriesContext
 
 from apps.campaigns.models import CampaignSettings
-from apps.items.tests.catalogue_support import SPELLS, make_entry
+from apps.core.testing import book_warband_type
+from apps.items.tests.catalogue_support import ITEMS, SPELLS, make_entry
 from apps.skills.models import Skill
 from apps.warband_templates.models import TemplateFighter, TemplateFighterList, WarbandTemplate, WarbandTemplateType
 from apps.warbands.models import Hero
 
 from .editor_support import EditorTestCase, fighter_body
-from .support import PROFILE
+from .support import PROFILE, make_template
 
 
 class WarningTests(EditorTestCase):
@@ -87,15 +88,41 @@ class UsersAndWhoCanTests(EditorTestCase):
         WarbandTemplateType.objects.create(template=own, campaign=self.campaign, warband_type=self.mercenaries)
         self.assertEqual((self.facts()["warbands"], self.facts(own)["warbands"]), (0, 2))
 
+    def template_offers(self, template: WarbandTemplate | None = None) -> dict[int, dict[str, Any]]:
+        url = f"{self.at('who-can/', template=template)}?campaign_id={self.campaign.id}"
+        return {row["item_id"]: row for row in self.get_as(self.player, url).json()["items"]}
+
     def test_who_can_says_what_its_types_cant_usually_buy(self) -> None:
-        # the Sword's price row names the Mercenaries; the Axe's names nobody and isn't for everyone
-        url = f"{self.at('who-can/')}?campaign_id={self.campaign.id}"
-        offers = {row["item_id"]: row for row in self.get_as(self.player, url).json()["items"]}
+        # the Sword's price row names the Mercenaries; the Halberd's names nobody, isn't for everyone and is on no list
+        halberd = make_entry(ITEMS, "Halberd", cost=10)
+        offers = self.template_offers()
         self.assertTrue(offers[self.book_sword.id]["can_buy"])
         self.assertEqual(
-            (offers[self.book_axe.id]["can_buy"], offers[self.book_axe.id]["reason"]),
-            (False, "Not available for Mercenaries."),
+            (offers[halberd.id]["can_buy"], offers[halberd.id]["reason"]), (False, "Not available for Mercenaries.")
         )
+
+    def test_an_item_on_its_own_list_is_usually_available(self) -> None:
+        # William, 8 Dec 2026: "yes if on a list then available". The Axe's price row names nobody and isn't for
+        # everyone, but the template's Kit list sells it, so no line of the list warns; another list's types still do
+        offer = self.template_offers()[self.book_axe.id]
+        self.assertEqual((offer["can_buy"], offer["reason"]), (True, ""))
+        other = make_template(
+            "Night Watch", item=self.book_sword, race=self.human, warband_type=book_warband_type("Night Watch")
+        )
+        offer = self.template_offers(other.template)[self.book_axe.id]
+        self.assertEqual((offer["can_buy"], offer["reason"]), (False, "Not available for Night Watch."))
+
+    def test_who_can_reads_in_the_same_queries_however_long_its_lists(self) -> None:
+        url = f"{self.at('who-can/')}?campaign_id={self.campaign.id}"
+        self.client.force_authenticate(user=self.player)
+        with CaptureQueriesContext(connection) as few:
+            self.client.get(url)
+        for number in range(3):
+            item = make_entry(ITEMS, f"Club {number}", cost=3)
+            self.made.kit.lines.create(item=item, cost=3)
+        with CaptureQueriesContext(connection) as more:
+            self.client.get(url)
+        self.assertEqual(len(few), len(more))
 
 
 class SharingTests(EditorTestCase):

@@ -120,10 +120,15 @@ def list_item_ids(warband: Warband) -> frozenset[int]:
     template = templates_for_warband(warband).only("id").first()
     if template is None:
         return frozenset()
-    variant = warband_variant(warband, template)
-    lines = TemplateListItem.objects.filter(
-        equipment_list__template_id=template.pk, variant__in=("", variant), item__isnull=False
-    )
+    return template_item_ids(template.pk, warband_variant(warband, template))
+
+
+def template_item_ids(template_id: int, variant: str | None = None) -> frozenset[int]:
+    """The items a template's lists sell (one query): in a variant, its lines for every variant and the variant's own;
+    with none (the editor, which shows every variant's lines), every line."""
+    lines = TemplateListItem.objects.filter(equipment_list__template_id=template_id, item__isnull=False)
+    if variant is not None:
+        lines = lines.filter(variant__in=("", variant))
     return frozenset(lines.values_list("item_id", flat=True))
 
 
