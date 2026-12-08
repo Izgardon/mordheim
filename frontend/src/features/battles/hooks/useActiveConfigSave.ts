@@ -99,7 +99,7 @@ export function useActiveConfigSave({
         });
       } catch (errorResponse) {
         if (showGlobalSaving) {
-          setActionError(getErrorMessage(errorResponse, "Unable to save unit config"));
+          setActionError(getErrorMessage(errorResponse, "Couldn't save your units."));
         }
         throw errorResponse;
       }

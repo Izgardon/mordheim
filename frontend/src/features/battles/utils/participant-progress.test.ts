@@ -23,7 +23,7 @@ describe("participant progress", () => {
       participantProgress({ status: "finished_battle", declared_result: "lost" }, "active")
     ).toEqual({ label: "Finished: lost", tone: "done" });
     expect(participantProgress({ status: "finished_battle" }, "postbattle")).toEqual({
-      label: "In postbattle",
+      label: "In the post battle",
       tone: "waiting",
     });
     expect(participantProgress({ status: "confirmed_postbattle" }, "postbattle").label).toBe(

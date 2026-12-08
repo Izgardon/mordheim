@@ -20,9 +20,9 @@ export function battleOverMessage(state: BattleState, userId: number | undefined
       ? " The results were never confirmed, so the declared winners count."
       : "";
     if (payload.mode === "closed")
-      return `Postbattle was closed: ${title} has ended.${unconfirmed}`;
+      return `The post battle was closed: ${title} has ended.${unconfirmed}`;
     if (payload.mode === "expired") {
-      return `Postbattle ran out of time: ${title} has ended.${unconfirmed}`;
+      return `The post battle ran out of time: ${title} has ended.${unconfirmed}`;
     }
     return `${title} has ended.${unconfirmed}`;
   }

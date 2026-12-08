@@ -35,7 +35,7 @@ export function useDeclineInvite({
       }
       onDeclined(next);
     } catch (errorResponse) {
-      setError(getErrorMessage(errorResponse, "Unable to decline the invitation"));
+      setError(getErrorMessage(errorResponse, "Couldn't decline the invitation."));
     } finally {
       setIsDeclining(false);
     }

@@ -57,7 +57,7 @@ export function useConfirmResults({
         applyBattleResponse(next);
         setIsOpen(false);
       } catch (errorResponse) {
-        setError(getErrorMessage(errorResponse, "Unable to confirm the results"));
+        setError(getErrorMessage(errorResponse, "Couldn't confirm the results."));
       } finally {
         setIsSubmitting(false);
       }

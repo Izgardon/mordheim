@@ -23,7 +23,7 @@ describe("deriveBattleView", () => {
     ).toEqual({ kind: "loading", message: "Loading battle..." });
     expect(
       deriveBattleView({ page: "postbattle", isLoading: true, error: "", battle: undefined })
-    ).toEqual({ kind: "loading", message: "Loading postbattle..." });
+    ).toEqual({ kind: "loading", message: "Loading the post battle…" });
   });
 
   it("shows the read's error, or the page's own when there is no state", () => {
@@ -32,7 +32,7 @@ describe("deriveBattleView", () => {
     ).toEqual({ kind: "error", message: "Nope" });
     expect(
       deriveBattleView({ page: "prebattle", isLoading: false, error: "", battle: null })
-    ).toEqual({ kind: "error", message: "Unable to load prebattle." });
+    ).toEqual({ kind: "error", message: "Couldn't load the pre-battle." });
   });
 
   it("sends each phase to its page and an ended or canceled battle to the overview", () => {

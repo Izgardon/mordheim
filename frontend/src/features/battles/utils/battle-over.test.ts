@@ -13,14 +13,14 @@ describe("battleOverMessage", () => {
       status: "ended",
       events: [battleEvent(9, "battle_ended", OPPONENT.id, { mode: "closed" })],
     });
-    expect(battleOverMessage(closed, ME.id)).toBe("Postbattle was closed: Street Fight has ended.");
+    expect(battleOverMessage(closed, ME.id)).toBe("The post battle was closed: Street Fight has ended.");
     const expired = battleState({
       status: "ended",
       scenario: "",
       events: [battleEvent(9, "battle_ended", null, { mode: "expired" })],
     });
     expect(battleOverMessage(expired, ME.id)).toBe(
-      "Postbattle ran out of time: Battle #5 has ended."
+      "The post battle ran out of time: Battle #5 has ended."
     );
   });
 
@@ -32,7 +32,7 @@ describe("battleOverMessage", () => {
       ],
     });
     expect(battleOverMessage(closed, ME.id)).toBe(
-      "Postbattle was closed: Street Fight has ended. The results were never confirmed, so the declared winners count."
+      "The post battle was closed: Street Fight has ended. The results were never confirmed, so the declared winners count."
     );
   });
 

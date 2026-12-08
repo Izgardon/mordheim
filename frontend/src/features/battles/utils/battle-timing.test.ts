@@ -23,13 +23,13 @@ describe("battle-timing (BUG-10, decision 2)", () => {
       "Invites close in 2 days"
     );
     expect(deadlineLabel({ status: "postbattle", closes_at: ahead(5 * HOUR) }, at)).toBe(
-      "Postbattle closes in 5 hours"
+      "Post battle closes in 5 hours"
     );
     expect(
       deadlineLabel({ status: "postbattle", closes_at: ahead(5 * HOUR) }, { ...at, short: true })
     ).toBe("closes in 5 hours");
     expect(deadlineLabel({ status: "postbattle", closes_at: ahead(HOUR / 2) }, at)).toBe(
-      "Postbattle closes within the hour"
+      "Post battle closes within the hour"
     );
     expect(deadlineLabel({ status: "postbattle", closes_at: ago(HOUR) }, at)).toBe("Overdue");
     expect(deadlineLabel({ status: "inviting", closes_at: ahead(DAY), overdue: true }, at)).toBe(

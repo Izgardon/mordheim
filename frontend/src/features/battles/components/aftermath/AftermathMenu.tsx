@@ -45,7 +45,7 @@ export default function AftermathMenu({
       setSkipOpen(false);
       done(next);
     } catch (error) {
-      setSkipError(getErrorMessage(error, "Unable to skip the post battle"));
+      setSkipError(getErrorMessage(error, "Couldn't skip the post battle."));
     } finally {
       setSkipping(false);
     }
@@ -61,7 +61,7 @@ export default function AftermathMenu({
   return (
     <>
       <MoreMenu
-        label="More post-battle actions"
+        label="More post battle actions"
         entries={[{ label: "Skip post battle", onSelect: () => setSkipOpen(true) }]}
       />
       <ConfirmDialog

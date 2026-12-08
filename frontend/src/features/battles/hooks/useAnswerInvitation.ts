@@ -42,7 +42,7 @@ export function useAnswerInvitation(campaignId: number) {
         }
       } catch (error) {
         const fallback =
-          choice === "accept" ? "Unable to accept invitation" : "Unable to decline the invitation";
+          choice === "accept" ? "Couldn't accept the invitation." : "Couldn't decline the invitation.";
         setFailure({ battleId, message: getErrorMessage(error, fallback) });
       } finally {
         setBusy(null);

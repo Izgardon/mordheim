@@ -32,7 +32,7 @@ export function usePrebattleStart({
       applyBattleResponse(await startBattle(campaignId, battleId));
       setIsOpen(false);
     } catch (errorResponse) {
-      setError(getErrorMessage(errorResponse, "Unable to start battle"));
+      setError(getErrorMessage(errorResponse, "Couldn't start the battle."));
     } finally {
       setIsStarting(false);
     }

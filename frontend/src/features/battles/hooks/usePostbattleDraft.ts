@@ -99,7 +99,7 @@ export function usePostbattleDraft({
       try {
         await queueDraftSave(nextDraft);
       } catch (errorResponse) {
-        setDraftError(getErrorMessage(errorResponse, "Unable to save postbattle draft"));
+        setDraftError(getErrorMessage(errorResponse, "Couldn't save the post battle."));
       }
     },
     [queueDraftSave]

@@ -25,7 +25,7 @@ export function useCreatorCancel({
       applyBattleResponse(await cancelBattleAsCreator(campaignId, battleId));
       setIsOpen(false);
     } catch (errorResponse) {
-      setError(getErrorMessage(errorResponse, "Unable to cancel battle"));
+      setError(getErrorMessage(errorResponse, "Couldn't cancel the battle."));
     } finally {
       setIsCanceling(false);
     }

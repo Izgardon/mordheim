@@ -49,7 +49,7 @@ type DeadlineBattle = {
 
 /**
  * When an unanswered invite or an unfinished postbattle closes (decision 2): "Invites close in
- * 2 days", "Postbattle closes in 5 hours", or "Overdue" once it is past (settled on the next read).
+ * 2 days", "Post battle closes in 5 hours", or "Overdue" once it is past (settled on the next read).
  * `short` drops the phase ("closes in 2 days") for lists that show it already.
  */
 export function deadlineLabel(
@@ -73,5 +73,5 @@ export function deadlineLabel(
   if (short) {
     return `closes ${when}`;
   }
-  return battle.status === "inviting" ? `Invites close ${when}` : `Postbattle closes ${when}`;
+  return battle.status === "inviting" ? `Invites close ${when}` : `Post battle closes ${when}`;
 }

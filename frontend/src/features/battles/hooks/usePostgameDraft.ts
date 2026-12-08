@@ -119,7 +119,7 @@ export function usePostgameDraft({
         }
         return true;
       } catch (error) {
-        setDraftError(getErrorMessage(error, "Unable to apply this step"));
+        setDraftError(getErrorMessage(error, "Couldn't lock in this step."));
         return false;
       } finally {
         setApplyingStep(null);

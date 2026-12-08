@@ -157,7 +157,7 @@ export function useBattleState({ campaignId, battleId, view, reader }: UseBattle
   if (!validRoute) {
     error = "Invalid battle route.";
   } else if (!battleState && query.error) {
-    error = getErrorMessage(query.error, "Unable to load battle");
+    error = getErrorMessage(query.error, "Couldn't load the battle.");
   }
 
   /** A read of what changed, or the read already running if there is one. */

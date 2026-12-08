@@ -40,7 +40,7 @@ export function useFinishMine({
       applyBattleResponse(await finishMyBattle(campaignId, battleId, result));
       setIsOpen(false);
     } catch (errorResponse) {
-      setError(getErrorMessage(errorResponse, "Unable to finish your battle"));
+      setError(getErrorMessage(errorResponse, "Couldn't end your battle."));
     } finally {
       setIsFinishing(false);
     }

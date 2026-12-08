@@ -29,9 +29,9 @@ export type BattleView =
   | { kind: "ready" };
 
 const PAGE_COPY: Record<BattlePhase, { loading: string; error: string }> = {
-  prebattle: { loading: "Loading prebattle...", error: "Unable to load prebattle." },
-  active: { loading: "Loading battle...", error: "Unable to load battle." },
-  postbattle: { loading: "Loading postbattle...", error: "Unable to load postbattle." },
+  prebattle: { loading: "Loading the pre-battle…", error: "Couldn't load the pre-battle." },
+  active: { loading: "Loading the battle…", error: "Couldn't load the battle." },
+  postbattle: { loading: "Loading the post battle…", error: "Couldn't load the post battle." },
 };
 
 /** The battle page a URL is on (its last segment), or null for any other path. */

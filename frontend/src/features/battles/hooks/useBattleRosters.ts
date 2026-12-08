@@ -65,7 +65,7 @@ export function useBattleRosters(
         rosterErrors: byUserId(userIds, ""),
       };
     }
-    const message = getErrorMessage(error, "Unable to load roster");
+    const message = getErrorMessage(error, "Couldn't load the roster.");
     return {
       rosters: {},
       rosterLoading: byUserId(userIds, false),

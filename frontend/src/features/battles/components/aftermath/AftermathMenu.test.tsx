@@ -59,13 +59,13 @@ describe("The Aftermath's menu", () => {
   it("is gone once his post battle is finished", () => {
     show(["injuries", "xp", "explore"], "confirmed_postbattle");
 
-    expect(screen.queryByRole("button", { name: "More post-battle actions" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "More post battle actions" })).toBeNull();
   });
 
   it("offers Skip aftermath and never closes anyone else's post-battle", async () => {
     show();
 
-    await userEvent.click(screen.getByRole("button", { name: "More post-battle actions" }));
+    await userEvent.click(screen.getByRole("button", { name: "More post battle actions" }));
 
     expect(screen.getByRole("menuitem", { name: "Skip post battle" })).toBeInTheDocument();
     expect(screen.queryByRole("menuitem", { name: /close/i })).toBeNull();
@@ -74,7 +74,7 @@ describe("The Aftermath's menu", () => {
   it("asks first, then skips the rest of the aftermath", async () => {
     const battle = show();
 
-    await userEvent.click(screen.getByRole("button", { name: "More post-battle actions" }));
+    await userEvent.click(screen.getByRole("button", { name: "More post battle actions" }));
     await userEvent.click(screen.getByRole("menuitem", { name: "Skip post battle" }));
     expect(screen.getByText(/Nothing else from this page is applied/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Skip post battle" }));
@@ -86,7 +86,7 @@ describe("The Aftermath's menu", () => {
   it("says a step already confirmed stays in the warband", async () => {
     show(["injuries"]);
 
-    await userEvent.click(screen.getByRole("button", { name: "More post-battle actions" }));
+    await userEvent.click(screen.getByRole("button", { name: "More post battle actions" }));
     await userEvent.click(screen.getByRole("menuitem", { name: "Skip post battle" }));
 
     expect(screen.getByText(/already confirmed stay in your warband/)).toBeInTheDocument();

@@ -71,7 +71,7 @@ export function useSingleUseItemActions({
         applyBattleResponse(next);
         offerUndo(`${item.name} used.`, newestOwnEvent(next.events, "item_used", userId)?.id);
       } catch (errorResponse) {
-        setActionError(getErrorMessage(errorResponse, "Unable to log item use"));
+        setActionError(getErrorMessage(errorResponse, "Couldn't log the item's use."));
       } finally {
         setActiveItemActionKey((prev) => (prev === actionKey ? null : prev));
       }

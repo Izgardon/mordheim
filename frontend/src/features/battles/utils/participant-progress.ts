@@ -49,7 +49,7 @@ export function participantProgress(
       return { label: "In battle", tone: "waiting" };
     case "finished_battle": {
       if (battleStatus === "postbattle") {
-        return { label: "In postbattle", tone: "waiting" };
+        return { label: "In the post battle", tone: "waiting" };
       }
       const declared = participant.declared_result ? DECLARED[participant.declared_result] : null;
       return { label: declared ? `Finished: ${declared}` : "Finished battle", tone: "done" };

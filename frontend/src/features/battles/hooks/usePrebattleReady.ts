@@ -84,7 +84,7 @@ export function usePrebattleReady({
       savedHashRef.current = payloadHash;
       return true;
     } catch (errorResponse) {
-      setActionError(getErrorMessage(errorResponse, "Unable to save unit config"));
+      setActionError(getErrorMessage(errorResponse, "Couldn't save your units."));
       return false;
     } finally {
       setIsSavingConfig(false);
@@ -125,7 +125,7 @@ export function usePrebattleReady({
     try {
       applyBattleResponse(await joinBattle(campaignId, battleId));
     } catch (errorResponse) {
-      setActionError(getErrorMessage(errorResponse, "Unable to accept invitation"));
+      setActionError(getErrorMessage(errorResponse, "Couldn't accept the invitation."));
     } finally {
       setIsAcceptingInvite(false);
     }
@@ -148,7 +148,7 @@ export function usePrebattleReady({
       }
       applyBattleResponse(await setBattleReady(campaignId, battleId, targetReady));
     } catch (errorResponse) {
-      setActionError(getErrorMessage(errorResponse, "Unable to update ready state"));
+      setActionError(getErrorMessage(errorResponse, "Couldn't change your Ready."));
     } finally {
       setIsUpdatingReady(false);
     }
