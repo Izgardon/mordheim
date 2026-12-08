@@ -3,7 +3,7 @@ import { useId, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { Input } from "@/components/ui/input";
-import { ModalSheet } from "@/components/ui/modal-sheet";
+import { SidePanel } from "@/components/ui/side-panel";
 import { SearchSelect, type SearchOption } from "@/components/ui/search-select";
 import { outOfPlay, useSettingsById } from "@/features/campaigns/api/settings-queries";
 
@@ -73,7 +73,7 @@ export default function MakeTemplateDialog({
   };
 
   return (
-    <ModalSheet
+    <SidePanel
       open={open}
       onOpenChange={onOpenChange}
       kicker={forType ? forType.name : "Warband list"}
@@ -119,6 +119,6 @@ export default function MakeTemplateDialog({
         />
       ) : null}
       {error ? <p className="m-0 text-sm font-semibold text-danger">{error}</p> : null}
-    </ModalSheet>
+    </SidePanel>
   );
 }

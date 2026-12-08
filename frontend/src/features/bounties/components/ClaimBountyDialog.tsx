@@ -3,7 +3,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
-import { ModalSheet } from "@/components/ui/modal-sheet";
+import { SidePanel } from "@/components/ui/side-panel";
 import { SectionedSelect, sectionsOf } from "@/components/ui/sectioned-select";
 import { UNIT_SECTIONS } from "@/features/warbands/components/roster/unit-sections";
 import { getErrorMessage } from "@/lib/get-error-message";
@@ -90,7 +90,7 @@ export default function ClaimBountyDialog({
   };
 
   return (
-    <ModalSheet
+    <SidePanel
       open={open}
       onOpenChange={(next) => (next ? null : close())}
       kicker={bounty ? `${goldText(bounty.amount)} · posted by ${poster}` : "Bounty"}
@@ -202,6 +202,6 @@ export default function ClaimBountyDialog({
           ) : null}
         </div>
       )}
-    </ModalSheet>
+    </SidePanel>
   );
 }

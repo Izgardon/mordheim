@@ -6,7 +6,7 @@ import { Chip } from "@/components/ui/chip";
 import { useDirtySince, useDiscardChanges } from "@/components/ui/discard-changes";
 import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
-import { ModalSheet } from "@/components/ui/modal-sheet";
+import { SidePanel } from "@/components/ui/side-panel";
 import { AREA, LABEL } from "@/features/locations/components/form-styles";
 import { getErrorMessage } from "@/lib/get-error-message";
 
@@ -96,12 +96,11 @@ export default function ScenarioFormDialog({
   );
 
   return (
-    <ModalSheet
+    <SidePanel
       open={open}
       onOpenChange={(next) => (next ? onOpenChange(true) : discard.close())}
       kicker="Scenarios"
       title="Add a scenario"
-      className="max-w-[720px]"
       footer={
         <div className="flex flex-wrap items-center justify-end gap-2">
           {error ? (
@@ -193,6 +192,6 @@ export default function ScenarioFormDialog({
         </div>
       </div>
       {discard.confirm}
-    </ModalSheet>
+    </SidePanel>
   );
 }

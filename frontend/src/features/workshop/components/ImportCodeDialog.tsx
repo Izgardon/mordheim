@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
-import { ModalSheet } from "@/components/ui/modal-sheet";
+import { SidePanel } from "@/components/ui/side-panel";
 import { FormError } from "@/features/campaigns/components/settings/settings-ui";
 import { getRefusalMessage } from "@/lib/get-error-message";
 
@@ -52,12 +52,11 @@ export default function ImportCodeDialog(props: ImportCodeDialogProps) {
   };
 
   return (
-    <ModalSheet
+    <SidePanel
       open={open}
       onOpenChange={change}
       kicker={props.kicker}
       title={props.title}
-      className="max-w-[480px]"
       footer={
         <div className="grid w-full grid-cols-[1fr_2fr] gap-2">
           <Button variant="secondary" className="min-h-12" onClick={() => change(false)}>
@@ -78,6 +77,6 @@ export default function ImportCodeDialog(props: ImportCodeDialogProps) {
         {props.note && preview.data ? <p className="m-0 text-sm text-text2">{props.note}</p> : null}
         <FormError message={error} />
       </form>
-    </ModalSheet>
+    </SidePanel>
   );
 }

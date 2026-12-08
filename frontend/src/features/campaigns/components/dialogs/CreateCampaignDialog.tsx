@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Button } from "@components/button";
 import { Chip } from "@components/chip";
 import { Input } from "@components/input";
-import { ModalSheet } from "@components/modal-sheet";
+import { SidePanel } from "@/components/ui/side-panel";
 import { NumberInput } from "@components/number-input";
 import { useCampaignPresets } from "../../api/preset-queries";
 import { useSettingsList } from "../../api/settings-queries";
@@ -108,13 +108,12 @@ export default function CreateCampaignDialog({ onCreate, className }: CreateCamp
       <Button className={className} onClick={() => handleOpenChange(true)}>
         Create a campaign
       </Button>
-      <ModalSheet
+      <SidePanel
         open={open}
         onOpenChange={handleOpenChange}
         kicker="Campaigns"
         title="Start a new campaign"
         description="Name it, pick its pages and what is in play, then share its join code with your players."
-        className="max-w-[640px]"
         footer={
           <div className="grid w-full grid-cols-[1fr_2fr] gap-2">
             <Button
@@ -211,7 +210,7 @@ export default function CreateCampaignDialog({ onCreate, className }: CreateCamp
           </div>
           <FormError message={error} />
         </form>
-      </ModalSheet>
+      </SidePanel>
     </>
   );
 }

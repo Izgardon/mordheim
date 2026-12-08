@@ -3,7 +3,7 @@ import { toast } from "sonner";
 
 import { NumberInput } from "@/components/ui/number-input";
 import { Button } from "@/components/ui/button";
-import { ModalSheet } from "@/components/ui/modal-sheet";
+import { SidePanel } from "@/components/ui/side-panel";
 import { getErrorMessage } from "@/lib/get-error-message";
 import { cn } from "@/lib/utils";
 
@@ -59,7 +59,7 @@ export default function SellDialog({
   };
 
   return (
-    <ModalSheet
+    <SidePanel
       open={open}
       onOpenChange={(next) => (next ? null : onClose())}
       kicker="Camp"
@@ -133,6 +133,6 @@ export default function SellDialog({
           </span>
         </div>
       )}
-    </ModalSheet>
+    </SidePanel>
   );
 }

@@ -1,7 +1,7 @@
 /**
  * A workshop warband's settings carry its colour and heraldry as a campaign's do (William, 6 Dec
  * 2026): the colour saved as it is picked and merged into the warband's sheet, and the heraldry
- * editor opened by the page once Settings closes, so a phone's sheets never stack.
+ * editor taking the Settings panel over, with the way back to it (William, 7 Dec 2026).
  */
 import { screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -11,6 +11,7 @@ import type { Warband } from "@/features/warbands/types/warband-types";
 import { queryKeys } from "@/lib/query-keys";
 import { fakeApi } from "@/test/fake-api";
 import { renderWithQueryClient } from "@/test/query-test-utils";
+import { findView } from "@/test/surface-view";
 import { setupUser } from "@/test/user-event";
 
 import WarbandSettingsDialog from "./WarbandSettingsDialog";
@@ -41,16 +42,10 @@ describe("a workshop warband's settings", () => {
     fakeApi.on("PATCH /warbands/31/", (body: unknown) => ({ ...warband, ...(body as object) }));
   });
 
-  it("saves its colour as picked and hands Edit banner to the page, so sheets never stack", async () => {
+  it("saves its colour as picked, and Edit banner takes the panel over", async () => {
     const user = setupUser();
-    const onEditBanner = vi.fn();
     const { queryClient } = renderWithQueryClient(
-      <WarbandSettingsDialog
-        open
-        onOpenChange={() => undefined}
-        warband={warband}
-        onEditBanner={onEditBanner}
-      />
+      <WarbandSettingsDialog open onOpenChange={() => undefined} warband={warband} />
     );
     const key = queryKeys.campaign.warbandSheet(70, 31);
     queryClient.setQueryData(key, { warband } as unknown as WarbandSheet);
@@ -62,7 +57,10 @@ describe("a workshop warband's settings", () => {
 
     const heraldry = screen.getByRole("region", { name: "Heraldry" });
     await user.click(within(heraldry).getByRole("button", { name: "Edit banner" }));
-    expect(onEditBanner).toHaveBeenCalledOnce();
-    expect(screen.queryByRole("radiogroup", { name: "Shape" })).toBeNull();
+    const editor = await findView("Your banner");
+    expect(screen.getAllByRole("dialog")).toHaveLength(1);
+    expect(within(editor).getByRole("button", { name: "Back to Warband settings" })).toBeVisible();
+    await user.click(within(editor).getByRole("button", { name: "Back to Warband settings" }));
+    expect(screen.getByRole("region", { name: "Heraldry" })).toBeVisible();
   });
 });

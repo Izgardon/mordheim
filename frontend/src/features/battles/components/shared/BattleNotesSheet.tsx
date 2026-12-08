@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { ModalSheet } from "@/components/ui/modal-sheet";
+import { SidePanel } from "@/components/ui/side-panel";
 import { getErrorMessage } from "@/lib/get-error-message";
 
 type BattleNotesSheetProps = {
@@ -43,7 +43,7 @@ export default function BattleNotesSheet({
   };
 
   return (
-    <ModalSheet
+    <SidePanel
       open={open}
       onOpenChange={onOpenChange}
       kicker="Only you see these"
@@ -68,6 +68,6 @@ export default function BattleNotesSheet({
         className="w-full border border-strong bg-page p-3 text-sm text-ink placeholder:text-faint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       />
       {error ? <p className="m-0 text-sm text-danger">{error}</p> : null}
-    </ModalSheet>
+    </SidePanel>
   );
 }

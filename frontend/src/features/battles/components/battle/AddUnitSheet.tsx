@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
-import { ModalSheet } from "@/components/ui/modal-sheet";
+import { SidePanel } from "@/components/ui/side-panel";
 import { NumberInput } from "@/components/ui/number-input";
 import type { NeutralCreaturesInput } from "@/features/battles/api/battles-api";
 import CustomUnitFields from "@/features/battles/components/shared/CustomUnitFields";
@@ -95,7 +95,7 @@ export default function AddUnitSheet({
   };
 
   return (
-    <ModalSheet
+    <SidePanel
       open={open}
       onOpenChange={onOpenChange}
       kicker="This battle only"
@@ -159,6 +159,6 @@ export default function AddUnitSheet({
         </>
       )}
       {error ? <p className="m-0 text-sm text-danger">{error}</p> : null}
-    </ModalSheet>
+    </SidePanel>
   );
 }

@@ -92,6 +92,9 @@ describe("the warband's banner on its page", () => {
 
     await user.click(screen.getByRole("button", { name: "Change your banner" }));
     await user.click(screen.getByRole("button", { name: "Take down" }));
+    // asked first, in the editor's own footer (William, 7 Dec 2026)
+    const ask = screen.getByRole("alertdialog", { name: "Take down your banner?" });
+    await user.click(within(ask).getByRole("button", { name: "Take down" }));
     expect(onSaved).toHaveBeenLastCalledWith(expect.objectContaining({ banner: "" }));
   });
 });

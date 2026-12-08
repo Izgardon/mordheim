@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { ModalSheet } from "@/components/ui/modal-sheet";
+import { SidePanel } from "@/components/ui/side-panel";
 import type { ResultChoices } from "@/features/battles/api/battles-api";
 import { battleNumberLabel } from "@/features/battles/utils/battle-number";
 import { cn } from "@/lib/utils";
@@ -63,12 +63,11 @@ export function ChangeResultSheet({
     : "";
 
   return (
-    <ModalSheet
+    <SidePanel
       open={battleId !== null}
       onOpenChange={(open) => !open && close()}
       kicker={kicker || "Battle"}
       title="Change the result"
-      className="max-w-[480px]"
       footer={
         <div className="grid grid-cols-[1fr_2fr] gap-2">
           <Button variant="secondary" className="min-h-12" onClick={close}>
@@ -120,6 +119,6 @@ export function ChangeResultSheet({
         </>
       ) : null}
       <FormError message={result.error} />
-    </ModalSheet>
+    </SidePanel>
   );
 }

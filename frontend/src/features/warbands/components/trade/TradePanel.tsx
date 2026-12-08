@@ -193,20 +193,20 @@ export default function TradePanel({
         {myAccepted && !theirAccepted ? (
           <p className="m-0 text-sm text-muted-foreground">Waiting for {partner}…</p>
         ) : null}
+        <ConfirmDialog
+          open={confirmCancel}
+          onOpenChange={setConfirmCancel}
+          title="Cancel this trade?"
+          description="Both sides lose their offers."
+          confirmText="Cancel trade"
+          cancelText="Go back"
+          confirmVariant="danger"
+          onConfirm={() => {
+            setConfirmCancel(false);
+            onCancel();
+          }}
+        />
       </SidePanel>
-      <ConfirmDialog
-        open={confirmCancel}
-        onOpenChange={setConfirmCancel}
-        title="Cancel this trade?"
-        description="Both sides lose their offers."
-        confirmText="Cancel trade"
-        cancelText="Go back"
-        confirmVariant="danger"
-        onConfirm={() => {
-          setConfirmCancel(false);
-          onCancel();
-        }}
-      />
     </>
   );
 }

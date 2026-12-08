@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { ModalSheet } from "@/components/ui/modal-sheet";
+import { SidePanel } from "@/components/ui/side-panel";
 import { useNotesAutosave, type NotesSaveState } from "@/features/battles/hooks/useNotesAutosave";
 
 /** The server keeps a unit's battle note to 500 characters. */
@@ -75,12 +75,11 @@ export default function UnitNoteSheet({
   onSave: (unitKey: string, notes: string) => Promise<unknown>;
 }) {
   return (
-    <ModalSheet
+    <SidePanel
       open={target !== null}
       onOpenChange={onOpenChange}
       kicker="Only you see this"
       title={target ? `Note · ${target.name}` : "Note"}
-      className="max-w-[480px]"
       footer={
         <Button className="min-h-12 w-full" onClick={() => onOpenChange(false)}>
           Done
@@ -90,6 +89,6 @@ export default function UnitNoteSheet({
       {target ? (
         <NoteEditor key={target.key} target={target} readOnly={readOnly} onSave={onSave} />
       ) : null}
-    </ModalSheet>
+    </SidePanel>
   );
 }

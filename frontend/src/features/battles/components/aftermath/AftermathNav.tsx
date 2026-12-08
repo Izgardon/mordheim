@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { ConfirmStrip } from "@/components/ui/confirm-strip";
 import { cn } from "@/lib/utils";
 
 import { AFTERMATH_TABS, type AftermathTab } from "./AftermathHeader";
@@ -12,8 +12,9 @@ import { lockPrompt } from "./lock-prompt";
 
 /**
  * The Aftermath's Back and Next. Next on a step not yet applied asks first, then locks it in
- * (William, 29 Nov 2026: "uneditable after clicking next, maybe with confirmations"); on a step
- * already applied it only moves on, and after the last one goes back to the warband.
+ * (William, 29 Nov 2026: "uneditable after clicking next, maybe with confirmations"), the bar
+ * itself becoming the question (William, 7 Dec 2026); on a step already applied it only moves
+ * on, and after the last one goes back to the warband.
  */
 export default function AftermathNav({
   tab,
@@ -57,6 +58,26 @@ export default function AftermathNav({
         ? "To warband"
         : "Finish";
 
+  if (asking) {
+    return (
+      <ConfirmStrip
+        className={isMobile ? undefined : "mt-2.5 border-t border-line pt-5"}
+        title={prompt.title}
+        description={prompt.body}
+        cancelText="Not yet"
+        cancelVariant="secondary"
+        confirmText="Lock in"
+        confirmVariant="primary"
+        isConfirming={applying}
+        escapeAnswers
+        onCancel={() => setAsking(false)}
+        onConfirm={() => {
+          setAsking(false);
+          void onApply();
+        }}
+      />
+    );
+  }
   return (
     <div
       className={cn("flex items-center gap-2", isMobile ? "" : "mt-2.5 border-t border-line pt-5")}
@@ -78,20 +99,6 @@ export default function AftermathNav({
         {label}
         {isMobile || applying ? null : <ArrowRight aria-hidden="true" />}
       </Button>
-      <ConfirmDialog
-        open={asking}
-        onOpenChange={setAsking}
-        title={prompt.title}
-        description={prompt.body}
-        cancelText="Not yet"
-        confirmText="Lock in"
-        confirmVariant="primary"
-        isConfirming={applying}
-        onConfirm={() => {
-          setAsking(false);
-          void onApply();
-        }}
-      />
     </div>
   );
 }

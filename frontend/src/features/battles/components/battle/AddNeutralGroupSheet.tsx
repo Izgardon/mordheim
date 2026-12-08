@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ModalSheet } from "@/components/ui/modal-sheet";
+import { SidePanel } from "@/components/ui/side-panel";
 import { getErrorMessage } from "@/lib/get-error-message";
 
 /**
@@ -47,7 +47,7 @@ export default function AddNeutralGroupSheet({
   };
 
   return (
-    <ModalSheet
+    <SidePanel
       open={open}
       onOpenChange={onOpenChange}
       kicker="Monsters or bystanders"
@@ -75,6 +75,6 @@ export default function AddNeutralGroupSheet({
         />
       </label>
       {error ? <p className="m-0 text-sm text-danger">{error}</p> : null}
-    </ModalSheet>
+    </SidePanel>
   );
 }

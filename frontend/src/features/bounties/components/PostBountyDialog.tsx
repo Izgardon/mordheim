@@ -3,7 +3,7 @@ import { toast } from "sonner";
 
 import { NumberInput } from "@/components/ui/number-input";
 import { Button } from "@/components/ui/button";
-import { ModalSheet } from "@/components/ui/modal-sheet";
+import { SidePanel } from "@/components/ui/side-panel";
 import { getErrorMessage } from "@/lib/get-error-message";
 
 import { useBountyTargets, useCampaignBounties } from "../api/bounty-queries";
@@ -73,7 +73,7 @@ export default function PostBountyDialog({
   };
 
   return (
-    <ModalSheet
+    <SidePanel
       open={open}
       onOpenChange={(next) => (next ? null : close())}
       kicker="Bounties"
@@ -167,6 +167,6 @@ export default function PostBountyDialog({
           </p>
         ) : null}
       </div>
-    </ModalSheet>
+    </SidePanel>
   );
 }

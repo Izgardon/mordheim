@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { ModalSheet } from "@/components/ui/modal-sheet";
+import { SidePanel } from "@/components/ui/side-panel";
 import type { KillHow } from "@/features/battles/api/battles-api";
 import type { ParticipantRoster } from "@/features/battles/components/prebattle/prebattle-types";
 import type { KillInput } from "@/features/battles/hooks/useBattleScreen";
@@ -113,7 +113,7 @@ export default function KillSheet({
   };
 
   return (
-    <ModalSheet
+    <SidePanel
       open={open}
       onOpenChange={onOpenChange}
       kicker={`Log a kill · round ${round}`}
@@ -221,6 +221,6 @@ export default function KillSheet({
         </span>
       </button>
       {error ? <p className="m-0 text-sm text-danger">{error}</p> : null}
-    </ModalSheet>
+    </SidePanel>
   );
 }

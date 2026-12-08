@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { ModalSheet } from "@/components/ui/modal-sheet";
+import { SidePanel } from "@/components/ui/side-panel";
 import { getErrorMessage } from "@/lib/get-error-message";
 
 import type { useCampaignRuleWrites } from "../hooks/useCampaignRuleWrites";
@@ -56,12 +56,11 @@ export default function AddCampaignRuleDialog({
     );
 
   return (
-    <ModalSheet
+    <SidePanel
       open={open}
       onOpenChange={change}
       kicker={kicker}
       title="Add a rule"
-      className="max-w-[720px]"
       footer={
         <>
           <Button variant="secondary" onClick={() => change(false)}>
@@ -79,6 +78,6 @@ export default function AddCampaignRuleDialog({
           {error}
         </p>
       ) : null}
-    </ModalSheet>
+    </SidePanel>
   );
 }

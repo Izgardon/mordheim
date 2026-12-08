@@ -1,5 +1,5 @@
 import { SearchCombobox, type SearchOption } from "@/components/ui/search-select";
-import { ModalSheet } from "@/components/ui/modal-sheet";
+import { SidePanel } from "@/components/ui/side-panel";
 import { getErrorMessage } from "@/lib/get-error-message";
 
 import { useAddScenario, useScenarioCatalogue } from "../api/scenario-queries";
@@ -33,13 +33,7 @@ export default function AddScenarioDialog({
   const held = new Set(listed.map((row) => row.scenario.id));
   const options = (catalogue.data ?? []).filter((entry) => !held.has(entry.id)).map(optionOf);
   return (
-    <ModalSheet
-      open={open}
-      onOpenChange={onOpenChange}
-      kicker="Scenarios"
-      title="Add scenario"
-      className="max-w-[560px]"
-    >
+    <SidePanel open={open} onOpenChange={onOpenChange} kicker="Scenarios" title="Add scenario">
       <div className="flex flex-col gap-2">
         <SearchCombobox
           inline
@@ -67,6 +61,6 @@ export default function AddScenarioDialog({
           </p>
         ) : null}
       </div>
-    </ModalSheet>
+    </SidePanel>
   );
 }

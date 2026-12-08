@@ -1,7 +1,8 @@
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { ModalSheet } from "@/components/ui/modal-sheet";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { SidePanel } from "@/components/ui/side-panel";
 import { updateWarband } from "@/features/warbands/api/warbands-core";
 import type { Warband, WarbandUpdatePayload } from "@/features/warbands/types/warband-types";
 import { getErrorMessage } from "@/lib/get-error-message";
@@ -41,8 +42,9 @@ function changesOf(warband: Warband, draft: HeraldryDraft): Partial<HeraldryDraf
 }
 
 /**
- * Raising or changing a warband's banner (William, 6 Dec 2026): the editor in a modal on the web
- * and a bottom sheet on a phone, sent as one save; Take down lowers a raised banner again.
+ * Raising or changing a warband's banner (William, 6 Dec 2026): the editor in a side panel on the
+ * web and a bottom sheet on a phone, sent as one save; Take down lowers a raised banner again,
+ * asked first in place.
  * Mounted while open, so each opening starts from the banner as it flies.
  */
 export function HeraldryDialog({ open, onOpenChange, warband, onSaved }: Props) {
@@ -50,6 +52,7 @@ export function HeraldryDialog({ open, onOpenChange, warband, onSaved }: Props) 
   const [draft, setDraft] = useState(() => draftOf(warband));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [takingDown, setTakingDown] = useState(false);
 
   const send = async (payload: Partial<WarbandUpdatePayload>) => {
     if (!Object.keys(payload).length) return onOpenChange(false);
@@ -68,12 +71,11 @@ export function HeraldryDialog({ open, onOpenChange, warband, onSaved }: Props) 
   };
 
   return (
-    <ModalSheet
+    <SidePanel
       open={open}
       onOpenChange={onOpenChange}
       kicker={warband.name}
       title={raised ? "Your banner" : "Raise your banner"}
-      className="max-w-[720px]"
       footer={
         <div className="flex w-full flex-wrap items-center justify-end gap-2">
           {error ? (
@@ -86,7 +88,7 @@ export function HeraldryDialog({ open, onOpenChange, warband, onSaved }: Props) 
               variant="ghost"
               className="mr-auto min-h-12"
               disabled={saving}
-              onClick={() => void send({ banner: "" })}
+              onClick={() => setTakingDown(true)}
             >
               Take down
             </Button>
@@ -105,6 +107,17 @@ export function HeraldryDialog({ open, onOpenChange, warband, onSaved }: Props) 
       }
     >
       <HeraldryEditor draft={draft} onChange={(change) => setDraft({ ...draft, ...change })} />
-    </ModalSheet>
+      <ConfirmDialog
+        open={takingDown}
+        onOpenChange={setTakingDown}
+        title="Take down your banner?"
+        description="It comes off the warband's page and the standings."
+        confirmText="Take down"
+        cancelText="Keep it"
+        isConfirming={saving}
+        error={error}
+        onConfirm={() => void send({ banner: "" })}
+      />
+    </SidePanel>
   );
 }

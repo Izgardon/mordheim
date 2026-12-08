@@ -11,20 +11,17 @@ import { SettingsCard } from "./settings-ui";
 
 /**
  * Settings → Your warband's heraldry (William, 6 Dec 2026: "it should then sit in your warband
- * settings"): the banner it flies and the heraldry
- * editor the page's own banner opens, to raise one or change it.
+ * settings"): the banner it flies and the heraldry editor the page's own banner opens, to raise
+ * one or change it; inside a workshop warband's Settings it takes that panel over.
  */
 export default function HeraldryCard({
   warband,
   canEdit,
   onSaved,
-  onEdit,
 }: {
   warband: Warband;
   canEdit: boolean;
   onSaved: (patch: Partial<Warband>) => void;
-  /** Opens the editor elsewhere (a workshop's Settings closes for it, so sheets never stack). */
-  onEdit?: () => void;
 }) {
   const [editing, setEditing] = useState(false);
   const raised = heraldryOf(warband);
@@ -40,8 +37,8 @@ export default function HeraldryCard({
       action={
         canEdit ? (
           // iron: it only opens the editor, whose Raise banner is the ember key; the settings
-          // around it keep theirs (a workshop warband's dialog Save)
-          <Button variant="secondary" onClick={() => (onEdit ? onEdit() : setEditing(true))}>
+          // around it keep theirs (a workshop warband's panel Save)
+          <Button variant="secondary" onClick={() => setEditing(true)}>
             {raised ? "Edit banner" : "Raise your banner"}
           </Button>
         ) : null

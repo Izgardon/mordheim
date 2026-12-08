@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Chip } from "@/components/ui/chip";
 import { Input } from "@/components/ui/input";
-import { ModalSheet } from "@/components/ui/modal-sheet";
+import { SidePanel } from "@/components/ui/side-panel";
 import { numberedOr } from "@/features/battles/utils/battle-number";
 import ScenarioField from "@/features/scenarios/components/ScenarioField";
 import { cn } from "@/lib/utils";
@@ -75,7 +75,7 @@ export default function StartBattleDialog({
   };
 
   return (
-    <ModalSheet
+    <SidePanel
       open={mode !== null}
       onOpenChange={(open) => (open ? null : onClose())}
       kicker={report ? "Played already" : "New battle"}
@@ -198,6 +198,6 @@ export default function StartBattleDialog({
           onPick={pick}
         />
       )}
-    </ModalSheet>
+    </SidePanel>
   );
 }

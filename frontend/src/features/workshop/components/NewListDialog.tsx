@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ModalSheet } from "@/components/ui/modal-sheet";
+import { SidePanel } from "@/components/ui/side-panel";
 import { SearchSelect } from "@/components/ui/search-select";
 import { settingsById, useSettingsList } from "@/features/campaigns/api/settings-queries";
 import { Field, FormError } from "@/features/campaigns/components/settings/settings-ui";
@@ -67,12 +67,11 @@ export default function NewListDialog({
   };
 
   return (
-    <ModalSheet
+    <SidePanel
       open={open}
       onOpenChange={change}
       kicker="Warband lists"
       title="New warband list"
-      className="max-w-[520px]"
       footer={
         <div className="grid w-full grid-cols-[1fr_2fr] gap-2">
           <Button variant="secondary" className="min-h-12" onClick={() => change(false)}>
@@ -114,6 +113,6 @@ export default function NewListDialog({
         </Field>
         <FormError message={error} />
       </form>
-    </ModalSheet>
+    </SidePanel>
   );
 }

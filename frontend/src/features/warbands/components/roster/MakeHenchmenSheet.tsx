@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
-import { ModalSheet } from "@/components/ui/modal-sheet";
+import { SidePanel } from "@/components/ui/side-panel";
 import { NumberInput } from "@/components/ui/number-input";
 import { getErrorMessage } from "@/lib/get-error-message";
 
@@ -65,7 +65,7 @@ export default function MakeHenchmenSheet(props: MakeHenchmenSheetProps) {
   };
 
   return (
-    <ModalSheet
+    <SidePanel
       open={props.open}
       onOpenChange={props.onOpenChange}
       kicker={copies.itemName}
@@ -122,6 +122,6 @@ export default function MakeHenchmenSheet(props: MakeHenchmenSheetProps) {
           {getErrorMessage(recruit.error, "Couldn't recruit the henchmen.")}
         </p>
       ) : null}
-    </ModalSheet>
+    </SidePanel>
   );
 }

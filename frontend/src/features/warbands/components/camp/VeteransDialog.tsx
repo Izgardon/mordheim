@@ -4,7 +4,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { NumberInput } from "@/components/ui/number-input";
-import { ModalSheet } from "@/components/ui/modal-sheet";
+import { SidePanel } from "@/components/ui/side-panel";
 import { getErrorMessage } from "@/lib/get-error-message";
 import { useRequestKey } from "@/lib/request-key";
 
@@ -111,12 +111,11 @@ function VeteransSheet({ camp, open, onClose }: Props) {
   };
 
   return (
-    <ModalSheet
+    <SidePanel
       open={open}
       onOpenChange={(next) => (next ? null : onClose())}
       kicker="Camp · veterans"
       title="Recruit henchmen"
-      className="max-w-[640px]"
       footer={
         <div className="grid w-full grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-2">
           <Button variant="secondary" className="min-h-12" onClick={onClose}>
@@ -184,6 +183,6 @@ function VeteransSheet({ camp, open, onClose }: Props) {
           <VeteranXp left={left} total={total} each={each} />
         </>
       ) : null}
-    </ModalSheet>
+    </SidePanel>
   );
 }

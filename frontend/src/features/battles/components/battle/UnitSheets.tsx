@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { ModalSheet } from "@/components/ui/modal-sheet";
+import { SidePanel } from "@/components/ui/side-panel";
 import { SectionedSelect, sectionsOf } from "@/components/ui/sectioned-select";
 import { StatBoxes } from "@/components/ui/stat-boxes";
 import {
@@ -81,7 +81,7 @@ export function EditStatsSheet({
   };
 
   return (
-    <ModalSheet
+    <SidePanel
       open={open}
       onOpenChange={onOpenChange}
       kicker="Temporary changes for this battle"
@@ -136,6 +136,6 @@ export function EditStatsSheet({
         A henchmen group changes for every member. Keep a change for good in the post battle.
       </p>
       {error ? <p className="m-0 text-sm text-danger">{error}</p> : null}
-    </ModalSheet>
+    </SidePanel>
   );
 }

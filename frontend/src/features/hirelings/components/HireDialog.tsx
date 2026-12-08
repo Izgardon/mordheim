@@ -4,7 +4,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ModalSheet } from "@/components/ui/modal-sheet";
+import { SidePanel } from "@/components/ui/side-panel";
 import { useResourceCreate } from "@/features/warbands/api/economy-queries";
 import { hireWarbandHireling } from "@/features/warbands/api/warbands-hirelings";
 import type { Warband, WarbandHero } from "@/features/warbands/types/warband-types";
@@ -96,7 +96,7 @@ export default function HireDialog(props: HireDialogProps) {
   };
 
   return (
-    <ModalSheet
+    <SidePanel
       open={entry !== null}
       onOpenChange={(open) => (open ? null : onClose())}
       kicker={`Hire for ${warband.name}`}
@@ -154,6 +154,6 @@ export default function HireDialog(props: HireDialogProps) {
           </label>
         </div>
       ) : null}
-    </ModalSheet>
+    </SidePanel>
   );
 }

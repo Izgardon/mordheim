@@ -4,7 +4,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ModalSheet } from "@/components/ui/modal-sheet";
+import { SidePanel } from "@/components/ui/side-panel";
 import { NumberInput } from "@/components/ui/number-input";
 import ColourCard from "@/features/campaigns/components/settings/ColourCard";
 import HeraldryCard from "@/features/campaigns/components/settings/HeraldryCard";
@@ -24,8 +24,6 @@ type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   warband: Warband;
-  /** The heraldry card's editor, opened by the page once this dialog closes. */
-  onEditBanner: () => void;
 };
 
 /** A box's whole number at or above `least`, else null. */
@@ -40,12 +38,7 @@ const whole = (typed: string, least: number) => {
  * campaign's are. A new type keeps a no-list warband without a list; the server swaps a listed
  * one's rules and says so. Mounted while open, so each opening starts from the warband as it is.
  */
-export default function WarbandSettingsDialog({
-  open,
-  onOpenChange,
-  warband,
-  onEditBanner,
-}: Props) {
+export default function WarbandSettingsDialog({ open, onOpenChange, warband }: Props) {
   const queryClient = useQueryClient();
   const writer = useMyWarbandWriter(warband.campaign_id);
   const picked = (patch: Partial<Warband>) => writer.merge(warband.id, patch);
@@ -96,12 +89,11 @@ export default function WarbandSettingsDialog({
   };
 
   return (
-    <ModalSheet
+    <SidePanel
       open={open}
       onOpenChange={onOpenChange}
       kicker={warband.name}
       title="Warband settings"
-      className="max-w-[520px]"
       footer={
         <div className="grid w-full grid-cols-[1fr_2fr] gap-2">
           <Button variant="secondary" className="min-h-12" onClick={() => onOpenChange(false)}>
@@ -148,8 +140,8 @@ export default function WarbandSettingsDialog({
       </form>
       <div className="mt-4 flex flex-col gap-4">
         <ColourCard warband={warband} canEdit onSaved={picked} />
-        <HeraldryCard warband={warband} canEdit onSaved={picked} onEdit={onEditBanner} />
+        <HeraldryCard warband={warband} canEdit onSaved={picked} />
       </div>
-    </ModalSheet>
+    </SidePanel>
   );
 }

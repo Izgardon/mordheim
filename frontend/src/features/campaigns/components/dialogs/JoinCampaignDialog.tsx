@@ -4,7 +4,7 @@ import { useState } from "react";
 // components
 import { Button } from "@components/button";
 import { Input } from "@components/input";
-import { ModalSheet } from "@components/modal-sheet";
+import { SidePanel } from "@/components/ui/side-panel";
 import { Field, FormError } from "../settings/settings-ui";
 // types
 import type { CampaignJoinPayload } from "../../types/campaign-types";
@@ -51,13 +51,12 @@ export default function JoinCampaignDialog({ onJoin, className }: JoinCampaignDi
       <Button variant="secondary" className={className} onClick={() => handleOpenChange(true)}>
         Join a campaign
       </Button>
-      <ModalSheet
+      <SidePanel
         open={open}
         onOpenChange={handleOpenChange}
         kicker="Campaigns"
         title="Join a campaign"
         description="Enter the six-character join code a member of the campaign shared with you."
-        className="max-w-[480px]"
         footer={
           <div className="grid w-full grid-cols-[1fr_2fr] gap-2">
             <Button
@@ -94,7 +93,7 @@ export default function JoinCampaignDialog({ onJoin, className }: JoinCampaignDi
           </Field>
           <FormError message={error} />
         </form>
-      </ModalSheet>
+      </SidePanel>
     </>
   );
 }

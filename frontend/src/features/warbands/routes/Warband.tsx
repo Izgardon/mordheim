@@ -25,7 +25,6 @@ import type { RosterUnit } from "../components/roster/unit-view";
 import { useUnitActions } from "../hooks/units/useUnitActions";
 import { useMyWarbandWriter } from "../hooks/warband/useMyWarbandStore";
 import { useWarbandSheet } from "../hooks/warband/useWarbandSheet";
-import { HeraldryDialog } from "../heraldry/editor/HeraldryDialog";
 import { WarbandBanner } from "../heraldry/WarbandBanner";
 import { PurseContext, type Purse } from "../purse";
 
@@ -51,7 +50,6 @@ export default function Warband() {
   const [advancing, setAdvancing] = useState<RosterUnit | null>(null);
   const [tradeInviteOpen, setTradeInviteOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [bannerOpen, setBannerOpen] = useState(false);
   const [store, setStore] = useState<StoreOpening>({});
   const warbandId = warband?.id ?? 0;
   const actions = useUnitActions(warbandId);
@@ -217,24 +215,7 @@ export default function Warband() {
           placeSearch={searchParams.get("place") ?? undefined}
         />
         {workshop && settingsOpen ? (
-          <WarbandSettingsDialog
-            open
-            onOpenChange={setSettingsOpen}
-            warband={warband}
-            onEditBanner={() => {
-              // one sheet at a time on a phone: Settings closes for the heraldry editor
-              setSettingsOpen(false);
-              setBannerOpen(true);
-            }}
-          />
-        ) : null}
-        {bannerOpen ? (
-          <HeraldryDialog
-            open
-            onOpenChange={setBannerOpen}
-            warband={warband}
-            onSaved={heraldrySaved}
-          />
+          <WarbandSettingsDialog open onOpenChange={setSettingsOpen} warband={warband} />
         ) : null}
         <AdvanceDialog
           entry={advancing}

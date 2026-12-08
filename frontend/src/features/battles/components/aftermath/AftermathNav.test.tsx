@@ -38,8 +38,15 @@ describe("AftermathNav", () => {
     await user.click(screen.getByRole("button", { name: /Next: Experience/ }));
     expect(screen.getByText("Lock in your injuries?")).toBeVisible();
     expect(screen.getByText("You can't change them here after.")).toBeVisible();
+    // asked in place of the bar, no dialog over the page (William, 7 Dec 2026)
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.queryByRole("button", { name: /Next: Experience/ })).toBeNull();
     await user.click(screen.getByRole("button", { name: "Not yet" }));
     expect(onApply).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole("button", { name: /Next: Experience/ }));
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("alertdialog")).toBeNull();
 
     await user.click(screen.getByRole("button", { name: /Next: Experience/ }));
     await user.click(screen.getByRole("button", { name: "Lock in" }));

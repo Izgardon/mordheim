@@ -1,6 +1,6 @@
 import { toast } from "sonner";
 
-import { ModalSheet } from "@/components/ui/modal-sheet";
+import { SidePanel } from "@/components/ui/side-panel";
 import { getErrorMessage } from "@/lib/get-error-message";
 
 import { useRuleCreate } from "../../api/rule-queries";
@@ -28,13 +28,7 @@ export default function AddRuleDialog({
 }) {
   const create = useRuleCreate(warbandId);
   return (
-    <ModalSheet
-      open={open}
-      onOpenChange={onOpenChange}
-      kicker={warbandName}
-      title="Add rule"
-      className="max-w-[560px]"
-    >
+    <SidePanel open={open} onOpenChange={onOpenChange} kicker={warbandName} title="Add rule">
       <div className="flex flex-col gap-3">
         <RuleForm
           label="Add a rule"
@@ -53,6 +47,6 @@ export default function AddRuleDialog({
           <AddMissingRules campaignId={campaignId} warbandId={warbandId} open={open} />
         ) : null}
       </div>
-    </ModalSheet>
+    </SidePanel>
   );
 }
