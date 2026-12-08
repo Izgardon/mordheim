@@ -118,9 +118,9 @@ describe("my workshop's catalogue", () => {
 
     await user.click(await row("Fear"));
     expect(screen.queryByRole("link", { name: "Fear in the rules" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Edit special" })).toBeNull();
     await user.click(await row("Night Eyes"));
-    expect(await screen.findByRole("button", { name: "Edit" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Edit special" })).toBeInTheDocument();
   });
 
   it("names my own special's setting my workshop, where a campaign names it the campaign", async () => {
