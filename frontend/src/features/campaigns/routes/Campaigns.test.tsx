@@ -166,6 +166,18 @@ describe("Campaigns list and the join code", () => {
     );
   });
 
+  it("closes the roster with its cross: it has no footer to close it with", async () => {
+    const user = setupUser();
+    renderCampaigns();
+    await screen.findByText("2 campaigns");
+    await user.click(within(card(joined.name)).getByRole("button", { name: "Roster" }));
+    const dialog = screen.getByRole("dialog", { name: "Roster" });
+
+    await user.click(within(dialog).getByRole("button", { name: "Close" }));
+
+    expect(screen.queryByRole("dialog", { name: "Roster" })).toBeNull();
+  });
+
   it("keeps the dialog open with the server's refusal", async () => {
     const user = setupUser();
     fakeApi.fail(
