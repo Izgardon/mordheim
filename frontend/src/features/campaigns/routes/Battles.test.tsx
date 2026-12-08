@@ -74,6 +74,14 @@ describe("the Battles page's caption", () => {
 
     expect(await screen.findByText("2 battles fought")).toBeInTheDocument();
   });
+
+  it("gives no count of none: the empty line under it says so", async () => {
+    fakeApi.on(`GET /campaigns/${CAMPAIGN_ID}/battle-history/`, []);
+    renderBattles();
+
+    expect(await screen.findByText("No battles fought yet.")).toBeInTheDocument();
+    expect(screen.queryByText(/battles fought$/)).not.toBeInTheDocument();
+  });
 });
 
 const BASE = `/campaigns/${CAMPAIGN_ID}`;

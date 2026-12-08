@@ -1,4 +1,4 @@
-import { useOutletContext, useParams, useSearchParams } from "react-router-dom";
+import { useLocation, useOutletContext, useParams, useSearchParams } from "react-router-dom";
 
 import { SectionHead, TitleRule } from "@/components/ui/section-title";
 import { SkeletonHeading, SkeletonPage } from "@/components/ui/skeleton";
@@ -13,6 +13,7 @@ import { BattleRowsBones } from "../components/overview/BattlesSkeleton";
 import OverviewNotices from "../components/overview/OverviewNotices";
 import YourOpenBattles from "../components/overview/YourOpenBattles";
 import { campaignCapabilities, isArchived } from "../capabilities";
+import { useNeedsWarband } from "../components/layout/NoWarbandBanner";
 import type { CampaignLayoutContext } from "./CampaignLayout";
 
 /**
@@ -32,12 +33,15 @@ export default function Battles() {
   const battles = history.data ?? [];
   const yourBattles = useYourOpenBattles(campaignId).battles;
   const yourBattle = yourBattles[0] ?? null;
+  // with no warband yet, the banner's Raise your warband is the main action
+  const needsWarband = useNeedsWarband(campaign, useLocation().pathname);
   // an archived campaign takes no new battles
   const battleButton =
     yourBattle || (campaign && !isArchived(campaign)) ? (
       <BattleButton
         battle={yourBattle}
         onStartBattle={() => openBattleDialog("start_battle")}
+        quiet={needsWarband}
         icon={!isMobile}
         className={isMobile ? "min-h-12 w-full" : "min-w-[168px]"}
       />
@@ -77,9 +81,12 @@ export default function Battles() {
           <SectionHead
             title="Every battle"
             aside={
-              <span className="text-[13px] text-faint">
-                {battles.length} {battles.length === 1 ? "battle" : "battles"} fought
-              </span>
+              // none fought: the empty line under it says so
+              battles.length ? (
+                <span className="text-[13px] text-faint">
+                  {battles.length} {battles.length === 1 ? "battle" : "battles"} fought
+                </span>
+              ) : null
             }
           />
           {history.error ? (

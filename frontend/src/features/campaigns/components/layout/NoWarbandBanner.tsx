@@ -19,8 +19,9 @@ const isRaisePage = (pathname: string, campaignId: number) => page(pathname, cam
  * except on the raise page itself and in an archived campaign (nothing can be raised there). It
  * reads the layout's own query for your warband, so it costs no request.
  */
-export function useNeedsWarband(campaign: CampaignSummary, pathname: string) {
-  const mine = useQuery(myWarbandQuery(campaign.id));
+export function useNeedsWarband(campaign: CampaignSummary | null | undefined, pathname: string) {
+  const mine = useQuery({ ...myWarbandQuery(campaign?.id ?? 0), enabled: Boolean(campaign) });
+  if (!campaign) return false;
   return mine.data === null && !isArchived(campaign) && !isRaisePage(pathname, campaign.id);
 }
 
@@ -61,7 +62,7 @@ export default function NoWarbandBanner({
         </>
       }
     >
-      {look === "bar" ? "None in this campaign yet" : "You have no warband in this campaign."}
+      {look === "bar" ? "None yet" : "You have no warband in this campaign."}
     </CampaignNotice>
   );
 }

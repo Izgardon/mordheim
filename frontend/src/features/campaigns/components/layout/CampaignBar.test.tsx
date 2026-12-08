@@ -129,7 +129,7 @@ describe("the web bar off the overview", () => {
     renderApp(`${BASE}/house-rules`);
 
     await within(await bar()).findByRole("status", { name: "Your battle" });
-    expect(screen.queryByText("None in this campaign yet")).toBeNull();
+    expect(screen.queryByText("None yet")).toBeNull();
     expect(screen.queryByText("You have no warband in this campaign.")).toBeNull();
   });
 
@@ -138,7 +138,7 @@ describe("the web bar off the overview", () => {
     renderApp(`${BASE}/house-rules`);
 
     const header = await bar();
-    expect(await within(header).findByText("None in this campaign yet")).toBeInTheDocument();
+    expect(await within(header).findByText("None yet")).toBeInTheDocument();
     expect(within(header).getByRole("link", { name: "Raise your warband" })).toBeInTheDocument();
     expect(screen.getAllByRole("link", { name: "Raise your warband" })).toHaveLength(1);
   });
