@@ -39,8 +39,10 @@ export default function HeraldryCard({
       title="Heraldry"
       action={
         canEdit ? (
+          // iron: it only opens the editor, whose Raise banner is the ember key; the settings
+          // around it keep theirs (a workshop warband's dialog Save)
           <Button
-            variant={raised ? "secondary" : "primary"}
+            variant="secondary"
             onClick={() => (onEdit ? onEdit() : setEditing(true))}
           >
             {raised ? "Edit banner" : "Raise your banner"}

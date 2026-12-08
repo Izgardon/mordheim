@@ -46,7 +46,7 @@ function EmptyBanner() {
           className="min-[961px]:hidden"
         />
       </svg>
-      <span className="absolute inset-0 grid place-items-center px-2 text-center text-[11px] font-semibold uppercase leading-tight tracking-[0.12em] text-accent-text max-[960px]:hidden">
+      <span className="absolute inset-0 grid place-items-center px-2.5 text-center text-[10px] font-semibold uppercase leading-tight tracking-[0.1em] text-accent-text max-[960px]:hidden">
         {RAISE}
       </span>
     </span>
