@@ -170,6 +170,18 @@ describe("the overview's Start battle while you have a battle open", () => {
     expect(await screen.findByRole("dialog", { name: "Start a battle" })).toBeInTheDocument();
   });
 
+  it("says nobody else has a warband yet, with no Who plays whom, before anyone else raises one", async () => {
+    fakeApi.on(`GET ${BASE}/players/`, [PLAYERS[0], { id: 9, name: "Mira", warband: null }]);
+    const user = setupUser();
+    renderApp(BASE);
+
+    await user.click(await screen.findByRole("button", { name: "Start battle" }));
+
+    const dialog = await screen.findByRole("dialog", { name: "Start a battle" });
+    expect(within(dialog).getByText("Nobody else has raised a warband yet.")).toBeInTheDocument();
+    expect(within(dialog).queryByRole("button", { name: "Who plays whom" })).toBeNull();
+  });
+
   it("shows the server's refusal and reads your battles again", async () => {
     const detail =
       "You're invited to Battle 6 (Street Fight). Decline it before starting another battle.";

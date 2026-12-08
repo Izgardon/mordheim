@@ -63,6 +63,8 @@ export default function StartBattleDialog({
     onBattleCreated: onCreated,
   });
   const report = form.mode === "report_result";
+  // someone to play against: two or more warbands raised, yours among them or not
+  const opponents = form.eligiblePlayers.length > 1;
   const chosen = new Set([...form.selectedUserIds, userId]);
   const [pairingsOpen, setPairingsOpen] = useState(false);
   const pick = (pairings: Pairings, game: PairingGame) => {
@@ -115,12 +117,19 @@ export default function StartBattleDialog({
             <span aria-hidden="true" className="text-xs font-bold text-muted-foreground">
               Who plays
             </span>
-            {report ? null : (
+            {report || !opponents ? null : (
               <Button size="sm" variant="secondary" onClick={() => setPairingsOpen(true)}>
                 Who plays whom
               </Button>
             )}
           </div>
+          {opponents ? null : (
+            <p className="m-0 text-sm text-text2">
+              {form.eligiblePlayers.length
+                ? "Nobody else has raised a warband yet."
+                : "No warbands raised yet."}
+            </p>
+          )}
           {form.eligiblePlayers.map((player) => {
             const state = readinessOf(player);
             const you = player.id === userId;
