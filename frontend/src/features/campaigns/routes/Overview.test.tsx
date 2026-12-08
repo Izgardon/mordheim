@@ -170,6 +170,15 @@ describe("the overview's Start battle while you have a battle open", () => {
     expect(await screen.findByRole("dialog", { name: "Start a battle" })).toBeInTheDocument();
   });
 
+  it("keeps Start battle iron while you have no warband, raising one being the main action", async () => {
+    fakeApi.on(`GET /warbands/?campaign_id=${CAMPAIGN_ID}`, []);
+    renderApp(BASE);
+
+    expect(await screen.findByRole("link", { name: "Raise your warband" })).toBeInTheDocument();
+    const start = screen.getByRole("button", { name: "Start battle" });
+    expect(start.className).not.toMatch(/bg-fill-ember/);
+  });
+
   it("says nobody else has a warband yet, with no Who plays whom, before anyone else raises one", async () => {
     fakeApi.on(`GET ${BASE}/players/`, [PLAYERS[0], { id: 9, name: "Mira", warband: null }]);
     const user = setupUser();

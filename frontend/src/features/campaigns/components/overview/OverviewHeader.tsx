@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Flag } from "lucide-react";
 import { toast } from "sonner";
 
@@ -11,6 +11,7 @@ import type { YourOpenBattle } from "@/features/battles/utils/open-battles";
 import { cn } from "@/lib/utils";
 
 import { isArchived } from "../../capabilities";
+import { useNeedsWarband } from "../layout/NoWarbandBanner";
 import type { CampaignSummary } from "../../types/campaign-types";
 import BattleButton from "./BattleButton";
 
@@ -81,6 +82,8 @@ function InviteDialog({
 export default function OverviewHeader(props: OverviewHeaderProps) {
   const { campaign, isMobile } = props;
   const navigate = useNavigate();
+  // with no warband yet, raising one is the screen's main action (the banner's), so Start battle is iron
+  const needsWarband = useNeedsWarband(campaign, useLocation().pathname);
   const [inviteOpen, setInviteOpen] = useState(false);
   const archived = isArchived(campaign);
   const menu: MoreMenuEntry[] = [
@@ -96,6 +99,7 @@ export default function OverviewHeader(props: OverviewHeaderProps) {
       <BattleButton
         battle={props.battle}
         onStartBattle={props.onStartBattle}
+        quiet={needsWarband}
         icon={!isMobile}
         // on a phone a battle's way back ("Answer the invitation") takes a row of its own, never wrapped
         className={isMobile ? cn("min-h-12 px-3", props.battle && "col-span-3") : "min-w-[168px]"}

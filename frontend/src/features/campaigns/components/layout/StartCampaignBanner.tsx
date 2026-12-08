@@ -28,6 +28,7 @@ export default function StartCampaignBanner({ campaign }: { campaign: CampaignSu
         action={
           <Button
             size="sm"
+            variant="secondary"
             className="h-9 text-[13px] max-[960px]:h-10"
             onClick={() => starting.setIsStartOpen(true)}
           >

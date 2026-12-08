@@ -15,12 +15,15 @@ export default function BattleButton({
   battle,
   onStartBattle,
   icon = true,
+  quiet = false,
   className,
 }: {
   /** The battle that needs you most (`yourOpenBattles`), or null. */
   battle: YourOpenBattle | null;
   onStartBattle: () => void;
   icon?: boolean;
+  /** Iron, not the ember: something else is the screen's main action (raising your warband). */
+  quiet?: boolean;
   className?: string;
 }) {
   const swords = icon ? <Swords aria-hidden="true" /> : null;
@@ -37,7 +40,12 @@ export default function BattleButton({
     );
   }
   return (
-    <Button size="lg" className={look} onClick={onStartBattle}>
+    <Button
+      size="lg"
+      variant={quiet ? "secondary" : "primary"}
+      className={look}
+      onClick={onStartBattle}
+    >
       {swords}
       Start battle
     </Button>
