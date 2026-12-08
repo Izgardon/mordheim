@@ -100,7 +100,7 @@ export default function ItemFormFields({
         )}
       </div>
       <div className="grid gap-4 sm:grid-cols-3">
-        {values.type === "Weapon" ? text("range", "Range", 'Close combat or 24"') : null}
+        {values.type === "Weapon" ? text("range", "Range", 'Close Combat or 24"') : null}
         {values.type === "Weapon" ? text("strength", "Strength", "As user") : null}
         {values.type === "Armour" ? text("save", "Save", "6+") : null}
       </div>

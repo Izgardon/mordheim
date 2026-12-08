@@ -42,7 +42,7 @@ class ItemWriteTests(CatalogueTestCase):
 
         self.assertEqual(response.status_code, 201, response.data)
         body = response.data
-        self.assertEqual((body["strength"], body["range"], body["save"]), ("As user", "Close combat", None))
+        self.assertEqual((body["strength"], body["range"], body["save"]), ("As user", "Close Combat", None))
         self.assertEqual(
             [(rule["name"], rule["shared"], rule["table"]) for rule in body["rules"]],
             [("Parry", True, []), ("Lucky find", False, table)],

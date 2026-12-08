@@ -36,7 +36,7 @@ export const item = (overrides: Partial<Item> = {}): Item => ({
   single_use: false,
   flavour: "",
   strength: "As user",
-  range: "Close combat",
+  range: "Close Combat",
   save: null,
   statblock: null,
   source: "",

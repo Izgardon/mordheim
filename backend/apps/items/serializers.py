@@ -24,7 +24,7 @@ from .models import ANIMAL, Item, ItemAvailability, ItemRule, ItemRuleLink
 NO_ROLL = {"prebattle_roll": "", "prebattle_text": ""}
 
 MAX_COST = 2_147_483_647  # the largest cost the column holds
-WEAPON_DEFAULTS = {"strength": "As user", "range": "Close combat"}
+WEAPON_DEFAULTS = {"strength": "As user", "range": "Close Combat"}  # the books' spelling (William, 8 Dec 2026: "sure")
 MAX_TABLE_ROWS = 36
 
 
@@ -318,7 +318,7 @@ class ItemWriteSerializer(serializers.ModelSerializer):
         return rows
 
     def validate(self, attrs):
-        """A weapon's strength and range default to "As user" and "Close combat" where the write leaves them empty: sent
+        """A weapon's strength and range default to "As user" and "Close Combat" where the write leaves them empty: sent
         blank, or not sent and not stored (BUG-151: an edit that didn't resend them lost them)."""
         item_type = attrs.get("type") or getattr(self.instance, "type", "")
         if item_type and item_type.lower() == "weapon":
