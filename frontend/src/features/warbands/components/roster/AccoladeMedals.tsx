@@ -141,7 +141,7 @@ export function AccoladeLine({
                     heading ? "block h-11 w-8" : "block h-9 w-[26px]"
                   )}
                   {entry.count > 1 ? (
-                    <span className="absolute -right-1 bottom-0 bg-accent px-1 font-mono text-[10px] font-bold leading-[14px] text-page">
+                    <span className="absolute -right-1.5 bottom-0 font-mono text-[12px] font-bold leading-none text-title [text-shadow:0_0_2px_var(--color-page),0_0_2px_var(--color-page),0_1px_1px_var(--color-page)]">
                       ×{entry.count}
                     </span>
                   ) : null}

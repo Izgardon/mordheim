@@ -144,20 +144,22 @@ export default function Medal({
           transform={`rotate(${wear.rimTurn} 50 52)`}
         />
         {count > 1 ? (
-          <g>
-            <circle cx="86" cy="16" r="14" fill="var(--color-accent)" />
-            <text
-              x="86"
-              y="21"
-              textAnchor="middle"
-              className="font-mono"
-              fontWeight="700"
-              fontSize="13"
-              fill="var(--color-page)"
-            >
-              ×{count}
-            </text>
-          </g>
+          // the count is the figures alone, ivory with a dark edge so it reads on any metal
+          <text
+            x="98"
+            y="24"
+            textAnchor="end"
+            className="font-mono"
+            fontWeight="700"
+            fontSize="17"
+            fill="var(--color-title)"
+            stroke="var(--color-page)"
+            strokeWidth="4"
+            strokeLinejoin="round"
+            paintOrder="stroke"
+          >
+            ×{count}
+          </text>
         ) : null}
       </g>
     </svg>
