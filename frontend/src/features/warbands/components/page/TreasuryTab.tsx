@@ -67,7 +67,7 @@ export default function TreasuryTab({ campaignId, warbandId, canEdit }: Treasury
       ) : null}
       {form.isFormOpen ? (
         <form
-          className="grid gap-2 border border-border bg-surface p-3 min-[720px]:grid-cols-[140px_minmax(0,1fr)_100px]"
+          className="grid gap-2 border border-border bg-surface p-3 min-[720px]:grid-cols-[140px_minmax(0,1fr)_160px]"
           onSubmit={(event) => {
             event.preventDefault();
             void form.handleSubmit();
