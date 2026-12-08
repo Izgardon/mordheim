@@ -49,15 +49,15 @@
           }
         },
         {
-          "name": "Clockwork pistol",
-          "alias": "Clockwork pistol",
+          "name": "Clockwork Pistol",
+          "alias": "Clockwork Pistol",
           "cost": {
             "cost": 25
           }
         },
         {
-          "name": "Clockwork rifle",
-          "alias": "Clockwork rifle",
+          "name": "Clockwork Rifle",
+          "alias": "Clockwork Rifle",
           "cost": {
             "cost": 40,
             "costSuffix": "Master of Clocks & Dwarf engineer only"
@@ -86,7 +86,7 @@
           }
         },
         {
-          "name": "Orichalcum token",
+          "name": "Orichalcum Token",
           "alias": "",
           "cost": {
             "cost": 10
@@ -192,8 +192,8 @@
           }
         },
         {
-          "name": "Clockwork pistol",
-          "alias": "Clockwork pistol",
+          "name": "Clockwork Pistol",
+          "alias": "Clockwork Pistol",
           "cost": {
             "cost": 25
           }
@@ -206,8 +206,8 @@
           }
         },
         {
-          "name": "Clockwork rifle",
-          "alias": "Clockwork rifle",
+          "name": "Clockwork Rifle",
+          "alias": "Clockwork Rifle",
           "cost": {
             "cost": 40
           }
@@ -735,7 +735,7 @@
   ],
   "stubs": [
     {
-      "name": "Orichalcum token",
+      "name": "Orichalcum Token",
       "type": "Miscellaneous",
       "subtype": "Equipment",
       "rarity": null,
@@ -759,7 +759,7 @@
       ]
     },
     {
-      "name": "Clockwork pistol",
+      "name": "Clockwork Pistol",
       "type": "Weapon",
       "subtype": "Ranged",
       "cost": 25,
@@ -787,7 +787,7 @@
       ]
     },
     {
-      "name": "Clockwork rifle",
+      "name": "Clockwork Rifle",
       "type": "Weapon",
       "subtype": "Ranged",
       "cost": 40,
@@ -1113,7 +1113,7 @@
     },
     {
       "page": 2,
-      "what": "The Clockwork pistol (25 gc) and Clockwork rifle (40 gc) have no rules in this PDF, and were read as our Pistol and our Handgun under the Clockworkers' names (William, 11 Nov 2026: \"these are just nicknames\"). The Sealed City's own Lost and Found (https://www.broheim.net/downloads/campaigns/sealedcity/Lost%20And%20Found.pdf, 1-5, text layer; read 12 Nov 2026) gives each its own entry - Clockwork pistol 8\", Strength as user, Reload and Salvo; Clockwork rifle 18\", Strength as user, Reload and Salvo - and its price chart sells the Clockwork pistol (25 gc Rare 8) beside the Pistol (15 gc Rare 9) and the Clockwork rifle (40 gc Rare 9) beside the Handgun (35 gc Rare 9), as four separate lines. They are different weapons, so each is now its own item at the chart's price and rarity, the two lists sell them under their own names and the Pistol and Handgun price rows they carried are gone. See the decisions."
+      "what": "The Clockwork Pistol (25 gc) and Clockwork Rifle (40 gc) have no rules in this PDF, and were read as our Pistol and our Handgun under the Clockworkers' names (William, 11 Nov 2026: \"these are just nicknames\"). The Sealed City's own Lost and Found (https://www.broheim.net/downloads/campaigns/sealedcity/Lost%20And%20Found.pdf, 1-5, text layer; read 12 Nov 2026) gives each its own entry - Clockwork Pistol 8\", Strength as user, Reload and Salvo; Clockwork Rifle 18\", Strength as user, Reload and Salvo - and its price chart sells the Clockwork Pistol (25 gc Rare 8) beside the Pistol (15 gc Rare 9) and the Clockwork Rifle (40 gc Rare 9) beside the Handgun (35 gc Rare 9), as four separate lines. They are different weapons, so each is now its own item at the chart's price and rarity, the two lists sell them under their own names and the Pistol and Handgun price rows they carried are gone. See the decisions."
     },
     {
       "page": 2,
@@ -1133,7 +1133,7 @@
     },
     {
       "page": 3,
-      "what": "Moonstones are spent by Gift of Sentience and Moonstone refinery. Lost and Found (read 12 Nov 2026) prices neither moonstones nor orichalcum tokens and is the only Sealed City document read, so the Orichalcum token stub still carries no rules and no moonstone item is made. See the decisions."
+      "what": "Moonstones are spent by Gift of Sentience and Moonstone refinery. Lost and Found (read 12 Nov 2026) prices neither moonstones nor orichalcum tokens and is the only Sealed City document read, so the Orichalcum Token stub still carries no rules and no moonstone item is made. See the decisions."
     },
     {
       "page": 1,

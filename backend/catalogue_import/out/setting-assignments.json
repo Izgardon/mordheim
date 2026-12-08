@@ -1196,6 +1196,11 @@
       "how": "mordheimer"
     },
     {
+      "name": "Energy Focus",
+      "setting": "mordheim-1c",
+      "how": "mordheimer"
+    },
+    {
       "name": "Chaos Engineer",
       "setting": "border-town-burning",
       "how": "overrides.json"
@@ -2157,16 +2162,6 @@
     },
     {
       "name": "Knowledge of Shadows",
-      "setting": "sartosa",
-      "how": "pdf-warbands"
-    },
-    {
-      "name": "Art of the Silent Death",
-      "setting": "sartosa",
-      "how": "pdf-warbands"
-    },
-    {
-      "name": "Energy Focus",
       "setting": "sartosa",
       "how": "pdf-warbands"
     },

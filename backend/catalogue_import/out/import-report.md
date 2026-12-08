@@ -27,9 +27,9 @@ Answers go into `overrides.json`; the next build applies them.
 | items (MiM) | 51 |
 | items (warband templates) | 44 |
 | price rows | 613 |
-| skills | 532 |
+| skills | 531 |
 | skill groups | 112 |
-| skill group links | 680 |
+| skill group links | 681 |
 | serious injuries (D66) | 20 |
 | serious injuries (D100) | 23 |
 | shared specials | 83 |
@@ -210,7 +210,7 @@ No conflicts: wherever both sites grade a warband they agree (mordheimer's "core
 
 | Kind | Ours | On mordheimer | Set in overrides.json | From a PDF page | From spells.json | Earliest adopter | Mordheim by default |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| skills | 532 | 152 | 90 | 267 | 0 | 5 | 18 |
+| skills | 531 | 153 | 90 | 265 | 0 | 5 | 18 |
 | hired swords | 133 | 71 | 62 | 0 | 0 | 0 | 0 |
 | dramatis personae | 61 | 30 | 31 | 0 | 0 | 0 | 0 |
 | lores | 86 | 0 | 0 | 0 | 86 | 0 | 0 |
@@ -359,6 +359,7 @@ Added: Lightning Speed (Battle Monks of Cathay), from Border Town Burning (mordh
 Added: Leap of Faith (Battle Monks of Cathay), from Border Town Burning (mordheimer's Battle Monks of Cathay page), the warband's special skills, which our table lacked: the items audit, 7 Dec 2026.
 Added: Human Shield (Battle Monks of Cathay), from Border Town Burning (mordheimer's Battle Monks of Cathay page), the warband's special skills, which our table lacked: the items audit, 7 Dec 2026.
 Added: Warmonger (Battle Monks of Cathay), from Border Town Burning (mordheimer's Battle Monks of Cathay page), the warband's special skills, which our table lacked: the items audit, 7 Dec 2026.
+Added: Energy Focus (Battle Monks of Cathay), from Border Town Burning (mordheimer's Battle Monks of Cathay page) and the Pirates of the Cathayan Sea PDF (Broheim, Sartosa), one skill in the Pirates' wording: the Pirates of the Cathayan Sea group holds it too, its "Dragon Monks only." now that group's note (William, 8 Dec 2026: "yes that works").
 Description put right: Mutant (Beastmen Raiders).
 Description put right: Quick Thinker (Dwarf Exiled Engineers).
 Description put right: Slaver (Low Kings).
@@ -367,6 +368,7 @@ Description put right: Animal Friendship (Ostlanders).
 Description put right: Sniper (Shadow Warriors).
 Description put right: Master of Runes (Shadow Warriors).
 Description put right: Wall Runner (Skaven).
+Description put right: Art of Silent Death (Skaven).
 Description put right: Ignore Pain (Skaven Clan Pestilens).
 Description put right: Bat Form (Undead Vampires).
 Description put right: Giant Wolf Form (Undead Vampires).
@@ -376,7 +378,7 @@ Description put right: Beastmaster (Strength).
 
 ## Skill groups
 
-`out/skills.json` is 532 skills, one per name; `out/skill-groups.json` is 112 groups holding them (680 links), the five core groups first.
+`out/skills.json` is 531 skills, one per name; `out/skill-groups.json` is 112 groups holding them (681 links), the five core groups first.
 
 ### Merged by name
 
@@ -439,7 +441,7 @@ Who learns from a group: `skill_group_learners`, else its list's decision (`skil
 | Arabyan Nomads | Arabyan Nomads | new group | - | Sand Worm, Weather Tolerant, Hit and Run |
 | Arabyan Thieves | Arabyan Thieves | new group | - | Infiltration, Trap Expert, Sticky Fingers, Knife Fighting (Arabyan Thieves), Hide in Shadows (Arabyan Thieves), Sheer Speed |
 | Assassin Squad | Assassin Squad, Knives from the Dark | new group | - | Infiltration, Silent Strike (Assassin Squad), Ultimate Kill, Master of Poisons (Assassin Squad), Shadow Defense, Ultimate Specialist, Play Dead |
-| Battle Monks of Cathay | Battle Monks of Cathay | intersection | - | Heron Strike, Swallow Kick, Water Form, Inch Punch, Lightning Speed, Leap of Faith, Human Shield, Warmonger |
+| Battle Monks of Cathay | Battle Monks of Cathay | intersection | - | Heron Strike, Swallow Kick, Water Form, Inch Punch, Lightning Speed, Leap of Faith, Human Shield, Warmonger, Energy Focus |
 | Beastmen Raiders | Beastmen Raiders | intersection | - | Shaggy Hide, Mutant, Fearless, Horned One, Bellowing Roar, Manhater |
 | Black Dwarfs | Black Dwarfs | new group | - | Extra Tough, Resource Hunter, True Grit, Thick Skull, Chaos Engineer, Tyrant |
 | Bretonnian Chapel Guard | Bretonnian Chapel Guard | new group | - | Renowned Virtue, Questing Vow, Shield Bash, Bulging Muscles, Untiring |
@@ -499,7 +501,7 @@ Who learns from a group: `skill_group_learners`, else its list's decision (`skil
 | Orcs | Orcs (group) | skill_group_learners | - | ’Ard ’Ead, Waaagh!, ’Ere We Go!, Da Cunnin’ Plan, Well ’Ard, ’Eadbasher, Proven Warrior |
 | Ostlanders | Ostlanders | skill_group_learners | - | Bull Rush, Foul Odour, Taunt, Animal Friendship, Blood Oath |
 | Pirates | Pirates | intersection | - | Sea Shanty Singer, Sea Legs, Cutlass Master, Booming Voice, Hardy Constitution, Swashbuckler, Captain Blood, Sea Legs (TBMF), Treasure Hunter |
-| Pirates of the Cathayan Sea | Pirates of the Cathayan Sea | new group | - | Angel of the Sword, Knowledge of Shadows, Art of the Silent Death, Energy Focus, Monk Weaponry |
+| Pirates of the Cathayan Sea | Pirates of the Cathayan Sea | new group | Energy Focus: Dragon Monks only. | Art of Silent Death, Energy Focus, Angel of the Sword, Knowledge of Shadows, Monk Weaponry |
 | Pit Fighters | Pit Fighters, Pit Fighters (old) | skill_group_learners | - | Bulging Biceps, Force of Will, Arms Master, Body Slam, Grizzled Veteran |
 | Protectorate of Sigmar | Protectorate of Sigmar | new group | - | Protection of Sigmar, Utter Determination, Iron Will, Rousing Sermon, Sigmar's Guidance |
 | Ranger (High Elves) | High Elves | new group | - | Fey, Luck |
@@ -539,7 +541,7 @@ Who learns from a group: `skill_group_learners`, else its list's decision (`skil
 
 ### New groups and skills (`new_skill_groups`)
 
-293 new skills, each with the setting mordheimer gives its name (else overrides.json's, by "Name (Group)"):
+291 new skills, each with the setting mordheimer gives its name (else overrides.json's, by "Name (Group)"):
 
 | Skill | Group | Setting | Rules from |
 | --- | --- | --- | --- |
@@ -736,8 +738,6 @@ Who learns from a group: `skill_group_learners`, else its list's decision (`skil
 | Netter (Ogre Hunting Party) | Ogre Hunting Party | mordheim-2a | Dave ‘StyrofoamKing’ Seidman-Joria and Catferret |
 | Angel of the Sword | Pirates of the Cathayan Sea | sartosa | Sartosa |
 | Knowledge of Shadows | Pirates of the Cathayan Sea | sartosa | Sartosa |
-| Art of the Silent Death | Pirates of the Cathayan Sea | sartosa | Sartosa |
-| Energy Focus | Pirates of the Cathayan Sea | sartosa | Sartosa |
 | Monk Weaponry | Pirates of the Cathayan Sea | sartosa | Sartosa |
 | Iron Will | Protectorate of Sigmar | mordheim-2a | LOD3 |
 | Rousing Sermon | Protectorate of Sigmar | mordheim-2a | LOD3 |
@@ -892,6 +892,8 @@ Our skills the new groups hold, whose learners change (a skill is learnable by w
 | Toughened Hide | Lizardmen (TC11) | Lizardmen (TC11), Lizardmen (LUS) |
 | Crude Belch | Maneaters, Ogre Hunting Party | Maneaters, Ogre Hunting Party, Militant Mootlanders |
 | Maneater | Ogre Hunting Party | Maneaters, Ogre Hunting Party |
+| Art of Silent Death | Skaven | Skaven, Pirates of the Cathayan Sea |
+| Energy Focus | Battle Monks of Cathay | Battle Monks of Cathay, Pirates of the Cathayan Sea |
 | Protection of Sigmar | Sisters of Sigmar | Sisters of Sigmar, Protectorate of Sigmar |
 | Utter Determination | Sisters of Sigmar | Sisters of Sigmar, Protectorate of Sigmar |
 | Sea Shanty Singer | Pirates | Pirates, Sartosan Pirates |
@@ -1243,7 +1245,7 @@ Lines for one variant only:
 | orc-mob | orc-mob | Orc Equipment List | Sword 10 gc |
 | orc-mob | orc-mob | Orc Equipment List | Spear 10 gc |
 | orc-mob | orc-mob | Orc Equipment List | Halberd 10 gc |
-| orc-mob | orc-mob | Orc Equipment List | Double-handed weapon 15 gc |
+| orc-mob | orc-mob | Orc Equipment List | Double-handed Weapon 15 gc |
 | orc-mob | orc-mob | Orc Equipment List | Morning Star 15 gc |
 | orc-mob | orc-mob | Orc Equipment List | Bow 10 gc |
 | orc-mob | orc-mob | Orc Equipment List | Crossbow 25 gc |
@@ -1264,7 +1266,7 @@ Lines for one variant only:
 | orc-mob | orc-pirates | Orc Equipment List | Axe 5 gc |
 | orc-mob | orc-pirates | Orc Equipment List | Cat O' Nine Tails 8 gc |
 | orc-mob | orc-pirates | Orc Equipment List | Sword 10 gc |
-| orc-mob | orc-pirates | Orc Equipment List | Double-handed weapon 15 gc |
+| orc-mob | orc-pirates | Orc Equipment List | Double-handed Weapon 15 gc |
 | orc-mob | orc-pirates | Orc Equipment List | Boat Hook 8 gc |
 | orc-mob | orc-pirates | Orc Equipment List | Belaying Pins 3 gc |
 | orc-mob | orc-pirates | Orc Equipment List | Pistol 15 gc |
@@ -1291,7 +1293,7 @@ Lines for one variant only:
 | orc-mob | savage-orcs | Savage Orc Equipment List | Dagger 2 gc |
 | orc-mob | savage-orcs | Savage Orc Equipment List | Club, Mace or Hammer 3 gc |
 | orc-mob | savage-orcs | Savage Orc Equipment List | Morning Star 15 gc |
-| orc-mob | savage-orcs | Savage Orc Equipment List | Double-handed weapon 15 gc |
+| orc-mob | savage-orcs | Savage Orc Equipment List | Double-handed Weapon 15 gc |
 | orc-mob | savage-orcs | Savage Orc Equipment List | Halberd 8 gc |
 | orc-mob | savage-orcs | Savage Orc Equipment List | Spear 10 gc |
 | orc-mob | savage-orcs | Savage Orc Equipment List | Bow 10 gc |
@@ -1307,7 +1309,7 @@ Lines for one variant only:
 | orc-mob | savage-orcs | Forest Goblin Equipment List | Shield 5 gc |
 | house-guard | fierezza | Heroes Equipment List | Rapier 15 gc |
 | house-guard | fierezza | Heroes Equipment List | Sword Breaker 30 gc |
-| house-guard | halcon | Heroes Equipment List | Crossbow pistol 35 gc |
+| house-guard | halcon | Heroes Equipment List | Crossbow Pistol 35 gc |
 | house-guard | halcon | Heroes Equipment List | Long Bow 15 gc |
 | house-guard | baluardo | Heroes Equipment List | Plate Armour 55 gc |
 | house-guard | baluardo | Heroes Equipment List | Pavise 20 gc |
@@ -2159,10 +2161,10 @@ Pages folded into another warband's list as one of its variants:
 
 ### Clockworkers
 
-- Stub: Orichalcum token, 10 gc, Common; its rules are on p2.
+- Stub: Orichalcum Token, 10 gc, Common; its rules are on p2.
 - Stub: Bramstetter's Advanced Construct Thesis, 100+1D6x10 gc, Rare 8; its rules are on p6.
-- Stub: Clockwork pistol, 25 gc, Rare 8; its rules are on p1.
-- Stub: Clockwork rifle, 40 gc, Rare 9; its rules are on p1.
+- Stub: Clockwork Pistol, 25 gc, Rare 8; its rules are on p1.
+- Stub: Clockwork Rifle, 40 gc, Rare 9; its rules are on p1.
 - Stub: Krakensilver Weapon, 4 x Price, Rare 9; its rules are on p1.
 - Stub: Clockwork Lenses, 20+2D6 gc, Rare 5; its rules are on p2.
 - Stub: Clockwork Prosthesis, 10 gc, Rare 7; its rules are on p2.
@@ -2182,12 +2184,12 @@ Pages folded into another warband's list as one of its variants:
 - Price row (p5): our Superior Blackpowder for clockworkers, house-guard, silent-brotherhood, skaven-of-clan-pristekk, the-brood-of-ghurash, Rare 12.
 - Flag (p4): The skill table's ticks are glyphs the text layer drops: the table was read from p4's image. Master of Clocks: Combat, Shooting, Academic, Special. Dwarf engineer: Combat, Shooting, Strength, and no Special. Metallurgist and Apprentice: Academic, Speed, Special.
 - Flag (p1): The seven construct rules (Need Orders, Immune to Psychology, No Pain, May Not Run, Immune to Poison, Brainless, In-built equipment) are printed once as a block. They are carried as each construct's own rules, so the four that are shared specials of ours link them, and the slot counts each fighter's entry prints sit in his In-built equipment.
-- Flag (p2): The Clockwork pistol (25 gc) and Clockwork rifle (40 gc) have no rules in this PDF, and were read as our Pistol and our Handgun under the Clockworkers' names (William, 11 Nov 2026: "these are just nicknames"). The Sealed City's own Lost and Found (https://www.broheim.net/downloads/campaigns/sealedcity/Lost%20And%20Found.pdf, 1-5, text layer; read 12 Nov 2026) gives each its own entry - Clockwork pistol 8", Strength as user, Reload and Salvo; Clockwork rifle 18", Strength as user, Reload and Salvo - and its price chart sells the Clockwork pistol (25 gc Rare 8) beside the Pistol (15 gc Rare 9) and the Clockwork rifle (40 gc Rare 9) beside the Handgun (35 gc Rare 9), as four separate lines. They are different weapons, so each is now its own item at the chart's price and rarity, the two lists sell them under their own names and the Pistol and Handgun price rows they carried are gone. See the decisions.
+- Flag (p2): The Clockwork Pistol (25 gc) and Clockwork Rifle (40 gc) have no rules in this PDF, and were read as our Pistol and our Handgun under the Clockworkers' names (William, 11 Nov 2026: "these are just nicknames"). The Sealed City's own Lost and Found (https://www.broheim.net/downloads/campaigns/sealedcity/Lost%20And%20Found.pdf, 1-5, text layer; read 12 Nov 2026) gives each its own entry - Clockwork Pistol 8", Strength as user, Reload and Salvo; Clockwork Rifle 18", Strength as user, Reload and Salvo - and its price chart sells the Clockwork Pistol (25 gc Rare 8) beside the Pistol (15 gc Rare 9) and the Clockwork Rifle (40 gc Rare 9) beside the Handgun (35 gc Rare 9), as four separate lines. They are different weapons, so each is now its own item at the chart's price and rarity, the two lists sell them under their own names and the Pistol and Handgun price rows they carried are gone. See the decisions.
 - Flag (p2): The Heroes list prints Hammer and Staff at 3 gc each, both our Club, Mace or Hammer: carried as one line "Hammer/Staff". The Constructs list's Hammer and Mace, 3 gc each, are one line the same way.
 - Flag (p2): The Constructs list is printed as 1-Slot and 2-Slot sections; our lists have no sections, so the slots are said in the list's caveat and in the In-built equipment rule.
 - Flag (p6): The six Laws of Construction are carried as a new spell lore, Laws of Construction, with each law's difficulty, so the Master of Clocks can pick one. The PDF says a Law is not a spell: that is said in the warband rule of the same name.
 - Flag (p3): Experimental enhancements rolls on the Stygian Mutation chart, which the setting's own Stygian Mutations PDF (https://www.broheim.net/downloads/campaigns/sealedcity/Stygian%20Mutations.pdf, 1-7, text layer; read 12 Nov 2026) prints. Its thirty D66 results are now specials: the ones that match ours link ours, the fourteen that differ or are new are the Sealed City's own mutations. The chart itself is not a table of ours. See the decisions.
-- Flag (p3): Moonstones are spent by Gift of Sentience and Moonstone refinery. Lost and Found (read 12 Nov 2026) prices neither moonstones nor orichalcum tokens and is the only Sealed City document read, so the Orichalcum token stub still carries no rules and no moonstone item is made. See the decisions.
+- Flag (p3): Moonstones are spent by Gift of Sentience and Moonstone refinery. Lost and Found (read 12 Nov 2026) prices neither moonstones nor orichalcum tokens and is the only Sealed City document read, so the Orichalcum Token stub still carries no rules and no moonstone item is made. See the decisions.
 - Flag (p1): A Clockwork expedition needs at least 3 models: our templates hold no minimum, so it is not imported.
 - Flag (p7): Page 7 is a scan with no text layer: it holds a picture and its caption only (opened as an image).
 - Flag (p1): Lost and Found p1-3 brings the setting ten items we lacked - Krakensilver Weapon, Clockwork Lenses, Clockwork Prosthesis, Quarter Map, Lurking Fear, Moonshine, Stardust, Gaveleers, Shredders and Splinters - plus the Beast of Burden, a clockwork mount in the bestiary with the page's profile. Each is declared here for the setting's five warband types, since the price chart is the setting's shop and no warband list sells most of them. The Krakensilver Weapon is "4 x Price" on the chart, so its row carries no figure.
@@ -2979,7 +2981,7 @@ Pages folded into another warband's list as one of its variants:
 - Flag (p4): Floordogs are taken by Special Recruitment and no hire price is printed, so their cost is 0 gc.
 - Flag (p1): The Dragon Monk replaces a Shanghai'er, so the warband holds at most 5 heroes; our templates hold no replacement rule, so the four counts stand as printed (1 + 2 + 1 + 2).
 - Flag (p1): A Cathay Pirate warband needs at least 3 models: our templates hold no minimum, so it is not imported. No henchmen group sizes and no maximum profile are printed: the crew takes our Human race.
-- Flag (p4): The Martial Artist's Agile (he counts as carrying a Rope & Hook and re-rolls failed Initiative tests for climbing and leaping) is not the Grace of Shornaal mutation Agile (+1 to Initiative tests), so it is kept apart as "Agile (Martial Artist)". The Dragon Monk's rule Art of Silent Death and the special skill Art of the Silent Death are worded differently and do different things (the rule is about a quarterstaff, the skill about an extra attack), so both are kept.
+- Flag (p4): The Martial Artist's Agile (he counts as carrying a Rope & Hook and re-rolls failed Initiative tests for climbing and leaping) is not the Grace of Shornaal mutation Agile (+1 to Initiative tests), so it is kept apart as "Agile (Martial Artist)". The Dragon Monk's rule Art of Silent Death and the special skill Art of the Silent Death are worded differently and do different things (the rule is about a quarterstaff, the skill about an extra attack), so both are kept. The skill is our Art of Silent Death, the Skaven's, the same effect (William, 8 Dec 2026: "first one yes"), and Energy Focus is ours, the Battle Monks of Cathay's, its "Dragon Monks only." this group's note (William, 8 Dec 2026: "yes that works").
 - Flag (p3): The Litter Bearer is listed under the Heroes, with a row in the skill table, and starts with 0 experience: as printed.
 - Flag (p14): Sartosa Errata p14: "the Pirate Equipment List for all nationalities (including Cathayan) now has Handgun added on to it, making it available to all members of each warband" - a Handgun line at the setting's own 35 gc.
 
@@ -3137,7 +3139,7 @@ Pages folded into another warband's list as one of its variants:
 
 ### Silent Brotherhood
 
-- Stub: Long daggers, 10 gc, Rare 6; its rules are on p4.
+- Stub: Long Daggers, 10 gc, Rare 6; its rules are on p4.
 - Stub: Black-marketeer, 20+1D6 gc, Rare 6; its rules are on p6.
 - Stub: Fence, 30+1D6 gc, Rare 6; its rules are on p6.
 - Stub: Rumour-monger, 30+2D6 gc, Rare 6; its rules are on p6.
@@ -3219,10 +3221,10 @@ Pages folded into another warband's list as one of its variants:
 
 - Stub: Thinglash, 10 gc, Common; its rules are on p5.
 - Stub: Thingcatcher, 25 gc, Rare 9; its rules are on p5.
-- Stub: Shock rod, 15 gc, Rare 6; its rules are on p5.
+- Stub: Shock Rod, 15 gc, Rare 6; its rules are on p5.
 - Flag (p1): The skill table's ticks are glyphs the text layer drops: the table was read from p1's image. Chieftain: Combat, Academic, Strength, Speed, Special. Sorcerer: Academic, Speed, Special. Packmaster: Combat, Strength, Speed, Special. Underling: Combat, Speed, Special.
 - Flag (p1): Choice of warriors reads "Verminkin: Your warband may include any number of Verminkin", while the Henchmen entry is headed "0-5 Clanrats". The entry's name and count are taken, and the Verminkin line is not imported.
-- Flag (p5): The Shock rod is 10 gc on the Packmasters list and 15 gc Rare 6 in its own entry: the list price is the starting price and the entry's the trading price (William, 6 Nov 2026).
+- Flag (p5): The Shock Rod is 10 gc on the Packmasters list and 15 gc Rare 6 in its own entry: the list price is the starting price and the entry's the trading price (William, 6 Nov 2026).
 - Flag (p5): The Thing-catcher is our Thingcatcher, stubbed for the Skaven of Clan Moulder with no rules; this PDF gives them (Two-handed and Capture), so they were added to that stub, and Clan Pristekk declares the same stub to get its own row at 25 gc Rare 9 (the Clan Moulder row is 20 gc). See the decisions.
 - Flag (p5): The Thinglash is a stub of its own. Our Beastlash carries the same Whipcrack and Cannot Be Parried, but is Strength as user -1 and causes fear in animals instead of +1 enemy armour save and Infuriate. See the decisions.
 - Flag (p2): Mutating Experiment and Breeder point at the Sealed City's Stygian Mutation chart, now read (Stygian Mutations, 1-7, text layer; 12 Nov 2026) and carried as specials, and at captured things, which no document read explains. Moonstones and orichalcum tokens are on no list of this warband, so no item of ours is made for them here; the setting's price chart prices neither.

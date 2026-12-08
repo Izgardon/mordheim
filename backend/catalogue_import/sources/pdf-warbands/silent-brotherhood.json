@@ -54,7 +54,7 @@
           }
         },
         {
-          "name": "Long daggers",
+          "name": "Long Daggers",
           "alias": "",
           "cost": {
             "cost": 10,
@@ -507,7 +507,7 @@
   "aliases": [],
   "stubs": [
     {
-      "name": "Long daggers",
+      "name": "Long Daggers",
       "type": "Weapon",
       "subtype": "Melee",
       "rarity": 6,
@@ -518,7 +518,7 @@
       "rules": [
         {
           "rule": "Pair",
-          "text": "Long daggers are used in pairs, one in each hand. A warrior armed with them gains an extra attack for using two weapons."
+          "text": "Long Daggers are used in pairs, one in each hand. A warrior armed with them gains an extra attack for using two weapons."
         },
         {
           "rule": "Parry",

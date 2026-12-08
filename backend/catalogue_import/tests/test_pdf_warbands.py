@@ -558,7 +558,7 @@ class PdfImportTests(SimpleTestCase):
             {
                 "Rapier": "fierezza",
                 "Sword Breaker": "fierezza",
-                "Crossbow pistol": "halcon",
+                "Crossbow Pistol": "halcon",
                 "Long Bow": "halcon",
                 "Plate Armour": "baluardo",
                 "Pavise": "baluardo",
@@ -652,7 +652,7 @@ class PdfImportTests(SimpleTestCase):
         lines = {
             line["item"]["name"] for row in self.templates["nipponese-expedition"]["lists"] for line in row["lines"]
         }
-        self.assertLessEqual({"Kanabo", "Double-handed weapon"}, lines)
+        self.assertLessEqual({"Kanabo", "Double-handed Weapon"}, lines)
 
     def test_there_is_one_pike_and_the_tileans_and_house_guard_buy_it(self) -> None:
         # William, 11 Nov 2026: "the tilean one got discontinued". Pike (Tileans) is dropped and Pike (Merchant
@@ -722,7 +722,7 @@ class PdfImportTests(SimpleTestCase):
         # nicknames") while no document gave them rules. The Sealed City's Lost and Found does: each has its own
         # range, Strength and two rules, and its price chart sells all four as separate lines, so each is its own
         # item at the chart's price and rarity. Ours keep their own 15 gc and 35 gc, Rare 8, for everyone.
-        for name, reach, cost, rarity in (("Clockwork pistol", '8"', 25, 8), ("Clockwork rifle", '18"', 40, 9)):
+        for name, reach, cost, rarity in (("Clockwork Pistol", '8"', 25, 8), ("Clockwork Rifle", '18"', 40, 9)):
             item = self.items[name]
             self.assertEqual((item["range"], item["strength"]), (reach, "As user"))
             self.assertEqual([rule["name"] for rule in item["rules"]], ["Reload", "Salvo"])
@@ -734,7 +734,7 @@ class PdfImportTests(SimpleTestCase):
             if line["item"]["name"].startswith("Clockwork ")
         }
         # the line names it as the page does, so there is nothing to show it under
-        self.assertEqual(shown, {("Clockwork pistol", "", 25), ("Clockwork rifle", "", 40)})
+        self.assertEqual(shown, {("Clockwork Pistol", "", 25), ("Clockwork Rifle", "", 40)})
         # the setting's own price chart prices our two beside them, so they take a row for its five warband types
         for name, cost, rarity in (("Pistol", 15, 9), ("Handgun", 35, 9)):
             rows = [

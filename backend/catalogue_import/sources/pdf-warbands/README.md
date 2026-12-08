@@ -164,12 +164,12 @@ City) and Spiked Tail (The Sealed City), which share a name with ours and do som
 chart itself is a second D66 table and is not imported. Its Lost And Found (1-5, text layer) is the setting's equipment chapter and price chart, read as
 Khemri's Equipment page was: ten items we lacked (Krakensilver Weapon, Clockwork Lenses, Clockwork Prosthesis, Quarter Map, Lurking Fear, Moonshine,
 Stardust, Gaveleers, Shredders, Splinters) are stubs for the setting's five warband types, the Beast of Burden is a clockwork mount in the bestiary, and the
-Clockwork pistol and Clockwork rifle, read as our Pistol and Handgun under other names in batch 11, are their own items now: the chapter gives each a range,
+Clockwork Pistol and Clockwork Rifle, read as our Pistol and Handgun under other names in batch 11, are their own items now: the chapter gives each a range,
 Strength and two rules of its own and the price chart sells all four as separate lines. Seven of the chart's lines differ from our own price or rarity and
 take a row for the setting's types. Its Ambitions (1-7, the campaign-point ambitions and their achievement charts) and Madness Rules (1-3, Insanity
 Points on a reversed experience track and a 2D6 Insanity table) are campaign mechanisms and carry no catalogue rows; both name warbands of the
 setting we do not hold (Maidens of Dusk and Dawn, Pirates of the Great Ocean) and Ambitions names the hired sword Henrik Bramstetter. The moonstones and orichalcum tokens the
-Clockworkers and Clan Pristekk spend are priced in neither document, so the Orichalcum token stub still carries no rules and no moonstone item exists.
+Clockworkers and Clan Pristekk spend are priced in neither document, so the Orichalcum Token stub still carries no rules and no moonstone item exists.
 
 The Khemri warbands' type rows carry Broheim's grade 3, while the grade that counts is their setting's: Khemri is graded 1b, because the
 setting also holds the 1b Arabian Tomb Raiders and Tomb Guardians (flagged for William, 11 Nov 2026; nothing of ours was changed).

@@ -369,7 +369,8 @@
       "Lightning Speed",
       "Leap of Faith",
       "Human Shield",
-      "Warmonger"
+      "Warmonger",
+      "Energy Focus"
     ]
   },
   {
@@ -1710,13 +1711,13 @@
       }
     ],
     "large_only": false,
-    "note": "",
+    "note": "Energy Focus: Dragon Monks only.",
     "how": "new group",
     "skills": [
+      "Art of Silent Death",
+      "Energy Focus",
       "Angel of the Sword",
       "Knowledge of Shadows",
-      "Art of the Silent Death",
-      "Energy Focus",
       "Monk Weaponry"
     ]
   },

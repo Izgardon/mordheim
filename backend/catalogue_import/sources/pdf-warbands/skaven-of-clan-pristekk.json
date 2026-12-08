@@ -51,7 +51,7 @@
           }
         },
         {
-          "name": "Shock rod",
+          "name": "Shock Rod",
           "alias": "",
           "cost": {
             "cost": 10
@@ -483,7 +483,7 @@
       "rulesPage": 5
     },
     {
-      "name": "Shock rod",
+      "name": "Shock Rod",
       "cost": 15,
       "type": "Weapon",
       "subtype": "Melee",
@@ -519,7 +519,7 @@
     },
     {
       "page": 5,
-      "what": "The Shock rod is 10 gc on the Packmasters list and 15 gc Rare 6 in its own entry: the list price is the starting price and the entry's the trading price (William, 6 Nov 2026)."
+      "what": "The Shock Rod is 10 gc on the Packmasters list and 15 gc Rare 6 in its own entry: the list price is the starting price and the entry's the trading price (William, 6 Nov 2026)."
     },
     {
       "page": 5,

@@ -766,7 +766,8 @@
   ],
   "skillGroup": {
     "name": "Pirates of the Cathayan Sea",
-    "new": true
+    "new": true,
+    "note": "Energy Focus: Dragon Monks only."
   },
   "specialSkillsList": [
     {
@@ -778,12 +779,12 @@
       "description": "Whenever the warrior charges a warrior who could not see him from the start of this turn, because he was hidden or charged on an Initiative test, he gains +1 to hit and +1 on injury rolls."
     },
     {
-      "name": "Art of the Silent Death",
-      "description": "The warrior may use his bare hands as weapons with no penalty. Doing so he causes a critical hit on a natural 5 or 6, and gains an attack as if wielding two weapons. At the start of any round he may choose to wield a weapon in any of his hands, but then loses the critical hit on a 5."
+      "name": "Art of Silent Death",
+      "ours": "Art of Silent Death"
     },
     {
       "name": "Energy Focus",
-      "description": "Dragon Monks only. Fighting unarmed, the Hero may give up any number of his Attacks, each for +1 Strength in close combat."
+      "ours": "Energy Focus"
     },
     {
       "name": "Monk Weaponry",
@@ -863,7 +864,7 @@
     },
     {
       "page": 4,
-      "what": "The Martial Artist's Agile (he counts as carrying a Rope & Hook and re-rolls failed Initiative tests for climbing and leaping) is not the Grace of Shornaal mutation Agile (+1 to Initiative tests), so it is kept apart as \"Agile (Martial Artist)\". The Dragon Monk's rule Art of Silent Death and the special skill Art of the Silent Death are worded differently and do different things (the rule is about a quarterstaff, the skill about an extra attack), so both are kept."
+      "what": "The Martial Artist's Agile (he counts as carrying a Rope & Hook and re-rolls failed Initiative tests for climbing and leaping) is not the Grace of Shornaal mutation Agile (+1 to Initiative tests), so it is kept apart as \"Agile (Martial Artist)\". The Dragon Monk's rule Art of Silent Death and the special skill Art of the Silent Death are worded differently and do different things (the rule is about a quarterstaff, the skill about an extra attack), so both are kept. The skill is our Art of Silent Death, the Skaven's, the same effect (William, 8 Dec 2026: \"first one yes\"), and Energy Focus is ours, the Battle Monks of Cathay's, its \"Dragon Monks only.\" this group's note (William, 8 Dec 2026: \"yes that works\")."
     },
     {
       "page": 3,

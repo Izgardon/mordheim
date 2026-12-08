@@ -5,7 +5,7 @@ the supplement contributes a bare price, so the stub is left out and its price b
 labelled "Mutiny in Marienburg", in that setting, so it counts only where Marienburg is in play (27 Nov 2026) -- unless our item already shows that line, at
 the same cost, dice and rarity and open to everyone too, when carrying it over would only say the same thing twice. The Handyman and the Beastmaster take the
 document's extra words (decisions 21 and 22); the Pawnbroker and the Energy Focus keep their restrictions, which the
-write-up recommended dropping and William did not (decisions 19 and 20).
+write-up recommended dropping and William did not (decisions 19 and 20); Energy Focus's is its group's note since 8 Dec 2026.
 """
 
 from collections import Counter
@@ -115,6 +115,8 @@ class MimSkillTests(ReviewCase):
 
     def test_the_pawnbroker_and_the_energy_focus_keep_their_restrictions(self) -> None:
         # William overruled the write-up here (decisions 19 and 20): a player who wants one gives the unit the
-        # skill group in Edit
+        # skill group in Edit. Energy Focus's sits in its Pirates of the Cathayan Sea group's note now, as the Battle
+        # Monks of Cathay learn it too (William, 8 Dec 2026: "yes that works")
         self.assertTrue(self.skills["Pawnbroker"].startswith("Merchant only."))
-        self.assertTrue(self.skills["Energy Focus"].startswith("Dragon Monks only."))
+        notes = {row["name"]: row["note"] for row in load_json(OUT / "skill-groups.json")}
+        self.assertEqual(notes["Pirates of the Cathayan Sea"], "Energy Focus: Dragon Monks only.")

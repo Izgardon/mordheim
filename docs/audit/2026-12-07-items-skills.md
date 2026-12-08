@@ -138,3 +138,43 @@ difficulty) are the books' own.
    form's placeholder) while the book's weapons now all read "Close Combat". Match the default to the books?
 7. **Caber** (Mutiny in Marienburg, Albion Commandos) reads strength "As user +?" with only Two-handed for rules, as
    our MiM list has it. Its rules are flagged as unwritten in the import report; a number for it is yours.
+
+## William's answers (8 Dec 2026)
+
+1. **"yes if on a list then available".** The store already read it so: who-can's step 4
+   (`apps/warbands/services/who_can.py`, since 21 Nov 2026) gives a warband every item its own warband list sells in
+   its variant, whatever the price rows name. A fresh seed confirms it: in a campaign with every setting ticked, and
+   in one with only the settings always on, no item any book list sells reads "Not available" for a warband of that
+   list's type (a warband of every type a book list serves raised and read once). The table above came from comparing the price rows with the
+   lists, not from who-can. Where it did still warn was the warband list editor: its `who-can/`
+   (`warband_templates/services/template_who_can.py`) read the template's types without its lists, so every line
+   of the table showed "Not available for Druchii." under it in Equipment lists. It now reads the items the list's
+   own lines sell (every variant's, as the editor shows them all; `resolve.template_item_ids`, one query whatever the
+   list's length), so a line on the list never warns, and an item off it still does. No override was added.
+2. **"yes that works"** (option a). The Battle Monks of Cathay group holds our one Energy Focus (an `extra_skills`
+   row, in the Pirates' wording without its limit: "Fighting unarmed, the Hero may give up any number of his
+   Attacks, each for +1 Strength in close combat."), and the Pirates of the Cathayan Sea group holds the same skill
+   with the note "Energy Focus: Dragon Monks only." (the page's `skillGroup.note`, its skill now `ours`). Its
+   setting is mordheimer's for Border Town Burning's (Mordheim 1c, as Lightning Speed's), earlier than Sartosa.
+3. **"we can just leave them".** Heron Strike, Swallow Kick, Water Form and Inch Punch stay in the Battle Monks of
+   Cathay group (a test pins it).
+4. **"first one yes, second keep separate".** Art of the Silent Death is gone: the Pirates of the Cathayan Sea group
+   holds our **Art of Silent Death**, the rulebook's name (Skaven of Clan Eshin), which the Skaven group, the Ninja and
+   two dramatis personae already held. Its text is the rulebook's worded for any warrior
+   ("The warrior has patiently mastered ... with his bare hands ..."; `skill_descriptions`), as Crude Belch was,
+   since a human now learns it; the Pirates' extra sentence (a weapon in hand loses the critical on a 5) is what
+   "with his bare hands" already says. No template fighter or hireling started with or learned the Pirates' name,
+   so nothing else moved. The Dragon Monks' warband rules "Art of Silent Death" (the Pirates' and the Battle Monks', about
+   fighting unarmed) are rules, not this skill, and stay. Excellent Sight and Scent Hound stay two skills.
+5. **"title case".** Warplock Pistol, Crossbow Pistol, Double-handed Weapon and Snake Charmer's Flute (mordheimer's,
+   renamed by `item_names`), Long Daggers, Clockwork Pistol, Clockwork Rifle, Shock Rod and Orichalcum Token (the
+   PDF pages' stubs, renamed in their files). The audit listed nine, and nine is all there are; "Double-handed"
+   keeps its small second half as Double-barrelled Pistol does, and Bec de Corbin, Will o' Wisp and "Quarter Staff
+   (Woodsmen de Artois)" keep their small words. The overrides keyed by the built name (`item_own_rules`,
+   `miscellaneous_subtypes`, the two-handed wording's `covers`), the hired swords', dramatis personae's and Border
+   Town Burning beasts' kits and the tests follow; the hired swords' Orichalcum token *fee* is a resource, not the
+   item, and is unchanged. A test holds every item name in title case. A database seeded before keeps the old nine
+   archived beside the new ones (the seeder matches by name), so production takes a wipe.
+6. **"sure".** A custom weapon left without a range takes "Close Combat" (`items/serializers.py: WEAPON_DEFAULTS`),
+   and the item form's placeholder reads "Close Combat or 24"".
+7. **"will sort later".** The Caber is unchanged.

@@ -549,7 +549,7 @@
   },
   {
     "name": "Art of Silent Death",
-    "description": "The Skaven has patiently mastered the deadly art of open-hand fighting, as taught by the mystics of Cathay in the temples of the far East. In hand-to-hand combat, the Skaven can fight with his bare paws without any penalties and counts as having two weapons (i.e., +1 attack). In addition, a Skaven Hero with this skill will cause a critical hit on a To Wound roll of 5-6 instead of just 6. This skill may be used in conjunction with the Eshin Fighting Claws (+2 Attacks instead of +1)."
+    "description": "The warrior has patiently mastered the deadly art of open-hand fighting, as taught by the mystics of Cathay in the temples of the far East. In hand-to-hand combat, he can fight with his bare hands without any penalties and counts as having two weapons (i.e., +1 attack). In addition, a Hero with this skill will cause a critical hit on a To Wound roll of 5-6 instead of just 6. This skill may be used in conjunction with the Eshin Fighting Claws (+2 Attacks instead of +1)."
   },
   {
     "name": "Unblinking Eye",
@@ -954,6 +954,10 @@
   {
     "name": "Warmonger",
     "description": "Emissary only. The Emissary may make an Ld test before the battle. If the test is successful, D3+1 Raging Peasants join the warband for the next game (this may exceed the maximum number of warriors). Each Raging Peasant in the warband is subject to Hatred for the duration of the battle."
+  },
+  {
+    "name": "Energy Focus",
+    "description": "Fighting unarmed, the Hero may give up any number of his Attacks, each for +1 Strength in close combat."
   },
   {
     "name": "Chaos Engineer",
@@ -1726,14 +1730,6 @@
   {
     "name": "Knowledge of Shadows",
     "description": "Whenever the warrior charges a warrior who could not see him from the start of this turn, because he was hidden or charged on an Initiative test, he gains +1 to hit and +1 on injury rolls."
-  },
-  {
-    "name": "Art of the Silent Death",
-    "description": "The warrior may use his bare hands as weapons with no penalty. Doing so he causes a critical hit on a natural 5 or 6, and gains an attack as if wielding two weapons. At the start of any round he may choose to wield a weapon in any of his hands, but then loses the critical hit on a 5."
-  },
-  {
-    "name": "Energy Focus",
-    "description": "Dragon Monks only. Fighting unarmed, the Hero may give up any number of his Attacks, each for +1 Strength in close combat."
   },
   {
     "name": "Monk Weaponry",

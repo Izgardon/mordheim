@@ -4169,7 +4169,7 @@
   },
   {
     "slug": "warplock-pistol",
-    "name": "Warplock pistol",
+    "name": "Warplock Pistol",
     "variant": "",
     "origin": "mordheimer",
     "type": "Weapon",
@@ -5516,7 +5516,7 @@
   },
   {
     "slug": "double-handed-weapon",
-    "name": "Double-handed weapon",
+    "name": "Double-handed Weapon",
     "variant": "",
     "origin": "mordheimer",
     "type": "Weapon",
@@ -12963,7 +12963,7 @@
   },
   {
     "slug": "snake-charmers-flute",
-    "name": "Snake Charmer's flute",
+    "name": "Snake Charmer's Flute",
     "variant": "",
     "origin": "mordheimer",
     "type": "Miscellaneous",
@@ -14968,7 +14968,7 @@
   },
   {
     "slug": "crossbow-pistol",
-    "name": "Crossbow pistol",
+    "name": "Crossbow Pistol",
     "variant": "",
     "origin": "mordheimer",
     "type": "Weapon",
@@ -22479,7 +22479,7 @@
   },
   {
     "slug": "orichalcum-token",
-    "name": "Orichalcum token",
+    "name": "Orichalcum Token",
     "variant": "",
     "origin": "pdf-warbands",
     "type": "Miscellaneous",
@@ -22573,7 +22573,7 @@
   },
   {
     "slug": "clockwork-pistol",
-    "name": "Clockwork pistol",
+    "name": "Clockwork Pistol",
     "variant": "",
     "origin": "pdf-warbands",
     "type": "Weapon",
@@ -22642,7 +22642,7 @@
   },
   {
     "slug": "clockwork-rifle",
-    "name": "Clockwork rifle",
+    "name": "Clockwork Rifle",
     "variant": "",
     "origin": "pdf-warbands",
     "type": "Weapon",
@@ -26389,7 +26389,7 @@
   },
   {
     "slug": "long-daggers",
-    "name": "Long daggers",
+    "name": "Long Daggers",
     "variant": "",
     "origin": "pdf-warbands",
     "type": "Weapon",
@@ -26410,7 +26410,7 @@
     "rules": [
       {
         "rule": "pair",
-        "text": "Long daggers are used in pairs, one in each hand. A warrior armed with them gains an extra attack for using two weapons."
+        "text": "Long Daggers are used in pairs, one in each hand. A warrior armed with them gains an extra attack for using two weapons."
       },
       {
         "rule": "parry",
@@ -26815,7 +26815,7 @@
   },
   {
     "slug": "shock-rod",
-    "name": "Shock rod",
+    "name": "Shock Rod",
     "variant": "",
     "origin": "pdf-warbands",
     "type": "Weapon",

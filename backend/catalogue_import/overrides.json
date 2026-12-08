@@ -322,6 +322,22 @@
     }
   },
   "item_names": {
+    "Warplock pistol": {
+      "name": "Warplock Pistol",
+      "why": "William, 8 Dec 2026 (the items audit's question 5: \"title case\"): mordheimer spells it in lower case"
+    },
+    "Double-handed weapon": {
+      "name": "Double-handed Weapon",
+      "why": "William, 8 Dec 2026 (the items audit's question 5: \"title case\"): mordheimer spells it in lower case"
+    },
+    "Snake Charmer's flute": {
+      "name": "Snake Charmer's Flute",
+      "why": "William, 8 Dec 2026 (the items audit's question 5: \"title case\"): mordheimer spells it in lower case"
+    },
+    "Crossbow pistol": {
+      "name": "Crossbow Pistol",
+      "why": "William, 8 Dec 2026 (the items audit's question 5: \"title case\"): mordheimer spells it in lower case"
+    },
     "Magic Carpet": {
       "name": "Magic Carpet",
       "type": "Animal",
@@ -1002,7 +1018,7 @@
       ],
       "why": "William, 27 Nov 2026 (the items audit, question 2: D): LOD5 p10"
     },
-    "Orichalcum token": {
+    "Orichalcum Token": {
       "rules": [
         {
           "name": "Orichalcum",
@@ -1581,7 +1597,7 @@
       "Garlic",
       "Hardtack Biscuits",
       "Hellheart",
-      "Orichalcum token",
+      "Orichalcum Token",
       "Silver Powder",
       "Smoke Bomb",
       "Stink Bomb",
@@ -1643,7 +1659,7 @@
       "Scuttling Hand",
       "Shark-tooth Necklace",
       "Silver Death Mask",
-      "Snake Charmer's flute",
+      "Snake Charmer's Flute",
       "Staff of Light",
       "Stromfels Heart",
       "Sun King Mask",
@@ -2148,7 +2164,7 @@
         "Brazier Iron",
         "Chain Sticks",
         "Censer",
-        "Double-handed weapon",
+        "Double-handed Weapon",
         "Dragon Sword",
         "Flail",
         "Great Axe",
@@ -2544,9 +2560,16 @@
       "type": "Battle Monks of Cathay",
       "description": "Emissary only. The Emissary may make an Ld test before the battle. If the test is successful, D3+1 Raging Peasants join the warband for the next game (this may exceed the maximum number of warriors). Each Raging Peasant in the warband is subject to Hatred for the duration of the battle.",
       "source": "Border Town Burning (mordheimer's Battle Monks of Cathay page), the warband's special skills, which our table lacked: the items audit, 7 Dec 2026"
+    },
+    {
+      "name": "Energy Focus",
+      "type": "Battle Monks of Cathay",
+      "description": "Fighting unarmed, the Hero may give up any number of his Attacks, each for +1 Strength in close combat.",
+      "source": "Border Town Burning (mordheimer's Battle Monks of Cathay page) and the Pirates of the Cathayan Sea PDF (Broheim, Sartosa), one skill in the Pirates' wording: the Pirates of the Cathayan Sea group holds it too, its \"Dragon Monks only.\" now that group's note (William, 8 Dec 2026: \"yes that works\")"
     }
   ],
   "skill_descriptions": {
+    "Art of Silent Death (Skaven)": "The warrior has patiently mastered the deadly art of open-hand fighting, as taught by the mystics of Cathay in the temples of the far East. In hand-to-hand combat, he can fight with his bare hands without any penalties and counts as having two weapons (i.e., +1 attack). In addition, a Hero with this skill will cause a critical hit on a To Wound roll of 5-6 instead of just 6. This skill may be used in conjunction with the Eshin Fighting Claws (+2 Attacks instead of +1). (RB 93)",
     "Quick Thinker (Dwarf Exiled Engineers)": "The dwarf may add +1 to any roll on the experimental weapons chart. (MiM)",
     "Trap Expert (Academic)": "This Hero is able to detect traps in the tombs with relative ease. A character who possesses this skill will never set off traps himself (but may be subject to their effects if he is too close when it goes off). He can attempt to disarm traps by stopping at the trap during his Movement phase, and may do nothing else that turn. To disarm a Simple trap, roll 6+ on 2D6. To disarm a Complex trap, roll 8+ on 2D6. If unsuccessful, he must test against his Initiative; a failed test means he sets off the trap himself. He can also attempt to restore dud or previously de-activated traps: roll a D6 (1-4 Simple, 5-6 Complex), then roll 6+ on 2D6 to restore a Simple trap or 8+ on 2D6 for a Complex trap. Failure means the trap fails to activate. Either half may be taken up to four times, taking 1 off its roll each time, so that at the limit a Simple trap is disarmed on a 2+ and a Complex trap on a 4+.",
     "Mutant (Beastmen Raiders)": "The Hero may buy one mutation from the Possessed Mutation list. This skill may be taken only once. (EiF 74)",

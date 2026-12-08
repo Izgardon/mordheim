@@ -691,7 +691,7 @@
         "quantity": 1
       },
       {
-        "item": "Crossbow pistol",
+        "item": "Crossbow Pistol",
         "quantity": 1
       },
       {
@@ -3548,7 +3548,7 @@
     "spells": [],
     "equipment": [
       {
-        "item": "Double-handed weapon",
+        "item": "Double-handed Weapon",
         "quantity": 1
       }
     ],
@@ -5130,7 +5130,7 @@
     "spells": [],
     "equipment": [
       {
-        "item": "Double-handed weapon",
+        "item": "Double-handed Weapon",
         "quantity": 1
       }
     ],
@@ -5358,7 +5358,7 @@
         "quantity": 1
       },
       {
-        "item": "Warplock pistol",
+        "item": "Warplock Pistol",
         "quantity": 1
       }
     ],

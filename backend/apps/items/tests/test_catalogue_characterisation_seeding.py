@@ -97,7 +97,7 @@ class SeedAllTests(TestCase):
                 # skips them
                 "Item": 573,  # the import's 445 (its 14 animals are beasts'; the PDFs' stubs among them, Athel Loren's ten and the Sealed City's thirteen) + one Animal item per beast; the Bearcloak, the Masters of Horror Repeater Pistol, the Mutiny in Marienburg Lamp of the Djinn and the Altdorf Quarterstaff merged into ours and the Athel Loren Poison Wind Globe and the Druchii Sea Dragon Cloak separated from ours (William, 12 Nov 2026); the Marienburg bestiary's owl and falcon and its seventeen Men and Monsters creatures bring 19 Animal items more; Sartosa's Stegadon Gun is one more of the import's and its Trained Monkey one more Animal item, while Refined Powder only renames Powder Monkey; the Cardinal of Contagion's Pox Staff is one more, with no price row, so nobody buys it (William, 13 Nov 2026); ten Mutiny in Marienburg stubs that duplicate an item of ours are merged away, their prices carried onto it, and the Border Town Burning bear and Marienburg's wild dogs join ours, two Animal items fewer (William, 15 Nov 2026); Marienburg's boar mount is our War Boar, one Animal item fewer (William, 16 Nov 2026); the Karak Azgal Map is one more (William, 21 Nov 2026); Athel Loren's seven shop items are left out again, since none has rules (William, 21 Nov 2026: "if not rules then dont import"); Relics of the Crusades brings 21 items more and its Arabian Steed one more Animal item (William, 21 Nov 2026); the Marienburg Annual's ten beasts (eight daemons, the Great Eagle and the Great Stag) bring 10 Animal items more and its Howdah one more (23 Nov 2026); Club, Mace or Hammer is split into a Club, a Mace and a Hammer, two more (William, 26 Nov 2026); the Ninja Gnoblar's Bo is one more, with no price row, and the Ostermark Roadwardens' Perpetual Torch and the Kislev Ranger's Hunter's Cloak one more each, and Sartosa's Banner - Jolly Roger our Jolly Roger, one fewer (William, 27 Nov 2026)
                 "ItemRule": 54,  # the import's shared rules, the Metal Mongers' Experimental Technology, the Watchmen's Map and Sartosa's Pirate Banner among them
-                "Skill": 569,  # the import's 534 (one per name, the Battle Monks of Cathay's four Border Town Burning skills (the items audit, 7 Dec 2026), the Marienburg Annual's nine (eight new Strength and Combat skills and Resilience (Annual)), Relics of the Crusades' ten Holy skills and its Smith (Academic), Athel Loren's 14 and Mutiny in Marienburg's ten generic skills among them) + the 42 hired swords' own skills the book lacks (the Runesmith's Rune Use and Durable are his rules, William, 21 Nov 2026), 20 of them broheim's hireling sections'; Blending into the Sands, No Pain, Numb, Fear, Rotten Body (Mousillon) and Savage Fury (Albion Barbarians) merged into ours (William, 12 Nov 2026); the two Wood Elf Seekers are one (the skills audit, 27 Nov 2026); the Prospector's Loner and Prospector are his rules (William, 27 Nov 2026); the Dark Elves' Powerful Build is its own (William, 27 Nov 2026); the Night Goblins' Infiltrate is Infiltration, and the Dwarf Pathfinder's Pathfinder and the Human Scout's Sit in Wait the Infiltration they start with (William, 27 Nov 2026); the Kislev Ranger's Seeker is our one Seeker (William, 27 Nov 2026); the Forest Goblins' Animosity is a warband rule (William, 27 Nov 2026)
+                "Skill": 568,  # the import's 533 (one per name, the Battle Monks of Cathay's four Border Town Burning skills (the items audit, 7 Dec 2026), the Pirates of the Cathayan Sea's Art of the Silent Death our Art of Silent Death (William, 8 Dec 2026), the Marienburg Annual's nine (eight new Strength and Combat skills and Resilience (Annual)), Relics of the Crusades' ten Holy skills and its Smith (Academic), Athel Loren's 14 and Mutiny in Marienburg's ten generic skills among them) + the 42 hired swords' own skills the book lacks (the Runesmith's Rune Use and Durable are his rules, William, 21 Nov 2026), 20 of them broheim's hireling sections'; Blending into the Sands, No Pain, Numb, Fear, Rotten Body (Mousillon) and Savage Fury (Albion Barbarians) merged into ours (William, 12 Nov 2026); the two Wood Elf Seekers are one (the skills audit, 27 Nov 2026); the Prospector's Loner and Prospector are his rules (William, 27 Nov 2026); the Dark Elves' Powerful Build is its own (William, 27 Nov 2026); the Night Goblins' Infiltrate is Infiltration, and the Dwarf Pathfinder's Pathfinder and the Human Scout's Sit in Wait the Infiltration they start with (William, 27 Nov 2026); the Kislev Ranger's Seeker is our one Seeker (William, 27 Nov 2026); the Forest Goblins' Animosity is a warband rule (William, 27 Nov 2026)
                 "SkillGroup": 137,  # the import's 108 (Pirates (TBMF) folded into Pirates, and the Forest Goblins' two lists gone with their Animosity, 27 Nov 2026) (Athel Loren's three, Relics of the Crusades' Holy) + a group of his own for each of 25 hired swords, 9 of them broheim's hireling sections'
                 # the Mousillon Priest of Morr's Rituals of Morr are his lore (William, 27 Nov 2026), so his four that
                 # share a name with the Funerary Rites, worded otherwise, are made in it rather than linking those: 4 more
@@ -708,7 +708,7 @@ class SeedAllTests(TestCase):
             rules("Dragon Ogre"), {"Fear", "Large", "Scaly Skin (Dragon Ogre)", "Storm Rage (Dragon Ogre)"}
         )
         kit = ogre.bestiary_entry_items.values_list("item__name", "quantity")
-        self.assertEqual(list(kit), [("Double-handed weapon", 1)])
+        self.assertEqual(list(kit), [("Double-handed Weapon", 1)])
         daemonic = {"Fear", "Immune to Poison", "Immune to Psychology (Beasts of the East)", "Daemonic Aura (Beasts of the East)"}  # fmt: skip
         self.assertEqual(rules("Plaguebearer"), daemonic | {"Cloud of Flies"})  # the Blessing of Nurgle, the same rule
         self.assertEqual(rules("Hydra"), {"Fear", "Loss of Heads (Hydra)", "Regeneration (Hydra)", "No Pain", "Gigantic Monster (Beasts of the East)"})  # fmt: skip
@@ -836,8 +836,9 @@ class SeedAllTests(TestCase):
         # the two lists are two groups sharing Cutlass Master and Swashbuckler
         # the Marienburg Annual's nine among them (William, 23 Nov 2026); the two Wood Elf Seekers are one (27 Nov 2026)
         # and the Dark Elves' Powerful Build its own, the Night Goblins' Infiltrate Infiltration and Animosity a
-        # warband rule (William, 27 Nov 2026); the Battle Monks of Cathay's four (the items audit, 7 Dec 2026)
-        self.assertIn("Skills import complete. Created: 532, Updated: 0", self.output)
+        # warband rule (William, 27 Nov 2026); the Battle Monks of Cathay's four (the items audit, 7 Dec 2026); the
+        # Pirates of the Cathayan Sea's Art of the Silent Death our Art of Silent Death (William, 8 Dec 2026)
+        self.assertIn("Skills import complete. Created: 531, Updated: 0", self.output)
         self.assertIn("If he Falls during a battle", Skill.objects.get(name="Sea Legs").description)
         self.assertIn("swings through rope and rigging", Skill.objects.get(name="Sea Legs (TBMF)").description)
         # and since William merged the lists (27 Nov 2026) one Pirates group holds both Sea Legs
@@ -903,7 +904,7 @@ class SeedAllTests(TestCase):
             ("Roadwarden", "Riding/Draft Horse"),
             ("Freelancer", "Warhorse"),
             ("Hobgoblin Scout", "Giant Wolf"),
-            ("Priest of Morr", "Double-handed weapon"),
+            ("Priest of Morr", "Double-handed Weapon"),
         }
         equipped = set(HiredSwordItem.objects.values_list("hired_sword__name", "item__name"))
         self.assertLessEqual(links, equipped)
