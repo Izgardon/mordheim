@@ -9,7 +9,7 @@ from django.test import SimpleTestCase
 from catalogue_import.common import load_json
 from catalogue_import.sources import OUT
 from catalogue_import.tests.review_support import ReviewCase
-from catalogue_import.text import item_rule_tables
+from catalogue_import.text import Table, item_rule_tables
 
 LINES_OF_CELLS = re.compile(r"^[^\n|]+ \| [^\n]+\n[^\n|]+ \| ", re.M)
 
@@ -21,7 +21,7 @@ class ItemRuleTableTests(SimpleTestCase):
         self.assertEqual(tables, [{"columns": ["D6", "Effect"], "rows": [["1-3", "Nothing."], ["4-6", "Frenzy."]]}])
 
     def test_a_table_the_rule_already_has_keeps_its_number(self) -> None:
-        held = {"columns": ["D6", "Misfire"], "rows": [["1", "Boom!"]]}
+        held: Table = {"columns": ["D6", "Misfire"], "rows": [["1", "Boom!"]]}
         text, tables = item_rule_tables("Then:\n\nD6 | Result\n1 | Scrap.", [held])
         self.assertEqual(text, "Then:\n\n{{table:2}}")
         self.assertEqual(tables[0], held)

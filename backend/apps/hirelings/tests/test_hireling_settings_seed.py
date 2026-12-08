@@ -35,4 +35,6 @@ class SeededSettingTests(TestCase):
         self.assertEqual(self.setting_of(Skill, name="Fey"), "mordheim")
         self.assertEqual(self.setting_of(Skill, name="Sniper"), "nemesis-crown")  # the Hochland Bandits' own
         self.assertEqual(self.setting_of(Skill, name="Sniper (Shadow Warriors)"), "mordheim-1b")
-        self.assertEqual(self.setting_of(Skill, name="Tunneler"), "mordheim")  # not on mordheimer
+        self.assertEqual(self.setting_of(Skill, name="Seismic Toss"), "mordheim")  # not on mordheimer
+        # its own text says (MiM): its book's setting (the items audit, 7 Dec 2026)
+        self.assertEqual(self.setting_of(Skill, name="Tunneler"), "mutiny-in-marienburg")
