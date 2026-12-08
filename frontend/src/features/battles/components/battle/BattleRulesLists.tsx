@@ -79,7 +79,6 @@ export function HouseRuleRows({ campaignId, openKey, onToggle }: ListProps) {
             rule={rule}
             open={openKey === key}
             onToggle={() => onToggle(key)}
-            onClose={() => onToggle(key)}
             isMobile
           />
         );

@@ -121,7 +121,6 @@ export default function HouseRules() {
                 rule={rule}
                 open={params.isOpen(key)}
                 onToggle={() => params.toggle(key)}
-                onClose={params.close}
                 isMobile={isMobile}
               >
                 {canManage ? (

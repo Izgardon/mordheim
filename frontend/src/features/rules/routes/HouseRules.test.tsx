@@ -86,6 +86,18 @@ describe("The House rules page", () => {
     ).toBeTruthy();
   });
 
+  it("opens a rule to its text alone: its head already names it, and its chevron closes it", async () => {
+    const user = setupUser();
+    fakeApi.on(`GET /campaigns/${CAMPAIGN_ID}/`, campaignFor("player"));
+    renderApp(PAGE);
+
+    await user.click(await screen.findByRole("button", { name: /^Long winter/ }));
+
+    expect(await screen.findByText("Long winter text.")).toBeInTheDocument();
+    expect(screen.getAllByText("Long winter")).toHaveLength(1);
+    expect(screen.queryByRole("button", { name: "Close" })).toBeNull();
+  });
+
   it("filters by category", async () => {
     const user = setupUser();
     fakeApi.on(`GET /campaigns/${CAMPAIGN_ID}/`, campaignFor("player"));
