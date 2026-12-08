@@ -228,7 +228,7 @@ describe("The map's own rules", () => {
     const line = screen.getByRole("region", { name: "Map rules" });
     await user.click(within(line).getByRole("button", { name: "Explore the districts" }));
     const first = screen.getByRole("article", { name: "Explore the districts" });
-    await user.click(within(first).getByRole("button", { name: "Move right" }));
+    await user.click(within(first).getByRole("button", { name: "Move down" }));
     expect(fakeApi.bodyOf(`PUT /campaigns/${CAMPAIGN_ID}/campaign-rules/order/`)).toEqual({
       ids: [22, 21, 23],
       kind: "map",

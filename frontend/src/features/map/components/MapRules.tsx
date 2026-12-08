@@ -112,7 +112,6 @@ export default function MapRules({
                       description: getErrorMessage(failure),
                     })
                   }
-                  labels={["Move left", "Move right"]}
                 />
               )
             : undefined
