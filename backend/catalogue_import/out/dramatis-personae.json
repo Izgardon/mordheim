@@ -1224,7 +1224,7 @@
     "toughness": 4,
     "wounds": 2,
     "initiative": 4,
-    "attacks": 4,
+    "attacks": "3(4)",
     "leadership": 9,
     "armour_save": null,
     "large": false,
@@ -5197,7 +5197,7 @@
     "specials": [
       {
         "name": "Staff of Light",
-        "description": "The staff can dispel a single enemy spell spell per turn on a roll of 4+. The staff also counts as a Halberd."
+        "description": "The staff can dispel a single enemy spell per turn on a roll of 4+. The staff also counts as a Halberd."
       },
       {
         "name": "The Triskele",

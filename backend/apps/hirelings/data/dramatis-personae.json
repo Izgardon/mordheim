@@ -191,7 +191,7 @@
     "toughness": 4,
     "wounds": 2,
     "initiative": 4,
-    "attacks": 4,
+    "attacks": "3(4)",
     "leadership": 9,
     "armour_save": null,
     "large": false,

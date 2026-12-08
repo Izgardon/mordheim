@@ -979,7 +979,7 @@ mordheimer's New Warband Format snapshot (31 Oct 2026) as `out/warband-templates
 | list lines | 3992 |
 | warband rules | 514 |
 | upgrades | 179 |
-| the templates' own specials | 1115 |
+| the templates' own specials | 1117 |
 
 ### List lines
 
@@ -1055,7 +1055,7 @@ Written values, kept as written:
 | lustrian-reavers | Tilean Hunting Hawk | wounds -, leadership - |
 | marauders-of-chaos | Condemned | weapon_skill D6, strength D6, toughness D6, attacks D3 |
 | marauders-of-chaos | Spawn of Chaos | movement 2D6, attacks D6+1 |
-| night-goblins-web | Cave Squig | movement 2d6 |
+| night-goblins-web | Cave Squig | movement 2D6 |
 | night-goblins-web | Great Squig | movement 3D6 |
 | night-goblins | Cave Squig | movement 2D6 |
 | orc-mob | Cave Squig | movement 2D6 |

@@ -20224,6 +20224,11 @@
             "name": "Immune to Psychology (Plague Cart)",
             "type": "Warband - Carnival of Chaos",
             "description": "The Plague Cart and Guardian are considered Daemonic and don’t know the concept of fear. The Plague Cart automatically passes any Leadership-based test it is required to take."
+          },
+          {
+            "name": "Plague Cart profiles",
+            "type": "Warband - Carnival of Chaos",
+            "description": "Wheel: M -, WS -, BS -, S -, T 6, W 1, I -, A -, Ld -.\nHorse: M 8, WS -, BS -, S 3, T 3, W 1, I 3, A -, Ld -.\nGuardian: M -, WS 3, BS -, S 3, T 3, W -, I 3, A 1, Ld -."
           }
         ],
         "skills": []
@@ -23767,6 +23772,11 @@
           {
             "name": "Immune to Psychology",
             "type": "Psychology"
+          },
+          {
+            "name": "Slaaneshi Devout profiles",
+            "type": "Warband - Court of the Profane Pleasures",
+            "description": "Male Form: M 4, WS 4, BS 3, S 4, T 4, W 1, I 3, A 2, Ld 7.\nFemale Form: M 6, WS 3, BS 4, S 3, T 3, W 1, I 5, A 1, Ld 9."
           }
         ],
         "skills": []
@@ -73532,7 +73542,7 @@
         "group_min": 1,
         "group_max": 5,
         "stats": {
-          "movement": "2d6",
+          "movement": "2D6",
           "weapon_skill": 4,
           "ballistic_skill": 0,
           "strength": 4,

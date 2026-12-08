@@ -3,6 +3,7 @@ skill groups (a variant's table where it differs), spell lores, the caster, lead
 specials (the template's own, "Warband - Mercenaries", or our Large, Wizard and Priest). A PDF page's fighter says
 what a variant changes about him himself (`variantChanges`), where a snapshot page's is William's answer."""
 
+import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from functools import cache
@@ -44,6 +45,8 @@ STATS = {
     "ld": "leadership",
 }
 LARGE_RULES = {"large", "large target", "large monster"}
+DICE = re.compile(r"(?<![A-Za-z])d(?=\d)")
+LABELS = {short: "Ld" if short == "ld" else short.upper() for short in STATS}
 OURS = {"large": ("Large", "Trait"), "wizard": ("Wizard", "Caster"), "priest": ("Priest", "Caster")}
 
 
@@ -89,6 +92,7 @@ def profile(page: str, fighter: dict[str, Any], log: FighterLog) -> dict[str, in
     for short, name in STATS.items():
         value = block.get(short)
         text = str(value).strip().replace("–", "-") if value is not None else "-"
+        text = DICE.sub("D", text)  # "2d6" as every other page writes it, "2D6" (the Night Goblins' (web) Cave Squig)
         if isinstance(value, int) and not isinstance(value, bool):
             stats[name] = value
         elif text.isdigit():
@@ -98,6 +102,23 @@ def profile(page: str, fighter: dict[str, Any], log: FighterLog) -> dict[str, in
     if written:
         log.written.append((page, fighter["name"], written))
     return stats
+
+
+def other_profiles(fighter: dict[str, Any], owner: str) -> dict[str, str] | None:
+    """His profiles after the first (the Carnival's Plague Cart: its Wheel, Horse and Guardian; the Devout's two forms)
+    as a rule of his own, one line each, as a persona's mount is kept (personae.other_profiles), since a fighter holds
+    one profile (the audit of 7 Dec 2026: they were dropped)."""
+    block = fighter.get("statblock")
+    if not isinstance(block, list) or len(block) < 2:
+        return None
+    lines = []
+    for row in block[1:]:
+        title = plain(row.get("title") or "").strip() or "Second profile"
+        values = ", ".join(
+            f"{LABELS[short]} {str(row.get(short, '-')).strip().replace('–', '-') or '-'}" for short in STATS
+        )
+        lines.append(f"{title}: {values}.")
+    return {"name": f"{plain(fighter['name'])} profiles", "type": owner, "description": "\n".join(lines)}
 
 
 def race_of(page: str, fighter: dict[str, Any], races: set[str], log: FighterLog) -> str | None:
@@ -300,6 +321,8 @@ def build_fighter(
         log.lore_only.append((page, plain(fighter["name"])))
         caster = "No"
     specials, leader, large = rules(page, fighter, context["owner"], caster, _kept(context, fighter), log)
+    if (profiles := other_profiles(fighter, context["owner"])) is not None:
+        specials.append(profiles)
     base, changes = skill_types(page, fighter, context["variants"], log, context.get("special_groups"))
     stats = profile(page, fighter, log)
     variant_numbers(page, plain(fighter["name"]), stats, changes)

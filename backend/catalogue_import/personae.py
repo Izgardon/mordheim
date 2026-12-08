@@ -31,6 +31,8 @@ LABELS = {short: "Ld" if short == "ld" else short.upper() for short in STATS}
 NAMED = re.compile(r"<(Tooltip|a)\b[^>]*>(.*?)</\1>", re.S | re.I)
 CASTERS = ("Wizard", "Priest")
 DIFFICULTY = re.compile(r"^Difficulty: (\d+)\s*")  # a rule written as a spell (the Crow Master's Decay of Ages)
+# mordheimer's slips in a rule's words, put right (the audit of 7 Dec 2026)
+SLIPS = {"a single enemy spell spell per turn": "a single enemy spell per turn"}  # the Truthsayer's staff
 FLAVOUR = re.compile(r"^\*[^*\n]+\*$")  # a paragraph the site sets in italics: the spell's flavour
 ONE_BATTLE = re.compile(r"\bwanderers?\b|for the duration of (?:the|one|a) battle|only ever stays", re.I)
 
@@ -115,6 +117,8 @@ def _rule_text(text: str) -> str:
     and without the flavour the site sets in italics (the spells audit, 27 Nov 2026: L1)."""
     paragraphs = [part for part in text.split("\n\n") if not FLAVOUR.match(part.strip())]
     text = "\n\n".join(paragraphs)
+    for slip, right in SLIPS.items():
+        text = text.replace(slip, right)
     return DIFFICULTY.sub(lambda found: f"Difficulty {found.group(1)}. ", text, count=1)
 
 

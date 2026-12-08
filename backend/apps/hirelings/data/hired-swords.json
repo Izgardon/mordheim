@@ -1174,7 +1174,7 @@
       },
       {
         "name": "Warpfire Thrower",
-        "description": "The Clan Skryre Rat Ogre has a smaller version of the dreaded warpfire thrower built into one of its arms.\n\nRange: 6\"\nStrength: 4\nSave Modifier: -1"
+        "description": "The Clan Skryre Rat Ogre has a smaller version of the dreaded warpfire thrower built into one of its arms.\n\nRange: 6\"\nStrength: 4\nSave Modifier: -1\n\nJet of Flame: Draw a line 6\" long and 2\" wide. All models in its path are hit on a 4+ with no modifiers. In addition, the warpfire thrower causes fire damage (see the rules for the Brazier Iron)."
       },
       {
         "name": "Unreliable",
@@ -1400,7 +1400,8 @@
       "unique_to": "Any Dwarf or Human warband (excluding followers of chaos)",
       "available_skill_types": [
         "Combat",
-        "Shooting"
+        "Shooting",
+        "Dwarf Rangers"
       ],
       "available_special_skills": [],
       "grade": "1b",
@@ -2701,7 +2702,7 @@
   {
     "name": "Wolf Priest of Ulric",
     "type": "Hired Sword",
-    "description": "The Wolf Priests of Ulric hail from Middenheim, the city of the White Wolf, built on a plateau that according to legend was created by a mighty blow from Ulric's fist. Ulric, the White Wolf, is the god of winter and a violent god, and his priests see the hammer-like blow of the comet on Mordheim as Ulric's judgment on the decadent Sigmarites.",
+    "description": "The Wolf Priests of Ulric hail from Middenheim, the city of the White Wolf, built on a plateau that according to legend was created by a mighty blow from Ulric's fist. Ulric, the White Wolf, is the god of winter and a violent god, and his priests see the hammer-like blow of the comet on Mordheim as Ulric's judgment on the decadent Sigmarites.\n\nWolf: M 6, WS 4, BS 0, S 4, T 4, W 1, I 4, A 2, Ld 5.\nYou need to add Wolf's profile yourself: a hire holds only his own.",
     "movement": 4,
     "weapon_skill": 3,
     "ballistic_skill": 2,
@@ -2908,7 +2909,7 @@
     "toughness": 3,
     "wounds": 1,
     "initiative": 3,
-    "attacks": 1,
+    "attacks": "1(2)",
     "leadership": 7,
     "armour_save": null,
     "large": false,
@@ -3445,7 +3446,7 @@
     "weapon_skill": 3,
     "ballistic_skill": 4,
     "strength": 3,
-    "toughness": 3,
+    "toughness": "3*",
     "wounds": 1,
     "initiative": 3,
     "attacks": 1,
@@ -3464,7 +3465,7 @@
       },
       {
         "name": "Lycanthrope",
-        "description": "The Cursed Hillman is a werewolf. Any time he loses a wound, he must roll a D6. On a roll of 4+, the beast within escapes and he transforms into a werewolf. Ignore any injury table rolls. Should he not transform, roll on the injury table at -1 (thus knocked down is 2-3, stunned is 4-5, and OOA is on a 6 only). While in wolf-form, he has a bonus Bite attack. This is resolved at -1S."
+        "description": "The Cursed Hillman is a werewolf. Any time he loses a wound, he must roll a D6. On a roll of 4+, the beast within escapes and he transforms into a werewolf. Ignore any injury table rolls. Should he not transform, roll on the injury table at -1 (thus knocked down is 2-3, stunned is 4-5, and OOA is on a 6 only). While in wolf-form, he has a bonus Bite attack. This is resolved at -1S.\n\nWolf form: M 7, WS 4, BS 0, S 4, T 4, W 2, I 5, A 2(3), Ld 6."
       }
     ],
     "skills": [],
@@ -3963,7 +3964,7 @@
   {
     "name": "Halfling Knight",
     "type": "Hired Sword",
-    "description": "While few and far between as they are, it is not unheard of for a halfling to strive for a little more renown than their kin. These brave (or foolish) halflings take up arms and mount their faithful hounds, riding into battle with all the courage of a knight of the realm, if not quite the same stature.",
+    "description": "While few and far between as they are, it is not unheard of for a halfling to strive for a little more renown than their kin. These brave (or foolish) halflings take up arms and mount their faithful hounds, riding into battle with all the courage of a knight of the realm, if not quite the same stature.\n\nHound: M 5*, WS 4, BS 0, S 4, T 3, W 1, I 4, A 1, Ld 5.\nYou need to add Hound's profile yourself: a hire holds only his own.",
     "movement": 4,
     "weapon_skill": 3,
     "ballistic_skill": 3,
@@ -4030,7 +4031,7 @@
     "name": "Imperial Tactician",
     "type": "Hired Sword",
     "description": "The Empire is famed for its superior generals and expert field commanders. When not in war, these same tacticians can be found offering their services to those who can afford them, bringing their strategic genius to the streets of Mordheim.",
-    "movement": 4,
+    "movement": "4(3)",
     "weapon_skill": 4,
     "ballistic_skill": 3,
     "strength": 3,
@@ -5453,7 +5454,8 @@
         "Combat",
         "Academic",
         "Strength",
-        "Speed"
+        "Speed",
+        "Sisters of Sigmar"
       ],
       "available_special_skills": [],
       "grade": "2b",
@@ -5600,7 +5602,8 @@
       ],
       "available_skill_types": [
         "Combat",
-        "Strength"
+        "Strength",
+        "Academic"
       ],
       "available_special_skills": [],
       "grade": "2b",
@@ -7592,7 +7595,8 @@
       ],
       "available_skill_types": [
         "Shooting",
-        "Speed"
+        "Speed",
+        "Academic"
       ],
       "available_special_skills": []
     }

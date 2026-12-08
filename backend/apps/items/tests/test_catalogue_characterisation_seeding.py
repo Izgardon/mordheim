@@ -167,8 +167,10 @@ class SeedAllTests(TestCase):
                 # the one Seeker skill he starts with (William, 27 Nov 2026), 4 fewer; the Dwarf Rangers' Runesmith's
                 # The Jealousy of Runes (William, 27 Nov 2026), 1 more
                 # and the Kislev Ranger's Hunter's Cloak is an item of its own (the items audit, 27 Nov 2026), 1 fewer;
-                # each characteristic an injury lowers gives its injury as a special (William, 1 Dec 2026), 8 more
-                "Special": 2002,
+                # each characteristic an injury lowers gives its injury as a special (William, 1 Dec 2026), 8 more;
+                # the Plague Cart's and the Slaaneshi Devout's later profiles as rules of their own (the lists audit,
+                # 7 Dec 2026), 2 more
+                "Special": 2004,
                 # 14 mounts, 10 pets (the Sorcerous Society's four familiars), 39 creatures (17 from MiM, 28 Border
                 # Town Burning's Beasts of the East)
                 # 15 mounts (the Sealed City's Beast of Burden the newest), 12 pets (the Sorcerous Society's four
