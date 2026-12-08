@@ -72,7 +72,7 @@ function RemoveMemberDialog({
         </div>
       }
       error={removal.removeError}
-      confirmText={removal.isRemoving ? "Removing…" : "Remove from campaign"}
+      confirmText={removal.isRemoving ? "Removing…" : "Remove"}
       confirmDisabled={!target || preview.isPending}
       isConfirming={removal.isRemoving}
       onConfirm={() => void removal.handleRemoveMember()}
