@@ -73,18 +73,24 @@ function goldAndDice(fee: Fee) {
   return price ? `${price} gc` : "";
 }
 
-/** "70 + 3D6 gc", "90 gc + 5 Campaign points", "1 Wyrdstone", "Takes a hero's place", "-". */
-export function formatFee(raw: Fee | null | undefined) {
+/**
+ * A fee's parts, each a line a narrow column can set on its own: ["90 gc", "5 Campaign points"],
+ * ["Takes a hero's place"], ["-"].
+ */
+export function feeParts(raw: Fee | null | undefined): string[] {
   const fee = feeOf(raw);
-  if (fee.kind === "none") return "None";
-  if (fee.kind === "replaces_hero") return "Takes a hero's place";
-  if (fee.kind === "special") return "See their rules";
+  if (fee.kind === "none") return ["None"];
+  if (fee.kind === "replaces_hero") return ["Takes a hero's place"];
+  if (fee.kind === "special") return ["See their rules"];
   const parts = [
     goldAndDice(fee),
     ...fee.resources.map((line) => `${line.amount} ${line.resource}`),
   ].filter(Boolean);
-  return parts.join(" + ") || "-";
+  return parts.length ? parts : ["-"];
 }
+
+/** "70 + 3D6 gc", "90 gc + 5 Campaign points", "1 Wyrdstone", "Takes a hero's place", "-". */
+export const formatFee = (raw: Fee | null | undefined) => feeParts(raw).join(" + ");
 
 /** An upkeep in the middle of a line: "upkeep 10 gc", "no upkeep", "upkeep: see their rules". */
 export function upkeepWords(raw: Fee | null | undefined) {

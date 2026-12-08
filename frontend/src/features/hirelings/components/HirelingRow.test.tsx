@@ -38,13 +38,14 @@ describe("HirelingRow", () => {
     expect(screen.getByText("upkeep 30 gc")).toBeInTheDocument();
   });
 
-  it("lets a long fee wrap in its web column instead of running into the next", () => {
+  it("sets a fee in resources a part to a line on the web, never running into the next column", () => {
     const fee = {
       ...blankFee(),
       gold: 90,
       resources: [{ resource: "Campaign points", amount: 5 }],
     };
     renderRow(hiredSword({ hire_fee: fee }), false);
-    expect(screen.getByText("90 gc + 5 Campaign points")).toHaveClass("!whitespace-normal");
+    expect(screen.getByText("90 gc")).toBeInTheDocument();
+    expect(screen.getByText("+ 5 Campaign points")).toBeInTheDocument();
   });
 });
