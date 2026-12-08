@@ -21,13 +21,7 @@ export default function RatingWindow({
   rows,
 }: RatingWindowProps) {
   return (
-    <ModalSheet
-      open={open}
-      onOpenChange={onOpenChange}
-      kicker={warbandName}
-      title="Warband rating"
-      closeButton
-    >
+    <ModalSheet open={open} onOpenChange={onOpenChange} kicker={warbandName} title="Warband rating">
       {ratingSections(rows).map((section) => (
         <WindowSection key={section.kind} label={section.label}>
           {section.rows.map((row) => (

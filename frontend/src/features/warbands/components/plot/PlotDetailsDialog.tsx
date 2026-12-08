@@ -33,7 +33,6 @@ export default function PlotDetailsDialog({
       title={plot.name}
       description="What this plot scores and what its achievements give."
       className="max-w-[640px]"
-      closeButton
     >
       {plot.summary ? (
         <p className="m-0 whitespace-pre-line text-sm text-ink">{plot.summary}</p>

@@ -143,7 +143,7 @@ describe("The Locations page", () => {
     await user.type(within(dialog).getByLabelText("Rules"), " Twice.");
     await user.keyboard("{Escape}");
 
-    const confirm = await screen.findByRole("dialog", { name: "Discard changes?" });
+    const confirm = await screen.findByRole("dialog", { name: "Discard your changes?" });
     await user.click(within(confirm).getByRole("button", { name: "Discard" }));
     await waitFor(() =>
       expect(screen.queryByRole("dialog", { name: "Edit the location" })).toBeNull()

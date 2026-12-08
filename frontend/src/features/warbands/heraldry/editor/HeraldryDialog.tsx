@@ -74,7 +74,6 @@ export function HeraldryDialog({ open, onOpenChange, warband, onSaved }: Props) 
       kicker={warband.name}
       title={raised ? "Your banner" : "Raise your banner"}
       className="max-w-[720px]"
-      closeButton
       footer={
         <div className="flex w-full flex-wrap items-center justify-end gap-2">
           {error ? (

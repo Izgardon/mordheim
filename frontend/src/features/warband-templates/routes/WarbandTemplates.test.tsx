@@ -18,6 +18,7 @@ import { setupUser } from "@/test/user-event";
 import type { WarbandTemplate } from "../types/template-types";
 
 // The campaign's routes load on demand; importing them first lets each lazy() resolve at once.
+import { findView } from "@/test/surface-view";
 import "@/features/campaigns/routes/CampaignLayout";
 import "@/features/warband-templates/routes/WarbandTemplates";
 
@@ -440,7 +441,8 @@ describe("Making and editing templates on the Warbands page", () => {
     const making = screen.getByRole("dialog", { name: "Make a list" });
 
     await user.click(within(making).getByRole("button", { name: "Import a list" }));
-    const dialog = screen.getByRole("dialog", { name: "Import a list" });
+    // it takes over Make a list's frame (William, 7 Dec 2026)
+    const dialog = await findView("Import a list");
     await user.type(within(dialog).getByLabelText("Code"), "WTCH2345");
     expect(await within(dialog).findByText("Night Watch")).toBeInTheDocument();
     await user.click(within(dialog).getByRole("button", { name: "Import" }));

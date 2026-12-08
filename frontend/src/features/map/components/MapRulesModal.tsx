@@ -34,7 +34,6 @@ export default function MapRulesModal({
       kicker="Campaign map"
       title="Map rules"
       className="max-w-[720px]"
-      closeButton
     >
       <div className="flex flex-col">
         {rows.map((row) => {

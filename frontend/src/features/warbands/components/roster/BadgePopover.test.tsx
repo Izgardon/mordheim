@@ -28,7 +28,7 @@ describe("a badge's sheet on a phone", () => {
     cardHead.mockClear();
     expect(screen.getByRole("dialog", { name: "First Blood" })).toBeInTheDocument();
 
-    fireEvent.click(screen.getByTestId("sheet-scrim"));
+    fireEvent.click(screen.getByTestId("surface-scrim"));
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(cardHead).not.toHaveBeenCalled();

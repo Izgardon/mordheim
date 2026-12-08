@@ -114,7 +114,7 @@ describe("A tap outside the sheet", () => {
       </div>
     );
 
-    fireEvent.click(screen.getByTestId("sheet-scrim"));
+    fireEvent.click(screen.getByTestId("surface-scrim"));
 
     expect(held).not.toHaveBeenCalled();
     expect(onOpenChange).toHaveBeenCalledWith(false);

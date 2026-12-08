@@ -15,13 +15,7 @@ type UnitsWindowProps = {
 export default function UnitsWindow({ open, onOpenChange, warbandName, rows }: UnitsWindowProps) {
   const sections = ratingSections(rows);
   return (
-    <ModalSheet
-      open={open}
-      onOpenChange={onOpenChange}
-      kicker={warbandName}
-      title="Units"
-      closeButton
-    >
+    <ModalSheet open={open} onOpenChange={onOpenChange} kicker={warbandName} title="Units">
       {sections.length === 0 ? (
         <p className="m-0 text-sm text-muted-foreground">No units yet.</p>
       ) : null}

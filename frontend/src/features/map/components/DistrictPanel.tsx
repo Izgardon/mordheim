@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { X } from "lucide-react";
 
 import { BottomSheet } from "@/components/ui/bottom-sheet";
-import { DialogKicker } from "@/components/ui/dialog";
+import { SurfaceKicker } from "@/components/ui/surface-pane";
 import {
   DirtyRegistry,
   useDirtyRegistry,
@@ -57,7 +57,7 @@ export default function DistrictPanel({
     >
       <header className="flex items-start justify-between gap-3 border-b border-line px-5 pb-3 pt-4">
         <div className="flex min-w-0 flex-col gap-0.5">
-          <DialogKicker>{kicker}</DialogKicker>
+          <SurfaceKicker>{kicker}</SurfaceKicker>
           <h2 className="m-0 font-display text-[24px] font-semibold leading-tight text-head">
             {title}
           </h2>

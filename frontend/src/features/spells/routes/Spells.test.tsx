@@ -237,13 +237,13 @@ describe("The Spells page", () => {
     await user.clear(name);
     await user.type(name, "Living Terror");
     await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
-    const ask = await screen.findByRole("dialog", { name: "Discard changes?" });
+    const ask = await screen.findByRole("dialog", { name: "Discard your changes?" });
     await user.click(within(ask).getByRole("button", { name: "Keep editing" }));
     expect(screen.getByRole("dialog", { name: "Edit Spell" })).toBeInTheDocument();
     expect(name).toHaveValue("Living Terror");
 
     await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
-    const again = await screen.findByRole("dialog", { name: "Discard changes?" });
+    const again = await screen.findByRole("dialog", { name: "Discard your changes?" });
     await user.click(within(again).getByRole("button", { name: "Discard" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });

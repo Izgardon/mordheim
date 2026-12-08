@@ -35,7 +35,6 @@ export default function GoldWindow(props: GoldWindowProps) {
       onOpenChange={onOpenChange}
       kicker={props.warbandName}
       title={`Gold · ${props.gold} gc`}
-      closeButton
       footer={
         <Button variant="secondary" onClick={props.onTreasury}>
           Open the Treasury

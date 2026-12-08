@@ -15,7 +15,8 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
  * "Discard changes?" before a long form closes with what was typed in it unsaved (William, 5 Nov
  * 2026: any form with more than 8 inputs, in a drawer, sheet or dialog). A form knows it is dirty
  * from a snapshot of its state taken when it (re)loads; a form of several parts (the template
- * editor's sections) has each part report into the drawer's registry. Short forms don't ask.
+ * editor's sections) has each part report into the drawer's registry. Short forms don't ask. The
+ * question takes the form's footer in place (`ConfirmDialog` inside its surface).
  */
 
 /** Whether `state` has moved since the last `markClean()` (called where the form loads an entry). */
@@ -34,7 +35,7 @@ export function useDirtySince(state: unknown) {
 
 /**
  * Closing that asks first while `dirty`: `close()` closes straight away when nothing changed,
- * else opens the confirm (Discard closes, Keep editing stays); render `confirm` beside the form.
+ * else asks (Discard closes, Keep editing stays); render `confirm` inside the form's surface.
  */
 export function useDiscardChanges({ dirty, onClose }: { dirty: boolean; onClose: () => void }) {
   const [asking, setAsking] = useState(false);
@@ -43,7 +44,7 @@ export function useDiscardChanges({ dirty, onClose }: { dirty: boolean; onClose:
     <ConfirmDialog
       open={asking}
       onOpenChange={setAsking}
-      title="Discard changes?"
+      title="Discard your changes?"
       description="What you changed here isn't saved and is lost."
       confirmText="Discard"
       cancelText="Keep editing"

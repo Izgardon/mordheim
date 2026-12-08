@@ -10,41 +10,8 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Tooltip } from "@components/tooltip";
 import { scrimTap } from "@/components/ui/scrim-tap";
 import { useSheetDrag } from "@/components/ui/use-sheet-drag";
-import { useStackHeight } from "@/components/ui/use-stack-height";
+import { keepOpenForPortals } from "@/components/ui/surface-events";
 import { keyboardSheetStyle, useKeyboardFrame } from "@/lib/use-keyboard-frame";
-
-/**
- * Outside-interaction handler for anything built on the Radix dialog: a tap inside a portaled
- * dropdown or select (or anything marked `data-allow-dialog-interaction`) keeps the dialog open.
- */
-/**
- * Escape in a search whose list is open closes the list only (a combobox, as WAI-ARIA has it), not
- * the drawer or sheet around it with the form being filled in.
- */
-function closeListFirst(event: { target: EventTarget | null; preventDefault: () => void }) {
-  const target = event.target;
-  if (
-    target instanceof HTMLElement &&
-    target.getAttribute("role") === "combobox" &&
-    target.getAttribute("aria-expanded") === "true"
-  ) {
-    event.preventDefault();
-  }
-}
-
-function keepOpenForPortals(event: { target: EventTarget | null; preventDefault: () => void }) {
-  const target = event.target;
-  if (!(target instanceof HTMLElement)) {
-    return;
-  }
-  if (
-    target.closest("[data-radix-popper-content-wrapper]") ||
-    target.closest("[data-radix-select-content]") ||
-    target.closest("[data-allow-dialog-interaction]")
-  ) {
-    event.preventDefault();
-  }
-}
 
 const Dialog = DialogPrimitive.Root;
 const DialogTrigger = DialogPrimitive.Trigger;
@@ -98,16 +65,13 @@ const DialogContent = React.forwardRef<
     // a phone's dialog is a bottom sheet, dragged down to close through its own Close
     const closeRef = React.useRef<HTMLButtonElement>(null);
     const dragRef = useSheetDrag(() => closeRef.current?.click(), isMobile);
-    // one opened over another of its kind is at least as tall as it
-    const [stackRef, under] = useStackHeight(isMobile ? "sheet" : "modal");
     const contentRef = React.useCallback(
       (node: HTMLDivElement | null) => {
         dragRef(node);
-        stackRef(node);
         if (typeof ref === "function") ref(node);
         else if (ref) ref.current = node;
       },
-      [dragRef, stackRef, ref]
+      [dragRef, ref]
     );
     // a phone's dialog sits on the keyboard while it is up, as tall as what it leaves
     const keyboard = useKeyboardFrame(isMobile);
@@ -148,7 +112,6 @@ const DialogContent = React.forwardRef<
         )}
         <DialogPrimitive.Content
           ref={contentRef}
-          data-stack={isMobile ? "sheet" : "modal"}
           data-metal="plate"
           className={cn(
             // overflow visible: a field's list floats out past the edge (useFloating); the body scrolls inside
@@ -167,13 +130,7 @@ const DialogContent = React.forwardRef<
               "pointer-events-auto relative flex max-h-[calc(100dvh-env(safe-area-inset-top,0px))] flex-col overflow-x-hidden pb-[calc(env(safe-area-inset-bottom,0px)+1.25rem)] pt-4 text-[15px] text-ink min-[960px]:max-h-[90vh] min-[960px]:py-8",
               innerClassName
             )}
-            style={
-              keyboardStyle
-                ? { maxHeight: keyboardStyle.maxHeight }
-                : under
-                  ? { minHeight: `${under}px` }
-                  : undefined
-            }
+            style={keyboardStyle ? { maxHeight: keyboardStyle.maxHeight } : undefined}
           >
             <div className="mb-3 flex justify-center min-[960px]:hidden">
               <span className="h-1 w-10 bg-brass-dim" />
@@ -298,6 +255,4 @@ export {
   DialogTitle,
   DialogKicker,
   DialogDescription,
-  closeListFirst,
-  keepOpenForPortals,
 };

@@ -20,6 +20,7 @@ import { setupUser } from "@/test/user-event";
 import { blankFee } from "../../fees";
 import type { HirelingProfileDetail } from "../../types/hireling-catalogue-types";
 import HireDrawer from "./HireDrawer";
+import { findView, queryView } from "@/test/surface-view";
 
 vi.mock("@/lib/api-client", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/api-client")>()),
@@ -128,7 +129,10 @@ describe("HireDrawer", () => {
     await user.click(screen.getByRole("switch", { name: "Show all" }));
     await user.click(screen.getByRole("button", { name: "Hire Clan Skryre Rat Ogre" }));
 
-    const dialog = await screen.findByRole("dialog", { name: "Clan Skryre Rat Ogre" });
+    // the hire takes over the drawer, with the way back to the list (William, 7 Dec 2026)
+    const dialog = await findView("Clan Skryre Rat Ogre");
+    expect(screen.getAllByRole("dialog")).toHaveLength(1);
+    expect(within(dialog).getByRole("button", { name: "Back to Hired swords" })).toBeVisible();
     expect(within(dialog).getByText("Not available for Reiklanders.")).toBeInTheDocument();
     await user.click(within(dialog).getByRole("button", { name: "Hire for 100 gc" }));
 
@@ -176,8 +180,8 @@ describe("Add new in the hire drawer", () => {
     const { onHired } = renderDrawer();
     await addNew(user);
 
-    const dialog = await screen.findByRole("dialog", { name: "Tilean Duellist" });
-    expect(screen.queryByRole("dialog", { name: "Add hired sword" })).not.toBeInTheDocument();
+    const dialog = await findView("Tilean Duellist");
+    expect(screen.queryByRole("dialog", { name: "Add hired sword" })).toBeNull();
     await user.click(within(dialog).getByRole("button", { name: "Hire for 40 gc" }));
 
     await waitFor(() => expect(onHired).toHaveBeenCalledWith(78));
@@ -189,11 +193,9 @@ describe("Add new in the hire drawer", () => {
     const { onHired } = renderDrawer();
     await addNew(user);
 
-    const dialog = await screen.findByRole("dialog", { name: "Tilean Duellist" });
+    const dialog = await findView("Tilean Duellist");
     await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
-    await waitFor(() =>
-      expect(screen.queryByRole("dialog", { name: "Tilean Duellist" })).not.toBeInTheDocument()
-    );
+    await waitFor(() => expect(queryView("Tilean Duellist")).toBeNull());
     expect(fakeApi.countOf(HIRE)).toBe(0);
     expect(onHired).not.toHaveBeenCalled();
     expect(names("Hired swords")).toEqual(["Tilean Duellist"]);
@@ -205,9 +207,9 @@ describe("Add new in the hire drawer", () => {
     await addNew(user);
 
     await waitFor(() =>
-      expect(screen.queryByRole("dialog", { name: "Add hired sword" })).not.toBeInTheDocument()
+      expect(screen.queryByRole("dialog", { name: "Add hired sword" })).toBeNull()
     );
-    expect(screen.queryByRole("dialog", { name: "Tilean Duellist" })).not.toBeInTheDocument();
+    expect(queryView("Tilean Duellist")).toBeNull();
     expect(names("Hired swords")).toEqual(["Tilean Duellist"]);
   });
 });

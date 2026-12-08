@@ -16,6 +16,7 @@ import { CAMPAIGN_ID, campaignSummary } from "@/test/campaign-fixtures";
 import { fakeApi } from "@/test/fake-api";
 import { fakeRealtime } from "@/test/fake-realtime";
 import { setupUser } from "@/test/user-event";
+import { findView, queryView } from "@/test/surface-view";
 
 import "@/features/campaigns/routes/CampaignLayout";
 import "@/features/campaigns/routes/Overview";
@@ -105,7 +106,11 @@ const openPairings = async (user: ReturnType<typeof setupUser>, ticked?: string)
   const dialog = await screen.findByRole("dialog", { name: "Start a battle" });
   if (ticked) await user.click(within(dialog).getByText(ticked));
   await user.click(within(dialog).getByRole("button", { name: "Who plays whom" }));
-  return { dialog, sheet: await screen.findByRole("dialog", { name: "Who plays whom" }) };
+  // it takes over Start a battle's frame, with the way back to it (William, 7 Dec 2026)
+  const sheet = await findView("Who plays whom");
+  expect(within(sheet).getByRole("button", { name: "Back to Start a battle" })).toBeVisible();
+  expect(screen.getAllByRole("dialog")).toHaveLength(1);
+  return { dialog, sheet };
 };
 
 const checkbox = (dialog: HTMLElement, text: string) =>
@@ -135,9 +140,7 @@ describe("Who plays whom", () => {
 
     await user.click(within(yours).getAllByRole("button", { name: "Pick" })[0]);
 
-    await waitFor(() =>
-      expect(screen.queryByRole("dialog", { name: "Who plays whom" })).toBeNull()
-    );
+    await waitFor(() => expect(queryView("Who plays whom")).toBeNull());
     expect(checkbox(dialog, "Mira · Mira's band")).toBeChecked();
     expect(checkbox(dialog, "Pia · Pia's band")).not.toBeChecked();
     await user.type(within(dialog).getByRole("combobox", { name: "Scenario" }), "Ambush");

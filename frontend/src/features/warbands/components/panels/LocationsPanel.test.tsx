@@ -108,7 +108,9 @@ describe("LocationsPanel", () => {
     expect(aldric).toHaveAccessibleDescription("Trading action spent");
     await user.click(bruno);
     await user.click(screen.getByRole("button", { name: "Visit" }));
-    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Visit" }));
+    await user.click(
+      within(screen.getByRole("alertdialog")).getByRole("button", { name: "Visit" })
+    );
 
     await waitFor(() =>
       expect(fakeApi.bodyOf("POST /warbands/9/location-visits/")).toEqual({
@@ -129,7 +131,9 @@ describe("LocationsPanel", () => {
     await user.click(picker.getByRole("button", { name: /Bruno/ }));
     expect(screen.getByText("Altar of the Horned Rat is for 1 hero.")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Visit" }));
-    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Visit" }));
+    await user.click(
+      within(screen.getByRole("alertdialog")).getByRole("button", { name: "Visit" })
+    );
 
     await waitFor(() =>
       expect(fakeApi.bodyOf("POST /warbands/9/location-visits/")).toEqual({

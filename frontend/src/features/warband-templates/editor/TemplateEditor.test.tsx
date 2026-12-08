@@ -275,7 +275,7 @@ describe("The template editor", () => {
     expect(within(basics).queryByRole("textbox", { name: "Rare" })).toBeNull();
   });
 
-  it('asks "Discard changes?" before it closes with a section changed and not saved', async () => {
+  it('asks "Discard your changes?" before it closes with a section changed and not saved', async () => {
     const user = setupUser();
     renderWithQueryClient(<Harness />);
     await screen.findAllByRole("textbox", { name: "Name" });
@@ -289,14 +289,17 @@ describe("The template editor", () => {
     const [name] = await screen.findAllByRole("textbox", { name: "Name" });
     await user.type(name, " of Marienburg");
     await user.click(within(panel()).getByRole("button", { name: "Close panel" }));
-    const ask = await screen.findByRole("dialog", { name: "Discard changes?" });
+    // asked in the panel's own footer, no second dialog (William, 7 Dec 2026)
+    const ask = await within(panel()).findByRole("alertdialog", { name: "Discard your changes?" });
+    expect(screen.getAllByRole("dialog")).toHaveLength(1);
     await user.click(within(ask).getByRole("button", { name: "Keep editing" }));
     expect(name).toHaveValue("Mercenaries of Marienburg");
     await user.click(within(panel()).getByRole("button", { name: "Close panel" }));
     await user.click(
-      within(await screen.findByRole("dialog", { name: "Discard changes?" })).getByRole("button", {
-        name: "Discard",
-      })
+      within(await screen.findByRole("alertdialog", { name: "Discard your changes?" })).getByRole(
+        "button",
+        { name: "Discard" }
+      )
     );
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });

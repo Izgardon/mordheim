@@ -23,7 +23,6 @@ export default function CampaignChartsModal({
       kicker="Charts"
       title={row?.name ?? ""}
       className="max-w-[720px]"
-      closeButton
     >
       {row ? <ChartRowBody row={row} actions={actions} /> : null}
     </ModalSheet>

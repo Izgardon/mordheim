@@ -61,7 +61,6 @@ export default function PlotChooser({
         kicker="Campaign points"
         title="Choose a plot"
         description="The plots this campaign plays with."
-        closeButton
       >
         <div className="flex flex-col gap-2">
           <SearchCombobox

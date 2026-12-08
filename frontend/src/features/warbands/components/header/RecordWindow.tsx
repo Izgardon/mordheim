@@ -31,7 +31,6 @@ export default function RecordWindow(props: RecordWindowProps) {
       onOpenChange={onOpenChange}
       kicker={props.warbandName}
       title={`Record · ${props.record}`}
-      closeButton
     >
       {record.isPending ? (
         <p className="m-0 text-sm text-muted-foreground">Reading the battles…</p>

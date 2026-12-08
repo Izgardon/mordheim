@@ -17,6 +17,7 @@ import { makeHenchmenGroup, makeHero, makeItem, makeStashItem } from "@/test/war
 
 import type { RosterUnit } from "../roster/unit-view";
 import StashPanel from "./StashPanel";
+import { findView } from "@/test/surface-view";
 
 vi.mock("@/lib/api-client", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/api-client")>()),
@@ -263,7 +264,8 @@ describe("A creature in the stash", () => {
 
     await user.click(screen.getByRole("button", { name: /^Wardog/ }));
     await user.click(screen.getByRole("button", { name: "Recruit" }));
-    const sheet = await screen.findByRole("dialog", { name: "Recruit" });
+    // it takes over the stash's frame (William, 7 Dec 2026)
+    const sheet = await findView("Recruit");
     // only a group of the same beast can take them in
     expect(within(sheet).getByRole("button", { name: /^Hounds/ })).toBeInTheDocument();
     expect(within(sheet).queryByRole("button", { name: /Verminkin/ })).not.toBeInTheDocument();

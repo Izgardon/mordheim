@@ -178,7 +178,6 @@ export default function PairingsSheet({
       kicker="Start a battle"
       title="Who plays whom"
       className="max-w-[600px]"
-      closeButton
     >
       {open ? <PairingsBody campaignId={campaignId} onPick={onPick} /> : null}
     </ModalSheet>

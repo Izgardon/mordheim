@@ -73,7 +73,6 @@ export default function ScenarioSheet({
       kicker="Scenario"
       title={scenario.name}
       className="max-w-[640px]"
-      closeButton
     >
       {open && scenario.id ? (
         <ScenarioBody campaignId={campaignId} scenarioId={scenario.id} />

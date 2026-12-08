@@ -101,7 +101,6 @@ export default function ScenarioFormDialog({
       onOpenChange={(next) => (next ? onOpenChange(true) : discard.close())}
       kicker="Scenarios"
       title="Add a scenario"
-      closeButton
       className="max-w-[720px]"
       footer={
         <div className="flex flex-wrap items-center justify-end gap-2">

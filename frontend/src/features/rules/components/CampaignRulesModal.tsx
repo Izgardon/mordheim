@@ -30,7 +30,6 @@ export default function CampaignRulesModal({
       kicker={kicker}
       title={row?.name ?? ""}
       className="max-w-[720px]"
-      closeButton
     >
       {row ? <RuleRowBody row={row} actions={actions} /> : null}
     </ModalSheet>

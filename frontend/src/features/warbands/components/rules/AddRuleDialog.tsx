@@ -34,7 +34,6 @@ export default function AddRuleDialog({
       kicker={warbandName}
       title="Add rule"
       className="max-w-[560px]"
-      closeButton
     >
       <div className="flex flex-col gap-3">
         <RuleForm
