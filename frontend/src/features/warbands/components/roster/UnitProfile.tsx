@@ -46,7 +46,9 @@ export function UnitNotes({ text }: { text: string }) {
       <p
         ref={textRef}
         className={cn(
-          "m-0 whitespace-pre-wrap break-words px-2.5 pb-[7px] pt-1.5 text-[13px] leading-5 text-text2",
+          // on a phone, under the profile, its label lines up with the card's other labels; on the web,
+          // beside the profile, it keeps off its neighbour
+          "m-0 whitespace-pre-wrap break-words pb-[7px] pt-1.5 text-[13px] leading-5 text-text2 min-[960px]:px-2.5",
           !expanded && "absolute inset-0 overflow-hidden",
           clipped && "pr-9",
           clipped && !expanded && FADE
