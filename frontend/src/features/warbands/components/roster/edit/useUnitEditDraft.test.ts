@@ -75,6 +75,45 @@ describe("useUnitEditDraft's save", () => {
     const body = fakeApi.bodyOf("POST /warbands/9/heroes/batch/") as {
       update: Record<string, unknown>[];
     };
-    expect([body.update[0].strength, body.update[0].attacks]).toEqual(["4", "2(2)"]);
+    expect(body.update[0].strength).toBe("4");
+    expect(body.update[0]).not.toHaveProperty("attacks"); // left alone, so not sent
+  });
+
+  it("keeps a save that armour bought from its Add item moved while the form was open", async () => {
+    fakeApi.on("POST /warbands/9/heroes/batch/", { units: [], summary: {} });
+    const before = makeHero({ id: 5, armour_save: null });
+    const { result, rerender } = renderHook(
+      ({ hero }) => useUnitEditDraft({ kind: "hero", unit: hero }, 1, 9),
+      { wrapper: createQueryWrapper(), initialProps: { hero: before } }
+    );
+
+    // Heavy Armour and a Shield bought: the roster now holds 4+
+    rerender({ hero: { ...before, armour_save: 4 } });
+    expect(result.current.draft.armour_save).toBe(4);
+    act(() => result.current.set("name", "Aldric"));
+    await act(() => result.current.save());
+
+    const body = fakeApi.bodyOf("POST /warbands/9/heroes/batch/") as {
+      update: Record<string, unknown>[];
+    };
+    expect(body.update[0]).not.toHaveProperty("armour_save");
+  });
+
+  it("sends a save the player typed, even after the unit's moved", async () => {
+    fakeApi.on("POST /warbands/9/heroes/batch/", { units: [], summary: {} });
+    const before = makeHero({ id: 5, armour_save: null });
+    const { result, rerender } = renderHook(
+      ({ hero }) => useUnitEditDraft({ kind: "hero", unit: hero }, 1, 9),
+      { wrapper: createQueryWrapper(), initialProps: { hero: before } }
+    );
+
+    act(() => result.current.set("armour_save", "5+"));
+    rerender({ hero: { ...before, armour_save: 4 } });
+    await act(() => result.current.save());
+
+    const body = fakeApi.bodyOf("POST /warbands/9/heroes/batch/") as {
+      update: Record<string, unknown>[];
+    };
+    expect(body.update[0].armour_save).toBe("5+");
   });
 });

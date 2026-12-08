@@ -75,6 +75,38 @@ export function statsPayload(draft: Record<string, unknown>) {
   );
 }
 
+/** The profile boxes as the form shows them, from the unit as the roster holds it now. */
+function profileOf(entry: RosterUnit): Draft {
+  const { unit } = entry;
+  return {
+    armour_save: unit.armour_save ?? "",
+    ...Object.fromEntries(
+      STAT_KEY_FIELDS.map((field) => [field, statInput(unit[field], unit.written_stats?.[field])])
+    ),
+  };
+}
+
+/**
+ * The form while the unit changes under it (an item bought from its Add item moves his save): each
+ * box the player hasn't touched takes the unit's new value, and a box he typed in keeps his.
+ */
+export function followProfile(draft: Draft, base: Draft, live: Draft): Draft {
+  const next = { ...draft };
+  for (const [field, value] of Object.entries(live)) {
+    if (String(draft[field] ?? "") === String(base[field] ?? "")) next[field] = value;
+  }
+  return next;
+}
+
+/** An update sends only the profile boxes the player changed, so it never undoes a save an item moved. */
+export function changedProfile(payload: Draft, draft: Draft, base: Draft): Draft {
+  const sent = { ...payload };
+  for (const field of Object.values(STAT_FIELDS)) {
+    if (String(draft[field] ?? "") === String(base[field] ?? "")) delete sent[field];
+  }
+  return sent;
+}
+
 function initialDraft(entry: RosterUnit): Draft {
   const { unit } = entry;
   return {
@@ -93,10 +125,7 @@ function initialDraft(entry: RosterUnit): Draft {
         }),
     notes: unit.notes ?? "",
     large: Boolean(unit.large),
-    armour_save: unit.armour_save ?? "",
-    ...Object.fromEntries(
-      STAT_KEY_FIELDS.map((field) => [field, statInput(unit[field], unit.written_stats?.[field])])
-    ),
+    ...profileOf(entry),
     ...("is_leader" in unit
       ? { is_leader: Boolean(unit.is_leader), trading_action: Boolean(unit.trading_action) }
       : {}),
@@ -131,6 +160,17 @@ export function useUnitEditDraft(entry: RosterUnit, campaignId: number, warbandI
   const queryClient = useQueryClient();
   const updateCache = useWarbandCacheUpdate();
   const [draft, setDraft] = useState<Draft>(() => initialDraft(entry));
+  // the profile the form last read from the unit, which the boxes left alone keep following
+  const live = profileOf(entry);
+  const liveKey = JSON.stringify(live);
+  const [base, setBase] = useState<{ key: string; profile: Draft }>({
+    key: liveKey,
+    profile: live,
+  });
+  if (base.key !== liveKey) {
+    setBase({ key: liveKey, profile: live });
+    setDraft((current) => followProfile(current, base.profile, live));
+  }
   const [lists, setLists] = useState<EditLists>({
     skills: (unit.skills ?? []) as Named[],
     specials: (unit.specials ?? []) as Named[],
@@ -212,7 +252,16 @@ export function useUnitEditDraft(entry: RosterUnit, campaignId: number, warbandI
   };
 
   const save = async () =>
-    named() && run({ update: [{ id: unit.id, updated_at: unit.updated_at, ...payload() }] });
+    named() &&
+    run({
+      update: [
+        {
+          id: unit.id,
+          updated_at: unit.updated_at,
+          ...changedProfile(payload(), draft, base.profile),
+        },
+      ],
+    });
   const duplicate = async () =>
     named() &&
     run({
