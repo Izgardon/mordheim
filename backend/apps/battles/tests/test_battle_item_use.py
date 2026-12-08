@@ -55,7 +55,9 @@ class BattleItemUseTests(BattleTestCase):
         self.ok(self.use_item(self.player, battle_id, use), 201)  # prebattle: his own unit, selected or not
         BattleParticipant.objects.filter(battle_id=battle_id, user=self.player).update(status="canceled_prebattle")
         response = self.use_item(self.player, battle_id, use)
-        self.assertEqual((response.status_code, response.data), (400, {"detail": "You aren't in this battle's pre-battle."}))
+        self.assertEqual(
+            (response.status_code, response.data), (400, {"detail": "You aren't in this battle's pre-battle."})
+        )
         wrong_phase = "Items can only be used before or during the battle."
         for battle_status, body in (
             (Battle.STATUS_ACTIVE, {"detail": "You are not currently in battle"}),
