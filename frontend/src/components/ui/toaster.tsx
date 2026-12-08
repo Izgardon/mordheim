@@ -45,6 +45,12 @@ const toastClassNames = {
 const BELOW_THE_NOTCH = { top: "calc(env(safe-area-inset-top, 0px) + 16px)" };
 const BELOW_THE_BAR = { top: "calc(env(safe-area-inset-top, 0px) + 24px)" };
 
+/**
+ * A toast goes with a swipe up, left or right (William, 8 Dec 2026: "make top notifications in app be
+ * swipable to close on mobile"); sonner's own default for the top of the screen is up alone.
+ */
+export const TOAST_SWIPES: ("top" | "left" | "right")[] = ["top", "left", "right"];
+
 /** Mounted once at the app root; call `toast(...)` from "sonner" anywhere. */
 export function AppToaster() {
   return (
@@ -53,6 +59,7 @@ export function AppToaster() {
       position="top-center"
       richColors
       closeButton
+      swipeDirections={TOAST_SWIPES}
       offset={BELOW_THE_BAR}
       mobileOffset={BELOW_THE_NOTCH}
       style={toasterStyle}

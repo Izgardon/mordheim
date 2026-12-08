@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { toast } from "sonner";
 import { describe, expect, it, vi } from "vitest";
 
@@ -68,5 +68,34 @@ describe("AppToaster", () => {
       expect(button.className).toMatch(/:text-(ink|accent-text)\b/);
       expect(button.className).toMatch(/:bg-fill-iron\b/);
     }
+  });
+
+  // William, 8 Dec 2026: "make top notifications in app be swipable to close on mobile"
+  it("lets a toast be swiped away sideways", async () => {
+    // jsdom has no PointerEvent: a MouseEvent with a pointer id is what sonner's handlers read
+    class TestPointerEvent extends MouseEvent {
+      pointerId: number;
+      constructor(type: string, init: MouseEventInit & { pointerId?: number } = {}) {
+        super(type, init);
+        this.pointerId = init.pointerId ?? 1;
+      }
+    }
+    vi.stubGlobal("PointerEvent", TestPointerEvent);
+    render(<AppToaster />);
+    act(() => {
+      toast("Kill logged.");
+    });
+    const card = await vi.waitFor(() => {
+      const found = document.querySelector<HTMLElement>("[data-sonner-toast]");
+      expect(found).not.toBeNull();
+      return found as HTMLElement;
+    });
+    card.setPointerCapture = () => undefined;
+    fireEvent.pointerDown(card, { clientX: 100, clientY: 20, pointerId: 1 });
+    fireEvent.pointerMove(card, { clientX: 60, clientY: 21, pointerId: 1 });
+    fireEvent.pointerMove(card, { clientX: 10, clientY: 21, pointerId: 1 });
+    fireEvent.pointerUp(card, { clientX: 10, clientY: 21, pointerId: 1 });
+    await vi.waitFor(() => expect(card).toHaveAttribute("data-swipe-out", "true"));
+    vi.unstubAllGlobals();
   });
 });
