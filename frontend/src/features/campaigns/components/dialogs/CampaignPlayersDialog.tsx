@@ -67,7 +67,6 @@ export default function CampaignPlayersDialog({
         title="Roster"
         description="Everyone playing in this campaign."
         className="max-w-[520px]"
-        closeButton
       >
         {isLoading ? (
           <p className="m-0 text-sm text-muted-foreground">Gathering names...</p>

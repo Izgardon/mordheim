@@ -274,3 +274,17 @@ describe("A modal's footer", () => {
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
   });
 });
+
+// the campaign audit, 8 Dec 2026: the battle's footer-less sheets showed no way out on the web
+describe("A modal with no footer", () => {
+  it("still carries its close cross", () => {
+    const onOpenChange = vi.fn();
+    render(
+      <ModalSheet open onOpenChange={onOpenChange} title="Battle menu">
+        <p>Chat</p>
+      </ModalSheet>
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+});
