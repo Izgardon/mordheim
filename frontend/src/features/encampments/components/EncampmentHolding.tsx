@@ -12,7 +12,7 @@ import type {
   HoldingAction,
 } from "../types";
 
-const SELECT = "min-h-10 border border-strong bg-page px-2 text-sm text-ink";
+const SELECT = "min-h-10 border border-strong bg-page px-2 text-sm text-ink max-[960px]:min-h-11";
 
 /**
  * An open encampment's Take it (for one of your warbands, picked when you have several), Raze it
@@ -71,7 +71,6 @@ export default function EncampmentHolding({
         ) : null}
         {canTake ? (
           <Button
-            size="sm"
             disabled={holding.isPending || !forId}
             onClick={() => forId && act("take", forId)}
           >
@@ -80,7 +79,6 @@ export default function EncampmentHolding({
         ) : null}
         {raze ? (
           <Button
-            size="sm"
             variant="ghost"
             className="text-danger"
             disabled={holding.isPending}
@@ -90,12 +88,7 @@ export default function EncampmentHolding({
           </Button>
         ) : null}
         {giveUp ? (
-          <Button
-            size="sm"
-            variant="ghost"
-            disabled={holding.isPending}
-            onClick={() => act("give-up")}
-          >
+          <Button variant="ghost" disabled={holding.isPending} onClick={() => act("give-up")}>
             Give it up
           </Button>
         ) : null}

@@ -6,7 +6,7 @@ import { getErrorMessage } from "@/lib/get-error-message";
 import { useDistrictHolding } from "../api/map-queries";
 import type { MapDistrict, MapTaker, MapWarning } from "../types";
 
-const SELECT = "min-h-10 border border-strong bg-page px-2 text-sm text-ink";
+const SELECT = "min-h-10 border border-strong bg-page px-2 text-sm text-ink max-[960px]:min-h-11";
 
 /**
  * An open district's Take it (for one of your warbands, picked when you have several) and Give it
@@ -61,7 +61,6 @@ export default function DistrictHolding({
         ) : null}
         {canTake ? (
           <Button
-            size="sm"
             disabled={holding.isPending || !forId}
             onClick={() => forId && act("take", forId)}
           >
@@ -69,12 +68,7 @@ export default function DistrictHolding({
           </Button>
         ) : null}
         {canGiveUp ? (
-          <Button
-            size="sm"
-            variant="ghost"
-            disabled={holding.isPending}
-            onClick={() => act("give-up")}
-          >
+          <Button variant="ghost" disabled={holding.isPending} onClick={() => act("give-up")}>
             Give it up
           </Button>
         ) : null}
