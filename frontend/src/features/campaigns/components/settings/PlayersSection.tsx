@@ -131,6 +131,7 @@ function MemberRow({ member, members, canHandOver, onRemove, onHandOver }: Membe
           <div className="flex flex-wrap gap-2">
             {offersHandOver ? (
               <Button
+                size="sm"
                 variant="secondary"
                 className={cn("h-11", member.role !== "admin" && "opacity-60")}
                 // A player's row says to make them an admin first (guide, not gatekeeper).
@@ -141,7 +142,7 @@ function MemberRow({ member, members, canHandOver, onRemove, onHandOver }: Membe
               </Button>
             ) : null}
             {canRemove ? (
-              <Button variant="danger" className="h-11" onClick={() => onRemove(member)}>
+              <Button size="sm" variant="danger" className="h-11" onClick={() => onRemove(member)}>
                 Remove
               </Button>
             ) : null}

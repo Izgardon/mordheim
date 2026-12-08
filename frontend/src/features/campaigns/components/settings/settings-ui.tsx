@@ -85,7 +85,8 @@ export function SettingRow({ label, hint, children, below, error }: SettingRowPr
           {hint ? <span className="text-[13px] text-text2">{hint}</span> : null}
         </div>
         {children ? (
-          <div className="flex flex-wrap items-center gap-2 max-[960px]:w-full max-[960px]:justify-end">
+          // every control on the row stands one height, a field, a key, a switch or a chip group
+          <div className="flex flex-wrap items-center gap-2 max-[960px]:w-full max-[960px]:justify-end [&>*]:min-h-11">
             {children}
           </div>
         ) : null}

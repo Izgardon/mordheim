@@ -64,13 +64,14 @@ export default function StartingGold({ campaign }: { campaign: CampaignSummary }
   return (
     <SettingRow label="Starting gold" error={confirming ? "" : error}>
       <NumberInput
+        compact
         min={0}
         aria-label="Starting gold"
         value={value}
         onChange={(event) => setValue(event.target.value)}
         className={NUMBER_FIELD}
       />
-      <span className="text-sm text-text2">gc</span>
+      <span className="flex items-center text-sm text-text2">gc</span>
       <Button variant="secondary" disabled={saving || amount === current} onClick={ask}>
         Save
       </Button>
