@@ -192,9 +192,11 @@ export default function PrebattleBody({ page, isMobile, onOpenNotes }: Prebattle
                     </div>
                   </>
                 ) : (
+                  // an empty slot to add to, as the battle's own Add a unit is
                   <Button
-                    variant="secondary"
-                    className="self-start border-dashed text-accent-text"
+                    variant="dashed"
+                    size="fit"
+                    className="min-h-12 w-full text-[13px]"
                     onClick={draft.toggleOpen}
                   >
                     Add a temporary unit
@@ -214,6 +216,8 @@ export default function PrebattleBody({ page, isMobile, onOpenNotes }: Prebattle
               </h2>
               <NumberInput
                 aria-label="Your rating"
+                // left empty, the server takes the warband's own rating at the start
+                placeholder="Warband's"
                 value={myRating}
                 disabled={!flags.canEditOwnConfig}
                 onChange={(event) => ratings.setRatingInput(me.user.id, event.target.value)}

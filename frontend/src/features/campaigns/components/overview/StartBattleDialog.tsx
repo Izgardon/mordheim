@@ -175,8 +175,8 @@ export default function StartBattleDialog({
           </div>
         ) : ready.openPostgame ? (
           <p className="m-0 border border-accent-line bg-accent-soft px-3 py-2 text-[13px] text-accent-hi">
-            Starting finishes your post battle for {ready.openPostgame.battle.scenario} as you
-            saved it.
+            Starting finishes your post battle for {ready.openPostgame.battle.scenario} as you saved
+            it.
           </p>
         ) : null}
         {form.error ? <p className="m-0 text-sm text-danger">{form.error}</p> : null}

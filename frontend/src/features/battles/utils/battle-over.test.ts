@@ -13,7 +13,9 @@ describe("battleOverMessage", () => {
       status: "ended",
       events: [battleEvent(9, "battle_ended", OPPONENT.id, { mode: "closed" })],
     });
-    expect(battleOverMessage(closed, ME.id)).toBe("The post battle was closed: Street Fight has ended.");
+    expect(battleOverMessage(closed, ME.id)).toBe(
+      "The post battle was closed: Street Fight has ended."
+    );
     const expired = battleState({
       status: "ended",
       scenario: "",
