@@ -1,9 +1,7 @@
 import { useId, useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 
-import { useMediaQuery } from "@/lib/use-media-query";
-
-import { PHONE, type SurfaceContextValue } from "./surface-context";
+import type { SurfaceContextValue } from "./surface-context";
 import { SURFACE_STYLE, SurfaceBack, SurfaceClose, SurfacePane } from "./surface-pane";
 import type { SurfaceProps } from "./surface-props";
 
@@ -27,7 +25,6 @@ export function SurfaceView({
   const { frame } = surface;
   const { pushView, renameView, dropView, addEscape, removeEscape } = frame;
   const id = useId();
-  const isMobile = useMediaQuery(PHONE);
   const back = useRef(() => onOpenChange(false));
   back.current = () => onOpenChange(false);
   const name = typeof title === "string" ? title : "";
@@ -60,7 +57,7 @@ export function SurfaceView({
         <h2 className={style.title}>{title}</h2>
       </div>
       <div className="flex shrink-0 items-center gap-3.5">
-        {isMobile ? null : actions}
+        {actions}
         <SurfaceClose variant={frame.variant} onClose={frame.closeAll} />
       </div>
     </header>

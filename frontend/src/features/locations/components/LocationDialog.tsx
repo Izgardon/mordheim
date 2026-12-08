@@ -1,14 +1,7 @@
 import { useState } from "react";
 
 import { Button } from "@components/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogKicker,
-  DialogTitle,
-} from "@components/dialog";
+import { SidePanel } from "@/components/ui/side-panel";
 import { useDirtySince, useDiscardChanges } from "@/components/ui/discard-changes";
 import { useCampaignCharts } from "@/features/rules/api/rule-queries";
 import { getErrorMessage } from "@/lib/get-error-message";
@@ -103,29 +96,30 @@ export default function LocationDialog({
     );
 
   return (
-    <Dialog open={editing !== undefined} onOpenChange={(next) => !next && discard.close()}>
-      <DialogContent className="max-w-[860px]">
-        <DialogHeader>
-          <DialogKicker>Trade locations</DialogKicker>
-          <DialogTitle>{location ? "Edit the location" : "Add a location"}</DialogTitle>
-        </DialogHeader>
-        <LocationFields value={form} onChange={setForm} groups={groups} charts={charts} />
-        <LocationTablesField
-          tables={form.tables}
-          onChange={(tables) => setForm({ ...form, tables })}
-        />
-        {error ? (
-          <p role="alert" className="text-sm text-danger">
-            {error}
-          </p>
-        ) : null}
-        <DialogFooter>
+    <SidePanel
+      open={editing !== undefined}
+      onOpenChange={(next) => !next && discard.close()}
+      kicker="Trade locations"
+      title={location ? "Edit the location" : "Add a location"}
+      footer={
+        <div className="flex flex-wrap items-center justify-end gap-2">
           <Button onClick={save} disabled={writes.saveLocation.isPending || !form.name.trim()}>
             {writes.saveLocation.isPending ? "Saving…" : location ? "Save changes" : "Add location"}
           </Button>
-        </DialogFooter>
-      </DialogContent>
+        </div>
+      }
+    >
+      <LocationFields value={form} onChange={setForm} groups={groups} charts={charts} />
+      <LocationTablesField
+        tables={form.tables}
+        onChange={(tables) => setForm({ ...form, tables })}
+      />
+      {error ? (
+        <p role="alert" className="text-sm text-danger">
+          {error}
+        </p>
+      ) : null}
       {discard.confirm}
-    </Dialog>
+    </SidePanel>
   );
 }

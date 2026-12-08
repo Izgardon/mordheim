@@ -11,7 +11,7 @@ export type SurfaceProps = {
   description?: string;
   /** Its body holds its own Radix `Description` (a confirm's message), read in place of one. */
   describedInBody?: boolean;
-  /** Beside the ×: a gold total, a count (not on a phone). */
+  /** Beside the ×: a gold total, a form's Delete. */
   actions?: ReactNode;
   /** Between the body and the footer, outside the scroll: the picked item's details. */
   dock?: ReactNode;

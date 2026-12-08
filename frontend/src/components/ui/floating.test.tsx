@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { Dialog, DialogContent, DialogTitle } from "./dialog";
+import { ModalSheet } from "./modal-sheet";
 import { useFloating } from "./floating";
 import { SearchCombobox } from "./search-combobox";
 import { setupUser } from "@/test/user-event";
@@ -57,12 +57,9 @@ describe("a search's list in a modal", () => {
   it("floats out of the modal's scrolling body, staying inside the modal for focus", async () => {
     const user = setupUser();
     render(
-      <Dialog open>
-        <DialogContent aria-describedby={undefined}>
-          <DialogTitle>Add item</DialogTitle>
-          <SearchCombobox label="Race" options={[{ id: 1, title: "Human" }]} onPick={() => {}} />
-        </DialogContent>
-      </Dialog>
+      <ModalSheet open onOpenChange={() => {}} title="Add item">
+        <SearchCombobox label="Race" options={[{ id: 1, title: "Human" }]} onPick={() => {}} />
+      </ModalSheet>
     );
 
     await user.click(screen.getByRole("combobox", { name: "Race" }));

@@ -27,6 +27,7 @@ import { PurseContext, type Purse } from "@/features/warbands/purse";
 
 import type { WeaponMaterial, WhoCan } from "../types/item-types";
 import StorePanel from "./StorePanel";
+import { findView } from "@/test/surface-view";
 
 vi.mock("@/lib/api-client", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/api-client")>()),
@@ -721,7 +722,10 @@ describe("StorePanel, Add item", () => {
     renderWith(campaignSummary({ id: CAMPAIGN }));
 
     await user.click(screen.getByRole("button", { name: "Add item" }));
-    const form = await screen.findByRole("dialog", { name: "Add Wargear" });
+    // the form takes over the store's frame, with the way back to it (William, 7 Dec 2026)
+    const form = await findView("Add Wargear");
+    expect(within(form).getByRole("button", { name: "Back to Store" })).toBeVisible();
+    expect(screen.getAllByRole("dialog")).toHaveLength(1);
     await user.type(within(form).getByRole("textbox", { name: /Name/ }), "Rope and Hook");
     await pickOption(user, within(form).getByRole("combobox", { name: "Type" }), "Miscellaneous");
     await user.type(within(form).getByLabelText("Cost (gc)"), "5");

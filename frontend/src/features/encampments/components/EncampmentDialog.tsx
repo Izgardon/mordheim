@@ -1,14 +1,7 @@
 import { useId, useState } from "react";
 
 import { Button } from "@components/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogKicker,
-  DialogTitle,
-} from "@components/dialog";
+import { SidePanel } from "@/components/ui/side-panel";
 import { Input } from "@components/input";
 import { Switch } from "@/components/ui/switch";
 import { AREA, LABEL } from "@/features/locations/components/form-styles";
@@ -75,81 +68,82 @@ export default function EncampmentDialog({
     );
 
   return (
-    <Dialog open={editing !== undefined} onOpenChange={(next) => !next && onClose()}>
-      <DialogContent className="max-w-[640px]">
-        <DialogHeader>
-          <DialogKicker>Encampments</DialogKicker>
-          <DialogTitle>{camp ? "Edit the encampment" : "Add an encampment"}</DialogTitle>
-        </DialogHeader>
-        <div className="space-y-4">
-          <div className="flex flex-wrap gap-4">
-            <div className="flex min-w-[220px] flex-1 flex-col gap-2">
-              <label htmlFor={`${id}-name`} className={LABEL}>
-                Name
-              </label>
-              <Input
-                id={`${id}-name`}
-                maxLength={160}
-                value={form.name}
-                onChange={(event) => set({ name: event.target.value })}
-              />
-            </div>
-            <div className="flex flex-col gap-2">
-              <label htmlFor={`${id}-group`} className={LABEL}>
-                Group
-              </label>
-              <select
-                id={`${id}-group`}
-                className={SELECT}
-                value={form.group_id}
-                onChange={(event) => set({ group_id: Number(event.target.value) })}
-              >
-                {groups.map((group) => (
-                  <option key={group.id} value={group.id}>
-                    {group.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-          <div className="flex flex-col gap-2">
-            <label htmlFor={`${id}-gained`} className={LABEL}>
-              Gained by
-            </label>
-            <Input
-              id={`${id}-gained`}
-              maxLength={200}
-              value={form.gained_by}
-              onChange={(event) => set({ gained_by: event.target.value })}
-            />
-          </div>
-          <Switch checked={form.fortified} onCheckedChange={(on) => set({ fortified: on })}>
-            Fortified
-          </Switch>
-          <div className="flex flex-col gap-2">
-            <label htmlFor={`${id}-text`} className={LABEL}>
-              What holding it gives
-            </label>
-            <textarea
-              id={`${id}-text`}
-              className={`${AREA} min-h-[140px]`}
-              maxLength={8000}
-              value={form.text}
-              onChange={(event) => set({ text: event.target.value })}
-            />
-          </div>
-        </div>
-        {error ? (
-          <p role="alert" className="text-sm text-danger">
-            {error}
-          </p>
-        ) : null}
-        <DialogFooter>
+    <SidePanel
+      open={editing !== undefined}
+      onOpenChange={(next) => !next && onClose()}
+      kicker="Encampments"
+      title={camp ? "Edit the encampment" : "Add an encampment"}
+      footer={
+        <div className="flex flex-wrap items-center justify-end gap-2">
           <Button onClick={save} disabled={writes.saveEncampment.isPending || !form.name.trim()}>
             {writes.saveEncampment.isPending ? "Saving…" : camp ? "Save changes" : "Add encampment"}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </div>
+      }
+    >
+      <div className="space-y-4">
+        <div className="flex flex-wrap gap-4">
+          <div className="flex min-w-[220px] flex-1 flex-col gap-2">
+            <label htmlFor={`${id}-name`} className={LABEL}>
+              Name
+            </label>
+            <Input
+              id={`${id}-name`}
+              maxLength={160}
+              value={form.name}
+              onChange={(event) => set({ name: event.target.value })}
+            />
+          </div>
+          <div className="flex flex-col gap-2">
+            <label htmlFor={`${id}-group`} className={LABEL}>
+              Group
+            </label>
+            <select
+              id={`${id}-group`}
+              className={SELECT}
+              value={form.group_id}
+              onChange={(event) => set({ group_id: Number(event.target.value) })}
+            >
+              {groups.map((group) => (
+                <option key={group.id} value={group.id}>
+                  {group.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+        <div className="flex flex-col gap-2">
+          <label htmlFor={`${id}-gained`} className={LABEL}>
+            Gained by
+          </label>
+          <Input
+            id={`${id}-gained`}
+            maxLength={200}
+            value={form.gained_by}
+            onChange={(event) => set({ gained_by: event.target.value })}
+          />
+        </div>
+        <Switch checked={form.fortified} onCheckedChange={(on) => set({ fortified: on })}>
+          Fortified
+        </Switch>
+        <div className="flex flex-col gap-2">
+          <label htmlFor={`${id}-text`} className={LABEL}>
+            What holding it gives
+          </label>
+          <textarea
+            id={`${id}-text`}
+            className={`${AREA} min-h-[140px]`}
+            maxLength={8000}
+            value={form.text}
+            onChange={(event) => set({ text: event.target.value })}
+          />
+        </div>
+      </div>
+      {error ? (
+        <p role="alert" className="text-sm text-danger">
+          {error}
+        </p>
+      ) : null}
+    </SidePanel>
   );
 }

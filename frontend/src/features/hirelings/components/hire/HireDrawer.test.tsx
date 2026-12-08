@@ -150,7 +150,7 @@ describe("HireDrawer", () => {
     renderDrawer();
     expect(screen.queryByRole("button", { name: /not in the list/ })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Add new" }));
-    expect(await screen.findByRole("dialog", { name: "Add hired sword" })).toBeInTheDocument();
+    expect(await findView("Add hired sword")).toBeInTheDocument();
   });
 
   it("only reads the list for a viewer who can't hire for the warband", () => {
@@ -168,7 +168,7 @@ describe("Add new in the hire drawer", () => {
   async function addNew(user: ReturnType<typeof setupUser>) {
     fakeApi.on("POST /hired-swords/", duellist);
     await user.click(screen.getByRole("button", { name: "Add new" }));
-    const form = await screen.findByRole("dialog", { name: "Add hired sword" });
+    const form = await findView("Add hired sword");
     await user.type(within(form).getByRole("textbox", { name: "Name" }), "Tilean Duellist");
     await user.click(within(form).getByRole("button", { name: "Create" }));
     await waitFor(() => expect(fakeApi.countOf("POST /hired-swords/")).toBe(1));
@@ -181,7 +181,7 @@ describe("Add new in the hire drawer", () => {
     await addNew(user);
 
     const dialog = await findView("Tilean Duellist");
-    expect(screen.queryByRole("dialog", { name: "Add hired sword" })).toBeNull();
+    expect(queryView("Add hired sword")).toBeNull();
     await user.click(within(dialog).getByRole("button", { name: "Hire for 40 gc" }));
 
     await waitFor(() => expect(onHired).toHaveBeenCalledWith(78));
@@ -206,9 +206,7 @@ describe("Add new in the hire drawer", () => {
     renderDrawer({ canHire: false });
     await addNew(user);
 
-    await waitFor(() =>
-      expect(screen.queryByRole("dialog", { name: "Add hired sword" })).toBeNull()
-    );
+    await waitFor(() => expect(queryView("Add hired sword")).toBeNull());
     expect(queryView("Tilean Duellist")).toBeNull();
     expect(names("Hired swords")).toEqual(["Tilean Duellist"]);
   });

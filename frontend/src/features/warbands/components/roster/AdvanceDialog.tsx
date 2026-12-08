@@ -1,12 +1,5 @@
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogKicker,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { SidePanel } from "@/components/ui/side-panel";
 import { useCatalogue } from "@/lib/catalogue-queries";
 
 import { resolveAdvanceLabel, TALENT_AGAIN, TALENT_AGAIN_NOTE } from "../../utils/levelup-utils";
@@ -65,60 +58,13 @@ export default function AdvanceDialog({
         : null;
 
   return (
-    <Dialog open={entry !== null} onOpenChange={(open) => (open ? null : close())}>
-      <DialogContent className="max-w-[620px]">
-        <DialogHeader>
-          <DialogKicker>Advance</DialogKicker>
-          <DialogTitle>{entry ? entry.unit.name : ""}</DialogTitle>
-        </DialogHeader>
-        <div className="flex flex-col gap-3.5">
-          <div className="flex flex-col gap-2">
-            <RollField dice={2} value={flow.roll2} onChange={flow.setRoll2} />
-            <DiceTable
-              label={isGroup ? "Henchmen advance table" : "Hero advance table"}
-              current={flow.row ? String(flow.row.from) : undefined}
-              onPick={(key) => flow.pickRow(Number(key))}
-              rows={flow.table.map((row) => ({
-                key: String(row.from),
-                roll: span(row.from, row.to),
-                result:
-                  row.outcome.kind === "talent" && flow.talentBarred
-                    ? `${row.label}: ${TALENT_AGAIN}`
-                    : row.label,
-              }))}
-            />
-          </div>
-          {flow.row?.outcome.kind === "talent" && flow.talentBarred ? (
-            <p role="alert" className="m-0 text-sm font-semibold text-danger">
-              {TALENT_AGAIN_NOTE}
-            </p>
-          ) : null}
-          {stats ? (
-            <div className="flex flex-wrap items-center gap-2">
-              {outcome?.kind === "d6" ? (
-                <RollField dice={1} value={flow.roll1} onChange={flow.setRoll1} />
-              ) : null}
-              <ChoiceSelect
-                label="Characteristic"
-                value={flow.stat}
-                choices={stats.map(plusOne)}
-                onChange={flow.setStat}
-              />
-            </div>
-          ) : null}
-          {flow.advance === "LGT" && entry?.kind === "henchmen_group" ? (
-            <LadsGotTalent
-              group={entry.unit}
-              campaignId={campaignId}
-              warbandId={warbandId}
-              heroes={heroes}
-              maxHeroes={maxHeroes}
-              onPromoted={(groupLeft) => (groupLeft ? close() : flow.afterTalent())}
-            />
-          ) : null}
-          {entry ? <AdvanceGain flow={flow} entry={entry} campaignId={campaignId} /> : null}
-        </div>
-        <DialogFooter className="flex-wrap items-center">
+    <SidePanel
+      open={entry !== null}
+      onOpenChange={(open) => (open ? null : close())}
+      kicker="Advance"
+      title={entry ? entry.unit.name : ""}
+      footer={
+        <div className="flex flex-wrap items-center gap-2 justify-end">
           {gain ? (
             <span className="mr-auto flex flex-wrap items-baseline gap-x-2 text-sm font-semibold text-head">
               <span className={LABEL}>Gains</span>
@@ -136,8 +82,56 @@ export default function AdvanceDialog({
               Confirm
             </Button>
           )}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </div>
+      }
+    >
+      <div className="flex flex-col gap-3.5">
+        <div className="flex flex-col gap-2">
+          <RollField dice={2} value={flow.roll2} onChange={flow.setRoll2} />
+          <DiceTable
+            label={isGroup ? "Henchmen advance table" : "Hero advance table"}
+            current={flow.row ? String(flow.row.from) : undefined}
+            onPick={(key) => flow.pickRow(Number(key))}
+            rows={flow.table.map((row) => ({
+              key: String(row.from),
+              roll: span(row.from, row.to),
+              result:
+                row.outcome.kind === "talent" && flow.talentBarred
+                  ? `${row.label}: ${TALENT_AGAIN}`
+                  : row.label,
+            }))}
+          />
+        </div>
+        {flow.row?.outcome.kind === "talent" && flow.talentBarred ? (
+          <p role="alert" className="m-0 text-sm font-semibold text-danger">
+            {TALENT_AGAIN_NOTE}
+          </p>
+        ) : null}
+        {stats ? (
+          <div className="flex flex-wrap items-center gap-2">
+            {outcome?.kind === "d6" ? (
+              <RollField dice={1} value={flow.roll1} onChange={flow.setRoll1} />
+            ) : null}
+            <ChoiceSelect
+              label="Characteristic"
+              value={flow.stat}
+              choices={stats.map(plusOne)}
+              onChange={flow.setStat}
+            />
+          </div>
+        ) : null}
+        {flow.advance === "LGT" && entry?.kind === "henchmen_group" ? (
+          <LadsGotTalent
+            group={entry.unit}
+            campaignId={campaignId}
+            warbandId={warbandId}
+            heroes={heroes}
+            maxHeroes={maxHeroes}
+            onPromoted={(groupLeft) => (groupLeft ? close() : flow.afterTalent())}
+          />
+        ) : null}
+        {entry ? <AdvanceGain flow={flow} entry={entry} campaignId={campaignId} /> : null}
+      </div>
+    </SidePanel>
   );
 }

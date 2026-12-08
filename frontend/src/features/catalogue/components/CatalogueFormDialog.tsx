@@ -1,14 +1,7 @@
 import type { ReactNode } from "react";
 
 import { Button } from "@components/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@components/dialog";
+import { SidePanel } from "@/components/ui/side-panel";
 import { Tooltip } from "@components/tooltip";
 import { useDiscardChanges } from "@/components/ui/discard-changes";
 import { Pencil } from "lucide-react";
@@ -60,8 +53,9 @@ export function editEntryTrigger(label: string) {
 }
 
 /**
- * A catalogue form in a dialog (the warband pages' Add item, New skill, ...): closing it with
- * changes unsaved (Cancel, Escape, a click outside) asks "Discard changes?" first.
+ * A catalogue form in a side panel (the warband pages' Add item, New skill, ...): closing it with
+ * changes unsaved (Cancel, Escape, a click outside) asks "Discard your changes?" first, in place.
+ * Opened inside another surface (the store's Add item) it takes over that one.
  */
 export function CatalogueFormDialog({
   form,
@@ -97,53 +91,39 @@ export function CatalogueFormDialog({
     onReset();
   };
 
+  const aside =
+    headerAside || offersDelete || offersRevert ? (
+      <div className="flex flex-wrap items-center gap-2">
+        {headerAside}
+        {offersRevert && revert ? <RevertButton revert={revert} disabled={form.isSaving} /> : null}
+        {offersDelete && deleteConfirm ? (
+          <Button
+            variant="secondary"
+            size="sm"
+            type="button"
+            onClick={deleteConfirm.open}
+            disabled={form.isSaving}
+          >
+            {editing?.campaign_id == null ? "Remove" : "Delete"}
+          </Button>
+        ) : null}
+      </div>
+    ) : null;
+
+  // a side panel on the web (William, 7 Dec 2026: "edit/create things can be side bar"), its
+  // Discard, Delete and Revert asked in its footer, in place
   return (
-    <Dialog open={dialog.open} onOpenChange={handleOpenChange}>
-      {triggerNode !== null ? <DialogTrigger asChild>{triggerNode}</DialogTrigger> : null}
-      <DialogContent className="max-w-[750px]">
-        {/* Delete and Revert sit in the header, the footer kept to Cancel and Save, right-aligned
-            together on the web (William, 7 Dec 2026: "save and cancel should be right aligned and
-            next to eachother. revert to book and other 3rd actions should really live in the
-            header") */}
-        <DialogHeader
-          className={
-            headerAside || offersDelete || offersRevert
-              ? "flex-row flex-wrap items-center justify-between gap-3"
-              : undefined
-          }
-        >
-          <DialogTitle>{title}</DialogTitle>
-          {headerAside || offersDelete || offersRevert ? (
-            <div className="flex flex-wrap items-center gap-2">
-              {headerAside}
-              {offersRevert && revert ? (
-                <RevertButton revert={revert} disabled={form.isSaving} />
-              ) : null}
-              {offersDelete && deleteConfirm ? (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  type="button"
-                  onClick={deleteConfirm.open}
-                  disabled={form.isSaving}
-                >
-                  {editing?.campaign_id == null ? "Remove" : "Delete"}
-                </Button>
-              ) : null}
-            </div>
-          ) : null}
-        </DialogHeader>
-        <div className="space-y-4">
-          {children}
-          {form.formError ? <p className="text-sm text-danger">{form.formError}</p> : null}
-          {editing?.generated_effect_key && revert ? (
-            <RuleVersionNote
-              effectKey={editing.generated_effect_key}
-              campaignId={revert.campaignId}
-            />
-          ) : null}
-        </div>
-        <DialogFooter>
+    <SidePanel
+      open={dialog.open}
+      onOpenChange={handleOpenChange}
+      trigger={triggerNode ?? undefined}
+      title={title}
+      // Delete and Revert sit in the header, the footer kept to Cancel and Save (William, 7 Dec
+      // 2026: "revert to book and other 3rd actions should really live in the header")
+      actions={aside}
+      className="w-[760px]"
+      footer={
+        <div className="flex justify-end gap-2">
           <Button
             variant="secondary"
             type="button"
@@ -155,8 +135,19 @@ export function CatalogueFormDialog({
           <Button onClick={() => void form.save(closeAfter)} disabled={form.isSaving}>
             {form.isSaving ? "Saving..." : submitLabel}
           </Button>
-        </DialogFooter>
-      </DialogContent>
+        </div>
+      }
+    >
+      <div className="space-y-4">
+        {children}
+        {form.formError ? <p className="text-sm text-danger">{form.formError}</p> : null}
+        {editing?.generated_effect_key && revert ? (
+          <RuleVersionNote
+            effectKey={editing.generated_effect_key}
+            campaignId={revert.campaignId}
+          />
+        ) : null}
+      </div>
       {discard.confirm}
       {editing && offersRevert && revert ? (
         <RevertConfirm revert={revert} entry={editing} onReverted={closeAfter} />
@@ -175,6 +166,6 @@ export function CatalogueFormDialog({
           }
         />
       ) : null}
-    </Dialog>
+    </SidePanel>
   );
 }

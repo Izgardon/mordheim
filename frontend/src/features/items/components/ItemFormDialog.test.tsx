@@ -208,7 +208,7 @@ describe("The item form's fields", () => {
     const user = setupUser();
     const form = await openForm(user, own, true);
 
-    const header = within(form).getByRole("heading", { name: "Edit Wargear" }).parentElement!;
+    const header = within(form).getByRole("heading", { name: "Edit Wargear" }).closest("header")!;
     expect(within(header).getByRole("button", { name: "Delete" })).toBeInTheDocument();
     const cancel = within(form).getByRole("button", { name: "Cancel" });
     expect(cancel.nextElementSibling).toBe(

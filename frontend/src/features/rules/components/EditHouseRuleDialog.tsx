@@ -3,15 +3,7 @@ import type { ReactNode } from "react";
 
 // components
 import { Button } from "@components/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogKicker,
-  DialogTitle,
-  DialogTrigger,
-} from "@components/dialog";
+import { SidePanel } from "@/components/ui/side-panel";
 import { Input } from "@components/input";
 import { ConfirmDialog } from "@components/confirm-dialog";
 import { getErrorMessage } from "@/lib/get-error-message";
@@ -133,47 +125,14 @@ export default function EditHouseRuleDialog({
     );
 
   return (
-    <Dialog open={resolvedOpen} onOpenChange={handleOpenChange}>
-      {triggerNode !== null ? <DialogTrigger asChild>{triggerNode}</DialogTrigger> : null}
-      <DialogContent className="max-w-[750px]">
-        <DialogHeader>
-          <DialogKicker>House rules</DialogKicker>
-          <DialogTitle>Edit the house rule</DialogTitle>
-        </DialogHeader>
-        <div className="space-y-4">
-          <div className="space-y-2">
-            <label className="text-[11px] font-bold uppercase tracking-[0.12em] text-brass">
-              Title
-            </label>
-            <Input
-              value={form.title}
-              onChange={(event) => setForm((prev) => ({ ...prev, title: event.target.value }))}
-            />
-          </div>
-          <HouseRuleCategoryField
-            id={`house-rule-${rule.id}-category`}
-            value={form.category}
-            onChange={(category) => setForm((prev) => ({ ...prev, category }))}
-          />
-          <div className="space-y-2">
-            <label className="text-[11px] font-bold uppercase tracking-[0.12em] text-brass">
-              Description
-            </label>
-            <textarea
-              className="min-h-[140px] w-full border border-strong bg-page px-3 py-2 text-sm text-ink placeholder:text-faint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-              value={form.description}
-              onChange={(event) =>
-                setForm((prev) => ({ ...prev, description: event.target.value }))
-              }
-            />
-          </div>
-          {formError ? (
-            <p role="alert" className="text-sm text-danger">
-              {formError}
-            </p>
-          ) : null}
-        </div>
-        <DialogFooter className="flex flex-wrap items-center justify-between gap-3">
+    <SidePanel
+      open={resolvedOpen}
+      onOpenChange={handleOpenChange}
+      trigger={triggerNode ?? undefined}
+      kicker="House rules"
+      title="Edit the house rule"
+      footer={
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <Button
             variant="danger"
             type="button"
@@ -185,8 +144,40 @@ export default function EditHouseRuleDialog({
           <Button onClick={handleSave} disabled={isSaving || !form.title.trim()}>
             {isSaving ? "Saving..." : "Save changes"}
           </Button>
-        </DialogFooter>
-      </DialogContent>
+        </div>
+      }
+    >
+      <div className="space-y-4">
+        <div className="space-y-2">
+          <label className="text-[11px] font-bold uppercase tracking-[0.12em] text-brass">
+            Title
+          </label>
+          <Input
+            value={form.title}
+            onChange={(event) => setForm((prev) => ({ ...prev, title: event.target.value }))}
+          />
+        </div>
+        <HouseRuleCategoryField
+          id={`house-rule-${rule.id}-category`}
+          value={form.category}
+          onChange={(category) => setForm((prev) => ({ ...prev, category }))}
+        />
+        <div className="space-y-2">
+          <label className="text-[11px] font-bold uppercase tracking-[0.12em] text-brass">
+            Description
+          </label>
+          <textarea
+            className="min-h-[140px] w-full border border-strong bg-page px-3 py-2 text-sm text-ink placeholder:text-faint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            value={form.description}
+            onChange={(event) => setForm((prev) => ({ ...prev, description: event.target.value }))}
+          />
+        </div>
+        {formError ? (
+          <p role="alert" className="text-sm text-danger">
+            {formError}
+          </p>
+        ) : null}
+      </div>
       <ConfirmDialog
         open={isDeleteOpen}
         onOpenChange={setIsDeleteOpen}
@@ -202,6 +193,6 @@ export default function EditHouseRuleDialog({
         onConfirm={handleDelete}
         onCancel={() => setIsDeleteOpen(false)}
       />
-    </Dialog>
+    </SidePanel>
   );
 }

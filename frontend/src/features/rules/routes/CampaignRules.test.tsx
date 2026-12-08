@@ -19,6 +19,7 @@ import type { CampaignChart, CampaignRule } from "../types/rule-types";
 // The campaign's routes load on demand; importing them first lets each lazy() resolve at once.
 import "@/features/campaigns/routes/CampaignLayout";
 import "@/features/rules/routes/CampaignRules";
+import { findView } from "@/test/surface-view";
 
 vi.mock("@/lib/api-client", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/api-client")>()),
@@ -260,7 +261,9 @@ describe("The Campaign rules page", () => {
     const edit = within(modal).getByRole("button", { name: "Edit Curfew" });
     expect(edit.className).toBe(within(modal).getByRole("button", { name: "Move up" }).className);
     await user.click(edit);
-    const dialog = await screen.findByRole("dialog", { name: "Edit the rule" });
+    // the form takes over the rule's modal, with the way back to it (William, 7 Dec 2026)
+    const dialog = await findView("Edit the rule");
+    expect(within(dialog).getByRole("button", { name: "Back to Curfew" })).toBeVisible();
     await user.clear(within(dialog).getByLabelText("Title"));
     await user.type(within(dialog).getByLabelText("Title"), "Curfew Bell");
     await user.click(within(dialog).getByRole("button", { name: "Save changes" }));

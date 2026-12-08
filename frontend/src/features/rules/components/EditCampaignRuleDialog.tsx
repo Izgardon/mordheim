@@ -2,15 +2,7 @@ import { useState } from "react";
 
 import { Button } from "@components/button";
 import { ConfirmDialog } from "@components/confirm-dialog";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogKicker,
-  DialogTitle,
-  DialogTrigger,
-} from "@components/dialog";
+import { SidePanel } from "@/components/ui/side-panel";
 import { useDirtySince, useDiscardChanges } from "@/components/ui/discard-changes";
 import { getErrorMessage } from "@/lib/get-error-message";
 
@@ -87,34 +79,33 @@ export default function EditCampaignRuleDialog({
     });
 
   return (
-    <Dialog open={open} onOpenChange={openChange}>
-      <DialogTrigger asChild>
-        <RuleEditButton title={rule.title} />
-      </DialogTrigger>
-      <DialogContent className="max-w-[750px]">
-        <DialogHeader>
-          <DialogKicker>{KICKERS[rule.kind]}</DialogKicker>
-          <DialogTitle>Edit the rule</DialogTitle>
-        </DialogHeader>
-        <CampaignRuleFields value={form} onChange={setForm} />
-        {/* the map shows no table, and the server refuses one for a map rule */}
-        {rule.kind === "map" ? null : (
-          <RuleTableField value={form.chart} onChange={(chart) => setForm({ ...form, chart })} />
-        )}
-        {error ? (
-          <p role="alert" className="text-sm text-danger">
-            {error}
-          </p>
-        ) : null}
-        <DialogFooter className="flex flex-wrap items-center justify-between gap-3">
+    <SidePanel
+      open={open}
+      onOpenChange={openChange}
+      trigger={<RuleEditButton title={rule.title} />}
+      kicker={KICKERS[rule.kind]}
+      title="Edit the rule"
+      footer={
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <Button variant="danger" onClick={() => setDeleting(true)} disabled={busy}>
             Delete
           </Button>
           <Button onClick={save} disabled={busy || !form.title.trim()}>
             {writes.update.isPending ? "Saving…" : "Save changes"}
           </Button>
-        </DialogFooter>
-      </DialogContent>
+        </div>
+      }
+    >
+      <CampaignRuleFields value={form} onChange={setForm} />
+      {/* the map shows no table, and the server refuses one for a map rule */}
+      {rule.kind === "map" ? null : (
+        <RuleTableField value={form.chart} onChange={(chart) => setForm({ ...form, chart })} />
+      )}
+      {error ? (
+        <p role="alert" className="text-sm text-danger">
+          {error}
+        </p>
+      ) : null}
       {discard.confirm}
       <ConfirmDialog
         open={deleting}
@@ -131,6 +122,6 @@ export default function EditCampaignRuleDialog({
         onConfirm={remove}
         onCancel={() => setDeleting(false)}
       />
-    </Dialog>
+    </SidePanel>
   );
 }

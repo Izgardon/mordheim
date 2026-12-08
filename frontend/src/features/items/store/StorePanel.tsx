@@ -121,7 +121,7 @@ export default function StorePanel(props: StorePanelProps) {
       }
       title="Store"
       actions={
-        props.canBuy ? (
+        props.canBuy && !isMobile ? (
           <span className="font-display text-[22px] font-semibold text-head">
             {/* a workshop's running cost with the basket (it has no budget), else the gold left */}
             {purse.kind === "cost" ? (

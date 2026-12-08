@@ -12,52 +12,6 @@ vi.mock("@/features/auth/api/auth-api", () => ({
   sendFeedbackReport,
 }));
 
-vi.mock("@components/dialog", () => {
-  const DialogContext = React.createContext<{
-    open: boolean;
-    onOpenChange: (open: boolean) => void;
-  } | null>(null);
-
-  return {
-    Dialog: ({
-      open,
-      onOpenChange,
-      children,
-    }: {
-      open: boolean;
-      onOpenChange: (open: boolean) => void;
-      children: React.ReactNode;
-    }) => (
-      <DialogContext.Provider value={{ open, onOpenChange }}>{children}</DialogContext.Provider>
-    ),
-    DialogTrigger: ({
-      asChild,
-      children,
-    }: {
-      asChild?: boolean;
-      children: React.ReactElement<{ onClick?: () => void }>;
-    }) => {
-      const dialog = React.useContext(DialogContext);
-      if (asChild && React.isValidElement(children)) {
-        return React.cloneElement(children, {
-          onClick: () => {
-            children.props.onClick?.();
-            dialog?.onOpenChange(true);
-          },
-        });
-      }
-      return <button onClick={() => dialog?.onOpenChange(true)}>{children}</button>;
-    },
-    DialogContent: ({ children }: { children: React.ReactNode }) => {
-      const dialog = React.useContext(DialogContext);
-      return dialog?.open ? <div role="dialog">{children}</div> : null;
-    },
-    DialogFooter: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-    DialogHeader: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-    DialogTitle: ({ children }: { children: React.ReactNode }) => <h2>{children}</h2>,
-  };
-});
-
 vi.mock("@components/select", () => ({
   Select: ({
     value,

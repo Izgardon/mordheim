@@ -180,7 +180,7 @@ describe("The House rules page", () => {
     await user.click(await screen.findByRole("button", { name: "Add new" }));
     await user.click(screen.getByRole("button", { name: "Common Rules" }));
     const dialog = await screen.findByRole("dialog", { name: "Common rules" });
-    await user.click(within(dialog).getByRole("button", { name: "Close" }));
+    await user.click(within(dialog).getByRole("button", { name: "Close panel" }));
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Common rules" })).toBeNull());
   });
 });

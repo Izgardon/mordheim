@@ -3,14 +3,7 @@ import { useState } from "react";
 import { Button } from "@components/button";
 import { Card } from "@components/card";
 import { SECTION_TITLE } from "@components/section-title";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@components/dialog";
+import { SidePanel } from "@/components/ui/side-panel";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@components/select";
 
 import { sendFeedbackReport } from "@/features/auth/api/auth-api";
@@ -93,57 +86,13 @@ export default function FeedbackReportCard({
     <section aria-label="Feedback and bug report">
       <Card className="flex flex-col items-start gap-4 p-5 max-[960px]:p-4">
         <h3 className={SECTION_TITLE}>Feedback</h3>
-        <Dialog open={open} onOpenChange={handleOpenChange}>
-          <DialogTrigger asChild>
-            <Button variant="secondary">Send report</Button>
-          </DialogTrigger>
-          <DialogContent className="sm:max-w-[32rem]">
-            <DialogHeader>
-              <DialogTitle className="text-xl">Send a report</DialogTitle>
-            </DialogHeader>
-            <div className="flex flex-col gap-3">
-              <div className="flex flex-col gap-1.5">
-                <label
-                  className="text-[11px] font-bold uppercase tracking-[0.12em] text-brass"
-                  htmlFor="feedback-report-type"
-                >
-                  Type
-                </label>
-                <Select
-                  value={reportType}
-                  onValueChange={(value) => setReportType(value as "Bug" | "Feedback")}
-                >
-                  <SelectTrigger id="feedback-report-type">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Bug">Bug</SelectItem>
-                    <SelectItem value="Feedback">Feedback</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <label
-                htmlFor="feedback-report-message"
-                className="text-[11px] font-bold uppercase tracking-[0.12em] text-brass"
-              >
-                Report
-              </label>
-              <textarea
-                id="feedback-report-message"
-                className={textareaClassName}
-                value={message}
-                onChange={(event) => setMessage(event.target.value)}
-                placeholder={REPORT_TYPE_PLACEHOLDERS[reportType]}
-                disabled={isSubmitting}
-                maxLength={MAX_REPORT_LENGTH}
-                aria-describedby="feedback-report-count"
-              />
-              <p id="feedback-report-count" className="text-right text-xs text-muted-foreground">
-                {message.length}/{MAX_REPORT_LENGTH} characters
-              </p>
-              {error ? <p className="text-sm text-danger">{error}</p> : null}
-            </div>
-            <DialogFooter>
+        <SidePanel
+          open={open}
+          onOpenChange={handleOpenChange}
+          trigger={<Button variant="secondary">Send report</Button>}
+          title="Send a report"
+          footer={
+            <div className="flex flex-wrap items-center justify-end gap-2">
               <Button
                 variant="secondary"
                 onClick={() => handleOpenChange(false)}
@@ -154,9 +103,52 @@ export default function FeedbackReportCard({
               <Button onClick={handleSubmit} disabled={isSubmitting || !trimmedMessage}>
                 {isSubmitting ? "Sending..." : "Send"}
               </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+            </div>
+          }
+        >
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-1.5">
+              <label
+                className="text-[11px] font-bold uppercase tracking-[0.12em] text-brass"
+                htmlFor="feedback-report-type"
+              >
+                Type
+              </label>
+              <Select
+                value={reportType}
+                onValueChange={(value) => setReportType(value as "Bug" | "Feedback")}
+              >
+                <SelectTrigger id="feedback-report-type">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Bug">Bug</SelectItem>
+                  <SelectItem value="Feedback">Feedback</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <label
+              htmlFor="feedback-report-message"
+              className="text-[11px] font-bold uppercase tracking-[0.12em] text-brass"
+            >
+              Report
+            </label>
+            <textarea
+              id="feedback-report-message"
+              className={textareaClassName}
+              value={message}
+              onChange={(event) => setMessage(event.target.value)}
+              placeholder={REPORT_TYPE_PLACEHOLDERS[reportType]}
+              disabled={isSubmitting}
+              maxLength={MAX_REPORT_LENGTH}
+              aria-describedby="feedback-report-count"
+            />
+            <p id="feedback-report-count" className="text-right text-xs text-muted-foreground">
+              {message.length}/{MAX_REPORT_LENGTH} characters
+            </p>
+            {error ? <p className="text-sm text-danger">{error}</p> : null}
+          </div>
+        </SidePanel>
         {isSent ? (
           <p role="status" className="text-sm text-good">
             Report sent. Thanks.

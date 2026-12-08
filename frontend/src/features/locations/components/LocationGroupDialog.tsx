@@ -1,14 +1,7 @@
 import { useId, useState } from "react";
 
 import { Button } from "@components/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogKicker,
-  DialogTitle,
-} from "@components/dialog";
+import { SidePanel } from "@/components/ui/side-panel";
 import { Input } from "@components/input";
 import { getErrorMessage } from "@/lib/get-error-message";
 
@@ -72,38 +65,39 @@ export default function LocationGroupDialog({
   );
 
   return (
-    <Dialog open={group !== undefined} onOpenChange={(next) => !next && onClose()}>
-      <DialogContent className="max-w-[560px]">
-        <DialogHeader>
-          <DialogKicker>Trade locations</DialogKicker>
-          <DialogTitle>{group ? "Edit the group" : "Add a group"}</DialogTitle>
-        </DialogHeader>
-        <div className="space-y-4">
-          <div className="flex flex-col gap-2">
-            <label htmlFor={`${id}-name`} className={LABEL}>
-              Name
-            </label>
-            <Input
-              id={`${id}-name`}
-              maxLength={160}
-              value={form.name}
-              onChange={(event) => setForm({ ...form, name: event.target.value })}
-            />
-          </div>
-          {field("description", "Description")}
-          {field("restrictions", "Restrictions")}
-        </div>
-        {error ? (
-          <p role="alert" className="text-sm text-danger">
-            {error}
-          </p>
-        ) : null}
-        <DialogFooter>
+    <SidePanel
+      open={group !== undefined}
+      onOpenChange={(next) => !next && onClose()}
+      kicker="Trade locations"
+      title={group ? "Edit the group" : "Add a group"}
+      footer={
+        <div className="flex flex-wrap items-center justify-end gap-2">
           <Button onClick={save} disabled={busy || !form.name.trim()}>
             {busy ? "Saving…" : group ? "Save changes" : "Add group"}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </div>
+      }
+    >
+      <div className="space-y-4">
+        <div className="flex flex-col gap-2">
+          <label htmlFor={`${id}-name`} className={LABEL}>
+            Name
+          </label>
+          <Input
+            id={`${id}-name`}
+            maxLength={160}
+            value={form.name}
+            onChange={(event) => setForm({ ...form, name: event.target.value })}
+          />
+        </div>
+        {field("description", "Description")}
+        {field("restrictions", "Restrictions")}
+      </div>
+      {error ? (
+        <p role="alert" className="text-sm text-danger">
+          {error}
+        </p>
+      ) : null}
+    </SidePanel>
   );
 }

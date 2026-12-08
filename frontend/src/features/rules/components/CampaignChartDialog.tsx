@@ -2,15 +2,7 @@ import { useState } from "react";
 
 import { Button } from "@components/button";
 import { ConfirmDialog } from "@components/confirm-dialog";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogKicker,
-  DialogTitle,
-  DialogTrigger,
-} from "@components/dialog";
+import { SidePanel } from "@/components/ui/side-panel";
 import { useDirtySince, useDiscardChanges } from "@/components/ui/discard-changes";
 import { getErrorMessage } from "@/lib/get-error-message";
 
@@ -107,20 +99,14 @@ export default function CampaignChartDialog({
     });
 
   return (
-    <Dialog open={open} onOpenChange={openChange}>
-      <DialogTrigger asChild>{trigger}</DialogTrigger>
-      <DialogContent className="max-w-[820px]">
-        <DialogHeader>
-          <DialogKicker>Charts</DialogKicker>
-          <DialogTitle>{chart ? "Edit the chart" : "Add a chart"}</DialogTitle>
-        </DialogHeader>
-        <CampaignChartFields value={form} onChange={setForm} />
-        {error ? (
-          <p role="alert" className="text-sm text-danger">
-            {error}
-          </p>
-        ) : null}
-        <DialogFooter className="flex flex-wrap items-center justify-between gap-3">
+    <SidePanel
+      open={open}
+      onOpenChange={openChange}
+      trigger={trigger}
+      kicker="Charts"
+      title={chart ? "Edit the chart" : "Add a chart"}
+      footer={
+        <div className="flex flex-wrap items-center justify-between gap-3">
           {chart ? (
             <Button variant="danger" onClick={() => setDeleting(true)} disabled={busy}>
               Delete
@@ -131,8 +117,15 @@ export default function CampaignChartDialog({
           <Button onClick={save} disabled={busy || !form.title.trim()}>
             {busy ? "Saving…" : chart ? "Save changes" : "Add chart"}
           </Button>
-        </DialogFooter>
-      </DialogContent>
+        </div>
+      }
+    >
+      <CampaignChartFields value={form} onChange={setForm} />
+      {error ? (
+        <p role="alert" className="text-sm text-danger">
+          {error}
+        </p>
+      ) : null}
       {discard.confirm}
       <ConfirmDialog
         open={deleting}
@@ -149,6 +142,6 @@ export default function CampaignChartDialog({
         onConfirm={remove}
         onCancel={() => setDeleting(false)}
       />
-    </Dialog>
+    </SidePanel>
   );
 }

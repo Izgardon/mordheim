@@ -3,7 +3,7 @@ import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BottomSheet } from "./bottom-sheet";
-import { Dialog, DialogContent, DialogTitle } from "./dialog";
+import { ModalSheet } from "./modal-sheet";
 import { SHEET_DISMISS_MAX, SHEET_DISMISS_MIN, sheetDismissDistance } from "./use-sheet-drag";
 
 vi.mock("@/lib/use-media-query", () => ({ useMediaQuery: () => true }));
@@ -231,11 +231,9 @@ describe("useSheetDrag", () => {
     function PhoneDialog() {
       const [open, setOpen] = useState(true);
       return (
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogContent aria-describedby={undefined}>
-            <DialogTitle>Edit hero</DialogTitle>
-          </DialogContent>
-        </Dialog>
+        <ModalSheet open={open} onOpenChange={setOpen} title="Edit hero">
+          <p>Name</p>
+        </ModalSheet>
       );
     }
     render(<PhoneDialog />);

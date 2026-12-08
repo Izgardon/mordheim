@@ -80,7 +80,7 @@ export function SurfaceRoot({
         ) : null}
       </div>
       <div className="flex shrink-0 items-center gap-3.5">
-        {sheet ? null : actions}
+        {actions}
         <SurfaceClose variant={frame.variant} onClose={frame.closeAll} />
       </div>
     </header>
