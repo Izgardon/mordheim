@@ -198,7 +198,7 @@ class AccoladeMomentTests(AccoladeTestCase):
         moments = [(moment["kind"], moment["detail"]) for moment in self.moments(battle)]
         self.assertIn(("first_blood", "War Dog drew first blood against Brute."), moments)
         self.assertIn(("rampage", "War Dog took 3 enemies out of action."), moments)
-        self.assertIn(("giant_slayer", "War Dog took large target Brute out of action."), moments)
+        self.assertIn(("giant_slayer", "War Dog took the large target Brute out of action."), moments)
         self.assertFalse(UnitAccolade.objects.exists())
         check_after_battle(battle)  # the campaign accolades read it and pass it by
         self.assertFalse(UnitAccolade.objects.exists())
