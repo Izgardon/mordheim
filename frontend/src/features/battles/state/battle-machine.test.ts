@@ -20,7 +20,7 @@ describe("deriveBattleView", () => {
   it("shows the page's own loading line until the state arrives", () => {
     expect(
       deriveBattleView({ page: "active", isLoading: true, error: "", battle: undefined })
-    ).toEqual({ kind: "loading", message: "Loading battle..." });
+    ).toEqual({ kind: "loading", message: "Loading the battle…" });
     expect(
       deriveBattleView({ page: "postbattle", isLoading: true, error: "", battle: undefined })
     ).toEqual({ kind: "loading", message: "Loading the post battle…" });
