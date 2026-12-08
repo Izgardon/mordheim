@@ -331,4 +331,18 @@ describe("The Campaign rules page", () => {
     expect(screen.getByText("No battle rules yet.")).toBeInTheDocument();
     expect(screen.getByText("No charts yet.")).toBeInTheDocument();
   });
+
+  it("drops a list's empty line while its first rule is being written", async () => {
+    fakeApi.on(`GET /campaigns/${CAMPAIGN_ID}/`, campaignFor("admin"));
+    fakeApi.on(`GET ${RULES}`, []);
+    fakeApi.on(`GET ${CHARTS}`, []);
+    const user = setupUser();
+    renderApp(PAGE);
+
+    await user.click(await screen.findByRole("button", { name: "Add campaign rule" }));
+
+    expect(screen.getByRole("form", { name: "Add a campaign rule" })).toBeInTheDocument();
+    expect(screen.queryByText("No campaign rules yet.")).toBeNull();
+    expect(screen.getByText("No battle rules yet.")).toBeInTheDocument();
+  });
 });

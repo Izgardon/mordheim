@@ -109,20 +109,23 @@ export default function RulesSection({
           </div>
         </form>
       ) : null}
-      <ReferenceList
-        isEmpty={!loading && shown.length === 0}
-        empty={all.length ? "Nothing here matches." : `No ${title.toLowerCase()} yet.`}
-      >
-        {loading ? <ReferenceRowBones /> : null}
-        {shown.map((row) => (
-          <RuleOpenRow
-            key={row.key}
-            name={row.name}
-            sub={ruleRowSub(row)}
-            onOpen={() => onOpen(row.key)}
-          />
-        ))}
-      </ReferenceList>
+      {/* the form being written is the first rule: no "none yet" plate under it */}
+      {adding && !loading && all.length === 0 ? null : (
+        <ReferenceList
+          isEmpty={!loading && shown.length === 0}
+          empty={all.length ? "Nothing here matches." : `No ${title.toLowerCase()} yet.`}
+        >
+          {loading ? <ReferenceRowBones /> : null}
+          {shown.map((row) => (
+            <RuleOpenRow
+              key={row.key}
+              name={row.name}
+              sub={ruleRowSub(row)}
+              onOpen={() => onOpen(row.key)}
+            />
+          ))}
+        </ReferenceList>
+      )}
       <CampaignRulesModal
         row={open}
         kicker={title}
