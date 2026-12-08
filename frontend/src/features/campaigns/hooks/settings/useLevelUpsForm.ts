@@ -28,7 +28,7 @@ export function useLevelUpsForm(campaign: CampaignSummary) {
   const [henchmenText, setHenchmenText] = useState("");
   const [hiredSwordText, setHiredSwordText] = useState("");
   const [errors, setErrors] = useState({ hero: "", henchmen: "", hiredSword: "" });
-  const levelUps = useCampaignSave(campaign.id, "Unable to save level ups.");
+  const levelUps = useCampaignSave(campaign.id, "Couldn't save the level-ups.");
   const resetSaveError = levelUps.setError;
 
   useEffect(() => {

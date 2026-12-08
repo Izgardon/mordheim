@@ -14,8 +14,8 @@ export function useWarbandLimitsForm(campaign: CampaignSummary) {
   const [heroDeathRoll, setHeroDeathRoll] = useState<CampaignHeroDeathRoll>(
     hero_death_roll ?? "d66"
   );
-  const limits = useCampaignSave(campaign.id, "Unable to save warband limits.");
-  const deathRoll = useCampaignSave(campaign.id, "Unable to save hero death roll.");
+  const limits = useCampaignSave(campaign.id, "Couldn't save the warband limits.");
+  const deathRoll = useCampaignSave(campaign.id, "Couldn't save the hero death roll.");
 
   useEffect(() => {
     setMaxHeroes(String(max_heroes ?? 6));

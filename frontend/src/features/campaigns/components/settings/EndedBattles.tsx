@@ -56,7 +56,7 @@ export default function EndedBattles({ campaignId }: { campaignId: number }) {
 
   return (
     <SettingsCard title="Ended battles">
-      <FormError message={history.error ? "Unable to load the ended battles" : ""} />
+      <FormError message={history.error ? "Couldn't load the ended battles." : ""} />
       {history.isPending ? (
         <SettingsRowsLoading label="Loading the ended battles" rows={2} />
       ) : battles.length === 0 ? (

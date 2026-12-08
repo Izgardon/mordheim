@@ -83,7 +83,7 @@ export default function FeedbackReportCard({
       setOpen(false);
       setIsSent(true);
     } catch (err) {
-      setError(getErrorMessage(err, "Unable to send feedback report."));
+      setError(getErrorMessage(err, "Couldn't send the report."));
     } finally {
       setIsSubmitting(false);
     }

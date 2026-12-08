@@ -112,7 +112,7 @@ export default function Scenarios() {
     >
       {list.error && !list.data ? (
         <p className="m-0 text-sm text-danger">
-          {getErrorMessage(list.error, "Unable to load the scenarios")}
+          {getErrorMessage(list.error, "Couldn't load the scenarios.")}
         </p>
       ) : null}
       {/* Add scenario sits on the campaign's list it adds to (William, 7 Dec 2026: "add scenario

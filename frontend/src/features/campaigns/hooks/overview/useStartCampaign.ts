@@ -30,7 +30,7 @@ export function useStartCampaign(campaign: CampaignSummary | null) {
       await updateCampaign({ in_progress: true });
       setIsStartOpen(false);
     } catch (errorResponse) {
-      setStartError(getErrorMessage(errorResponse, "Unable to start campaign"));
+      setStartError(getErrorMessage(errorResponse, "Couldn't start the campaign."));
     } finally {
       setIsStarting(false);
     }

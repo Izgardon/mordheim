@@ -56,7 +56,7 @@ export function useMemberRemoval(campaignId: number) {
         queryKey: queryKeys.campaign.activeBattles(campaignId),
       });
     } catch (errorResponse) {
-      setRemoveError(getErrorMessage(errorResponse, "Unable to remove member"));
+      setRemoveError(getErrorMessage(errorResponse, "Couldn't remove the player."));
     } finally {
       setIsRemoving(false);
     }

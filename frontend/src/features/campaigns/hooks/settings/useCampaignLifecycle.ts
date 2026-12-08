@@ -38,7 +38,7 @@ export function useCampaignLifecycle(campaign: CampaignSummary) {
       await send();
       return true;
     } catch (errorResponse) {
-      setError(getRefusalMessage(errorResponse, "That didn't go through. Please try again."));
+      setError(getRefusalMessage(errorResponse, "That didn't go through. Try again."));
       return false;
     } finally {
       setPending(null);

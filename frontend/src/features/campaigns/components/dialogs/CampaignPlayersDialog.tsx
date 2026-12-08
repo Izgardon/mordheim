@@ -50,7 +50,7 @@ export default function CampaignPlayersDialog({
     listCampaignPlayers(campaignId)
       .then((data) => setPlayers(data))
       .catch((errorResponse) => {
-        setError(getErrorMessage(errorResponse, "Unable to load players"));
+        setError(getErrorMessage(errorResponse, "Couldn't load the players."));
       })
       .finally(() => setIsLoading(false));
   }, [open, campaignId]);

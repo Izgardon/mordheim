@@ -97,7 +97,7 @@ export default function CreateCampaignDialog({ onCreate, className }: CreateCamp
       });
       handleOpenChange(false);
     } catch (errorResponse) {
-      setError(getErrorMessage(errorResponse, "Unable to start campaign"));
+      setError(getErrorMessage(errorResponse, "Couldn't start the campaign."));
     } finally {
       setIsSubmitting(false);
     }

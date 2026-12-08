@@ -104,7 +104,7 @@ export default function CampaignLayout() {
   const campaignError = !isCampaignId(campaignId)
     ? "Invalid campaign id."
     : campaignQuery.error
-      ? getErrorMessage(campaignQuery.error, "Unable to load campaign")
+      ? getErrorMessage(campaignQuery.error, "Couldn't load the campaign.")
       : "";
 
   // The shell and the page as skeletons: the full-screen loader is for the app's boot only.

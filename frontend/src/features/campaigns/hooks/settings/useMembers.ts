@@ -72,7 +72,7 @@ export function useMembers(campaign: CampaignSummary) {
       const updated = await updateMemberPermissions(campaignId, memberId, next);
       patchMember(memberId, { permissions: updated.map((permission) => permission.code) });
     } catch (errorResponse) {
-      setMemberError(memberId, getErrorMessage(errorResponse, "Unable to update permissions"));
+      setMemberError(memberId, getErrorMessage(errorResponse, "Couldn't change the permissions."));
       patchMember(memberId, { permissions: previous });
       if (apiErrorCode(errorResponse) === "unknown_permission") {
         // The menu offered a code the server no longer has: read the codes again.
@@ -98,7 +98,7 @@ export function useMembers(campaign: CampaignSummary) {
       const updated = await updateMemberRole(campaignId, member.id, nextRole);
       patchMember(member.id, { role: updated.role });
     } catch (errorResponse) {
-      setMemberError(member.id, getErrorMessage(errorResponse, "Unable to update role"));
+      setMemberError(member.id, getErrorMessage(errorResponse, "Couldn't change the role."));
       patchMember(member.id, { role: previousRole });
     } finally {
       setFlag(setSavingRoles, member.id, false);
@@ -108,7 +108,9 @@ export function useMembers(campaign: CampaignSummary) {
   return {
     members,
     isLoading: membersQuery.isPending,
-    error: membersQuery.error ? getErrorMessage(membersQuery.error, "Unable to load settings") : "",
+    error: membersQuery.error
+      ? getErrorMessage(membersQuery.error, "Couldn't load the players.")
+      : "",
     permissionCatalogue,
     formatPermissionsLabel,
     canManagePermissions: capabilities.grant_permissions,

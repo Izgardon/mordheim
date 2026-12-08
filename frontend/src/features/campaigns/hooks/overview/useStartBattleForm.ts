@@ -220,7 +220,7 @@ export function useStartBattleForm({
       onBattleCreated?.();
     } catch (errorResponse) {
       const fallback =
-        mode === "report_result" ? "Unable to report battle result" : "Unable to create battle";
+        mode === "report_result" ? "Couldn't report the result." : "Couldn't start the battle.";
       setError(getErrorMessage(errorResponse, fallback));
       const code = apiErrorCode(errorResponse);
       if (code === "player_in_battle") {

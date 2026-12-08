@@ -40,7 +40,7 @@ export default function JoinCampaignDialog({ onJoin, className }: JoinCampaignDi
       setOpen(false);
       setCode("");
     } catch (errorResponse) {
-      setError(getErrorMessage(errorResponse, "Unable to join campaign"));
+      setError(getErrorMessage(errorResponse, "Couldn't join the campaign."));
     } finally {
       setIsSubmitting(false);
     }

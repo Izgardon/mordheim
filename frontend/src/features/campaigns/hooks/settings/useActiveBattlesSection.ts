@@ -58,7 +58,7 @@ export function useActiveBattlesSection(campaignId: number) {
   return {
     battles: query.data ?? NO_BATTLES,
     isLoading: query.isPending,
-    error: query.error ? getErrorMessage(query.error, "Unable to load active battles") : "",
+    error: query.error ? getErrorMessage(query.error, "Couldn't load the open battles.") : "",
     onCancelBattle,
     onCloseBattle,
     onEndBattle: resultsWrite(finishBattle),

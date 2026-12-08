@@ -44,10 +44,10 @@ export function useChangeResult(campaignId: number, battleId: number | null, onD
   return {
     choices: choices.data ?? null,
     isLoading: choices.isPending && battleId !== null,
-    loadError: choices.error ? getErrorMessage(choices.error, "Unable to read the battle") : "",
+    loadError: choices.error ? getErrorMessage(choices.error, "Couldn't read the battle.") : "",
     change: (winners: number[]) => mutation.mutate(winners),
     isSaving: mutation.isPending,
-    error: mutation.error ? getErrorMessage(mutation.error, "Unable to change the result") : "",
+    error: mutation.error ? getErrorMessage(mutation.error, "Couldn't change the result.") : "",
     reset: mutation.reset,
   };
 }

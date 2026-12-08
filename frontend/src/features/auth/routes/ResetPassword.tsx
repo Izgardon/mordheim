@@ -64,7 +64,7 @@ export default function ResetPassword() {
         signOut();
       }
     } catch (errorResponse) {
-      setError(getErrorMessage(errorResponse, "Unable to reset password."));
+      setError(getErrorMessage(errorResponse, "Couldn't reset the password."));
     } finally {
       setIsSubmitting(false);
     }

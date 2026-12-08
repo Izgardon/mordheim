@@ -80,7 +80,7 @@ export default function EditHouseRuleDialog({
 
   const handleSave = async () => {
     if (Number.isNaN(campaignId)) {
-      setFormError("Unable to update house rule.");
+      setFormError("Couldn't save the house rule.");
       return;
     }
     if (!form.title.trim()) {
@@ -101,7 +101,7 @@ export default function EditHouseRuleDialog({
       onUpdated(takeHouseRuleWarnings(updated));
       setResolvedOpen(false);
     } catch (errorResponse) {
-      setFormError(getErrorMessage(errorResponse, "Unable to update house rule"));
+      setFormError(getErrorMessage(errorResponse, "Couldn't save the house rule."));
     } finally {
       setIsSaving(false);
     }
@@ -117,7 +117,7 @@ export default function EditHouseRuleDialog({
       setResolvedOpen(false);
       setIsDeleteOpen(false);
     } catch (errorResponse) {
-      setFormError(getErrorMessage(errorResponse, "Unable to delete house rule"));
+      setFormError(getErrorMessage(errorResponse, "Couldn't delete the house rule."));
     } finally {
       setIsSaving(false);
     }

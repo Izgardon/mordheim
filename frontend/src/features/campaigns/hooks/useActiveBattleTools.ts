@@ -64,7 +64,7 @@ export function useActiveBattleTools({
       await send?.(resultsTarget.battle.battle.id, results);
       setResultsTarget(null);
     } catch (errorResponse) {
-      setResultsError(getErrorMessage(errorResponse, "Unable to save the results"));
+      setResultsError(getErrorMessage(errorResponse, "Couldn't save the results."));
     } finally {
       setIsSubmittingResults(false);
     }
@@ -103,7 +103,7 @@ export function useActiveBattleTools({
         setCloseError("This battle has reached postbattle, so it can only be closed.");
         setCancelTarget(null);
       } else {
-        setCancelError(getErrorMessage(errorResponse, "Unable to cancel battle"));
+        setCancelError(getErrorMessage(errorResponse, "Couldn't cancel the battle."));
       }
       return false;
     } finally {
@@ -121,7 +121,7 @@ export function useActiveBattleTools({
       await onCloseBattle(closeTarget.battle.id);
       setCloseTarget(null);
     } catch (errorResponse) {
-      setCloseError(getErrorMessage(errorResponse, "Unable to close postbattle"));
+      setCloseError(getErrorMessage(errorResponse, "Couldn't close the post battle."));
     } finally {
       setIsClosing(false);
     }

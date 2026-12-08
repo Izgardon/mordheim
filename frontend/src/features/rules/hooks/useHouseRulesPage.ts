@@ -87,7 +87,7 @@ export function useHouseRulesPage(campaignId: number) {
       await writeRules((rules) => [created, ...rules]);
       closeForm();
     } catch (errorResponse) {
-      setActionError(getErrorMessage(errorResponse, "Unable to create house rule"));
+      setActionError(getErrorMessage(errorResponse, "Couldn't add the house rule."));
     } finally {
       setIsSubmitting(false);
     }
@@ -101,7 +101,7 @@ export function useHouseRulesPage(campaignId: number) {
   };
 
   const loadError = rulesQuery.error
-    ? getErrorMessage(rulesQuery.error, "Unable to load house rules")
+    ? getErrorMessage(rulesQuery.error, "Couldn't load the house rules.")
     : "";
 
   return {

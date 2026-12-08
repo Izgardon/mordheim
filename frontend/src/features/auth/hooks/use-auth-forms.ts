@@ -33,7 +33,7 @@ export function useLoginForm(showError: ShowMessage) {
     try {
       await signIn({ email: values.email, password: values.password });
     } catch (error) {
-      showError(getErrorMessage(error, "Unable to sign in"));
+      showError(getErrorMessage(error, "Couldn't sign in."));
     }
   };
 
@@ -59,7 +59,7 @@ export function useRegisterForm(showError: ShowMessage) {
     try {
       await signUp({ name: values.name, email: values.email, password: values.password });
     } catch (error) {
-      showError(fieldErrors.take(error, "Unable to sign in"));
+      showError(fieldErrors.take(error, "Couldn't sign in."));
     }
   };
 
@@ -80,7 +80,7 @@ export function useForgotForm(showError: ShowMessage, showNotice: ShowMessage) {
       const response = await requestPasswordReset({ email });
       showNotice(response.detail);
     } catch (error) {
-      showError(getErrorMessage(error, "Unable to send reset email"));
+      showError(getErrorMessage(error, "Couldn't send the reset email."));
     } finally {
       setIsSending(false);
     }

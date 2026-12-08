@@ -35,7 +35,7 @@ export default function Campaigns() {
   const queryClient = useQueryClient();
   const list = useCampaignList();
   const campaigns = list.data ?? NO_CAMPAIGNS;
-  const error = list.error ? getErrorMessage(list.error, "Unable to load campaigns") : "";
+  const error = list.error ? getErrorMessage(list.error, "Couldn't load your campaigns.") : "";
 
   const handleCreate = async (payload: CampaignCreatePayload) => {
     addToCampaignList(queryClient, await createCampaign(payload));
