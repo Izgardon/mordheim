@@ -14,7 +14,8 @@ campaign points, a list with variants), the sorts, the filters and the empty sta
   field well on the input inside its framed box, so a darker box sat inside the frame. The frame
   is the well now.
 - Fixed: a fee in resources ran over the next column on the web (Belandysh's "90 gc + 5 Campaign
-  points" over his upkeep). It wraps in its own column now.
+  points" over his upkeep). Each part of a fee sits on a line of its own now, "90 gc" over "+ 5
+  Campaign points", in a slightly wider column.
 - Fixed: a phone's Bestiary row showed no price, though the list sorts by cost. It shows the
   price over its rarity, or Not sold, as a Wargear row does.
 - Fixed: the Bestiary's web "In the store" cell was one bold line ("90 gc · Rare 10 · For
