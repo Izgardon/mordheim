@@ -991,31 +991,6 @@
       "how": "mordheimer"
     },
     {
-      "name": "Elusive",
-      "setting": "grade-3",
-      "how": "overrides.json"
-    },
-    {
-      "name": "Wilhelm Tellus",
-      "setting": "grade-3",
-      "how": "overrides.json"
-    },
-    {
-      "name": "Starstruck",
-      "setting": "grade-3",
-      "how": "overrides.json"
-    },
-    {
-      "name": "Rough and Tumble",
-      "setting": "grade-3",
-      "how": "overrides.json"
-    },
-    {
-      "name": "Celebrity",
-      "setting": "grade-3",
-      "how": "overrides.json"
-    },
-    {
       "name": "Master Inventor",
       "setting": "mutiny-in-marienburg",
       "how": "overrides.json"
@@ -2488,6 +2463,31 @@
     {
       "name": "Silent Strike",
       "setting": "mousillon",
+      "how": "pdf-warbands"
+    },
+    {
+      "name": "Elusive",
+      "setting": "grade-3",
+      "how": "pdf-warbands"
+    },
+    {
+      "name": "Wilhelm Tellus",
+      "setting": "grade-3",
+      "how": "pdf-warbands"
+    },
+    {
+      "name": "Starstruck",
+      "setting": "grade-3",
+      "how": "pdf-warbands"
+    },
+    {
+      "name": "Rough and Tumble",
+      "setting": "grade-3",
+      "how": "pdf-warbands"
+    },
+    {
+      "name": "Celebrity",
+      "setting": "grade-3",
       "how": "pdf-warbands"
     },
     {

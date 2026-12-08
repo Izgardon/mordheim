@@ -119,7 +119,7 @@
       "startingXp": 20,
       "statblock": {"m": 4, "ws": 4, "bs": 4, "s": 3, "t": 3, "w": 1, "i": 4, "a": 1, "ld": 8},
       "equipmentLists": ["mercenary-equipment-list"],
-      "skillAccess": {"combat": true, "shooting": true, "academic": true, "strength": true, "speed": true, "special": false},
+      "skillAccess": {"combat": true, "shooting": true, "academic": true, "strength": true, "speed": true, "special": true},
       "spellLores": ["Thespian Magic", "Lesser Magic"],
       "specialRules": [
         {"rulename": "Leader", "ruleFull": "Any thespian within 6\" of the Narrator may use his Leadership for a Leadership test."},
@@ -138,7 +138,7 @@
       "startingXp": 8,
       "statblock": {"m": 4, "ws": 4, "bs": 3, "s": 3, "t": 3, "w": 1, "i": 3, "a": 1, "ld": 7},
       "equipmentLists": ["thespian-equipment-list"],
-      "skillAccess": {"combat": true, "shooting": false, "academic": true, "strength": false, "speed": true, "special": false},
+      "skillAccess": {"combat": true, "shooting": false, "academic": true, "strength": false, "speed": true, "special": true},
       "specialRules": []
     },
     {
@@ -153,7 +153,7 @@
       "startingXp": 8,
       "statblock": {"m": 4, "ws": 4, "bs": 3, "s": 3, "t": 3, "w": 1, "i": 3, "a": 1, "ld": 7},
       "equipmentLists": ["mercenary-equipment-list"],
-      "skillAccess": {"combat": true, "shooting": false, "academic": true, "strength": true, "speed": false, "special": false},
+      "skillAccess": {"combat": true, "shooting": false, "academic": true, "strength": true, "speed": false, "special": true},
       "specialRules": []
     },
     {
@@ -168,7 +168,7 @@
       "startingXp": 0,
       "statblock": {"m": 4, "ws": 3, "bs": 2, "s": 3, "t": 3, "w": 1, "i": 3, "a": 1, "ld": 6},
       "equipmentLists": ["thespian-equipment-list"],
-      "skillAccess": {"combat": true, "shooting": false, "academic": false, "strength": true, "speed": true, "special": false},
+      "skillAccess": {"combat": true, "shooting": false, "academic": false, "strength": true, "speed": true, "special": true},
       "specialRules": []
     },
     {
@@ -183,7 +183,7 @@
       "startingXp": 0,
       "statblock": {"m": 4, "ws": 3, "bs": 2, "s": 3, "t": 3, "w": 1, "i": 3, "a": 1, "ld": 6},
       "equipmentLists": ["thespian-equipment-list"],
-      "skillAccess": {"combat": true, "shooting": true, "academic": false, "strength": false, "speed": true, "special": false},
+      "skillAccess": {"combat": true, "shooting": true, "academic": false, "strength": false, "speed": true, "special": true},
       "specialRules": []
     },
     {
@@ -252,12 +252,24 @@
   ],
   "aliases": [],
   "stubs": [],
+  "skillGroup": {
+    "name": "Tilean Thespian Troupe",
+    "new": true,
+    "note": "Each sits in one of the usual lists: Elusive Combat, Wilhelm Tellus Shooting, Starstruck Academic, Rough and Tumble Strength, Celebrity Speed."
+  },
+  "specialSkillsList": [
+    {"name": "Elusive", "description": "Heroes with Combat skills only. If the model rolls 61 on the Serious Injury chart, the player may take a Leadership test on the model's own Leadership. If it passes, the roll counts as 41-55 instead."},
+    {"name": "Wilhelm Tellus", "description": "Heroes with Shooting skills only. The warrior may shoot into close combat. A failed roll to hit is a clean miss of every model in that combat, and nothing further is rolled."},
+    {"name": "Starstruck", "description": "Heroes with Academic skills only. The warrior causes awe, which works exactly as fear, and is himself immune to fear and awe."},
+    {"name": "Rough and Tumble", "description": "Heroes with Strength skills only. The warrior is immune to psychology."},
+    {"name": "Celebrity", "description": "Heroes with Speed skills only. Opponents suffer -1 to hit the warrior."}
+  ],
   "priceRows": [
     {"name": "Rapier", "rarity": 5, "dice": null, "page": 6}
   ],
   "flags": [
     {"page": 2, "what": "A thespian troupe needs at least three models: our templates hold no minimum, so it is not imported."},
-    {"page": 5, "what": "The PDF has no Special column, and its five new skills each name one of the standard lists instead, so the warband brings no skill group of its own: Elusive joins Combat, Wilhelm Tellus Shooting, Starstruck Academic, Rough and Tumble Strength and Celebrity Speed, each in the Grade 3 setting."},
+    {"page": 5, "what": "The PDF has no Special column, and its five new skills each name one of the standard lists. They are the troupe's own, so they are its group, open to every hero, each opening with the list a hero needs (William, 8 Dec 2026: \"move into their own with notes\"): Elusive Combat, Wilhelm Tellus Shooting, Starstruck Academic, Rough and Tumble Strength and Celebrity Speed."},
     {"page": 5, "what": "The skill table was read from the page's own text columns (Combat 30, Shooting 48, Academic 66, Strength 83, Speed 100). No page was opened as an image."},
     {"page": 2, "what": "The Marquee players (Narrator, Villain, Authority, Protagonist, Sidekick) are the heroes: they have the skill table and their own starting experience. The Minor players (Fight Masters, Soldiers, Forest Kin, Townsfolk) all start with 0 and are the henchmen."},
     {"page": 2, "what": "A troupe must hold at least one Fight Master and no more than two, so the group is imported as 1-2."},

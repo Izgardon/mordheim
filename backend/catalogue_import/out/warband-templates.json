@@ -111259,7 +111259,8 @@
           "Shooting",
           "Academic",
           "Strength",
-          "Speed"
+          "Speed",
+          "Tilean Thespian Troupe"
         ],
         "spell_types": [
           {
@@ -111320,7 +111321,8 @@
         "skill_types": [
           "Combat",
           "Academic",
-          "Speed"
+          "Speed",
+          "Tilean Thespian Troupe"
         ],
         "spell_types": [],
         "gains_xp": true,
@@ -111362,7 +111364,8 @@
         "skill_types": [
           "Combat",
           "Academic",
-          "Strength"
+          "Strength",
+          "Tilean Thespian Troupe"
         ],
         "spell_types": [],
         "gains_xp": true,
@@ -111404,7 +111407,8 @@
         "skill_types": [
           "Combat",
           "Strength",
-          "Speed"
+          "Speed",
+          "Tilean Thespian Troupe"
         ],
         "spell_types": [],
         "gains_xp": true,
@@ -111446,7 +111450,8 @@
         "skill_types": [
           "Combat",
           "Shooting",
-          "Speed"
+          "Speed",
+          "Tilean Thespian Troupe"
         ],
         "spell_types": [],
         "gains_xp": true,

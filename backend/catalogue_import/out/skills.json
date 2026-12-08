@@ -792,26 +792,6 @@
     "description": "A warrior with this skill can scale even the highest wall or fence with ease. He can climb up or down a height equal to twice his normal Movement, and does not need to make Initiative tests when doing so."
   },
   {
-    "name": "Elusive",
-    "description": "If the model rolls 61 on the Serious Injury chart, the player may take a Leadership test on the model's own Leadership. If it passes, the roll counts as 41-55 instead."
-  },
-  {
-    "name": "Wilhelm Tellus",
-    "description": "The warrior may shoot into close combat. A failed roll to hit is a clean miss of every model in that combat, and nothing further is rolled."
-  },
-  {
-    "name": "Starstruck",
-    "description": "The warrior causes awe, which works exactly as fear, and is himself immune to fear and awe."
-  },
-  {
-    "name": "Rough and Tumble",
-    "description": "The warrior is immune to psychology."
-  },
-  {
-    "name": "Celebrity",
-    "description": "Opponents suffer -1 to hit the warrior."
-  },
-  {
     "name": "Master Inventor",
     "description": "The Engineer may now attempt D3+1 inventions in the post-game phase rather than 1. Expelled Engineer Only."
   },
@@ -1990,6 +1970,26 @@
   {
     "name": "Silent Strike",
     "description": "The warrior may shoot while hidden without giving his position away."
+  },
+  {
+    "name": "Elusive",
+    "description": "Heroes with Combat skills only. If the model rolls 61 on the Serious Injury chart, the player may take a Leadership test on the model's own Leadership. If it passes, the roll counts as 41-55 instead."
+  },
+  {
+    "name": "Wilhelm Tellus",
+    "description": "Heroes with Shooting skills only. The warrior may shoot into close combat. A failed roll to hit is a clean miss of every model in that combat, and nothing further is rolled."
+  },
+  {
+    "name": "Starstruck",
+    "description": "Heroes with Academic skills only. The warrior causes awe, which works exactly as fear, and is himself immune to fear and awe."
+  },
+  {
+    "name": "Rough and Tumble",
+    "description": "Heroes with Strength skills only. The warrior is immune to psychology."
+  },
+  {
+    "name": "Celebrity",
+    "description": "Heroes with Speed skills only. Opponents suffer -1 to hit the warrior."
   },
   {
     "name": "Wyrdstone Addict",

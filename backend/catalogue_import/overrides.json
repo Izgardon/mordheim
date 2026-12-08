@@ -2316,36 +2316,6 @@
   },
   "extra_skills": [
     {
-      "name": "Elusive",
-      "type": "Combat",
-      "description": "If the model rolls 61 on the Serious Injury chart, the player may take a Leadership test on the model's own Leadership. If it passes, the roll counts as 41-55 instead.",
-      "source": "the Tilean Thespian Troupe PDF (Broheim, Grade 3), New skills"
-    },
-    {
-      "name": "Wilhelm Tellus",
-      "type": "Shooting",
-      "description": "The warrior may shoot into close combat. A failed roll to hit is a clean miss of every model in that combat, and nothing further is rolled.",
-      "source": "the Tilean Thespian Troupe PDF (Broheim, Grade 3), New skills"
-    },
-    {
-      "name": "Starstruck",
-      "type": "Academic",
-      "description": "The warrior causes awe, which works exactly as fear, and is himself immune to fear and awe.",
-      "source": "the Tilean Thespian Troupe PDF (Broheim, Grade 3), New skills"
-    },
-    {
-      "name": "Rough and Tumble",
-      "type": "Strength",
-      "description": "The warrior is immune to psychology.",
-      "source": "the Tilean Thespian Troupe PDF (Broheim, Grade 3), New skills"
-    },
-    {
-      "name": "Celebrity",
-      "type": "Speed",
-      "description": "Opponents suffer -1 to hit the warrior.",
-      "source": "the Tilean Thespian Troupe PDF (Broheim, Grade 3), New skills"
-    },
-    {
       "name": "Master Inventor",
       "type": "Dwarf Exiled Engineers",
       "description": "The Engineer may now attempt D3+1 inventions in the post-game phase rather than 1. Expelled Engineer Only. (MiM)",
@@ -3752,11 +3722,6 @@
       "Deal Breaker (Merchant Caravans)": "border-town-burning",
       "Connected (Merchant Caravans)": "border-town-burning",
       "Axe Thrower (Shooting)": "sartosa",
-      "Elusive (Combat)": "grade-3",
-      "Wilhelm Tellus (Shooting)": "grade-3",
-      "Starstruck (Academic)": "grade-3",
-      "Rough and Tumble (Strength)": "grade-3",
-      "Celebrity (Speed)": "grade-3",
       "Bulwark (Combat)": "mutiny-in-marienburg",
       "Lunge (Combat)": "mutiny-in-marienburg",
       "Target Practice (Shooting)": "mutiny-in-marienburg",

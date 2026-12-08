@@ -15,7 +15,6 @@
       "Web of Steel",
       "Expert Swordsman",
       "Step Aside",
-      "Elusive",
       "Bulwark",
       "Lunge",
       "Ambidextrous",
@@ -42,7 +41,6 @@
       "Trick Shooter",
       "Hunter",
       "Knife-Fighter",
-      "Wilhelm Tellus",
       "Axe Thrower",
       "Target Practice",
       "Crossfire",
@@ -75,7 +73,6 @@
       "Driver",
       "Strategist",
       "Scholar",
-      "Starstruck",
       "Pilot",
       "Smith (Academic)"
     ]
@@ -98,7 +95,6 @@
       "Unstoppable Charge",
       "Handyman",
       "Beastmaster",
-      "Rough and Tumble",
       "Dirty Blow",
       "Rigger",
       "Splintering Blow",
@@ -125,7 +121,6 @@
       "Jump Up",
       "Dodge",
       "Scale Sheer Surfaces",
-      "Celebrity",
       "Tunnel Rat",
       "Spry"
     ]
@@ -2353,6 +2348,27 @@
       "Expert Explorer",
       "Trap Master",
       "Silent Strike"
+    ]
+  },
+  {
+    "name": "Tilean Thespian Troupe",
+    "setting": "grade-3",
+    "for_everyone": false,
+    "warbands": [
+      {
+        "type": "tilean-thespian-troupe",
+        "excluded": false
+      }
+    ],
+    "large_only": false,
+    "note": "Each sits in one of the usual lists: Elusive Combat, Wilhelm Tellus Shooting, Starstruck Academic, Rough and Tumble Strength, Celebrity Speed.",
+    "how": "new group",
+    "skills": [
+      "Elusive",
+      "Wilhelm Tellus",
+      "Starstruck",
+      "Rough and Tumble",
+      "Celebrity"
     ]
   },
   {

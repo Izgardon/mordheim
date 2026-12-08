@@ -28,7 +28,7 @@ Answers go into `overrides.json`; the next build applies them.
 | items (warband templates) | 44 |
 | price rows | 613 |
 | skills | 531 |
-| skill groups | 112 |
+| skill groups | 113 |
 | skill group links | 681 |
 | serious injuries (D66) | 20 |
 | serious injuries (D100) | 23 |
@@ -210,7 +210,7 @@ No conflicts: wherever both sites grade a warband they agree (mordheimer's "core
 
 | Kind | Ours | On mordheimer | Set in overrides.json | From a PDF page | From spells.json | Earliest adopter | Mordheim by default |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| skills | 531 | 153 | 90 | 265 | 0 | 5 | 18 |
+| skills | 531 | 153 | 85 | 270 | 0 | 5 | 18 |
 | hired swords | 133 | 71 | 62 | 0 | 0 | 0 | 0 |
 | dramatis personae | 61 | 30 | 31 | 0 | 0 | 0 | 0 |
 | lores | 86 | 0 | 0 | 0 | 86 | 0 | 0 |
@@ -318,11 +318,6 @@ Left out: Songster (Strigany), left out of the catalogue for now (William): no S
 Left out: Prize-fighter (Strigany), left out of the catalogue for now (William)
 Left out: Animal Charmer (eg. Dog Charmer) (Strigany), left out of the catalogue for now (William)
 Left out: Infiltration (Strigany), left out of the catalogue for now (William): no Strigany warband type exists (William, 4 Nov 2026: take recommendations)
-Added: Elusive (Combat), from the Tilean Thespian Troupe PDF (Broheim, Grade 3), New skills.
-Added: Wilhelm Tellus (Shooting), from the Tilean Thespian Troupe PDF (Broheim, Grade 3), New skills.
-Added: Starstruck (Academic), from the Tilean Thespian Troupe PDF (Broheim, Grade 3), New skills.
-Added: Rough and Tumble (Strength), from the Tilean Thespian Troupe PDF (Broheim, Grade 3), New skills.
-Added: Celebrity (Speed), from the Tilean Thespian Troupe PDF (Broheim, Grade 3), New skills.
 Added: Master Inventor (Dwarf Exiled Engineers), from the Guild of Disgraced Engineers PDF (Broheim, Mutiny in Marienburg), Dwarf Engineer Skill List.
 Added: Axe Thrower (Shooting), from the Sartosa campaign rules' Skills PDF (Broheim, Sartosa), New Shooting Skill.
 Added: Bulwark (Combat), from the Mutiny in Marienburg main document (Broheim, Mutiny in Marienburg), Epic Campaign Rules, New skills.
@@ -378,7 +373,7 @@ Description put right: Beastmaster (Strength).
 
 ## Skill groups
 
-`out/skills.json` is 531 skills, one per name; `out/skill-groups.json` is 112 groups holding them (681 links), the five core groups first.
+`out/skills.json` is 531 skills, one per name; `out/skill-groups.json` is 113 groups holding them (681 links), the five core groups first.
 
 ### Merged by name
 
@@ -426,11 +421,11 @@ Who learns from a group: `skill_group_learners`, else its list's decision (`skil
 
 | Group | Who learns from it | How | Note | Skills |
 | --- | --- | --- | --- | --- |
-| Combat | everyone | intersection | - | Strike to Injure, Combat Master, Weapons Training, Web of Steel, Expert Swordsman, Step Aside, Elusive, Bulwark, Lunge, Ambidextrous, Man at Arms, Frightful Crack, Weak Spot |
-| Shooting | everyone | intersection | - | Quick Shot, Pistolier, Eagle Eyes, Weapons Expert, Nimble, Trick Shooter, Hunter, Knife-Fighter, Wilhelm Tellus, Axe Thrower, Target Practice, Crossfire, Hunter's Eye |
-| Academic | everyone | intersection | - | Battle Tongue, Sorcery, Streetwise, Haggle, Arcane Lore, Wyrdstone Hunter, Warrior Wizard, Scribe, Mind Focus, Tactician, Hunch, Magical Aptitude, Trap Expert, Driver, Strategist, Scholar, Starstruck, Pilot, Smith (Academic) |
-| Strength | everyone | intersection | - | Mighty Blow, Pit Fighter, Resilient, Fearsome, Strongman, Unstoppable Charge, Handyman, Beastmaster, Rough and Tumble, Dirty Blow, Rigger, Splintering Blow, Beat Down, Fortitude, Impressive Bulk, Resilience (Annual) |
-| Speed | everyone | intersection | - | Leap, Sprint, Acrobat, Lightning Reflexes, Jump Up, Dodge, Scale Sheer Surfaces, Celebrity, Tunnel Rat, Spry |
+| Combat | everyone | intersection | - | Strike to Injure, Combat Master, Weapons Training, Web of Steel, Expert Swordsman, Step Aside, Bulwark, Lunge, Ambidextrous, Man at Arms, Frightful Crack, Weak Spot |
+| Shooting | everyone | intersection | - | Quick Shot, Pistolier, Eagle Eyes, Weapons Expert, Nimble, Trick Shooter, Hunter, Knife-Fighter, Axe Thrower, Target Practice, Crossfire, Hunter's Eye |
+| Academic | everyone | intersection | - | Battle Tongue, Sorcery, Streetwise, Haggle, Arcane Lore, Wyrdstone Hunter, Warrior Wizard, Scribe, Mind Focus, Tactician, Hunch, Magical Aptitude, Trap Expert, Driver, Strategist, Scholar, Pilot, Smith (Academic) |
+| Strength | everyone | intersection | - | Mighty Blow, Pit Fighter, Resilient, Fearsome, Strongman, Unstoppable Charge, Handyman, Beastmaster, Dirty Blow, Rigger, Splintering Blow, Beat Down, Fortitude, Impressive Bulk, Resilience (Annual) |
+| Speed | everyone | intersection | - | Leap, Sprint, Acrobat, Lightning Reflexes, Jump Up, Dodge, Scale Sheer Surfaces, Tunnel Rat, Spry |
 | Adventurers | Adventurers | new group | Fey and Fey Quickness are the Elf's; Ferocious Charge the Barbarian's and the Dwarf's; Magic Resistant, Monster Slayer and Berserker the Dwarf's. | Fey, Fey Quickness, Ferocious Charge, Monster Slayer, Berserker, Chosen of the White Tower, Hard to Kill, Instinctive Warrior, Trading Flair, Taunt (Adventurers), Magic Resistant |
 | Albion Barbarians | Albion Barbarians | new group | - | Savage Fury, Experienced Fighter, Attack Howl, Master Shot, Concealment (Albion Barbarians) |
 | Altdorf Expeditionary Party | Altdorf Expeditionary Party | new group | - | Power Surge, Arcane Reach, Combat Wizard, Arcane Barrage, Large Familiar, Surveyor, Hardened Will, Dispel (Altdorf Expeditionary Party), Fierce Casting |
@@ -529,6 +524,7 @@ Who learns from a group: `skill_group_learners`, else its list's decision (`skil
 | Survivors of Strigos | Survivors of Strigos | new group | - | Iron Sinews, Great Thirster, Curse of the Revenant, Dark Arts, Light Fingers, Practiced Arm |
 | The Innocents | The Innocents | new group | - | Step Aside, Infiltration, Taunt (The Innocents), Humane, Child of the Ruins |
 | The Lost | The Lost | new group | - | Wall Runner, Expert Explorer, Trap Master, Silent Strike |
+| Tilean Thespian Troupe | Tilean Thespian Troupe | new group | Each sits in one of the usual lists: Elusive Combat, Wilhelm Tellus Shooting, Starstruck Academic, Rough and Tumble Strength, Celebrity Speed. | Elusive, Wilhelm Tellus, Starstruck, Rough and Tumble, Celebrity |
 | Tomb Robbers | Arabian Tomb Raiders | intersection | - | Sand Worm, Hit and Run, Weather Tolerant |
 | Undead Vampires | Undead | skill_lists | Vampire only | Transfixing Glare, Mist Form, Ratswarm Form, Bat Form, Giant Wolf Form |
 | Underworld Alliance | Underworld Alliance | new group | - | Infiltration, Wyrdstone Addict, Toss Me!, Stuff 'Em with Green, Ha! Watch This |
@@ -541,7 +537,7 @@ Who learns from a group: `skill_group_learners`, else its list's decision (`skil
 
 ### New groups and skills (`new_skill_groups`)
 
-291 new skills, each with the setting mordheimer gives its name (else overrides.json's, by "Name (Group)"):
+296 new skills, each with the setting mordheimer gives its name (else overrides.json's, by "Name (Group)"):
 
 | Skill | Group | Setting | Rules from |
 | --- | --- | --- | --- |
@@ -803,6 +799,11 @@ Who learns from a group: `skill_group_learners`, else its list's decision (`skil
 | Expert Explorer | The Lost | mousillon | Mousillon |
 | Trap Master | The Lost | mousillon | Mousillon |
 | Silent Strike | The Lost | mousillon | Mousillon |
+| Elusive | Tilean Thespian Troupe | grade-3 | Tilean Thespian Troupe |
+| Wilhelm Tellus | Tilean Thespian Troupe | grade-3 | Tilean Thespian Troupe |
+| Starstruck | Tilean Thespian Troupe | grade-3 | Tilean Thespian Troupe |
+| Rough and Tumble | Tilean Thespian Troupe | grade-3 | Tilean Thespian Troupe |
+| Celebrity | Tilean Thespian Troupe | grade-3 | Tilean Thespian Troupe |
 | Wyrdstone Addict | Underworld Alliance | mutiny-in-marienburg | Mutiny in Marienburg |
 | Toss Me! | Underworld Alliance | mutiny-in-marienburg | Mutiny in Marienburg |
 | Stuff 'Em with Green | Underworld Alliance | mutiny-in-marienburg | Mutiny in Marienburg |
@@ -3459,7 +3460,7 @@ Pages folded into another warband's list as one of its variants:
 
 - Price row (p6): our Rapier for tilean-thespian-troupe, Rare 5.
 - Flag (p2): A thespian troupe needs at least three models: our templates hold no minimum, so it is not imported.
-- Flag (p5): The PDF has no Special column, and its five new skills each name one of the standard lists instead, so the warband brings no skill group of its own: Elusive joins Combat, Wilhelm Tellus Shooting, Starstruck Academic, Rough and Tumble Strength and Celebrity Speed, each in the Grade 3 setting.
+- Flag (p5): The PDF has no Special column, and its five new skills each name one of the standard lists. They are the troupe's own, so they are its group, open to every hero, each opening with the list a hero needs (William, 8 Dec 2026: "move into their own with notes"): Elusive Combat, Wilhelm Tellus Shooting, Starstruck Academic, Rough and Tumble Strength and Celebrity Speed.
 - Flag (p5): The skill table was read from the page's own text columns (Combat 30, Shooting 48, Academic 66, Strength 83, Speed 100). No page was opened as an image.
 - Flag (p2): The Marquee players (Narrator, Villain, Authority, Protagonist, Sidekick) are the heroes: they have the skill table and their own starting experience. The Minor players (Fight Masters, Soldiers, Forest Kin, Townsfolk) all start with 0 and are the henchmen.
 - Flag (p2): A troupe must hold at least one Fight Master and no more than two, so the group is imported as 1-2.
