@@ -27,3 +27,11 @@ export function pickGame(pairings: Pairings, game: PairingGame) {
       .map((warband) => [warband.player, ...warband.lines.slice(-1)].join(" · ")),
   };
 }
+
+/**
+ * Whether picking it brings anyone in: a game whose every opponent is fighting a battle reads
+ * greyed, still clickable, and says why as Pick does (the app's rule for what isn't allowed now).
+ */
+export function anyoneInvitable(pairings: Pairings, game: PairingGame) {
+  return pickGame(pairings, game).invite.length > 0;
+}

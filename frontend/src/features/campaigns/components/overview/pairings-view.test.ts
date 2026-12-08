@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Pairings, PairingWarband } from "../../api/pairings";
-import { gameWarbands, isYours, pickGame } from "./pairings-view";
+import { anyoneInvitable, gameWarbands, isYours, pickGame } from "./pairings-view";
 
 const warband = (id: number, fields: Partial<PairingWarband> = {}): PairingWarband => ({
   warband_id: id,
@@ -46,6 +46,13 @@ describe("pickGame", () => {
       invite: [20],
       refused: ["P3 · Fighting in Battle 7: can't be invited"],
     });
+  });
+});
+
+describe("anyoneInvitable", () => {
+  it("is false only when every opponent is fighting a battle", () => {
+    expect(anyoneInvitable(PAIRINGS, { warband_ids: [1, 3], lines: [] })).toBe(false);
+    expect(anyoneInvitable(PAIRINGS, { warband_ids: [1, 3, 2], lines: [] })).toBe(true);
   });
 });
 

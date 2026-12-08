@@ -11,7 +11,7 @@ import {
   type Pairings,
   type PairingWarband,
 } from "../../api/pairings";
-import { gameWarbands, isYours } from "./pairings-view";
+import { anyoneInvitable, gameWarbands, isYours } from "./pairings-view";
 
 const HEADING = "m-0 text-[11px] font-bold uppercase tracking-[0.12em] text-accent-text";
 
@@ -74,7 +74,13 @@ function GameCard({
       <div className="flex items-end justify-between gap-3">
         <span className="text-xs text-text2">{game.lines.join(" · ")}</span>
         {yours ? (
-          <Button size="sm" variant="secondary" className="shrink-0" onClick={() => onPick(game)}>
+          <Button
+            size="sm"
+            variant="secondary"
+            // nobody in it can be invited: greyed, still clickable, and Pick says why
+            className={cn("shrink-0", !anyoneInvitable(pairings, game) && "opacity-50")}
+            onClick={() => onPick(game)}
+          >
             Pick
           </Button>
         ) : null}
