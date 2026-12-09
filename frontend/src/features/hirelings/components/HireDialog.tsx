@@ -125,6 +125,7 @@ export default function HireDialog(props: HireDialogProps) {
             campaignId={campaignId}
             entryId={entry.id}
             fee={entry.hire_fee}
+            heroPlace={entry.hero_place}
             heroes={props.heroes}
             heroCount={warband.hero_count ?? props.heroes.length}
             maxHeroes={warband.max_heroes ?? null}

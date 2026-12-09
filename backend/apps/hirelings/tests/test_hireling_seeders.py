@@ -10,6 +10,7 @@ The committed data's full run is in apps/items/tests/test_catalogue_characterisa
 
 import json
 from pathlib import Path
+from typing import Any
 
 from django.core.management.base import CommandError
 from django.test import TestCase
@@ -266,6 +267,36 @@ class HirelingSeederTests(TestCase):
         self.assertEqual((group.for_everyone, group.learn_note), (False, "Ogre Bodyguard only"))
         self.assertFalse(group.warband_links.exists())
         self.assertIn("Hired Sword - Ogre Bodyguard", HiredSword.objects.get().available_skill_types)
+
+    def test_a_named_skill_group_is_shared_by_those_who_name_it_with_its_own_note(self):
+        # William, 8 Dec 2026: Mutiny in Marienburg's priests "get their own skill groups": the Marks of Manann, which
+        # the Mariner-Priest and the Priest of Mathlann both take, under the book's name and with its terms
+        group = {"name": "Marks of Manann", "note": "In place of a skill, on an advance roll of a double."}
+        marks = [{"name": "Webbed", "description": "He becomes Aquatic."}]
+        terms: dict[str, Any] = {**OGRE["hired_sword"], "available_special_skills": marks, "skill_group": group}  # type: ignore[dict-item]
+        rows = [
+            {**OGRE, "name": name, "hired_sword": terms} for name in ("Mariner-Priest of Manann", "Priest of Mathlann")
+        ]
+
+        with data_file(rows) as path:
+            run("seed_hired_swords", json_paths=[path])
+
+        made = SkillGroup.objects.get(name="Marks of Manann", campaign__isnull=True)
+        self.assertEqual((made.for_everyone, made.learn_note), (False, group["note"]))
+        self.assertEqual(list(made.skill_links.values_list("skill__name", flat=True)), ["Webbed"])
+        self.assertFalse(SkillGroup.objects.filter(name__startswith="Hired Sword - ").exists())
+        for row in HiredSword.objects.all():
+            self.assertEqual(row.available_skill_types, ["Combat", "Marks of Manann"])
+
+    def test_one_in_a_heros_place_keeps_it_and_his_starting_experience(self):
+        # William, 8 Dec 2026: the priests and wizards pay gold, take a hero's place and start with 12 experience
+        terms = {**OGRE["hired_sword"], "hire_fee": make_fee(gold=45), "hero_place": True, "starting_xp": 12}  # type: ignore[dict-item]
+        with data_file([{**OGRE, "name": "Priest of Verena", "hired_sword": terms}]) as path:
+            run("seed_hired_swords", json_paths=[path])
+
+        row = HiredSword.objects.get(name="Priest of Verena")
+        self.assertEqual((row.hire_fee["gold"], row.hero_place, row.starting_xp), (45, True, 12))
+        self.assertFalse(HiredSword.objects.exclude(id=row.id).filter(hero_place=True).exists())
 
     def test_a_hired_sword_mordheimer_lacks_says_who_may_hire_him_himself(self):
         # William, 11 Nov 2026: "why cant specialists just be hired swords that only that warband can hire?" — a row

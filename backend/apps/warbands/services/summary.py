@@ -16,6 +16,7 @@ from django.db.models.fields.json import KT
 from django.db.models.functions import Coalesce
 
 from apps.bestiary.models import MOUNT
+from apps.hirelings.fees import in_a_heros_place
 from apps.warbands.models import (
     HenchmenGroup,
     HenchmenGroupItem,
@@ -42,6 +43,11 @@ def _as_number(value: Any) -> float | int:
         return float(value)
     except (TypeError, ValueError):
         return 0
+
+
+def _in_a_heros_place(row: dict[str, Any]) -> bool:
+    """A hireling row in a hero's place: a free one, or one whose entry says so (hirelings/fees.py)."""
+    return in_a_heros_place({"kind": row["fee_kind"]}, bool(row.get("hero_place")))
 
 
 def rated(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -78,14 +84,14 @@ class WarbandUnits:
     def hero_count(self) -> int:
         """Heroes towards the hero cap: every hero on the roster, and each hireling in a hero's place (the Priest of
         Morr: the fees and skill lists step)."""
-        return len(self.heroes) + sum(1 for row in self.hirelings if row["fee_kind"] == "replaces_hero")
+        return len(self.heroes) + sum(1 for row in self.hirelings if _in_a_heros_place(row))
 
     @property
     def hireling_count(self) -> int:
         """Hired swords towards the hired-sword cap: blood-pacted ones don't count (decision 12), nor do dramatis
         personae, which sit outside it (their rating counts like a hired sword's), nor one in a hero's place."""
         counted = (row for row in self.hirelings if not row["blood_pacted"] and row["kind"] == "hired_sword")
-        return sum(1 for row in counted if row["fee_kind"] != "replaces_hero")
+        return sum(1 for row in counted if not _in_a_heros_place(row))
 
     @property
     def unit_count(self) -> int:
@@ -147,6 +153,7 @@ def load_warband_units(warband_ids: Iterable[int]) -> dict[int, WarbandUnits]:
             "missing_games",
             "mount_bonuses",
             "fee_kind",
+            "hero_place",
         )
     )
     for sword_row in hirelings:

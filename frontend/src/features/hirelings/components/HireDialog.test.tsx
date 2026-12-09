@@ -14,6 +14,8 @@ import { fakeApi } from "@/test/fake-api";
 import { renderWithQueryClient } from "@/test/query-test-utils";
 import { setupUser } from "@/test/user-event";
 
+import type { WarbandHero } from "@/features/warbands/types/warband-types";
+
 import { blankFee } from "../fees";
 import { HIRED_SWORDS } from "../hireling-catalogue-kinds";
 import HireDialog from "./HireDialog";
@@ -98,6 +100,32 @@ describe("HireDialog", () => {
 
     expect(screen.queryByRole("button", { name: "Paid" })).toBeNull();
     expect(screen.getByRole("button", { name: "Hire for 80 gc" })).toBeVisible();
+  });
+
+  it("offers to let a hero go for one in a hero's place who pays gold, with the heroes full", async () => {
+    // William, 8 Dec 2026: Mutiny in Marienburg's priests and the Annual's wizards pay their price
+    // and take a hero's place, asking which hero goes when the heroes are full
+    const user = setupUser();
+    const hero = { id: 5, name: "Aldric" } as unknown as WarbandHero;
+    const entry = hiredSword({ name: "Priest of Verena", hire_fee: { ...blankFee(), gold: 45 } });
+    renderWithQueryClient(
+      <HireDialog
+        config={HIRED_SWORDS}
+        campaignId={CAMPAIGN_ID}
+        warband={{ ...WARBAND, hero_count: 6 }}
+        heroes={[hero]}
+        entry={{ ...entry, hero_place: true }}
+        onClose={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText("They take one of the heroes' places.")).toBeVisible();
+    await user.selectOptions(screen.getByLabelText(/Let go/), "5");
+    await user.click(screen.getByRole("button", { name: "Hire for 45 gc" }));
+
+    const route = "POST /warbands/9/hirelings/hire/";
+    await waitFor(() => expect(fakeApi.countOf(route)).toBe(1));
+    expect(fakeApi.bodyOf(route)).toMatchObject({ price: 45, dismiss_hero_id: 5 });
   });
 
   it("shows the server's warning when the hire is paid short", async () => {

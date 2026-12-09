@@ -47,14 +47,16 @@ function HisRules({
 
 /**
  * What a fee's kind asks before a hire (the fees step): a fee in his rules shows them; one who
- * takes a hero's place says so and, with the heroes full, offers to let one go (carried items are
- * lost). Warnings, never blocks: he can be hired either way.
+ * takes a hero's place (a free fee, or an entry in a hero's place that pays gold: `heroPlace`, the
+ * Mutiny in Marienburg priests) says so and, with the heroes full, offers to let one go (carried
+ * items are lost). Warnings, never blocks: he can be hired either way.
  */
 export default function HireTerms({
   kind,
   campaignId,
   entryId,
   fee,
+  heroPlace,
   heroes,
   heroCount,
   maxHeroes,
@@ -65,6 +67,8 @@ export default function HireTerms({
   campaignId: number;
   entryId: number;
   fee: Fee | null | undefined;
+  /** His entry takes a hero's place whatever his fee. */
+  heroPlace: boolean;
   heroes: WarbandHero[];
   /** Heroes, and those in a hero's place, against the cap (the server's counts). */
   heroCount: number;
@@ -75,11 +79,16 @@ export default function HireTerms({
   const read = feeOf(fee);
   if (read.kind === "special")
     return <HisRules kind={kind} campaignId={campaignId} entryId={entryId} fee={read} />;
-  if (read.kind !== "replaces_hero") return null;
+  const free = read.kind === "replaces_hero";
+  if (!free && !heroPlace) return null;
   const full = maxHeroes !== null && heroCount >= maxHeroes;
   return (
     <div className={BOX}>
-      <span className="text-ink">They take one of the heroes&apos; places: no fee in gold.</span>
+      <span className="text-ink">
+        {free
+          ? "They take one of the heroes' places: no fee in gold."
+          : "They take one of the heroes' places."}
+      </span>
       {full ? (
         <>
           <span className="font-semibold text-danger">

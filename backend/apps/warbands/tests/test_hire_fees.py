@@ -195,6 +195,42 @@ class FeeKindTests(HireTestCase):
         self.assertIsNotNone(Hero.objects.get(id=hero.id).dismissed_at)
         self.assertEqual((refused.status_code, list(refused.json())), (400, ["dismiss_hero_id"]))
 
+    def test_a_paid_one_in_a_heros_place_pays_his_gold_counts_as_a_hero_and_starts_with_his_experience(self):
+        # William, 8 Dec 2026, of Mutiny in Marienburg's priests and the Annual's wizards: "They aren't free though",
+        # yet each takes a hero's place and starts with 12 experience
+        priest = HiredSword.objects.create(
+            name="Priest of Verena", hire_fee=make_fee(gold=45), hero_place=True, starting_xp=12, **STATS
+        )
+        self.campaign_settings.max_hired_swords = 1
+        self.campaign_settings.max_heroes = 2
+        self.campaign_settings.save()
+        make_unit(HIRELING, self.warband)  # the hired-sword cap is full
+        make_unit(HERO, self.warband)
+
+        hired = self.hire(entry_id=priest.id)
+
+        self.assertEqual((hired.status_code, hired.data["price"], codes(hired)), (201, 45, []))
+        self.assertEqual((hired.data["xp"], hired.data["level_up"]), (12, 0))
+        self.assertEqual(trade_rows(self.warband), [("Hire", "Priest of Verena", -45, "")])
+        summary = self.client.get(f"/api/warbands/{self.warband.id}/summary/").json()
+        self.assertEqual((summary["hero_count"], summary["hireling_count"]), (2, 1))
+        refused = self.client.post(unit_url(HERO, self.warband.id), create_payload(HERO), format="json")
+        self.assertEqual((refused.status_code, refused.json()["code"]), (400, "hero_cap_reached"))
+
+    def test_a_paid_one_at_the_heroes_cap_warns_and_may_let_a_hero_go(self):
+        wizard = HiredSword.objects.create(name="Bright Wizard", hire_fee=make_fee(gold=45), hero_place=True, **STATS)
+        self.campaign_settings.max_heroes = 1
+        self.campaign_settings.save()
+        hero = make_unit(HERO, self.warband)
+
+        warned = self.hire(entry_id=wizard.id)
+        Hireling.objects.filter(id=warned.data["id"]).delete()
+        made_room = self.hire(entry_id=wizard.id, dismiss_hero_id=hero.id)
+
+        self.assertEqual((warned.status_code, codes(warned)), (201, ["hero_place_taken"]))
+        self.assertEqual((made_room.status_code, made_room.data["price"], codes(made_room)), (201, 45, []))
+        self.assertIsNotNone(Hero.objects.get(id=hero.id).dismissed_at)
+
     def test_a_fee_in_his_rules_is_recorded_when_the_player_says_he_paid_it(self):
         # William, 18 Nov 2026: a hire with no fee in gold "should still have a button that says Paid that logs
         # their hire/upkeep string/resource fee just as a log line"

@@ -52,6 +52,10 @@ export type HirelingProfile = CatalogueBadgeFields & {
   warbands: AccessLine[];
   /** The book's sentence about who hires him, shown and never checked. */
   hire_note: string;
+  /** He takes one of the heroes' places whatever his fee (the server counts him as a hero). */
+  hero_place: boolean;
+  /** The experience a hire of his starts with. */
+  starting_xp: number;
 };
 
 /**

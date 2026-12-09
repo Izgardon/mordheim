@@ -234,13 +234,16 @@ class BookLookups:
             special.save(update_fields=changed)
         return special
 
-    def special_skills(self, items: list[Any], owner: str, setting_id: int | None = None) -> bool:
+    def special_skills(
+        self, items: list[Any], owner: str, setting_id: int | None = None, group_name: str = "", note: str = ""
+    ) -> bool:
         """A hired sword's special skills, made sure of in the book and held by his own group ("Hired Sword -
-        <name>", in his setting, `setting_id`, so it is in play where he is: William, 27 Nov 2026); whether he has
-        any. The group is learned by him alone: open to no warband, its note "<name> only" (William, 1 Dec 2026: it
-        read "For everyone" on the Skills page), and only his skill access names it."""
+        <name>", or the book's name for it, `group_name`: the Marks of Manann, which two priests share; in his
+        setting, `setting_id`, so it is in play where he is: William, 27 Nov 2026); whether he has any. The group is
+        learned by those whose skill access names it alone: open to no warband, its note `note`, else "<name> only"
+        (William, 1 Dec 2026: it read "For everyone" on the Skills page)."""
         named = [(name, description) for name, description in map(name_and_description, items) if name]
-        own: dict[str, Any] = {"campaign": None, "name": self.own_type_of(owner)}
+        own: dict[str, Any] = {"campaign": None, "name": group_name or self.own_type_of(owner)}
         if not named:  # none left (the Runesmith's runes became a lore): his group leaves the Skills page
             SkillGroup.objects.filter(**own, archived_at__isnull=True).update(archived_at=timezone.now())
             return False
@@ -249,7 +252,7 @@ class BookLookups:
             "archived_at": None,
             "campaign_type_id": setting_id,
             "for_everyone": False,
-            "learn_note": f"{owner} only",
+            "learn_note": note or f"{owner} only",
         }
         changed = [field for field, value in terms.items() if getattr(group, field) != value]
         if changed:

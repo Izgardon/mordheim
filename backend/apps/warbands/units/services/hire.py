@@ -12,7 +12,8 @@ roll sent; each resource line from the counter sent, else the fee's lines from t
 (fee_payments.py). A fee that charges nothing but asks for something in words (a fee in his rules, `fees.settle_text`)
 is settled by the player himself: `fee_paid` records what it asked on the Hire row, and charges nothing
 (William, 18 Nov 2026). A fee in his rules is hired at 0 gc with a warning; one who takes a hero's place warns at the hero
-cap and may let a hero go in the same request (`dismiss_hero_id`). The unit goes through the shared recruit path, so
+cap and may let a hero go in the same request (`dismiss_hero_id`), and so does an entry in a hero's place that pays
+gold (`hero_place`: Mutiny in Marienburg's priests), who also starts with his entry's `starting_xp`. The unit goes through the shared recruit path, so
 the hired-sword cap, the HIRE ledger row (the gold, and the resources in its note) and the log are the generic
 create's. A dramatis persona sits outside the cap; hiring one the warband already has warns (one of each), and so does
 hiring an entry the campaign archived or removed. A kit's first mount is switched on as its mount (the bestiary
@@ -55,6 +56,7 @@ COPIED = (  # with the nine characteristics, written values as written (stat_inp
     "available_spell_types",
     "hire_fee",
     "upkeep_fee",
+    "hero_place",
 )
 PERSONA = {"injury_table": "hero", "no_level_ups": True}  # what a dramatis persona's kind brings
 CASTERS = ("Wizard", "Priest")
@@ -129,6 +131,7 @@ def hire_payload(source: str, entry: Any, name: str | None, gold: int) -> dict[s
         "special_ids": [link.special_id for link in entry.special_links.all()],
         "spell_ids": [link.spell_id for link in entry.spell_links.all()],
         "pending_spells": spell_picks(entry),
+        "xp": entry.starting_xp,  # a priest's 12: seeded XP mints no level-ups (services/create.py)
     }
     if source == "dramatis_persona":
         payload.update(PERSONA, stays=entry.stays, payment_note=entry.payment_note)
@@ -216,7 +219,7 @@ def hire(warband: Warband, writer: Any, source: str, entry: Any, terms: HireTerm
         lock_warband(warband.id)  # the gold's row first, then the heroes and the counters
         warnings = [*terms.warnings, *(_warnings(source, entry, warband) if entry is not None else [])]
         make_room(warband, terms.dismiss_hero_id)
-        warnings += fee_warnings(warband, fee, name)
+        warnings += fee_warnings(warband, fee, name, bool(writer.validated_data.get("hero_place")))
         lines = [replace(line, who=name) for line in terms.lines]
         payment = pay(lines, locked_counters(warband.id) if lines else [])
         settled = f"Paid: {terms.settled}" if terms.settled else ""

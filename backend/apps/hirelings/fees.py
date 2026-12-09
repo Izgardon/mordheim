@@ -130,6 +130,12 @@ def gold_due(fee: Mapping[str, Any], dice_roll: int | None = None) -> int:
     return gold
 
 
+def in_a_heros_place(fee: Mapping[str, Any] | None, hero_place: bool = False) -> bool:
+    """Whether a hireling takes one of the heroes' places: a fee of kind replaces_hero (free, the Priest of Morr), or
+    his entry's `hero_place` whatever his fee (Mutiny in Marienburg's priests, the Annual's wizards, who pay gold)."""
+    return bool(hero_place) or (fee or {}).get("kind") == "replaces_hero"
+
+
 def settle_text(fee: Mapping[str, Any]) -> str:
     """What a fee asks that no gold and no counter settles, in its own words: a fee in his rules ("One holy or unholy
     relic.", else "See their rules."), or one that charges nothing and says something instead. "" when there is nothing

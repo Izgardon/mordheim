@@ -184,6 +184,8 @@ export const hiredSword = (overrides: Partial<HirelingProfile> = {}): HirelingPr
   for_everyone: true,
   warbands: [],
   hire_note: "",
+  hero_place: false,
+  starting_xp: 0,
   replaces: null,
   archived_at: null,
   updated_by: null,

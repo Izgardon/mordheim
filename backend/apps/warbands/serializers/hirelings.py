@@ -193,7 +193,8 @@ class HirelingCreateSerializer(UnitCreateSerializer):
 
     class Meta:
         model = Hireling
-        fields = (*WRITE_FIELDS, "pending_spells")  # a hire's spells to pick (units/services/hire.py)
+        # a hire's spells to pick and whether he takes a hero's place (units/services/hire.py)
+        fields = (*WRITE_FIELDS, "pending_spells", "hero_place")
 
 
 class HirelingUpdateSerializer(UnitWriteSerializer):

@@ -10,10 +10,11 @@ from dataclasses import dataclass, field
 from typing import Any, Literal
 
 from django.db import models
-from django.db.models import F, Prefetch, QuerySet
+from django.db.models import F, Prefetch, Q, QuerySet
 
 from apps.accolades.reading import accolade_rows
 from apps.battles.services.taken_out import taken_out_count
+from apps.hirelings.fees import in_a_heros_place
 from apps.warbands.models import (
     HenchmenGroup,
     HenchmenGroupItem,
@@ -49,7 +50,8 @@ from .hooks import HenchmenHooks, LeaderHooks, UnitHooks
 
 UnitKindKey = Literal["hero", "henchmen_group", "hireling"]  # also the item-transfer source/target types
 
-IN_A_HEROS_PLACE = {"hire_fee__kind": "replaces_hero"}  # a hireling who takes a hero's place (apps/hirelings/fees.py)
+# a hireling who takes a hero's place: a free one, or one whose entry says so (apps/hirelings/fees.py: in_a_heros_place)
+IN_A_HEROS_PLACE = Q(hire_fee__kind="replaces_hero") | Q(hero_place=True)
 # Level-up advance code -> stat field.
 STAT_FIELD_BY_ADVANCE: Mapping[str, str] = {
     "M": "movement",
@@ -186,7 +188,7 @@ class UnitKindSpec:
 def _counted_hirelings(units: QuerySet[Any]) -> QuerySet[Any]:
     """The hired swords the cap counts: not blood-pacted, not dead or dismissed. A dramatis persona is outside it (one
     of each, which the hire warns about), and so is one in a hero's place (the heroes' cap counts him)."""
-    return on_roster(units).filter(blood_pacted=False, kind="hired_sword").exclude(**IN_A_HEROS_PLACE)
+    return on_roster(units).filter(blood_pacted=False, kind="hired_sword").exclude(IN_A_HEROS_PLACE)
 
 
 def _count_new_hireling_level_ups(previous_xp, next_xp, thresholds=None) -> int:
@@ -199,14 +201,14 @@ def _count_new_hireling_level_ups(previous_xp, next_xp, thresholds=None) -> int:
 def _outside_the_cap(data: Mapping[str, Any]) -> bool:
     """A new blood-pacted hired sword, a dramatis persona or one in a hero's place doesn't count towards the
     hired-sword cap."""
-    in_a_heros_place = (data.get("hire_fee") or {}).get("kind") == "replaces_hero"
-    return bool(data.get("blood_pacted", False)) or data.get("kind") == "dramatis_persona" or in_a_heros_place
+    in_place = in_a_heros_place(data.get("hire_fee"), bool(data.get("hero_place")))
+    return bool(data.get("blood_pacted", False)) or data.get("kind") == "dramatis_persona" or in_place
 
 
 def in_heros_places(warband: Warband) -> int:
-    """The hirelings on the roster in a hero's place (a fee that replaces a hero: the Priest of Morr), whom the
-    heroes' cap counts."""
-    return int(on_roster(Hireling.objects.filter(warband=warband, **IN_A_HEROS_PLACE)).count())
+    """The hirelings on the roster in a hero's place (a fee that replaces a hero: the Priest of Morr; or his entry's
+    `hero_place`: Mutiny in Marienburg's priests), whom the heroes' cap counts."""
+    return int(on_roster(Hireling.objects.filter(IN_A_HEROS_PLACE, warband=warband)).count())
 
 
 HERO = UnitKindSpec(

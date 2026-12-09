@@ -58,6 +58,8 @@ COST_FIELDS = (
     "grade",
     "for_everyone",
     "hire_note",
+    "hero_place",
+    "starting_xp",
 )
 PROFILE = ("name", "description", *STAT_FIELDS, "written_stats", "armour_save", "large", "caster")
 ROW_FIELDS = ("id", "campaign_id", "setting_id", *PROFILE, "race_id", "race_name", "race_label", *COST_FIELDS)

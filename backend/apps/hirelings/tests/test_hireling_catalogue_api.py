@@ -49,6 +49,8 @@ ROW = [
     "grade",
     "for_everyone",
     "hire_note",
+    "hero_place",
+    "starting_xp",
 ]
 KIT = ["skills", "specials", "spells", "equipment"]
 

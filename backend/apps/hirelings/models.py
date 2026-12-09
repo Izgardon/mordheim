@@ -67,6 +67,11 @@ class HirelingProfile(WrittenStatBlock, CatalogueEntry):
     grade = models.CharField(max_length=20, blank=True, default="")
     for_everyone = models.BooleanField(default=True)
     hire_note = models.TextField(max_length=2000, blank=True, default="")
+    # he takes one of the heroes' places whatever his fee (William, 8 Dec 2026: Mutiny in Marienburg's priests and the
+    # Annual's wizards pay gold yet count as heroes): the heroes' cap counts him, the hired swords' doesn't, and a hire
+    # may let a hero go, as a fee of kind replaces_hero does (units/kinds.py)
+    hero_place = models.BooleanField(default=False)
+    starting_xp = models.PositiveSmallIntegerField(default=0)  # what a hire of his starts with (a priest's 12)
 
     class Meta:
         abstract = True

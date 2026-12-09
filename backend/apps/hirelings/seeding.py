@@ -9,7 +9,9 @@ else under "Hired Sword - <name>"; a spell line may name its own `lore`, for one
 does not know: the Dark Maiden's Spells of Wrath) and `equipment` (`{"item", "quantity", "item_type"?, "shown_as"?}`,
 the last the name his kit gives the item, or an item's name), and the hire terms in one object (`hired_sword`, or `dramatis_persona`): `hire_fee` and `upkeep_fee` (structured
 fees, fees.py; or `hire_cost` and `upkeep_cost` in gold with a `*_cost_expression` kept as the note), `rating`,
-`grade`, `race`, `unique_to`, `available_skill_types` and `available_special_skills`; a dramatis persona's adds
+`grade`, `race`, `unique_to`, `available_skill_types` and `available_special_skills` (held by his own group, "Hired
+Sword - <name>", or by the group `skill_group` names with its `note`, which several rows may share: the Marks of
+Manann), `hero_place` (he takes one of the heroes' places whatever his fee) and `starting_xp`; a dramatis persona's adds
 `stays` ("always" or "one_battle") and `payment_note`.
 
 Who may hire a row, its fees and the book's sentence come from the catalogue import (`out/who-can.json`, mordheimer's
@@ -120,13 +122,12 @@ class _Run:
         label = f"{self.spec.noun} '{name}'"
         terms = data.get(self.spec.terms) or {}
         skill_types = list(terms.get("available_skill_types") or [])
-        own_type = self.lookups.own_type_of(name)
+        named = terms.get("skill_group") or {}  # the book's name for his group and its terms: "Marks of Manann"
+        group = clean(named.get("name")) or self.lookups.own_type_of(name)
         setting_id = self.settings.of(name)
-        if (
-            self.lookups.special_skills(terms.get("available_special_skills", []), name, setting_id)
-            and own_type not in skill_types
-        ):
-            skill_types.append(own_type)
+        special = terms.get("available_special_skills", [])
+        if self.lookups.special_skills(special, name, setting_id, group, clean(named.get("note"))):
+            skill_types += [group] if group not in skill_types else []
         race_label = clean(terms.get("race"))
         return {
             **self.hire_terms(terms, name),
@@ -143,6 +144,8 @@ class _Run:
             "race_label": race_label,
             "available_skill_types": skill_types,
             "campaign_type_id": setting_id,
+            "hero_place": bool(terms.get("hero_place", False)),  # in a hero's place whatever his fee
+            "starting_xp": parse_int(terms.get("starting_xp"), 0),
             **self.spec.extras(terms, label),
         }
 
