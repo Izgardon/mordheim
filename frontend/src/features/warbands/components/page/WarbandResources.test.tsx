@@ -4,7 +4,8 @@
  * on the right, the line never wrapping. The campaign's default resource comes first, and its ⋮
  * offers only Sell (the campaign names it, and it is never deleted); the rest keep Rename, Sell and
  * Delete. No resource wears an icon (William, 23 Nov 2026: "Stop giving the wyrdstone resource the
- * icon"). Add resource takes a name only.
+ * icon"), though the primary one is marked by the brass lozenge (William, 9 Dec 2026: "mark the
+ * primary resource for a warband with something minimal"). Add resource takes a name only.
  */
 import { screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -45,7 +46,7 @@ const renderResources = (canEdit = true) =>
   );
 
 describe("WarbandResources", () => {
-  it("lists the default resource first, and gives none an icon", () => {
+  it("lists the default resource first, marking it alone with the brass lozenge", () => {
     renderResources(false);
 
     const names = within(screen.getByRole("region", { name: "Resources" }))
@@ -53,7 +54,9 @@ describe("WarbandResources", () => {
       .map((label) => label.textContent);
     expect(names).toEqual(["Warpstone", "Amber", "Wyrdstone shards"]);
     const label = (name: string) => screen.getByText(name).parentElement;
-    expect(label("Warpstone")?.querySelector("svg")).toBeNull();
+    expect(label("Warpstone")?.querySelectorAll("svg")).toHaveLength(1);
+    expect(screen.getByTitle("Primary resource")).toHaveTextContent("Primary resource:");
+    expect(label("Amber")?.querySelector("svg")).toBeNull();
     expect(label("Wyrdstone shards")?.querySelector("svg")).toBeNull();
   });
 

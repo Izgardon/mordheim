@@ -1,6 +1,7 @@
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { EllipsisVertical, Minus, Plus } from "lucide-react";
 
+import { Lozenge } from "@/components/ui/gem";
 import { IconButton } from "@/components/ui/icon-button";
 import { Odometer } from "@/components/ui/odometer";
 
@@ -42,6 +43,13 @@ export default function ResourceRow({
       ].join(" ")}
     >
       <span className="flex min-w-0 items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-brass">
+        {isDefault ? (
+          // the primary resource wears Forge's brass lozenge, nothing more
+          <span title="Primary resource" className="flex shrink-0 items-center">
+            <Lozenge />
+            <span className="sr-only">Primary resource:</span>
+          </span>
+        ) : null}
         <span className="truncate">{name}</span>
       </span>
       <span className="flex shrink-0 items-center gap-1.5">
