@@ -124,6 +124,37 @@ describe("Fold on a phone", () => {
     expect(to).toHaveBeenCalledWith({ top: 300 - OPENED_GAP, behavior: "smooth" });
   });
 
+  // William, 9 Dec 2026: "they dont consider the previously opened tabs so the scroll takes you
+  // to the wrong place (too far down)"
+  it("waits for the row above it to finish shutting before it measures the row it opens", () => {
+    asPhone(true);
+    const to = scrolls();
+    pretendAnimating();
+    vi.useFakeTimers();
+    const Table = ({ open }: { open: "first" | "second" }) => (
+      <ul>
+        <li data-testid="first">
+          <Fold open={open === "first"}>{open === "first" ? <p>First rules</p> : null}</Fold>
+        </li>
+        <li data-testid="second">
+          <Fold open={open === "second"}>{open === "second" ? <p>Second rules</p> : null}</Fold>
+        </li>
+      </ul>
+    );
+    const { rerender } = render(<Table open="first" />);
+    const second = screen.getByTestId("second");
+    const at = vi.spyOn(second, "getBoundingClientRect").mockReturnValue({ top: 500 } as DOMRect);
+
+    rerender(<Table open="second" />);
+    expect(to).not.toHaveBeenCalled(); // the first row is still shutting above it
+
+    at.mockReturnValue({ top: 300 } as DOMRect); // where it stands once the first has gone
+    act(() => {
+      vi.runAllTimers();
+    });
+    expect(to).toHaveBeenCalledWith({ top: 300 - OPENED_GAP, behavior: "smooth" });
+  });
+
   it("leaves the page where it is on first render, when shutting, and on the web", () => {
     asPhone(true);
     const to = scrolls();
