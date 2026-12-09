@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { pretendAnimating } from "@/test/animating";
 
 import { Fold, nextPhase } from "./fold";
+import { OPENED_GAP } from "./scroll-opened";
 
 const Row = ({ open, snapShut }: { open: boolean; snapShut?: boolean }) => (
   <div data-testid="row">
@@ -90,5 +91,48 @@ describe("Fold", () => {
     const { rerender } = render(<Row open snapShut />);
     rerender(<Row open={false} snapShut />);
     expect(screen.queryByText("Rules text")).toBeNull();
+  });
+});
+
+describe("Fold on a phone", () => {
+  // William, 9 Dec 2026: "on mobile can we scroll so the top of that element"
+  const asPhone = (phone: boolean) =>
+    vi
+      .spyOn(window, "matchMedia")
+      .mockImplementation(
+        (query: string) =>
+          ({ matches: query.includes("max-width") ? phone : false, media: query }) as MediaQueryList
+      );
+  const scrolls = () => {
+    const to = vi.fn();
+    Object.defineProperty(document.documentElement, "scrollTo", { value: to, configurable: true });
+    vi.spyOn(window, "requestAnimationFrame").mockImplementation((step) => {
+      step(0);
+      return 0;
+    });
+    return to;
+  };
+
+  it("brings the row it opens to the top of the page, just under its edge, smoothly", () => {
+    asPhone(true);
+    const to = scrolls();
+    const { rerender } = render(<Row open={false} />);
+    vi.spyOn(screen.getByTestId("row"), "getBoundingClientRect").mockReturnValue({
+      top: 300,
+    } as DOMRect);
+    rerender(<Row open />);
+    expect(to).toHaveBeenCalledWith({ top: 300 - OPENED_GAP, behavior: "smooth" });
+  });
+
+  it("leaves the page where it is on first render, when shutting, and on the web", () => {
+    asPhone(true);
+    const to = scrolls();
+    const { rerender } = render(<Row open />);
+    rerender(<Row open={false} />);
+    expect(to).not.toHaveBeenCalled();
+
+    asPhone(false);
+    rerender(<Row open />);
+    expect(to).not.toHaveBeenCalled();
   });
 });

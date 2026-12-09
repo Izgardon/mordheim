@@ -1,6 +1,7 @@
 import { useId, useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 
+import { scrollOpenedToTop } from "@/components/ui/scroll-opened";
 import { cn } from "@/lib/utils";
 
 type SettingsDisclosureProps = {
@@ -34,7 +35,10 @@ export default function SettingsDisclosure({
         aria-expanded={open}
         aria-controls={panelId}
         data-settings-disclosure=""
-        onClick={() => setOpen(!open)}
+        onClick={(event) => {
+          if (!open) scrollOpenedToTop(event.currentTarget.parentElement);
+          setOpen(!open);
+        }}
         className="flex min-h-12 w-full items-center gap-3 py-3 text-left [font-size-adjust:var(--text-adjust)]"
       >
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
