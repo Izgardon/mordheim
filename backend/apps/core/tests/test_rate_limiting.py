@@ -46,8 +46,18 @@ class RateLimitingApiTests(RateLimitTestCase):
                 "trade_write_user": "20/min",
                 "trade_write_ip": "60/min",
                 "push_write_user": "30/min",
+                "public_share_ip": "120/min",
             },
         )
+
+    @override_settings(REST_FRAMEWORK=rest_framework_with_rates(public_share_ip="2/min"))
+    def test_a_shared_pages_reads_are_rate_limited_by_address(self):
+        self._set_forwarded_ip("198.51.100.30")
+        for _ in range(2):
+            self.assertEqual(self.client.get("/api/public/warbands/ZZZZZZZZ/").status_code, 404)
+        self.assertEqual(self.client.get("/api/public/lists/ZZZZZZZZ/").status_code, 429)
+        self._set_forwarded_ip("198.51.100.31")
+        self.assertEqual(self.client.get("/api/public/lists/ZZZZZZZZ/").status_code, 404)
 
     @override_settings(REST_FRAMEWORK=rest_framework_with_rates(auth_login_minute="2/min"))
     def test_login_is_rate_limited_by_forwarded_ip_and_returns_retry_after(self):

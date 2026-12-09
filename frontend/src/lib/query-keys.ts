@@ -35,6 +35,8 @@ export const queryKeys = {
   workshop: () => ["workshop"] as const,
   /** What a share code holds, read before an import (anyone signed in). */
   sharedCode: (code: string) => ["shared-code", code] as const,
+  /** A shared warband's or list's public page, by its code (read by anyone, signed in or not). */
+  shared: (kind: "warband" | "list", code: string) => ["shared", kind, code] as const,
   /** The book's warband templates and the types each serves (a workshop warband's type picker). */
   bookWarbandTemplates: () => ["book-warband-templates"] as const,
   account: {

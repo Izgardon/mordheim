@@ -96,6 +96,7 @@ SCOPES: dict[str, type[Throttle]] = {
     "trade_write_user": UserOrIPRateThrottle,
     "trade_write_ip": IPRateThrottle,
     "push_write_user": UserOrIPRateThrottle,
+    "public_share_ip": IPRateThrottle,
 }
 
 
@@ -131,3 +132,5 @@ BATTLE_WRITE_THROTTLE_CLASSES = throttle_classes("battle_write_user", "battle_wr
 TRADE_WRITE_THROTTLE_CLASSES = throttle_classes("trade_write_user", "trade_write_ip")
 # A device turning notifications on or off, the kinds and the test push (apps.push)
 PUSH_WRITE_THROTTLE_CLASSES = throttle_classes("push_write_user")
+# The public pages of the workshop's shared warbands and lists, read by anyone (apps.workshop), counted by address
+PUBLIC_SHARE_THROTTLE_CLASSES = throttle_classes("public_share_ip")

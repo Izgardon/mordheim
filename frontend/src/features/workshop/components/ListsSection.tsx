@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { shareLink } from "@/features/share/share-links";
 
 import { useDeleteWorkshopList, useWorkshop } from "../api/workshop-queries";
 import { workshopListPath, WORKSHOP_ICONS } from "../paths";
@@ -48,6 +49,7 @@ export default function ListsSection({ level }: { level?: 2 | 3 }) {
           to={workshopListPath(row.campaign_id, row.id)}
           name={row.name}
           shareCode={row.share_code}
+          link={shareLink("list", row.share_code)}
           onDelete={() => remove.mutateAsync(row)}
         />
       ))}

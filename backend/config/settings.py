@@ -175,6 +175,7 @@ REST_FRAMEWORK: dict[str, Any] = {
         "trade_write_user": "20/min",
         "trade_write_ip": "60/min",
         "push_write_user": "30/min",
+        "public_share_ip": "120/min",
     },
 }
 

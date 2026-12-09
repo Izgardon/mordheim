@@ -16,15 +16,24 @@ type WorkshopCardProps = {
   /** The line under the name: a warband's type; a list has none (William, 26 Nov 2026: "not important"). */
   kind?: string;
   shareCode: string;
+  /** Its public page, for Copy link. */
+  link: string;
   /** Deletes it (the confirm stays open, showing why, on a refusal). */
   onDelete: () => Promise<unknown>;
 };
 
 /**
  * A warband or warband list in my workshop: its name (the card's link, to its page), a warband's
- * type under it, its share code with Copy, and Delete at the bottom right.
+ * type under it, its share code with Copy and Copy link, and Delete at the bottom right.
  */
-export default function WorkshopCard({ to, name, kind, shareCode, onDelete }: WorkshopCardProps) {
+export default function WorkshopCard({
+  to,
+  name,
+  kind,
+  shareCode,
+  link,
+  onDelete,
+}: WorkshopCardProps) {
   const titleId = useId();
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -60,7 +69,7 @@ export default function WorkshopCard({ to, name, kind, shareCode, onDelete }: Wo
         </h3>
         {shareCode ? (
           <div className="relative z-[2] shrink-0">
-            <CopyCode code={shareCode} label="share code" />
+            <CopyCode code={shareCode} label="share code" link={link} />
           </div>
         ) : null}
       </div>

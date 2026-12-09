@@ -20,11 +20,23 @@ const directive = (name: string) =>
     .find((part) => part.startsWith(`${name} `)) ?? "";
 
 describe("vercel.json", () => {
-  it("keeps the routes valid: headers continue, then the filesystem, the public page, then the SPA fallback", () => {
+  it("keeps the routes valid: headers continue, then the filesystem, the public pages, then the SPA fallback", () => {
     expect(routes[0]).toMatchObject({ src: "/(.*)", continue: true });
-    expect(routes.findIndex((route) => route.handle === "filesystem")).toBe(routes.length - 3);
-    expect(routes[routes.length - 2]).toEqual({ src: "/about/?", dest: "/about/index.html" });
+    expect(routes.findIndex((route) => route.handle === "filesystem")).toBe(routes.length - 5);
+    expect(routes[routes.length - 4]).toEqual({ src: "/about/?", dest: "/about/index.html" });
     expect(routes[routes.length - 1]).toEqual({ src: "/.*", dest: "/index.html" });
+  });
+
+  it("opens a shared warband or list through the function that names it for link previews", () => {
+    const destFor = (path: string) => {
+      const route = routes
+        .slice(routes.findIndex((entry) => entry.handle === "filesystem") + 1)
+        .find((entry) => entry.src && new RegExp(`^${entry.src}$`).test(path));
+      return route?.dest && path.replace(new RegExp(`^${route.src}$`), route.dest);
+    };
+    expect(destFor("/w/8ZE7Y3HD")).toBe("/api/share?kind=warband&code=8ZE7Y3HD");
+    expect(destFor("/l/NIGHTW22/")).toBe("/api/share?kind=list&code=NIGHTW22");
+    expect(destFor("/w/8ZE7Y3HD/more")).toBe("/index.html");
   });
 
   it("sends the security headers on every response (SEC-15)", () => {

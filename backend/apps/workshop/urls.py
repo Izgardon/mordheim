@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views
+from . import public_views, views
 
 urlpatterns = [
     path("workshop/", views.WorkshopView.as_view(), name="workshop"),
@@ -8,6 +8,8 @@ urlpatterns = [
     path("workshop/lists/", views.ListWorkshopView.as_view(), name="workshop-lists"),
     path("workshop/import/", views.ImportIntoWorkshopView.as_view(), name="workshop-import"),
     path("workshop/shared/<str:code>/", views.SharedView.as_view(), name="workshop-shared"),
+    path("public/warbands/<str:code>/", public_views.PublicWarbandView.as_view(), name="public-warband"),
+    path("public/lists/<str:code>/", public_views.PublicListView.as_view(), name="public-list"),
     path("warbands/<int:warband_id>/to-workshop/", views.WarbandToWorkshopView.as_view(), name="warband-to-workshop"),
     path(
         "warband-templates/<int:template_id>/to-workshop/",

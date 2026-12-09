@@ -21,8 +21,8 @@ const PAGES = [
  */
 const WIDTH = { wide: "max-w-[1440px]", narrow: "max-w-[1200px]" } as const;
 
-/** The wordmark: the web bar's main part on these pages. */
-function Wordmark() {
+/** The wordmark: the web bar's main part on these pages (and a shared warband's or list's). */
+export function Wordmark() {
   return (
     <span className="flex flex-col gap-0.5 leading-none">
       <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-accent-text">

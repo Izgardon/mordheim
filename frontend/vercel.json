@@ -38,6 +38,14 @@
       "dest": "/about/index.html"
     },
     {
+      "src": "/w/([^/]+)/?",
+      "dest": "/api/share?kind=warband&code=$1"
+    },
+    {
+      "src": "/l/([^/]+)/?",
+      "dest": "/api/share?kind=list&code=$1"
+    },
+    {
       "src": "/.*",
       "dest": "/index.html"
     }

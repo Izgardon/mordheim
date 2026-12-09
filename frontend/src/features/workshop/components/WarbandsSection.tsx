@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { shareLink } from "@/features/share/share-links";
 
 import { useDeleteWorkshopWarband, useWorkshop } from "../api/workshop-queries";
 import { workshopWarbandPath, WORKSHOP_ICONS } from "../paths";
@@ -55,6 +56,7 @@ export default function WarbandsSection({ level }: { level?: 2 | 3 }) {
             .filter(Boolean)
             .join(" · ")}
           shareCode={row.share_code}
+          link={shareLink("warband", row.share_code)}
           onDelete={() => remove.mutateAsync(row.id)}
         />
       ))}

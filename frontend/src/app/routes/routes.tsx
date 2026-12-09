@@ -47,6 +47,8 @@ const WorkshopLayout = lazy(() => import("../../features/workshop/routes/Worksho
 const WorkshopWarbands = lazy(() => import("../../features/workshop/components/WarbandsSection"));
 const WorkshopLists = lazy(() => import("../../features/workshop/components/ListsSection"));
 const WorkshopList = lazy(() => import("../../features/workshop/components/WorkshopList"));
+const SharedWarband = lazy(() => import("../../features/share/routes/SharedWarband"));
+const SharedList = lazy(() => import("../../features/share/routes/SharedList"));
 
 /** A path the workshop has no page for: its warbands. */
 function ToWorkshop() {
@@ -83,6 +85,12 @@ export const routes: RouteObject[] = [
         path: "/auth/callback/:provider",
         element: <SsoCallback />,
       },
+      {
+        // A shared warband's or list's public page: anyone with the link, signed in or not.
+        path: "/w/:code",
+        element: <SharedWarband />,
+      },
+      { path: "/l/:code", element: <SharedList /> },
       {
         // Signed-in routes share one auth gate and one realtime provider.
         element: <ProtectedLayout />,

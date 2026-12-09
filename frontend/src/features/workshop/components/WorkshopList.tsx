@@ -12,6 +12,7 @@ import TemplateDetail from "@/features/warband-templates/components/TemplateDeta
 import TemplateEditor from "@/features/warband-templates/editor/TemplateEditor";
 import { queryKeys } from "@/lib/query-keys";
 import { useMediaQuery } from "@/lib/use-media-query";
+import { shareLink } from "@/features/share/share-links";
 
 import { useWorkshop } from "../api/workshop-queries";
 import { workshopListPath } from "../paths";
@@ -60,7 +61,12 @@ export default function WorkshopList() {
           <TitleRule />
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <CopyCode code={row.share_code} label="share code" buttonClassName="h-11 w-11" />
+          <CopyCode
+            code={row.share_code}
+            label="share code"
+            link={shareLink("list", row.share_code)}
+            buttonClassName="h-11 w-11"
+          />
           <ReferenceMenu
             workshopId={workshopId}
             from={{ path: workshopListPath(workshopId, templateId), label: name }}
