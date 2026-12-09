@@ -13,6 +13,10 @@ import { useSurfaceFrame } from "./use-surface-frame";
 
 const SCRIM = "fixed inset-0 z-50 bg-scrim";
 
+// a phone's sheet spans the screen whatever width its caller asks of the drawer or modal it is on
+// the web (William, 9 Dec 2026: the forms moved to side panels "are now broken on mobile": the
+// catalogue form's 760 px ran off a phone's screen, its close and its Save with it)
+const SHEET_WIDTH = "w-auto max-w-none";
 const PLATE = "z-[60] flex flex-col border-iron bg-panel bg-fill-plate text-ink";
 
 /**
@@ -115,7 +119,7 @@ export function SurfaceRoot({
           }}
           onOpenAutoFocus={sheet ? (event) => event.preventDefault() : undefined}
           style={sheet && keyboard ? keyboardSheetStyle(keyboard) : undefined}
-          className={cn(FRAME[variant], className)}
+          className={cn(FRAME[variant], className, sheet && SHEET_WIDTH)}
         >
           {sheet ? (
             <div
