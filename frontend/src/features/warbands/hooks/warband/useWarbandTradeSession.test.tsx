@@ -165,6 +165,7 @@ beforeEach(() => {
   channel.requestId = null;
   fakeApi.on(GET_TRADE, () => request());
   fakeApi.on("GET /warbands/9/summary/", { gold: 120 });
+  fakeApi.on("GET /warbands/9/health/", { health: [] });
 });
 
 describe("useWarbandTradeSession: opening a trade", () => {
@@ -365,7 +366,8 @@ describe("useWarbandTradeSession: realtime events", () => {
     expect(screen.getByText("URL: (none)")).toBeInTheDocument();
     expect(screen.getByText("Gold: 95")).toBeInTheDocument();
     expect(loadWarchestItems).toHaveBeenCalledTimes(2);
-    expect(fakeApi.calls()).toEqual([]);
+    // Its summary came with it; only the health check is read again (a trade moves gold and kit).
+    await waitFor(() => expect(fakeApi.calls()).toEqual(["GET /warbands/9/health/"]));
   });
 
   it("ends the session when the partner cancels", async () => {
@@ -393,6 +395,7 @@ describe("useWarbandTradeSession: closing and expiry", () => {
     expect(fakeApi.calls()).toEqual([
       `POST /campaigns/7/trade-requests/${TRADE}/close/`,
       "GET /warbands/9/summary/",
+      "GET /warbands/9/health/",
     ]);
     expect(await screen.findByText("Couldn't cancel the trade with Bob.")).toBeInTheDocument();
     expect(screen.getByText("Server error")).toBeInTheDocument();

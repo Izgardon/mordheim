@@ -10,7 +10,7 @@ import type { Query } from "@tanstack/react-query";
 import type { WarbandSheet } from "../types/warband-sheet";
 import type { Warband } from "../types/warband-types";
 
-const api = vi.hoisted(() => ({ getWarbandSummary: vi.fn() }));
+const api = vi.hoisted(() => ({ getWarbandSummary: vi.fn(), getWarbandHealth: vi.fn() }));
 vi.mock("./warbands-api", () => api);
 
 const queryWithKey = (queryKey: readonly unknown[]) => ({ queryKey }) as unknown as Query;
@@ -39,6 +39,7 @@ const makeSheet = (): WarbandSheet =>
 
 beforeEach(() => {
   vi.clearAllMocks();
+  api.getWarbandHealth.mockResolvedValue({ health: [] });
 });
 
 describe("warband query keys", () => {
@@ -226,6 +227,92 @@ describe("applyWarbandUpdate", () => {
     await vi.waitFor(() => expect(api.getWarbandSummary).toHaveBeenCalled());
     await vi.waitFor(() => expect(queryClient.isFetching()).toBe(0));
     expect(sheetOf(queryClient).summary).toEqual({ gold: 100, rating: 90 });
+    stopPage();
+  });
+});
+
+describe("applyWarbandUpdate and the health check", () => {
+  // William, 9 Dec 2026: "needs attention banner doesnt update live on changes, atleast missing
+  // henchmen item changes".
+  const sheetKey = queryKeys.campaign.warbandSheet(7, 9);
+  const kitGap = {
+    code: "kit_gap",
+    message: "Hans of Knives has no Sword.",
+    target: { unit: "henchmen_group-5" },
+  };
+  const seed = () => {
+    const queryClient = createTestQueryClient();
+    queryClient.setQueryData(sheetKey, { ...makeSheet(), health: [kitGap] });
+    return queryClient;
+  };
+  const healthOf = (queryClient: ReturnType<typeof seed>) =>
+    queryClient.getQueryData<WarbandSheet>(sheetKey)?.health;
+  const showSheet = (
+    queryClient: ReturnType<typeof seed>,
+    fetchSheet = vi.fn(async () => makeSheet())
+  ) =>
+    new QueryObserver(queryClient, {
+      queryKey: sheetKey,
+      queryFn: fetchSheet,
+      staleTime: Infinity,
+    }).subscribe(() => undefined);
+
+  it("reads the lines again after a henchmen group's write, and only them", async () => {
+    const queryClient = seed();
+    const fetchSheet = vi.fn(async () => makeSheet());
+    const stopPage = showSheet(queryClient, fetchSheet);
+
+    applyWarbandUpdate(queryClient, 9, {
+      henchmenGroups: [{ id: 5, name: "Knives", xp: 1 } as never],
+      summary: { gold: 100 },
+    });
+
+    await vi.waitFor(() => expect(healthOf(queryClient)).toEqual([]));
+    expect(api.getWarbandHealth).toHaveBeenCalledTimes(1);
+    expect(api.getWarbandHealth).toHaveBeenCalledWith(9);
+    expect(fetchSheet).not.toHaveBeenCalled();
+    stopPage();
+  });
+
+  it("marks a sheet nobody shows stale, reading nothing", async () => {
+    const queryClient = seed();
+
+    applyWarbandUpdate(queryClient, 9, { summaryUnchanged: true });
+
+    await vi.waitFor(() => expect(queryClient.isFetching()).toBe(0));
+    expect(api.getWarbandHealth).not.toHaveBeenCalled();
+    expect(queryClient.getQueryState(sheetKey)?.isInvalidated).toBe(true);
+    expect(healthOf(queryClient)).toEqual([kitGap]);
+  });
+
+  it("lets the later write's read win", async () => {
+    const queryClient = seed();
+    let answerFirst: (answer: unknown) => void = () => undefined;
+    api.getWarbandHealth
+      .mockReturnValueOnce(new Promise((resolve) => (answerFirst = resolve)))
+      .mockResolvedValueOnce({ health: [] });
+    const stopPage = showSheet(queryClient);
+
+    applyWarbandUpdate(queryClient, 9, { summaryUnchanged: true });
+    applyWarbandUpdate(queryClient, 9, { summaryUnchanged: true });
+    answerFirst({ health: [kitGap] });
+
+    await vi.waitFor(() => expect(queryClient.isFetching()).toBe(0));
+    expect(api.getWarbandHealth).toHaveBeenCalledTimes(2);
+    expect(healthOf(queryClient)).toEqual([]);
+    stopPage();
+  });
+
+  it("keeps the lines shown when the read fails", async () => {
+    const queryClient = seed();
+    api.getWarbandHealth.mockRejectedValue(new Error("offline"));
+    const stopPage = showSheet(queryClient);
+
+    applyWarbandUpdate(queryClient, 9, { summaryUnchanged: true });
+
+    await vi.waitFor(() => expect(api.getWarbandHealth).toHaveBeenCalled());
+    await vi.waitFor(() => expect(queryClient.isFetching()).toBe(0));
+    expect(healthOf(queryClient)).toEqual([kitGap]);
     stopPage();
   });
 });

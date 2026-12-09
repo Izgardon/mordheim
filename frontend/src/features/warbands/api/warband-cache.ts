@@ -1,8 +1,8 @@
 import { useCallback } from "react";
-import { useQueryClient, type Query, type QueryClient } from "@tanstack/react-query";
+import { useQueryClient, type Query, type QueryClient, type QueryKey } from "@tanstack/react-query";
 
 import { queryKeys } from "@/lib/query-keys";
-import { getWarbandSummary } from "./warbands-api";
+import { getWarbandHealth, getWarbandSummary } from "./warbands-api";
 
 import type { UnitCollectionKey } from "../types/units";
 import type { WarbandSheet } from "../types/warband-sheet";
@@ -125,12 +125,18 @@ export function mergeSheetUpdate(sheet: WarbandSheet, update: WarbandUpdate): Wa
 }
 
 /**
- * Re-reads the summary (gold, rating, resources, the unit summaries) of each cached sheet of the
- * warband that is on screen, and marks the others stale. A failed read keeps the cached summary.
- * A read still on its way began before this write, so it is dropped for a new one: reusing it
- * would leave the header's rating as it was before the write.
+ * Reads one part of the sheet again (`read`, under its own throwaway `keyOf` key) into each cached
+ * sheet of the warband that is on screen (`merge`), and marks the others stale. A failed read
+ * keeps what is shown. A read still on its way began before this write, so it is dropped for a
+ * new one: reusing it would show the part as it was before the write.
  */
-export function refreshSheetSummary(queryClient: QueryClient, warbandId: number) {
+function rereadSheetPart<T>(
+  queryClient: QueryClient,
+  warbandId: number,
+  keyOf: (campaignId: number) => QueryKey,
+  read: () => Promise<T>,
+  merge: (sheet: WarbandSheet, answer: T) => WarbandSheet
+) {
   const sheets = queryClient
     .getQueryCache()
     .findAll({ predicate: isWarbandQuery(warbandId, "sheet") });
@@ -139,25 +145,46 @@ export function refreshSheetSummary(queryClient: QueryClient, warbandId: number)
       void queryClient.invalidateQueries({ queryKey: query.queryKey, refetchType: "none" });
       continue;
     }
-    const campaignId = query.queryKey[1] as number;
-    const summaryKey = queryKeys.campaign.warbandSummary(campaignId, warbandId);
-    void queryClient.cancelQueries({ queryKey: summaryKey });
+    const partKey = keyOf(query.queryKey[1] as number);
+    void queryClient.cancelQueries({ queryKey: partKey });
     queryClient
-      .fetchQuery({
-        queryKey: summaryKey,
-        queryFn: () => getWarbandSummary(warbandId),
-        staleTime: 0,
-        gcTime: 0,
-      })
-      .then((summary) =>
+      .fetchQuery({ queryKey: partKey, queryFn: read, staleTime: 0, gcTime: 0 })
+      .then((answer) =>
         queryClient.setQueryData<WarbandSheet>(
           query.queryKey,
-          (sheet: WarbandSheet | undefined) =>
-            sheet && { ...sheet, summary: { ...sheet.summary, ...summary } }
+          (sheet: WarbandSheet | undefined) => sheet && merge(sheet, answer)
         )
       )
       .catch(() => undefined);
   }
+}
+
+/**
+ * Re-reads the summary (gold, rating, resources, the unit summaries) of each cached sheet of the
+ * warband that is on screen, and marks the others stale (`rereadSheetPart`).
+ */
+export function refreshSheetSummary(queryClient: QueryClient, warbandId: number) {
+  rereadSheetPart(
+    queryClient,
+    warbandId,
+    (campaignId) => queryKeys.campaign.warbandSummary(campaignId, warbandId),
+    () => getWarbandSummary(warbandId),
+    (sheet, summary) => ({ ...sheet, summary: { ...sheet.summary, ...summary } })
+  );
+}
+
+/**
+ * Re-reads the health check's lines (Needs attention) of each cached sheet of the warband that is
+ * on screen, and marks the others stale (`rereadSheetPart`): any roster write can add or settle one.
+ */
+export function refreshSheetHealth(queryClient: QueryClient, warbandId: number) {
+  rereadSheetPart(
+    queryClient,
+    warbandId,
+    (campaignId) => queryKeys.campaign.warbandHealth(campaignId, warbandId),
+    () => getWarbandHealth(warbandId),
+    (sheet, { health }) => ({ ...sheet, health })
+  );
 }
 
 /**
@@ -177,7 +204,8 @@ export function markLedgerStale(queryClient: QueryClient, warbandId: number) {
 /**
  * Applies a write's result to the cached warband sheet: unit and stash rows merge by id, and the
  * summary is merged when the write returned one, otherwise re-read (see `WarbandUpdate`). The
- * ledger and the log are marked stale (`markLedgerStale`).
+ * health check is read again (`refreshSheetHealth`), and the ledger and the log are marked stale
+ * (`markLedgerStale`).
  */
 export function applyWarbandUpdate(
   queryClient: QueryClient,
@@ -205,6 +233,7 @@ export function applyWarbandUpdate(
   if (!update.summary && !update.summaryUnchanged) {
     refreshSheetSummary(queryClient, warbandId);
   }
+  refreshSheetHealth(queryClient, warbandId);
   markLedgerStale(queryClient, warbandId);
 }
 

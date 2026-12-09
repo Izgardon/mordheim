@@ -129,3 +129,71 @@ class HealthTests(RosterTestCase):
 
         self.assertGreater(len(self.health()), 10)
         self.assertEqual(count_get_queries(self.client, self.url), before)
+
+
+HEALTH_QUERIES = 11  # the warband, the membership, each kind's roster and loadout, resources, mounts: however many
+READER_QUERIES = 2  # the warband and the membership: a reader's answer reads no roster
+
+
+class HealthEndpointTests(RosterTestCase):
+    """`health/`: the sheet's lines on their own, which the warband page reads again after every roster write, so
+    the card follows a fix without reading the whole sheet (William, 9 Dec 2026: "needs attention banner doesnt
+    update live on changes, atleast missing henchmen item changes")."""
+
+    url: str
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.url = f"/api/warbands/{self.warband.id}/health/"
+
+    def health(self) -> list[dict[str, Any]]:
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        found: list[dict[str, Any]] = response.data["health"]
+        return found
+
+    def test_a_henchmans_missing_kit_goes_once_the_gap_is_left(self):
+        group = make_unit(HENCHMEN, self.warband, name="Black Knives", members=("Hans",))
+        row = HenchmenGroupItem.objects.create(henchmen_group=group, item=self.sword)
+        gap = HenchmanItemGap.objects.create(henchman=group.henchmen.get(), group_item=row, reason=HenchmanItemGap.LOST)
+        self.assertEqual([line["message"] for line in self.health()], ["Hans of Black Knives has no Sword."])
+
+        url = f"/api/warbands/{self.warband.id}/henchmen-groups/{group.id}/gaps/{gap.id}/"
+        self.assertEqual(self.client.post(url, {"action": "leave"}, format="json").status_code, 200)
+
+        self.assertEqual(self.health(), [])
+
+    def test_the_lines_are_the_sheets(self):
+        make_unit(HERO, self.warband, name="Magnus", pending_skills=1, race=self.race, strength=9)
+        make_unit(HENCHMEN, self.warband, members=("",), max_size=1)
+
+        sheet = self.client.get(f"/api/warbands/{self.warband.id}/sheet/").data["health"]
+
+        self.assertEqual(len(sheet), 3)
+        self.assertEqual(self.health(), sheet)
+
+    def test_a_member_who_may_not_edit_it_reads_none(self):
+        make_unit(HERO, self.warband, name="Magnus", pending_skills=1)
+        self.client.force_authenticate(user=self.viewer)
+
+        with self.assertNumQueries(READER_QUERIES):
+            self.assertEqual(self.health(), [])
+
+    def test_someone_outside_the_campaign_is_not_found(self):
+        self.client.force_authenticate(user=self.outsider)
+
+        self.assertEqual(self.client.get(self.url).status_code, 404)
+
+    def test_a_bigger_roster_reads_no_more_queries(self):
+        make_unit(HERO, self.warband, name="Magnus", pending_skills=1, race=self.race, strength=9)
+        make_unit(HENCHMEN, self.warband, members=("",), max_size=1)
+        make_unit(HIRELING, self.warband, name="Ogre")
+        with self.assertNumQueries(HEALTH_QUERIES):
+            self.health()
+        for number in range(3):
+            make_unit(HERO, self.warband, name=f"Hero {number}", pending_skills=1, race=self.race, strength=9)
+            make_unit(HENCHMEN, self.warband, members=("", ""), max_size=1)
+            make_unit(HIRELING, self.warband, name=f"Hired {number}")
+
+        with self.assertNumQueries(HEALTH_QUERIES):
+            self.assertGreater(len(self.health()), 10)

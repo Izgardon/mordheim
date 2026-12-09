@@ -3,9 +3,11 @@
 Warband detail, summary, capabilities, its rules, the plot it follows, the health check (an editor's) and the three
 unit lists in detail shape, the same bodies the separate endpoints return, in a fixed number of queries however big the roster is: each unit table and
 join table is read once, the item details once for every item on the roster, and the summary's unit
-lists and rating come from the units already loaded.
+lists and rating come from the units already loaded. The health check reads the same roster loading on its own
+(`health/`, `sheet_health`), so the page reads its lines again after a roster write without the whole sheet.
 """
 
+from dataclasses import dataclass
 from typing import Any
 
 from django.db.models import prefetch_related_objects
@@ -91,9 +93,37 @@ def workshop_facts(warband: Warband, summary: dict[str, Any]) -> dict[str, Any] 
     return {**summary["workshop"], "share_code": warband.share_code}
 
 
-def warband_sheet(warband: Warband, capabilities: dict[str, bool]) -> dict[str, Any]:
-    # Each kind's roster with its loadout (summary prefetch), then the item details once for all of them.
+@dataclass(frozen=True)
+class LoadedRoster:
+    """Each kind's roster with its loadout (the summary prefetch), by kind key, and the summary read from it."""
+
+    rosters: dict[str, list[Any]]
+    summary: dict[str, Any]
+
+
+def load_roster(warband: Warband) -> LoadedRoster:
+    """What the sheet and the health check share: the roster read once per kind, the summary from those rows."""
     rosters: dict[str, list[Any]] = {key: list(kind.roster(warband, detail=False)) for key, kind in KINDS.items()}
+    summary = WarbandSummarySerializer(warband, context={"warband_units": _summary_units(rosters)}).data
+    return LoadedRoster(rosters, summary)
+
+
+def sheet_health(
+    warband: Warband, capabilities: dict[str, bool], loaded: LoadedRoster | None = None
+) -> list[dict[str, Any]]:
+    """The health check's lines (services/health.py) for whoever may edit the warband, [] for anyone else, from the
+    roster `loaded` (the sheet's), else read here for `health/` (the page reads it again after every roster write);
+    nothing is read for anyone else."""
+    if not capabilities.get("edit"):
+        return []
+    loaded = loaded or load_roster(warband)
+    return warband_health(warband, loaded.summary, loaded.rosters)
+
+
+def warband_sheet(warband: Warband, capabilities: dict[str, bool]) -> dict[str, Any]:
+    loaded = load_roster(warband)
+    rosters, summary = loaded.rosters, loaded.summary
+    # The item details once for every unit's items.
     items = [
         link.item
         for key, kind in KINDS.items()
@@ -101,9 +131,6 @@ def warband_sheet(warband: Warband, capabilities: dict[str, bool]) -> dict[str, 
         for link in getattr(unit, kind.items.relation).all()
     ]
     prefetch_related_objects(items, *item_detail_prefetches())
-
-    summary_context = {"warband_units": _summary_units(rosters)}
-    summary = WarbandSummarySerializer(warband, context=summary_context).data
     return {
         "warband": WarbandSerializer(warband).data,
         "summary": summary,
@@ -117,8 +144,8 @@ def warband_sheet(warband: Warband, capabilities: dict[str, bool]) -> dict[str, 
         "encampments": _encampments(warband),
         # a workshop's warband (apps/workshop): {cost, share_code}; null for a campaign's
         "workshop": workshop_facts(warband, summary),
-        # the health check's lines (services/health.py), for whoever may edit it: [] for anyone else
-        "health": warband_health(warband, summary, rosters) if capabilities.get("edit") else [],
+        # the health check's lines, for whoever may edit it: [] for anyone else
+        "health": sheet_health(warband, capabilities, loaded),
         **{kind.collection: UNIT_SERIALIZERS[key].detail(rosters[key], many=True).data for key, kind in KINDS.items()},
     }
 

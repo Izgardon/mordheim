@@ -65,6 +65,7 @@ describe("the reads kept on the phone", () => {
     ["the chronicle", c.chronicle(1, "kills")],
     ["a search", ["campaign", 1, "search", "sword"]],
     ["the summary read", c.warbandSummary(1, 9)],
+    ["the health read", c.warbandHealth(1, 9)],
   ])("leaves out %s", (_name, key) => {
     expect(isKeptQueryKey(key)).toBe(false);
   });

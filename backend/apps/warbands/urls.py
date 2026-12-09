@@ -12,6 +12,7 @@ from .views import (
     WarbandDetailView,
     WarbandFallenView,
     WarbandGroupListView,
+    WarbandHealthView,
     WarbandItemListView,
     WarbandItemSaleView,
     WarbandItemTransferView,
@@ -54,6 +55,11 @@ urlpatterns = [
         "warbands/<int:warband_id>/sheet/",
         WarbandSheetView.as_view(),
         name="warbands-sheet",
+    ),
+    path(
+        "warbands/<int:warband_id>/health/",
+        WarbandHealthView.as_view(),
+        name="warbands-health",
     ),
     path(
         "warbands/<int:warband_id>/items/",

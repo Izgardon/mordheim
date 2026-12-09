@@ -22,7 +22,7 @@ from .record import (
     WarbandStillToDoView,
 )
 from .rules import WarbandRuleDetailView, WarbandRuleFromTemplateView, WarbandRuleListCreateView
-from .sheet import WarbandSheetView
+from .sheet import WarbandHealthView, WarbandSheetView
 from .types import CampaignWarbandTypesView
 from .warbands import (
     WarbandDetailView,
@@ -56,6 +56,7 @@ __all__ = [
     "WarbandRuleDetailView",
     "WarbandRuleFromTemplateView",
     "WarbandRuleListCreateView",
+    "WarbandHealthView",
     "WarbandSheetView",
     "WarbandSummaryView",
     "WarbandTradeDetailView",

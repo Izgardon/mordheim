@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { queryKeys } from "@/lib/query-keys";
+import { refreshSheetHealth } from "../../api/warband-cache";
 import {
   mergeSheetWarband,
   myWarbandQuery,
@@ -86,9 +87,10 @@ export function useWarbandSheet({ campaignId, hasCampaignId, warbandId }: UseWar
         (current: WarbandSheet | undefined) => (current ? update(current) : current)
       );
     };
+    /** A roster change: the health check is read again, as after any write (`refreshSheetHealth`). */
     const unitsSetter =
       <K extends UnitKindKey>(kind: K) =>
-      (update: UnitsUpdate<K>) =>
+      (update: UnitsUpdate<K>) => {
         updateSheet((current) => {
           const units = current[COLLECTIONS[kind]] as Unit<K>[];
           return {
@@ -96,6 +98,8 @@ export function useWarbandSheet({ campaignId, hasCampaignId, warbandId }: UseWar
             [COLLECTIONS[kind]]: typeof update === "function" ? update(units) : update,
           };
         });
+        if (id !== null) refreshSheetHealth(queryClient, id);
+      };
     const setUnits: WarbandUnitSetters = {
       hero: unitsSetter("hero"),
       henchmen_group: unitsSetter("henchmen_group"),

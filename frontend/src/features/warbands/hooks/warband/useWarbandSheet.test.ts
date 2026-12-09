@@ -35,6 +35,7 @@ const apiMocks = vi.hoisted(() => ({
   getWarband: vi.fn(),
   getWarbandSheet: vi.fn(),
   getWarbandSummary: vi.fn(),
+  getWarbandHealth: vi.fn(),
 }));
 
 vi.mock("@/features/warbands/api/warbands-api", () => apiMocks);
@@ -186,6 +187,7 @@ const renderSheet = (queryClient = createTestQueryClient(), warbandId: number | 
 describe("useWarbandSheet", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    apiMocks.getWarbandHealth.mockResolvedValue({ health: [] });
   });
 
   it("reads someone else's warband from one sheet request", async () => {
@@ -427,5 +429,23 @@ describe("useWarbandSheet", () => {
     const cached = queryClient.getQueryData<WarbandSheet>(queryKeys.campaign.warbandSheet(1, 9));
     expect(cached?.warband.name).toBe("The White Crows");
     expect(cached?.summary.gold).toBe(40);
+  });
+
+  it("reads the health check again after a roster change, and nothing else", async () => {
+    const line = {
+      code: "kit_gap",
+      message: "Hans of Knives has no Sword.",
+      target: { unit: "henchmen_group-3" },
+    };
+    apiMocks.getWarbandSheet.mockResolvedValue(sheetOf({ health: [line] }));
+    const { result } = renderSheet();
+    await waitFor(() => expect(result.current.health).toEqual([line]));
+
+    act(() => result.current.setUnits.henchmen_group((groups) => groups));
+
+    await waitFor(() => expect(result.current.health).toEqual([]));
+    expect(apiMocks.getWarbandHealth).toHaveBeenCalledTimes(1);
+    expect(apiMocks.getWarbandHealth).toHaveBeenCalledWith(9);
+    expect(apiMocks.getWarbandSheet).toHaveBeenCalledTimes(1);
   });
 });

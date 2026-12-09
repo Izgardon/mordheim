@@ -63,6 +63,11 @@ export function getWarbandSheet(warbandId: number) {
   return apiRequest<WarbandSheet>(`/warbands/${warbandId}/sheet/`);
 }
 
+/** The sheet's health check lines on their own (an editor's; none for anyone else). */
+export function getWarbandHealth(warbandId: number) {
+  return apiRequest<Pick<WarbandSheet, "health">>(`/warbands/${warbandId}/health/`);
+}
+
 export function createWarband(campaignId: number, payload: WarbandCreatePayload) {
   return apiRequest<Warband>("/warbands/", {
     method: "POST",

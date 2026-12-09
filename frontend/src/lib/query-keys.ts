@@ -195,6 +195,9 @@ export const queryKeys = {
     /** A summary read that refreshes the sheet's summary after a write (never observed). */
     warbandSummary: (campaignId: number, warbandId: number) =>
       ["campaign", campaignId, "warband", warbandId, "summary"] as const,
+    /** A health read that refreshes the sheet's health check after a write (never observed). */
+    warbandHealth: (campaignId: number, warbandId: number) =>
+      ["campaign", campaignId, "warband", warbandId, "health"] as const,
     /** One unit's kills (its open card's Kills list), by its card key ("hero-12"). */
     unitKills: (campaignId: number, warbandId: number, unitKey: string) =>
       ["campaign", campaignId, "warband", warbandId, "kills", unitKey] as const,
