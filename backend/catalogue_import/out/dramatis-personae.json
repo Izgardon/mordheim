@@ -362,7 +362,7 @@
   },
   {
     "name": "Ark'il'hes, Daemon Prince of Arkhar",
-    "description": "A Kurgan warlord who rose to daemonhood after taking Cathay in the Second Siege, then was banished to the Realm of Chaos by a priest of Morr; a century on, cultists may summon him again. The book also gives him 75 experience points.",
+    "description": "A Kurgan warlord who rose to daemonhood after taking Cathay in the Second Siege, then was banished to the Realm of Chaos by a priest of Morr; a century on, cultists may summon him again.",
     "movement": 8,
     "weapon_skill": 7,
     "ballistic_skill": 3,
