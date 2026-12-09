@@ -6,7 +6,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { loginAccount, registerAccount } from "../api/auth-api";
 import { SERVER_UNAVAILABLE_MESSAGE } from "../../../lib/api-client";
 import { wipeOfflineReads } from "../../../lib/offline/persister";
-import { forgetPushDevice } from "../../../lib/push/push-device";
 import { disconnectRealtime } from "../../../lib/realtime/client";
 import { session, useSession, type SessionChange } from "../../../lib/session";
 import { AuthContext, type AuthContextValue } from "./auth-context";
@@ -35,7 +34,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
   // kept on the phone.
   const dropUserData = useCallback(() => {
     void wipeOfflineReads();
-    forgetPushDevice();
+    // loaded only here, so the push code stays out of the first download
+    void import("../../../lib/push/push-device").then((push) => push.forgetPushDevice());
     queryClient.clear();
     disconnectRealtime();
   }, [queryClient]);

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# The frontend gate, run natively in a cloud session: typecheck, lint, format:check, build and vitest. Prints each
-# step's result (a failure's tail) and exits non-zero if any step fails.
+# The frontend gate, run natively in a cloud session: typecheck, lint, format:check, build, the entry bundle's size
+# (CI's budget) and vitest. Prints each step's result (a failure's tail) and exits non-zero if any step fails.
 set -u
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 cd "$ROOT/frontend" || exit 1
@@ -26,6 +26,7 @@ run lint npm run lint
 grep -E "problems" "$LOGS/fe-lint.log" || true
 run format npm run format:check
 run build npm run build
+run size npm run size
 run vitest npm run test:run
 grep -E "Test Files|Tests  " "$LOGS/fe-vitest.log" || true
 echo "== gate status: $status"
