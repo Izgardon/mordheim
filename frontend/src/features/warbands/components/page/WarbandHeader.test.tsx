@@ -1,6 +1,7 @@
 /**
- * The warband header's buttons: on a phone ⋯ sits on Store and Stash's row (William, 27 Nov
- * 2026), Trade locations under them.
+ * The warband header's buttons: on a phone ⋯ comes last (William, 9 Dec 2026: "can the 3 dot
+ * button be the last thing in the order"), after Trade locations on the row under Store and Stash,
+ * or ending Store and Stash's row when there is no Trade locations.
  */
 import { render, screen } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
@@ -40,15 +41,16 @@ function renderHeader(showLocations = true) {
 describe("WarbandHeader's buttons", () => {
   const button = (name: string) => screen.getByRole("button", { name: new RegExp(`^${name}`) });
 
-  it("puts ⋯ on Store and Stash's row on a phone, Trade locations under them", () => {
+  it("puts ⋯ last on a phone, after Trade locations on the row under Store and Stash", () => {
     media.mobile = true;
     renderHeader();
 
     const row = button("Store").parentElement;
     expect(button("Stash").parentElement).toBe(row);
-    expect(button("More warband actions").parentElement).toBe(row);
-    expect(row?.children).toHaveLength(3);
-    expect(button("Trade locations").parentElement).not.toBe(row);
+    expect(row?.children).toHaveLength(2);
+    const next = button("Trade locations").parentElement;
+    expect(next).not.toBe(row);
+    expect(next?.lastElementChild).toBe(button("More warband actions"));
   });
 
   it("keeps the row of three without Trade locations", () => {

@@ -49,6 +49,8 @@ export default function WarbandHeader(props: WarbandHeaderProps) {
     </Button>
   );
   const more = <MoreMenu label="More warband actions" entries={props.menu} />;
+  const panels = buttons.filter((button) => button.panel !== "locations");
+  const locations = buttons.filter((button) => button.panel === "locations");
 
   return (
     <header className="flex flex-wrap items-end justify-between gap-5">
@@ -71,14 +73,23 @@ export default function WarbandHeader(props: WarbandHeaderProps) {
         {/* on a phone, a line of its own above the buttons */}
         {props.code ? <div className="flex max-[960px]:basis-full">{props.code}</div> : null}
         {isMobile ? (
-          <>
-            {/* Store, Stash and ⋯ share a row, as the page's skeleton draws it */}
+          // ⋯ comes last (William, 9 Dec 2026: "can the 3 dot button be the last thing in the
+          // order"): Store and Stash share a row, then Trade locations with ⋯ after it; with no
+          // Trade locations, ⋯ ends Store and Stash's row
+          locations.length ? (
+            <>
+              <div className="grid w-full grid-cols-2 gap-2">{panels.map(panelButton)}</div>
+              <div className="grid w-full grid-cols-[1fr_auto] gap-2">
+                {locations.map(panelButton)}
+                {more}
+              </div>
+            </>
+          ) : (
             <div className="grid w-full grid-cols-[1fr_1fr_auto] gap-2">
-              {buttons.filter((button) => button.panel !== "locations").map(panelButton)}
+              {panels.map(panelButton)}
               {more}
             </div>
-            {buttons.filter((button) => button.panel === "locations").map(panelButton)}
-          </>
+          )
         ) : (
           <>
             {buttons.map(panelButton)}
