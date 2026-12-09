@@ -126,11 +126,11 @@ describe("Fold on a phone", () => {
 
   // William, 9 Dec 2026: "they dont consider the previously opened tabs so the scroll takes you
   // to the wrong place (too far down)"
-  it("waits for the row above it to finish shutting before it measures the row it opens", () => {
+  // William, 9 Dec 2026: the scroll "goes down then back up, can we just hold off scrolling til ready"
+  it("shuts the row above at once, then brings the row it opens up in one move", () => {
     asPhone(true);
     const to = scrolls();
     pretendAnimating();
-    vi.useFakeTimers();
     const Table = ({ open }: { open: "first" | "second" }) => (
       <ul>
         <li data-testid="first">
@@ -142,16 +142,14 @@ describe("Fold on a phone", () => {
       </ul>
     );
     const { rerender } = render(<Table open="first" />);
-    const second = screen.getByTestId("second");
-    const at = vi.spyOn(second, "getBoundingClientRect").mockReturnValue({ top: 500 } as DOMRect);
+    vi.spyOn(screen.getByTestId("second"), "getBoundingClientRect").mockReturnValue({
+      top: 300,
+    } as DOMRect);
 
     rerender(<Table open="second" />);
-    expect(to).not.toHaveBeenCalled(); // the first row is still shutting above it
-
-    at.mockReturnValue({ top: 300 } as DOMRect); // where it stands once the first has gone
-    act(() => {
-      vi.runAllTimers();
-    });
+    expect(screen.getByTestId("first").querySelector("[data-fold]")).toBeNull();
+    expect(screen.queryByText("First rules")).toBeNull();
+    expect(to).toHaveBeenCalledTimes(1);
     expect(to).toHaveBeenCalledWith({ top: 300 - OPENED_GAP, behavior: "smooth" });
   });
 

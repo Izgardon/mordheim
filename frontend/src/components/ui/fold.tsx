@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 import { whenAnimationEnds } from "@/lib/motion/play-once";
 
-import { scrollOpenedToTop } from "./scroll-opened";
+import { FOLD_SNAP, scrollOpenedToTop } from "./scroll-opened";
 
 type Phase = "shut" | "opening" | "open" | "closing";
 
@@ -44,10 +44,17 @@ export function Fold({
     if (!el || (phase !== "opening" && phase !== "closing")) return;
     // a phone brings the row or card it opens to the top (never on first render: pages don't move)
     if (phase === "opening") scrollOpenedToTop(el.parentElement);
-    return whenAnimationEnds(el, () => {
+    const settle = () => {
       if (phase === "opening") setPhase((now) => (now === "opening" ? "open" : now));
       else setPhase((now) => (now === "closing" ? "shut" : now));
-    });
+    };
+    const stop = whenAnimationEnds(el, settle);
+    // shutting, it goes at once when a phone opens a row below it (scroll-opened.ts)
+    if (phase === "closing") el.addEventListener(FOLD_SNAP, settle);
+    return () => {
+      stop();
+      el.removeEventListener(FOLD_SNAP, settle);
+    };
   }, [phase]);
 
   if (next === "shut") return null;

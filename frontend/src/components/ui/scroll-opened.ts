@@ -1,5 +1,3 @@
-import { animationTotalMs, END_SLACK_MS } from "@/lib/motion/timing";
-
 import { PHONE } from "./surface-context";
 
 /** How far below the top of its scrolling area the opened thing comes to rest. */
@@ -15,22 +13,21 @@ function scroller(el: Element): Element | null {
   return document.scrollingElement ?? document.documentElement;
 }
 
+/** Sent to a fold that is shutting, to make it go at once (components/ui/fold.tsx). */
+export const FOLD_SNAP = "fold-snap";
+
 /**
- * How long until the folds shutting above `el` are gone: opening a table's row shuts the one open
- * before it (William, 9 Dec 2026: the scroll "doesn't consider the previously opened tabs ... too
- * far down"). Where the new row will stand depends on that shrink and on the browser keeping what
- * is on screen still while it happens (scroll anchoring), so the new row is measured once they
- * have gone, rather than guessed at.
+ * Shuts at once the folds still shutting above `el`: opening a table's row shuts the one open
+ * before it, and while that one shrank the page moved under the reader, then the scroll moved it
+ * back (William, 9 Dec 2026: "it goes down then back up, can we just hold off scrolling til
+ * ready"). Gone at once, the page holds still and the new row is measured where it will stand.
  */
-function shuttingAboveMs(area: Element, el: Element): number {
+function snapShutAbove(area: Element, el: Element) {
   const root = area === document.documentElement ? document : area;
-  let wait = 0;
   for (const fold of root.querySelectorAll('.motion-fold[data-fold="closing"]')) {
     const before = fold.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING;
-    if (before && !fold.contains(el))
-      wait = Math.max(wait, animationTotalMs(window.getComputedStyle(fold)));
+    if (before && !fold.contains(el)) fold.dispatchEvent(new Event(FOLD_SNAP));
   }
-  return wait ? wait + END_SLACK_MS : 0;
 }
 
 /**
@@ -43,18 +40,19 @@ function shuttingAboveMs(area: Element, el: Element): number {
 export function scrollOpenedToTop(el: Element | null | undefined) {
   if (!el || !window.matchMedia?.(PHONE).matches) return;
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // after the frame that lays out what opened, so a card that changes shape is measured as it is
+  const area = scroller(el);
+  if (!area) return;
+  // where the reader sees it now, before anything above it goes
+  const seen = el.getBoundingClientRect().top;
+  snapShutAbove(area, el);
+  // before the frame is drawn: first hold it where the reader saw it, whatever went above it (the
+  // browser keeps the page still for some layouts and not others), then bring it up in one move
   requestAnimationFrame(() => {
-    const area = scroller(el);
-    if (!area) return;
-    const bring = () => {
-      const page = area === (document.scrollingElement ?? document.documentElement);
-      const areaTop = page ? 0 : area.getBoundingClientRect().top;
-      const top = area.scrollTop + el.getBoundingClientRect().top - areaTop - OPENED_GAP;
-      area.scrollTo?.({ top: Math.max(0, top), behavior: still ? "auto" : "smooth" });
-    };
-    const wait = shuttingAboveMs(area, el);
-    if (wait) window.setTimeout(bring, wait);
-    else bring();
+    const drift = el.getBoundingClientRect().top - seen;
+    if (drift) area.scrollTop += drift;
+    const page = area === (document.scrollingElement ?? document.documentElement);
+    const areaTop = page ? 0 : area.getBoundingClientRect().top;
+    const top = area.scrollTop + el.getBoundingClientRect().top - areaTop - OPENED_GAP;
+    area.scrollTo?.({ top: Math.max(0, top), behavior: still ? "auto" : "smooth" });
   });
 }
