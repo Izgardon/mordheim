@@ -97,8 +97,8 @@ class SeedAllTests(TestCase):
                 # skips them
                 "Item": 573,  # the import's 445 (its 14 animals are beasts'; the PDFs' stubs among them, Athel Loren's ten and the Sealed City's thirteen) + one Animal item per beast; the Bearcloak, the Masters of Horror Repeater Pistol, the Mutiny in Marienburg Lamp of the Djinn and the Altdorf Quarterstaff merged into ours and the Athel Loren Poison Wind Globe and the Druchii Sea Dragon Cloak separated from ours (William, 12 Nov 2026); the Marienburg bestiary's owl and falcon and its seventeen Men and Monsters creatures bring 19 Animal items more; Sartosa's Stegadon Gun is one more of the import's and its Trained Monkey one more Animal item, while Refined Powder only renames Powder Monkey; the Cardinal of Contagion's Pox Staff is one more, with no price row, so nobody buys it (William, 13 Nov 2026); ten Mutiny in Marienburg stubs that duplicate an item of ours are merged away, their prices carried onto it, and the Border Town Burning bear and Marienburg's wild dogs join ours, two Animal items fewer (William, 15 Nov 2026); Marienburg's boar mount is our War Boar, one Animal item fewer (William, 16 Nov 2026); the Karak Azgal Map is one more (William, 21 Nov 2026); Athel Loren's seven shop items are left out again, since none has rules (William, 21 Nov 2026: "if not rules then dont import"); Relics of the Crusades brings 21 items more and its Arabian Steed one more Animal item (William, 21 Nov 2026); the Marienburg Annual's ten beasts (eight daemons, the Great Eagle and the Great Stag) bring 10 Animal items more and its Howdah one more (23 Nov 2026); Club, Mace or Hammer is split into a Club, a Mace and a Hammer, two more (William, 26 Nov 2026); the Ninja Gnoblar's Bo is one more, with no price row, and the Ostermark Roadwardens' Perpetual Torch and the Kislev Ranger's Hunter's Cloak one more each, and Sartosa's Banner - Jolly Roger our Jolly Roger, one fewer (William, 27 Nov 2026)
                 "ItemRule": 54,  # the import's shared rules, the Metal Mongers' Experimental Technology, the Watchmen's Map and Sartosa's Pirate Banner among them
-                "Skill": 568,  # the import's 533 (one per name, the Battle Monks of Cathay's four Border Town Burning skills (the items audit, 7 Dec 2026), the Pirates of the Cathayan Sea's Art of the Silent Death our Art of Silent Death (William, 8 Dec 2026), the Marienburg Annual's nine (eight new Strength and Combat skills and Resilience (Annual)), Relics of the Crusades' ten Holy skills and its Smith (Academic), Athel Loren's 14 and Mutiny in Marienburg's ten generic skills among them) + the 42 hired swords' own skills the book lacks (the Runesmith's Rune Use and Durable are his rules, William, 21 Nov 2026), 20 of them broheim's hireling sections'; Blending into the Sands, No Pain, Numb, Fear, Rotten Body (Mousillon) and Savage Fury (Albion Barbarians) merged into ours (William, 12 Nov 2026); the two Wood Elf Seekers are one (the skills audit, 27 Nov 2026); the Prospector's Loner and Prospector are his rules (William, 27 Nov 2026); the Dark Elves' Powerful Build is its own (William, 27 Nov 2026); the Night Goblins' Infiltrate is Infiltration, and the Dwarf Pathfinder's Pathfinder and the Human Scout's Sit in Wait the Infiltration they start with (William, 27 Nov 2026); the Kislev Ranger's Seeker is our one Seeker (William, 27 Nov 2026); the Forest Goblins' Animosity is a warband rule (William, 27 Nov 2026)
-                "SkillGroup": 137,  # the import's 108 (Pirates (TBMF) folded into Pirates, and the Forest Goblins' two lists gone with their Animosity, 27 Nov 2026) (Athel Loren's three, Relics of the Crusades' Holy) + a group of his own for each of 25 hired swords, 9 of them broheim's hireling sections'
+                "Skill": 604,  # Mutiny in Marienburg's priests' 19 marks and the Annual's wizards' 16 attributes and Pacification (William, 8 Dec 2026) + the import's 533 (one per name, the Battle Monks of Cathay's four Border Town Burning skills (the items audit, 7 Dec 2026), the Pirates of the Cathayan Sea's Art of the Silent Death our Art of Silent Death (William, 8 Dec 2026), the Marienburg Annual's nine (eight new Strength and Combat skills and Resilience (Annual)), Relics of the Crusades' ten Holy skills and its Smith (Academic), Athel Loren's 14 and Mutiny in Marienburg's ten generic skills among them) + the 42 hired swords' own skills the book lacks (the Runesmith's Rune Use and Durable are his rules, William, 21 Nov 2026), 20 of them broheim's hireling sections'; Blending into the Sands, No Pain, Numb, Fear, Rotten Body (Mousillon) and Savage Fury (Albion Barbarians) merged into ours (William, 12 Nov 2026); the two Wood Elf Seekers are one (the skills audit, 27 Nov 2026); the Prospector's Loner and Prospector are his rules (William, 27 Nov 2026); the Dark Elves' Powerful Build is its own (William, 27 Nov 2026); the Night Goblins' Infiltrate is Infiltration, and the Dwarf Pathfinder's Pathfinder and the Human Scout's Sit in Wait the Infiltration they start with (William, 27 Nov 2026); the Kislev Ranger's Seeker is our one Seeker (William, 27 Nov 2026); the Forest Goblins' Animosity is a warband rule (William, 27 Nov 2026)
+                "SkillGroup": 156,  # the priests' ten Marks and the wizards' eight Attributes (William, 8 Dec 2026), the Tilean Thespian Troupe's own (8 Dec 2026) + the import's 108 (Pirates (TBMF) folded into Pirates, and the Forest Goblins' two lists gone with their Animosity, 27 Nov 2026) (Athel Loren's three, Relics of the Crusades' Holy) + a group of his own for each of 25 hired swords, 9 of them broheim's hireling sections'
                 # the Mousillon Priest of Morr's Rituals of Morr are his lore (William, 27 Nov 2026), so his four that
                 # share a name with the Funerary Rites, worded otherwise, are made in it rather than linking those: 4 more
                 "Spell": 532,  # 336 (the PDFs' lores, the Mazzalupo's Commands, the Blessings of the Mare and Khemri's four elemental lores among them) + the Dark Mage's six (BUG-54) + 20 of broheim's hirelings' own (the Rituals of Morr, the Spells of Wrath, the Spells of the Lake, Chain Lightning and Grey Seer Neekit's) + the Nehekhara Tomb Guards' six, the Mortuary Cult scrolls as their own page prints them (William, 13 Nov 2026: two lores); Relics of the Crusades' six, the Runesmith's six Runes and the Alchemist's six Potion Recipes (William, 21 Nov 2026); the Marienburg Annual's eight College lores, 48 spells, and Slave Master Haggard's Combustion (23 Nov 2026); Mutiny in Marienburg's seven prayer lists of its own, 42 prayers (26 Nov 2026; its Taal list is ours); the Dwarf Rangers' six minor runes and Mutiny in Marienburg's six Rituals of Dhar (27 Nov 2026)
@@ -169,8 +169,9 @@ class SeedAllTests(TestCase):
                 # and the Kislev Ranger's Hunter's Cloak is an item of its own (the items audit, 27 Nov 2026), 1 fewer;
                 # each characteristic an injury lowers gives its injury as a special (William, 1 Dec 2026), 8 more;
                 # the Plague Cart's and the Slaaneshi Devout's later profiles as rules of their own (the lists audit,
-                # 7 Dec 2026), 2 more
-                "Special": 2004,
+                # 7 Dec 2026), 2 more; Mutiny in Marienburg's priests' 19 rules of their own and the Annual's
+                # wizards' 9, and the Miracle Worker and Battle Wizard they share (William, 8 Dec 2026), 30 more
+                "Special": 2034,
                 # 14 mounts, 10 pets (the Sorcerous Society's four familiars), 39 creatures (17 from MiM, 28 Border
                 # Town Burning's Beasts of the East)
                 # 15 mounts (the Sealed City's Beast of Burden the newest), 12 pets (the Sorcerous Society's four
@@ -189,7 +190,8 @@ class SeedAllTests(TestCase):
                 # 35 (Karak Azgal 6, Mousillon 6, Khemri 3, the Sealed City 6, Sartosa 6, the fan-made trees 8)
                 # the Cardinal of Contagion, whose stats William confirmed (13 Nov 2026), makes the fan-made trees 9
                 # the Marienburg Annual's three and its five Workin' Boyz (William, 23 Nov 2026)
-                "HiredSword": 133,
+                # Mutiny in Marienburg's eleven Miracle Workers and the Annual's eight battle wizards (8 Dec 2026)
+                "HiredSword": 152,
                 # mordheimer's 30 and our own 31 (apps/hirelings/data/dramatis-personae.json: Karak Azgal 5,
                 # Sartosa 5, Albion 2, Khemri 1, the fan-made trees 13, the Marienburg Annual 5), through the
                 # catalogue import
@@ -206,9 +208,8 @@ class SeedAllTests(TestCase):
                     ungraded = model._default_manager.filter(**{"campaign_type__isnull": True})
                     if model in (HiredSword, DramatisPersona, Item, WarbandTemplate):  # each has its setting
                         self.assertFalse(ungraded.exists())
-                    elif model is Skill:  # but the ones a hired sword's seeding makes (his "Hired Sword - …" group)
-                        own = {"group_links__group__name__startswith": "Hired Sword - "}
-                        self.assertFalse(ungraded.exclude(**own).exists())
+                    elif model is Skill:  # a hired sword's seeding makes his own in his setting, as his group
+                        self.assertFalse(ungraded.exists())
                     elif model is Special:  # Mutiny in Marienburg's families' ones the random table lacks, and the
                         # Beasts of the East's own (Border Town Burning)
                         graded = Special.objects.filter(campaign_type__isnull=False)
@@ -217,14 +218,15 @@ class SeedAllTests(TestCase):
                         # and the Sealed City's 14 Stygian mutations (12 Nov 2026)
                         # and Sartosa's Trained Monkey's four (12 Nov 2026)
                         # and the Marienburg Annual's beasts' 26 (23 Nov 2026)
+                        # and the priests' Miracle Worker and the wizards' Battle Wizard (8 Dec 2026)
                         self.assertEqual(
                             slugs,
                             {
-                                "mutiny-in-marienburg": 10,
+                                "mutiny-in-marienburg": 11,
                                 "border-town-burning": 30,
                                 "sealed-city": 14,
                                 "sartosa": 4,
-                                "marienburg-annual": 26,
+                                "marienburg-annual": 27,
                             },
                         )
                     elif model is SkillGroup:  # each the setting of the warbands that learn from it, the lowest
@@ -526,7 +528,7 @@ class SeedAllTests(TestCase):
         self.assertEqual(shared.description, "The model is immune to All Alone tests.")
         self.assertEqual(
             set(shared.hired_sword_specials.values_list("hired_sword__name", flat=True)),
-            {"Kislev Ranger", "Priest of Morr", "Prospector (Karak Azgal)"},  # his rule, not a skill (27 Nov 2026)
+            {"Kislev Ranger", "Priest of Morr", "Prospector (Karak Azgal)", "Priest of Morr (Mutiny in Marienburg)"},
         )
         self.assertEqual(
             set(shared.dramatis_persona_specials.values_list("dramatis_persona__name", flat=True)),
@@ -1062,9 +1064,10 @@ class SeedAllTests(TestCase):
             },
         )
         self.assertFalse(HiredSword.objects.filter(for_everyone=False, warband_links__isnull=True).exists())
-        # the Marienburg Annual's eight sit in its setting; its Sneaky Git is "any warband except" five
+        # the Marienburg Annual's eight and its eight battle wizards sit in its setting; its Sneaky Git is "any
+        # warband except" five
         annual = HiredSword.objects.filter(campaign_type__slug="marienburg-annual")
-        self.assertEqual(annual.count(), 8)
+        self.assertEqual(annual.count(), 16)
         # and its five dramatis personae, Haggard's spells read in the lore each names (Lifestealer is four lores')
         self.assertEqual(DramatisPersona.objects.filter(campaign_type__slug="marienburg-annual").count(), 5)
         haggard = DramatisPersona.objects.get(name__startswith="Slave Master Haggard")
@@ -1108,7 +1111,9 @@ class SeedAllTests(TestCase):
         self.assertLessEqual(annual, holds("Strength"))
         self.assertLessEqual({"Ambidextrous", "Man at Arms", "Frightful Crack", "Weak Spot"}, holds("Combat"))
         in_annual = Skill.objects.filter(campaign_type__slug="marienburg-annual")
-        self.assertEqual(in_annual.count(), 10)  # and Play Dead, Nibbles's (its earliest adopter: 27 Nov 2026)
+        # and Play Dead, Nibbles's (its earliest adopter: 27 Nov 2026), and the battle wizards' 17 attributes
+        # (8 Dec 2026)
+        self.assertEqual(in_annual.count(), 27)
         self.assertIn("-1 on the critical hit chart", Skill.objects.get(name="Resilience (Annual)").description)
         self.assertIn("Toughness is increased by +1", Skill.objects.get(name="Resilience").description)
         vampires = group("Undead Vampires")

@@ -262,10 +262,11 @@ class BookLookups:
         # a skill no other group holds is his own: it takes his wording (the Runesmith's Rune Use and its table)
         others = set(SkillGroupSkill.objects.exclude(group=group).values_list("skill_id", flat=True))
         skills = []
+        made = {"campaign_type_id": setting_id}  # a skill the book lacks is made in his setting, as his group is
         for name, description in named:
             known = self.skills.get(lookup_key(name))
             his = known is not None and known.pk not in others
-            skills.append(self._own(Skill, self.skills, lookup_key(name), name, description, owner, "skill", his))
+            skills.append(self._own(Skill, self.skills, lookup_key(name), name, description, owner, "skill", his, made))
         SkillGroupSkill.objects.bulk_create(
             [SkillGroupSkill(group=group, skill=skill) for skill in skills], ignore_conflicts=True
         )
@@ -362,15 +363,17 @@ class BookLookups:
         owner: str,
         noun: str,
         his: bool = False,
+        made: dict[str, Any] | None = None,
     ) -> Any:
         """The cached entry of the key, its description filled in when it has none, or made the owner's wording when
         it is `his` alone (a rule of his own, a skill only his group holds); created as the owner's when the book
-        lacks it (a skill is the book's of its name: his group holds it)."""
+        lacks it (a skill is the book's of its name: his group holds it), with `made`'s fields."""
         row = cache.get(key)
         if row is None:
             kind = self.own_type_of(owner)
             typed = {} if model is Skill else {"type": kind}  # a skill's group holds it (special_skills)
-            row = model._default_manager.create(name=name, description=description, campaign=None, **typed)
+            fields = {**typed, **(made or {})}
+            row = model._default_manager.create(name=name, description=description, campaign=None, **fields)
             cache[key] = row
             self.warnings.append(f"  Created {noun} '{name}' ({kind}) for '{owner}'")
             return row

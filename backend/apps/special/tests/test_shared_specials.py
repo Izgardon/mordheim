@@ -97,7 +97,8 @@ class SharedSeedTests(TestCase):
             set(theirs),
             {"Electrical Touch", "Eye of Tchar", "Mer-creature", "Telekinesis"}
             | {"Centauroid"}
-            | {"Alluring", "Metallic Growths", "Agile", "Vestigial Twin", "Piercing Tongue"},
+            | {"Alluring", "Metallic Growths", "Agile", "Vestigial Twin", "Piercing Tongue"}
+            | {"Miracle Worker"},  # what every one of its priests holds (William, 8 Dec 2026)
         )
         tchar = Special.objects.filter(type="Favour of Tchar", campaign_type__isnull=True)
         self.assertEqual(set(tchar.values_list("name", flat=True)), {"Beak", "Burning Body"})
@@ -121,7 +122,7 @@ class SharedSeedTests(TestCase):
         ]
         animosity = Special.objects.create(name="Animosity", type="Animal")
 
-        self.assertIn("Shared specials - Created: 83, Updated: 0, copies archived: 7.", seed())
+        self.assertIn("Shared specials - Created: 85, Updated: 0, copies archived: 7.", seed())
 
         archived = Special.objects.filter(archived_at__isnull=False)
         self.assertEqual(set(archived.values_list("id", flat=True)), {copy.id for copy in copies})
@@ -129,7 +130,7 @@ class SharedSeedTests(TestCase):
         self.assertIsNone(animosity.archived_at)
         # the Grandmother's Wizard is kept apart under her name: the book's general Wizard stays everyone else's
         self.assertTrue(Special.objects.filter(name="Wizard", type="Caster", archived_at__isnull=True).exists())
-        self.assertIn("Shared specials - Created: 0, Updated: 83, copies archived: 0.", seed())
+        self.assertIn("Shared specials - Created: 0, Updated: 85, copies archived: 0.", seed())
 
 
 class SharedLookupTests(TestCase):

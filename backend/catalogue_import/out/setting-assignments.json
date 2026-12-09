@@ -3321,6 +3321,101 @@
       "name": "Hobgoblin Sneaky Git",
       "setting": "marienburg-annual",
       "how": "overrides.json"
+    },
+    {
+      "name": "Mariner-Priest of Manann",
+      "setting": "mutiny-in-marienburg",
+      "how": "overrides.json"
+    },
+    {
+      "name": "Priest of Mathlann",
+      "setting": "mutiny-in-marienburg",
+      "how": "overrides.json"
+    },
+    {
+      "name": "Priest of Morr (Mutiny in Marienburg)",
+      "setting": "mutiny-in-marienburg",
+      "how": "overrides.json"
+    },
+    {
+      "name": "War-Priestess of Myrmidia",
+      "setting": "mutiny-in-marienburg",
+      "how": "overrides.json"
+    },
+    {
+      "name": "Trickster-Priest of Ranald",
+      "setting": "mutiny-in-marienburg",
+      "how": "overrides.json"
+    },
+    {
+      "name": "Priestess of Shallya",
+      "setting": "mutiny-in-marienburg",
+      "how": "overrides.json"
+    },
+    {
+      "name": "Warrior-Priest of Sigmar (Mutiny in Marienburg)",
+      "setting": "mutiny-in-marienburg",
+      "how": "overrides.json"
+    },
+    {
+      "name": "Nature-Priest of Taal",
+      "setting": "mutiny-in-marienburg",
+      "how": "overrides.json"
+    },
+    {
+      "name": "Wolf-Priest of Ulric (Mutiny in Marienburg)",
+      "setting": "mutiny-in-marienburg",
+      "how": "overrides.json"
+    },
+    {
+      "name": "Priest of Verena",
+      "setting": "mutiny-in-marienburg",
+      "how": "overrides.json"
+    },
+    {
+      "name": "War-Priest of Solkan",
+      "setting": "mutiny-in-marienburg",
+      "how": "overrides.json"
+    },
+    {
+      "name": "White Wizard",
+      "setting": "marienburg-annual",
+      "how": "overrides.json"
+    },
+    {
+      "name": "Gold Wizard",
+      "setting": "marienburg-annual",
+      "how": "overrides.json"
+    },
+    {
+      "name": "Jade Wizard",
+      "setting": "marienburg-annual",
+      "how": "overrides.json"
+    },
+    {
+      "name": "Celestial Wizard",
+      "setting": "marienburg-annual",
+      "how": "overrides.json"
+    },
+    {
+      "name": "Grey Wizard",
+      "setting": "marienburg-annual",
+      "how": "overrides.json"
+    },
+    {
+      "name": "Amethyst Wizard",
+      "setting": "marienburg-annual",
+      "how": "overrides.json"
+    },
+    {
+      "name": "Bright Wizard",
+      "setting": "marienburg-annual",
+      "how": "overrides.json"
+    },
+    {
+      "name": "Amber Wizard",
+      "setting": "marienburg-annual",
+      "how": "overrides.json"
     }
   ],
   "dramatis_personae": [

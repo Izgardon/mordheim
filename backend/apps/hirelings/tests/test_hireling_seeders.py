@@ -168,6 +168,31 @@ class HirelingSeederTests(TestCase):
                     "Elemental Lore of Earth",
                 ],
                 "Warlock Engineer": None,  # Chain Lightning, and no other spell ever
+                # Mutiny in Marienburg's Miracle Workers and the Annual's battle wizards (William, 8 Dec 2026)
+                "Mariner-Priest of Manann": ["Prayers of Manann"],
+                "Priest of Mathlann": ["Prayers of Manann"],
+                "Priest of Morr (Mutiny in Marienburg)": ["Prayers of Morr"],
+                "War-Priestess of Myrmidia": ["Prayers of Myrmidia"],
+                "Trickster-Priest of Ranald": ["Prayers of Ranald"],
+                "Priestess of Shallya": ["Prayers of Shallya"],
+                "Warrior-Priest of Sigmar (Mutiny in Marienburg)": ["Prayers of Sigmar"],
+                "Nature-Priest of Taal": ["Prayers of Taal"],
+                "Wolf-Priest of Ulric (Mutiny in Marienburg)": ["Prayers of Ulric (Mutiny in Marienburg)"],
+                "Priest of Verena": ["Prayers of Verena"],
+                "War-Priest of Solkan": ["Prayers of Verena"],
+                **{
+                    f"{college} Wizard": [f"Lore of {lore} (Colleges of Magic)"]
+                    for college, lore in (
+                        ("White", "Light"),
+                        ("Gold", "Metal"),
+                        ("Jade", "Life"),
+                        ("Celestial", "Heavens"),
+                        ("Grey", "Shadows"),
+                        ("Amethyst", "Death"),
+                        ("Bright", "Fire"),
+                        ("Amber", "Beasts"),
+                    )
+                },
             },
         )
 
@@ -256,6 +281,8 @@ class HirelingSeederTests(TestCase):
         group = SkillGroup.objects.get(name="Hired Sword - Ninja Gnoblar", campaign__isnull=True)
         self.assertIsNotNone(row.campaign_type_id)
         self.assertEqual(group.campaign_type_id, row.campaign_type_id)
+        # and a special skill the book lacks is made there too, so it leaves play with him (8 Dec 2026)
+        self.assertEqual(Skill.objects.get(name="Bully").campaign_type_id, row.campaign_type_id)
 
     def test_his_own_skill_group_is_learned_by_him_alone(self):
         # William, 1 Dec 2026: the 23 "Hired Sword - X" groups read "For everyone" on the Skills page; open to no

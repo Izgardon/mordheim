@@ -32,7 +32,7 @@ Answers go into `overrides.json`; the next build applies them.
 | skill group links | 681 |
 | serious injuries (D66) | 20 |
 | serious injuries (D100) | 23 |
-| shared specials | 83 |
+| shared specials | 85 |
 | random mutation results (D66) | 36 |
 | scenarios | 194 |
 
@@ -211,7 +211,7 @@ No conflicts: wherever both sites grade a warband they agree (mordheimer's "core
 | Kind | Ours | On mordheimer | Set in overrides.json | From a PDF page | From spells.json | Earliest adopter | Mordheim by default |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | skills | 531 | 153 | 85 | 270 | 0 | 5 | 18 |
-| hired swords | 133 | 71 | 62 | 0 | 0 | 0 | 0 |
+| hired swords | 152 | 71 | 81 | 0 | 0 | 0 | 0 |
 | dramatis personae | 61 | 30 | 31 | 0 | 0 | 0 | 0 |
 | lores | 86 | 0 | 0 | 0 | 86 | 0 | 0 |
 
@@ -1490,8 +1490,10 @@ Split into Club, Mace, Hammer (overrides.json `item_splits`): William, 26 Nov 20
 | Daemonic Flesh | Trait | the list's text |  |  | 0 | 1 | 1 | 0 |
 | Perfect Killer | Trait | the list's text |  |  | 3 | 2 | 1 | 0 |
 | Pawnbroker | Trait | the list's text |  |  | 0 | 2 | 0 | 0 |
-| Loner | Trait | the list's text |  |  | 2 | 3 | 3 | 0 |
+| Loner | Trait | the list's text |  |  | 2 | 4 | 3 | 0 |
 | Hardened | Trait | the list's text |  |  | 1 | 4 | 0 | 0 |
+| Miracle Worker | Trait | the list's text (Mutiny in Marienburg, p215) |  | mutiny-in-marienburg | 0 | 11 | 0 | 0 |
+| Battle Wizard | Trait | the list's text (Marienburg Annual, p21) |  | marienburg-annual | 0 | 8 | 0 | 0 |
 | Hate Orcs and Goblins | Psychology | the list's text |  |  | 5 | 3 | 0 | 0 |
 | Frenzy | Psychology | the list's text |  |  | 13 | 2 | 1 | 2 |
 | Hate High Elves | Psychology | the list's text |  |  | 0 | 1 | 1 | 0 |
@@ -1578,8 +1580,10 @@ List prices the pages differ from: none.
 - Daemonic Flesh: Chaos Fury; Aksho'akhash the Vile Dreadwing, Lord of the Carrion Throne.
 - Perfect Killer: Skaven: Assassin Adept; Assassin Squad, Knives from the Dark: Shadowblade; Silent Brotherhood: Silent Master; Dark Elf Assassin; Clan Eshin Assassin; Dijin Katal, the Renegade Assassin.
 - Pawnbroker: Arabian Merchant; Cathayan Merchant.
-- Loner: Dreamwalkers, Cult Of Morr: Priest of Morr; Vampire Hunters of Sylvania: Priest of Morr; Kislev Ranger; Priest of Morr; Prospector (Karak Azgal); Kromwell the Blackhearted; Laure Croftenssen; The Dark Jester in Mordheim.
+- Loner: Dreamwalkers, Cult Of Morr: Priest of Morr; Vampire Hunters of Sylvania: Priest of Morr; Kislev Ranger; Priest of Morr; Prospector (Karak Azgal); Priest of Morr (Mutiny in Marienburg); Kromwell the Blackhearted; Laure Croftenssen; The Dark Jester in Mordheim.
 - Hardened: Dark Elf Corsairs: Captain; Old Prospector; Grave Warden; Albino Stormvermin; Whaler.
+- Miracle Worker: Mariner-Priest of Manann; Priest of Mathlann; Priest of Morr (Mutiny in Marienburg); War-Priestess of Myrmidia; Trickster-Priest of Ranald; Priestess of Shallya; Warrior-Priest of Sigmar (Mutiny in Marienburg); Nature-Priest of Taal; Wolf-Priest of Ulric (Mutiny in Marienburg); Priest of Verena; War-Priest of Solkan.
+- Battle Wizard: White Wizard; Gold Wizard; Jade Wizard; Celestial Wizard; Grey Wizard; Amethyst Wizard; Bright Wizard; Amber Wizard.
 - Hate Orcs and Goblins: Pit Fighters (old): Dwarf Troll Slayer; Pit Fighters: Dwarf Troll Slayer; Dwarf Slayer Cult: Rememberer; Dwarf Slayer Cult: Stubble; Dwarf Slayer Cult: Axe Hurler; Dwarf Pathfinder; Dwarf Treasure Hunter (Hates Orcs & Goblins); Runesmith Journeyman.
 - Frenzy: Amazons (Mordheim): Totem Warrior; Norse Explorers: Berserker (Berserkers); Adventurers: Barbarian; Druchii: Witch Elf; Dwarf Troll Slayers: Skaven Slayer; Forest Goblins (Lustria): Red Toof Clan Goblin (Berserkers); Khorne Raiders: Cannibal Boy; Mordheimers' Fanatics: Lunatic; Savage Orcs (Athel Loren): Savage Orc Scarboy (Savage); Savage Orcs (Athel Loren): Savage Orc Boy (Savage); Savage Orcs (Karak Azgal): Nutta; Skaven of Clan Pestilens (Mousillon): Plague Priest; Skaven of Clan Pestilens (Mousillon): Plague Champion; Witch Elf (Dark Elf Corsairs); Bearserker; Sigmund Spindle, the Harvester of Flesh (Maddened); Cathayan Temple Rooster; Bloodletter.
 - Hate High Elves: Dark Elf Assassin (Kindred Hatred); Dijin Katal, the Renegade Assassin (Kindred Hatred).
@@ -1730,6 +1734,8 @@ Worded alike, each owner's own row under the name (the shared list could merge t
 - Hates Skaven: Tosher; Dalla Burgansdotter, the Iron Maiden.
 - Chaos Corruption: Chaos Wanderer; Chaos Berserker.
 - Assassin: Nasty Skulker; Hobgoblin Sneaky Git.
+- Seafaring: Mariner-Priest of Manann; Priest of Mathlann.
+- Navigator: Mariner-Priest of Manann; Priest of Mathlann.
 - Sought Out: Alchec of Strigos; Eeza Ugezod, Orc Warlord; Grey Seer Neekit; Im Abav Yub; Okrinok Skrundigor, Dwarf Ghost.
 - Hired with Her Sister: Estella Mab; Fleur Mab.
 

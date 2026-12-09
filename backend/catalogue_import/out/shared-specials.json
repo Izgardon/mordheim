@@ -117,6 +117,22 @@
       "setting": null
     },
     {
+      "name": "Miracle Worker",
+      "type": "Trait",
+      "description": "Hired in place of one of the starting heroes, or by retiring a hero already in the warband: he counts as a hero, and no warband holds more than six. Only one priest may ever be in a warband. He recites prayers in the shooting phase as a wizard casts spells; a prayer causes no critical hits, and he may wear armour and still pray unless his strictures forbid it. With a holy tome he adds 1 to his rolls to recite a prayer. Should the leader die, he may take command as any hero may.\n\nHis equipment list: dagger (first free) 2 gc, hammer, mace, staff or club 3 gc, axe 10 gc, sword 10 gc, double-handed weapon 15 gc; light armour 20 gc, heavy armour 50 gc, shield 5 gc, buckler 5 gc, helmet 10 gc; holy tome 120 gc, blessed water 20 gc, holy relic 25 gc. His cult's own: a Warrior-Priest of Sigmar also a crossbow 25 gc, pistol 15 gc (30 gc a brace), crossbow pistol 35 gc and Sigmarite warhammer 15 gc; a War-Priestess of Myrmidia the same but the warhammer; she and a Priest of Taal toughened leathers 5 gc, spear 10 gc, long bow 15 gc, bow 10 gc and short bow 5 gc; a Nature-Priest of Taal hunting arrows 20 gc, blessed stag hide 40 gc, falconry glove 10 gc and hunting bird 25 gc; a Mariner-Priest of Manann a trident 15 gc; a Trickster-Priest of Ranald a rope & hook 5 gc and throwing knives 15 gc. His strictures may forbid some of it.",
+      "aliases": [],
+      "cost": null,
+      "setting": "mutiny-in-marienburg"
+    },
+    {
+      "name": "Battle Wizard",
+      "type": "Trait",
+      "description": "Hired in place of one of the heroes; only one wizard may be in a warband, and unless his entry says otherwise no warband with Witch Hunters, Sisters of Sigmar, Undead or any warrior priest may hire one. He leaves the warband if any other hero learns to cast spells or a hired sword who uses magic joins it. He may never lead the warband, whatever his Leadership. He wears armour only with the Warrior Wizard skill, or as a Gold Wizard. An attribute of his wind is his college's alone: a wizard who learns that lore later takes none. Should he gain a Tome of Magic or a Book of the Dead, or learn another lore by any means, he miscasts on any double from then on, not only a double 1, and a Tome of Magic may teach him spells of any of the eight orders or Lesser Magic.\n\nMiscasting: a casting roll of a double 1 miscasts and the spell fails, and nothing may re-roll it (a familiar, a rabbit's foot, Mind Focus). Roll 2D6 on the miscast chart, which may be re-rolled: 2 he becomes a Chaos Spawn from the Bestiary and leaves the roster; 3 he is stupid, and after the battle a D6 of 2+ ends it, else it is for good; 4 he casts nothing more this battle; 5-6 the spell takes him as its target, his opponent making any choice it asks; 7 the spell fails, nothing more; 8-9 he is thrown D6\" in a random direction and lands knocked down; 10-11 he casts no spell in his next shooting phase, though he may shoot; 12 he rolls on the Random Mutation chart.\n\nPerfect casting: a natural 12 lets him try another spell this turn, any double on it a miscast. An Enduring spell lasts until he ends it at the start of a magic phase, or he is knocked down, stunned or taken out of action; while any holds, each other spell he tries is at +1 difficulty, and the same one may be cast again, on the same target too.\n\nHis equipment list: dagger (first free) 2 gc, staff 5 gc, sickle (an axe) 5 gc, sword 10 gc, spear 10 gc, double-handed weapon 15 gc; a Gold Wizard's, or one with Warrior Wizard: shield 5 gc, light armour 25 gc, heavy armour 50 gc, ithilmar armour 90 gc, gromril armour 150 gc; tome of magic 200 gc, a familiar from the animal list. His college's own: Bright a brazier iron 35 gc; White a serpent staff 35 gc (magically poisoned as black lotus, wounding even the immune, magic saves allowed); Grey a rapier 15 gc, throwing knives 15 gc, thief's cloak 15 gc and lock pick 15 gc; Amethyst a scythe 15 gc; Amber a long bow 15 gc, hunting arrows 25 gc and an animal from the Marketplace; Celestial a compass 45 gc and tarot cards 50 gc; Gold a duelling pistol 30 gc (60 gc a brace) and superior blackpowder 30 gc.",
+      "aliases": [],
+      "cost": null,
+      "setting": "marienburg-annual"
+    },
+    {
       "name": "Hate Orcs and Goblins",
       "type": "Psychology",
       "description": "The model hates Orcs and Goblins.",

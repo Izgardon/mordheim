@@ -9924,5 +9924,2506 @@
       "rating": null,
       "race": "Hobgoblin"
     }
+  },
+  {
+    "name": "Mariner-Priest of Manann",
+    "type": "Hired Sword",
+    "description": "",
+    "movement": 4,
+    "weapon_skill": 3,
+    "ballistic_skill": 3,
+    "strength": 3,
+    "toughness": 3,
+    "wounds": 1,
+    "initiative": 3,
+    "attacks": 1,
+    "leadership": 8,
+    "armour_save": null,
+    "large": false,
+    "caster": "Priest",
+    "spell_types": [
+      "Prayers of Manann"
+    ],
+    "specials": [
+      {
+        "name": "Priest",
+        "description": ""
+      },
+      {
+        "name": "Miracle Worker",
+        "description": ""
+      },
+      {
+        "name": "Seafaring",
+        "description": "He has +2 Strength while he rows a boat."
+      },
+      {
+        "name": "Navigator",
+        "description": "The warband may re-roll one dice when it rolls on the Seafaring Encounters chart."
+      }
+    ],
+    "skills": [],
+    "spells": [],
+    "equipment": [
+      {
+        "item": "Dagger",
+        "quantity": 1
+      }
+    ],
+    "hired_sword": {
+      "hire_fee": {
+        "kind": "gold",
+        "gold": 40,
+        "dice": null,
+        "dice_multiplier": null,
+        "resources": [],
+        "note": ""
+      },
+      "upkeep_fee": {
+        "kind": "none",
+        "gold": null,
+        "dice": null,
+        "dice_multiplier": null,
+        "resources": [],
+        "note": ""
+      },
+      "rating": 5,
+      "grade": "2b",
+      "race": "Human",
+      "unique_to": "Any human or dwarf warband may hire him, Norse included. He may be a priest of Olovald instead, with the same rules.",
+      "warbands": [
+        {
+          "group": "humans",
+          "excluded": false
+        },
+        {
+          "group": "dwarfs",
+          "excluded": false
+        },
+        {
+          "type": "carnival-of-chaos",
+          "excluded": true
+        },
+        {
+          "type": "court-of-profane-pleasures",
+          "excluded": true
+        },
+        {
+          "type": "cult-of-the-possessed",
+          "excluded": true
+        },
+        {
+          "type": "cursed-cavalcade",
+          "excluded": true
+        },
+        {
+          "type": "disciples-of-maldred",
+          "excluded": true
+        },
+        {
+          "type": "khorne-raiders",
+          "excluded": true
+        },
+        {
+          "type": "marauders-of-chaos",
+          "excluded": true
+        }
+      ],
+      "available_skill_types": [
+        "Combat",
+        "Academic",
+        "Speed"
+      ],
+      "available_special_skills": [
+        {
+          "name": "One with the Sea",
+          "description": "Whatever his injury roll, he cannot drown when he falls into water."
+        },
+        {
+          "name": "Webbed",
+          "description": "His fingers and toes grow webbed: he becomes Aquatic."
+        }
+      ],
+      "skill_group": {
+        "name": "Marks of Manann",
+        "note": "Taken in place of a new skill when the advance roll is a double."
+      },
+      "hero_place": true,
+      "starting_xp": 12
+    }
+  },
+  {
+    "name": "Priest of Mathlann",
+    "type": "Hired Sword",
+    "description": "",
+    "movement": 5,
+    "weapon_skill": 3,
+    "ballistic_skill": 3,
+    "strength": 3,
+    "toughness": 2,
+    "wounds": 1,
+    "initiative": 3,
+    "attacks": 1,
+    "leadership": 8,
+    "armour_save": null,
+    "large": false,
+    "caster": "Priest",
+    "spell_types": [
+      "Prayers of Manann"
+    ],
+    "specials": [
+      {
+        "name": "Priest",
+        "description": ""
+      },
+      {
+        "name": "Miracle Worker",
+        "description": ""
+      },
+      {
+        "name": "Seafaring",
+        "description": "He has +2 Strength while he rows a boat."
+      },
+      {
+        "name": "Navigator",
+        "description": "The warband may re-roll one dice when it rolls on the Seafaring Encounters chart."
+      }
+    ],
+    "skills": [],
+    "spells": [],
+    "equipment": [
+      {
+        "item": "Dagger",
+        "quantity": 1
+      }
+    ],
+    "hired_sword": {
+      "hire_fee": {
+        "kind": "gold",
+        "gold": 40,
+        "dice": null,
+        "dice_multiplier": null,
+        "resources": [],
+        "note": ""
+      },
+      "upkeep_fee": {
+        "kind": "none",
+        "gold": null,
+        "dice": null,
+        "dice_multiplier": null,
+        "resources": [],
+        "note": ""
+      },
+      "rating": 5,
+      "grade": "2b",
+      "race": "Elf",
+      "unique_to": "Elf warbands may hire a Priest of Mathlann: a Mariner-Priest of Manann with +1 Movement and -1 Toughness.",
+      "warbands": [
+        {
+          "group": "elves",
+          "excluded": false
+        }
+      ],
+      "available_skill_types": [
+        "Combat",
+        "Academic",
+        "Speed"
+      ],
+      "available_special_skills": [
+        {
+          "name": "One with the Sea",
+          "description": "Whatever his injury roll, he cannot drown when he falls into water."
+        },
+        {
+          "name": "Webbed",
+          "description": "His fingers and toes grow webbed: he becomes Aquatic."
+        }
+      ],
+      "skill_group": {
+        "name": "Marks of Manann",
+        "note": "Taken in place of a new skill when the advance roll is a double."
+      },
+      "hero_place": true,
+      "starting_xp": 12
+    }
+  },
+  {
+    "name": "Priest of Morr (Mutiny in Marienburg)",
+    "type": "Hired Sword",
+    "description": "",
+    "movement": 4,
+    "weapon_skill": 3,
+    "ballistic_skill": 3,
+    "strength": 3,
+    "toughness": 3,
+    "wounds": 1,
+    "initiative": 3,
+    "attacks": 1,
+    "leadership": 8,
+    "armour_save": null,
+    "large": false,
+    "caster": "Priest",
+    "spell_types": [
+      "Prayers of Morr"
+    ],
+    "specials": [
+      {
+        "name": "Priest",
+        "description": ""
+      },
+      {
+        "name": "Miracle Worker",
+        "description": ""
+      },
+      {
+        "name": "Loner",
+        "description": ""
+      },
+      {
+        "name": "Morr's Servant",
+        "description": "An Undead model that declares a charge against him, or that he charges, must pass a Leadership test or be treated as fearing him, whatever exemption from psychology it has."
+      },
+      {
+        "name": "Protected by Morr",
+        "description": "His serious injuries never come to Dead or Sold to the Pits: Dead becomes Multiple Injuries, and Sold to the Pits becomes Survives Against the Odds."
+      },
+      {
+        "name": "Strictures of Morr",
+        "description": "He may carry only the ceremonial scythe and dagger he starts with, each replaced for nothing when lost, and may never wear armour. The scythe: close combat, Strength as user +1, difficult to use, two-handed."
+      }
+    ],
+    "skills": [],
+    "spells": [],
+    "equipment": [
+      {
+        "item": "Dagger",
+        "quantity": 1
+      }
+    ],
+    "hired_sword": {
+      "hire_fee": {
+        "kind": "gold",
+        "gold": 35,
+        "dice": null,
+        "dice_multiplier": null,
+        "resources": [],
+        "note": ""
+      },
+      "upkeep_fee": {
+        "kind": "none",
+        "gold": null,
+        "dice": null,
+        "dice_multiplier": null,
+        "resources": [],
+        "note": ""
+      },
+      "rating": 5,
+      "grade": "2b",
+      "race": "Human",
+      "unique_to": "Any human or elf warband may hire him.",
+      "warbands": [
+        {
+          "group": "humans",
+          "excluded": false
+        },
+        {
+          "group": "elves",
+          "excluded": false
+        },
+        {
+          "type": "carnival-of-chaos",
+          "excluded": true
+        },
+        {
+          "type": "court-of-profane-pleasures",
+          "excluded": true
+        },
+        {
+          "type": "cult-of-the-possessed",
+          "excluded": true
+        },
+        {
+          "type": "cursed-cavalcade",
+          "excluded": true
+        },
+        {
+          "type": "disciples-of-maldred",
+          "excluded": true
+        },
+        {
+          "type": "khorne-raiders",
+          "excluded": true
+        },
+        {
+          "type": "marauders-of-chaos",
+          "excluded": true
+        },
+        {
+          "type": "norse-explorers-btb",
+          "excluded": true
+        },
+        {
+          "type": "norse-explorers-tc13",
+          "excluded": true
+        }
+      ],
+      "available_skill_types": [
+        "Academic",
+        "Speed"
+      ],
+      "available_special_skills": [
+        {
+          "name": "Augur",
+          "description": "He becomes Immune to Psychology and has -1 Strength for good, and he may re-roll any one dice he rolls during a battle."
+        },
+        {
+          "name": "Haunted Mien",
+          "description": "He becomes a Black Guardsman: he ignores his strictures, and from now on learns from the Combat and Strength skill lists, never another prayer."
+        }
+      ],
+      "skill_group": {
+        "name": "Marks of Morr",
+        "note": "Taken in place of a new skill when the advance roll is a double. Only one Mark of Morr."
+      },
+      "hero_place": true,
+      "starting_xp": 12
+    }
+  },
+  {
+    "name": "War-Priestess of Myrmidia",
+    "type": "Hired Sword",
+    "description": "",
+    "movement": 4,
+    "weapon_skill": 3,
+    "ballistic_skill": 2,
+    "strength": 3,
+    "toughness": 3,
+    "wounds": 1,
+    "initiative": 4,
+    "attacks": 1,
+    "leadership": 8,
+    "armour_save": null,
+    "large": false,
+    "caster": "Priest",
+    "spell_types": [
+      "Prayers of Myrmidia"
+    ],
+    "specials": [
+      {
+        "name": "Priest",
+        "description": ""
+      },
+      {
+        "name": "Miracle Worker",
+        "description": ""
+      },
+      {
+        "name": "War-honed",
+        "description": "She is immune to fear, and may re-roll her first failed Leadership test of each battle."
+      }
+    ],
+    "skills": [],
+    "spells": [],
+    "equipment": [
+      {
+        "item": "Dagger",
+        "quantity": 1
+      }
+    ],
+    "hired_sword": {
+      "hire_fee": {
+        "kind": "gold",
+        "gold": 40,
+        "dice": null,
+        "dice_multiplier": null,
+        "resources": [],
+        "note": ""
+      },
+      "upkeep_fee": {
+        "kind": "none",
+        "gold": null,
+        "dice": null,
+        "dice_multiplier": null,
+        "resources": [],
+        "note": ""
+      },
+      "rating": 5,
+      "grade": "2b",
+      "race": "Human",
+      "unique_to": "Marienburgers, Tileans, Amazons, Watchmen and Merchant Caravans may hire her.",
+      "warbands": [
+        {
+          "type": "marienburgers",
+          "excluded": false
+        },
+        {
+          "type": "watchmen",
+          "excluded": false
+        },
+        {
+          "type": "merchant-caravans",
+          "excluded": false
+        },
+        {
+          "group": "tileans",
+          "excluded": false
+        },
+        {
+          "group": "amazons",
+          "excluded": false
+        }
+      ],
+      "available_skill_types": [
+        "Combat",
+        "Academic",
+        "Strength"
+      ],
+      "available_special_skills": [
+        {
+          "name": "Oracle",
+          "description": "She may re-roll any one dice she rolls during a battle."
+        },
+        {
+          "name": "Eagle Friend",
+          "description": "An eagle joins her, one more each time she takes this. She uses it as a missile weapon of 24\" range, hitting with her Ballistic Skill, and in close combat, where it strikes first with her Weapon Skill; every hit it scores is Strength 3. It flies off when she goes out of action and returns after the battle, cannot be attacked or slain, and is lost if she dies, as her other equipment is."
+        }
+      ],
+      "skill_group": {
+        "name": "Marks of Myrmidia",
+        "note": "Taken in place of a new skill when the advance roll is a double."
+      },
+      "hero_place": true,
+      "starting_xp": 12
+    }
+  },
+  {
+    "name": "Trickster-Priest of Ranald",
+    "type": "Hired Sword",
+    "description": "",
+    "movement": 4,
+    "weapon_skill": 2,
+    "ballistic_skill": 3,
+    "strength": 3,
+    "toughness": 3,
+    "wounds": 1,
+    "initiative": 3,
+    "attacks": 1,
+    "leadership": 7,
+    "armour_save": null,
+    "large": false,
+    "caster": "Priest",
+    "spell_types": [
+      "Prayers of Ranald"
+    ],
+    "specials": [
+      {
+        "name": "Priest",
+        "description": ""
+      },
+      {
+        "name": "Miracle Worker",
+        "description": ""
+      },
+      {
+        "name": "Strictures of Ranald",
+        "description": "He may carry only a dagger, throwing knives and a stiletto, and may never wear armour."
+      },
+      {
+        "name": "Grifter",
+        "description": "As a merchant does, he lets the warband arrange (dodgy) trades with other warbands."
+      }
+    ],
+    "skills": [
+      "Haggle",
+      "Streetwise"
+    ],
+    "spells": [],
+    "equipment": [
+      {
+        "item": "Dagger",
+        "quantity": 1
+      }
+    ],
+    "hired_sword": {
+      "hire_fee": {
+        "kind": "gold",
+        "gold": 55,
+        "dice": null,
+        "dice_multiplier": null,
+        "resources": [],
+        "note": ""
+      },
+      "upkeep_fee": {
+        "kind": "none",
+        "gold": null,
+        "dice": null,
+        "dice_multiplier": null,
+        "resources": [],
+        "note": ""
+      },
+      "rating": 5,
+      "grade": "2b",
+      "race": "Human",
+      "unique_to": "Any human or dwarf warband may hire him. He may be a priest of Handrich or Gunndred instead, with the same rules and prayers.",
+      "warbands": [
+        {
+          "group": "humans",
+          "excluded": false
+        },
+        {
+          "group": "dwarfs",
+          "excluded": false
+        },
+        {
+          "type": "carnival-of-chaos",
+          "excluded": true
+        },
+        {
+          "type": "court-of-profane-pleasures",
+          "excluded": true
+        },
+        {
+          "type": "cult-of-the-possessed",
+          "excluded": true
+        },
+        {
+          "type": "cursed-cavalcade",
+          "excluded": true
+        },
+        {
+          "type": "disciples-of-maldred",
+          "excluded": true
+        },
+        {
+          "type": "khorne-raiders",
+          "excluded": true
+        },
+        {
+          "type": "marauders-of-chaos",
+          "excluded": true
+        },
+        {
+          "type": "norse-explorers-btb",
+          "excluded": true
+        },
+        {
+          "type": "norse-explorers-tc13",
+          "excluded": true
+        }
+      ],
+      "available_skill_types": [
+        "Shooting",
+        "Academic",
+        "Speed"
+      ],
+      "available_special_skills": [
+        {
+          "name": "Ranald's Luck",
+          "description": "Once a battle he may change a dice he rolls by +1 or -1. He also dodges any hit on a 6+, magic included, whatever its Strength or source: a roll nothing modifies, made before any critical hit is worked out."
+        },
+        {
+          "name": "Cat Friend",
+          "description": "A cat joins him, one more each time he takes this, each with a model of its own kept within 3\" of him. A cat may intercept a charge against him: the charger counts as entering combat with it, no combat is fought, and in its next turn the charger is no longer in combat. Cats cannot attack or be attacked; they run off when he goes out of action and return after the battle, and are lost if he dies, as his other equipment is."
+        }
+      ],
+      "skill_group": {
+        "name": "Marks of Ranald",
+        "note": "Taken in place of a new skill when the advance roll is a double."
+      },
+      "hero_place": true,
+      "starting_xp": 12
+    }
+  },
+  {
+    "name": "Priestess of Shallya",
+    "type": "Hired Sword",
+    "description": "",
+    "movement": 4,
+    "weapon_skill": 2,
+    "ballistic_skill": 2,
+    "strength": 2,
+    "toughness": 3,
+    "wounds": 1,
+    "initiative": 3,
+    "attacks": 1,
+    "leadership": 8,
+    "armour_save": null,
+    "large": false,
+    "caster": "Priest",
+    "spell_types": [
+      "Prayers of Shallya"
+    ],
+    "specials": [
+      {
+        "name": "Priest",
+        "description": ""
+      },
+      {
+        "name": "Miracle Worker",
+        "description": ""
+      },
+      {
+        "name": "Strictures of Shallya",
+        "description": "She may charge only warriors of a Carnival of Chaos warband or other servants of the Fly Lord. She carries only the walking staff she starts with, which counts as a staff, and may never wear armour."
+      },
+      {
+        "name": "Mercy",
+        "description": "Once a battle, one model in base contact with her recovers 1 wound. When she goes with another hero visiting an Apothecary, his Surgery roll is at +1."
+      },
+      {
+        "name": "Cure Poison",
+        "description": "At the start of the post-battle sequence she and every other model of the warband are cured of any poison, and all its effects end."
+      }
+    ],
+    "skills": [],
+    "spells": [],
+    "equipment": [
+      {
+        "item": "Mace",
+        "quantity": 1,
+        "shown_as": "Staff"
+      }
+    ],
+    "hired_sword": {
+      "hire_fee": {
+        "kind": "gold",
+        "gold": 50,
+        "dice": null,
+        "dice_multiplier": null,
+        "resources": [],
+        "note": ""
+      },
+      "upkeep_fee": {
+        "kind": "none",
+        "gold": null,
+        "dice": null,
+        "dice_multiplier": null,
+        "resources": [],
+        "note": ""
+      },
+      "rating": 5,
+      "grade": "2b",
+      "race": "Human",
+      "unique_to": "Any human, elf or dwarf warband may hire her.",
+      "warbands": [
+        {
+          "group": "humans",
+          "excluded": false
+        },
+        {
+          "group": "elves",
+          "excluded": false
+        },
+        {
+          "group": "dwarfs",
+          "excluded": false
+        },
+        {
+          "type": "carnival-of-chaos",
+          "excluded": true
+        },
+        {
+          "type": "court-of-profane-pleasures",
+          "excluded": true
+        },
+        {
+          "type": "cult-of-the-possessed",
+          "excluded": true
+        },
+        {
+          "type": "cursed-cavalcade",
+          "excluded": true
+        },
+        {
+          "type": "disciples-of-maldred",
+          "excluded": true
+        },
+        {
+          "type": "khorne-raiders",
+          "excluded": true
+        },
+        {
+          "type": "marauders-of-chaos",
+          "excluded": true
+        },
+        {
+          "type": "norse-explorers-btb",
+          "excluded": true
+        },
+        {
+          "type": "norse-explorers-tc13",
+          "excluded": true
+        }
+      ],
+      "available_skill_types": [
+        "Academic"
+      ],
+      "available_special_skills": [
+        {
+          "name": "Healing Hands",
+          "description": "Once a battle, one model in base contact with her recovers 2 wounds. When she goes with another hero visiting an Apothecary, his Surgery roll is at +2."
+        },
+        {
+          "name": "Tranquil Aura",
+          "description": "Every model within 2\" of her has -1 Weapon Skill and -1 Ballistic Skill. Daemons and Undead are not affected."
+        }
+      ],
+      "skill_group": {
+        "name": "Marks of Shallya",
+        "note": "Taken in place of a new skill when the advance roll is a double."
+      },
+      "hero_place": true,
+      "starting_xp": 12
+    }
+  },
+  {
+    "name": "Warrior-Priest of Sigmar (Mutiny in Marienburg)",
+    "type": "Hired Sword",
+    "description": "",
+    "movement": 4,
+    "weapon_skill": 3,
+    "ballistic_skill": 3,
+    "strength": 3,
+    "toughness": 3,
+    "wounds": 1,
+    "initiative": 3,
+    "attacks": 1,
+    "leadership": 8,
+    "armour_save": null,
+    "large": false,
+    "caster": "Priest",
+    "spell_types": [
+      "Prayers of Sigmar"
+    ],
+    "specials": [
+      {
+        "name": "Priest",
+        "description": ""
+      },
+      {
+        "name": "Miracle Worker",
+        "description": ""
+      },
+      {
+        "name": "Symbol of Unity",
+        "description": "Facing Witch Hunters, Sisters of Sigmar or any mercenary warband but Marienburgers and Middenheimers: an enemy within 3\" of him who strikes or shoots at a warrior within 3\" of him is at -1 to hit."
+      }
+    ],
+    "skills": [],
+    "spells": [],
+    "equipment": [
+      {
+        "item": "Dagger",
+        "quantity": 1
+      }
+    ],
+    "hired_sword": {
+      "hire_fee": {
+        "kind": "gold",
+        "gold": 40,
+        "dice": null,
+        "dice_multiplier": null,
+        "resources": [],
+        "note": ""
+      },
+      "upkeep_fee": {
+        "kind": "none",
+        "gold": null,
+        "dice": null,
+        "dice_multiplier": null,
+        "resources": [],
+        "note": ""
+      },
+      "rating": 5,
+      "grade": "2b",
+      "race": "Human",
+      "unique_to": "Any human warband may hire him but Witch Hunters, Pit Fighters, Pirates, Norse, Kislevites, Tileans, Arabyans and Middenheimers.",
+      "warbands": [
+        {
+          "group": "humans",
+          "excluded": false
+        },
+        {
+          "type": "carnival-of-chaos",
+          "excluded": true
+        },
+        {
+          "type": "court-of-profane-pleasures",
+          "excluded": true
+        },
+        {
+          "type": "cult-of-the-possessed",
+          "excluded": true
+        },
+        {
+          "type": "cursed-cavalcade",
+          "excluded": true
+        },
+        {
+          "type": "disciples-of-maldred",
+          "excluded": true
+        },
+        {
+          "type": "khorne-raiders",
+          "excluded": true
+        },
+        {
+          "type": "marauders-of-chaos",
+          "excluded": true
+        },
+        {
+          "type": "norse-explorers-btb",
+          "excluded": true
+        },
+        {
+          "type": "norse-explorers-tc13",
+          "excluded": true
+        },
+        {
+          "type": "witch-hunters",
+          "excluded": true
+        },
+        {
+          "type": "pit-fighters",
+          "excluded": true
+        },
+        {
+          "type": "pirates",
+          "excluded": true
+        },
+        {
+          "type": "sartosan-pirates",
+          "excluded": true
+        },
+        {
+          "type": "pirates-of-the-cathayan-sea",
+          "excluded": true
+        },
+        {
+          "type": "kislevites",
+          "excluded": true
+        },
+        {
+          "type": "miragleans",
+          "excluded": true
+        },
+        {
+          "type": "remasens",
+          "excluded": true
+        },
+        {
+          "type": "tileans",
+          "excluded": true
+        },
+        {
+          "type": "trantios",
+          "excluded": true
+        },
+        {
+          "type": "arabian-tomb-raiders",
+          "excluded": true
+        },
+        {
+          "type": "araby-smugglers",
+          "excluded": true
+        },
+        {
+          "type": "arabyan-nomads",
+          "excluded": true
+        },
+        {
+          "type": "arabyan-theives",
+          "excluded": true
+        },
+        {
+          "type": "middenheimers",
+          "excluded": true
+        }
+      ],
+      "available_skill_types": [
+        "Combat",
+        "Academic",
+        "Strength"
+      ],
+      "available_special_skills": [
+        {
+          "name": "Enlightened",
+          "description": "He passes every Leadership-based test he takes while fighting Orcs & Goblins or followers of Chaos."
+        }
+      ],
+      "skill_group": {
+        "name": "Marks of Sigmar",
+        "note": "Taken in place of a new skill when the advance roll is a double."
+      },
+      "hero_place": true,
+      "starting_xp": 12
+    }
+  },
+  {
+    "name": "Nature-Priest of Taal",
+    "type": "Hired Sword",
+    "description": "",
+    "movement": 4,
+    "weapon_skill": 2,
+    "ballistic_skill": 3,
+    "strength": 3,
+    "toughness": 3,
+    "wounds": 1,
+    "initiative": 3,
+    "attacks": 1,
+    "leadership": 7,
+    "armour_save": null,
+    "large": false,
+    "caster": "Priest",
+    "spell_types": [
+      "Prayers of Taal"
+    ],
+    "specials": [
+      {
+        "name": "Priest",
+        "description": ""
+      },
+      {
+        "name": "Miracle Worker",
+        "description": ""
+      },
+      {
+        "name": "Strictures of Taal",
+        "description": "He may never wear heavy armour or carry black powder weapons. A hunting bird is his to use only with the Falconer skill."
+      }
+    ],
+    "skills": [],
+    "spells": [],
+    "equipment": [
+      {
+        "item": "Dagger",
+        "quantity": 1
+      }
+    ],
+    "hired_sword": {
+      "hire_fee": {
+        "kind": "gold",
+        "gold": 45,
+        "dice": null,
+        "dice_multiplier": null,
+        "resources": [],
+        "note": ""
+      },
+      "upkeep_fee": {
+        "kind": "none",
+        "gold": null,
+        "dice": null,
+        "dice_multiplier": null,
+        "resources": [],
+        "note": ""
+      },
+      "rating": 5,
+      "grade": "2b",
+      "race": "Human",
+      "unique_to": "Any human warband may hire him but Witch Hunters, Sisters of Sigmar, Pit Fighters, Norse, Kislevites, Tileans, Arabyans and Middenheimers. He may be a priest of Rhya or Karog instead, with the same rules.",
+      "warbands": [
+        {
+          "group": "humans",
+          "excluded": false
+        },
+        {
+          "type": "carnival-of-chaos",
+          "excluded": true
+        },
+        {
+          "type": "court-of-profane-pleasures",
+          "excluded": true
+        },
+        {
+          "type": "cult-of-the-possessed",
+          "excluded": true
+        },
+        {
+          "type": "cursed-cavalcade",
+          "excluded": true
+        },
+        {
+          "type": "disciples-of-maldred",
+          "excluded": true
+        },
+        {
+          "type": "khorne-raiders",
+          "excluded": true
+        },
+        {
+          "type": "marauders-of-chaos",
+          "excluded": true
+        },
+        {
+          "type": "norse-explorers-btb",
+          "excluded": true
+        },
+        {
+          "type": "norse-explorers-tc13",
+          "excluded": true
+        },
+        {
+          "type": "witch-hunters",
+          "excluded": true
+        },
+        {
+          "type": "sisters-of-sigmar",
+          "excluded": true
+        },
+        {
+          "type": "pit-fighters",
+          "excluded": true
+        },
+        {
+          "type": "kislevites",
+          "excluded": true
+        },
+        {
+          "type": "miragleans",
+          "excluded": true
+        },
+        {
+          "type": "remasens",
+          "excluded": true
+        },
+        {
+          "type": "tileans",
+          "excluded": true
+        },
+        {
+          "type": "trantios",
+          "excluded": true
+        },
+        {
+          "type": "arabian-tomb-raiders",
+          "excluded": true
+        },
+        {
+          "type": "araby-smugglers",
+          "excluded": true
+        },
+        {
+          "type": "arabyan-nomads",
+          "excluded": true
+        },
+        {
+          "type": "arabyan-theives",
+          "excluded": true
+        },
+        {
+          "type": "middenheimers",
+          "excluded": true
+        }
+      ],
+      "available_skill_types": [
+        "Combat",
+        "Academic",
+        "Strength",
+        "Speed"
+      ],
+      "available_special_skills": [
+        {
+          "name": "Tranquil Fauna",
+          "description": "Animals never attack him. An animal led by a warrior with an animal handling skill, or a large predatory beast, must pass a Leadership test (its handler's Leadership may be used) to attack him; failing it is not a failed charge."
+        },
+        {
+          "name": "Enlivened Flora",
+          "description": "Once a battle, every model within 3\" of him, friend or foe, but friendly followers of Taal is pushed straight away from him to 3\" off. The wall of blooms wilts in the recovery phase once D3 turns have passed."
+        }
+      ],
+      "skill_group": {
+        "name": "Marks of Taal",
+        "note": "Taken in place of a new skill when the advance roll is a double."
+      },
+      "hero_place": true,
+      "starting_xp": 12
+    }
+  },
+  {
+    "name": "Wolf-Priest of Ulric (Mutiny in Marienburg)",
+    "type": "Hired Sword",
+    "description": "",
+    "movement": 4,
+    "weapon_skill": 3,
+    "ballistic_skill": 2,
+    "strength": 3,
+    "toughness": 3,
+    "wounds": 1,
+    "initiative": 3,
+    "attacks": 1,
+    "leadership": 8,
+    "armour_save": "6+",
+    "large": false,
+    "caster": "Priest",
+    "spell_types": [
+      "Prayers of Ulric (Mutiny in Marienburg)"
+    ],
+    "specials": [
+      {
+        "name": "Priest",
+        "description": ""
+      },
+      {
+        "name": "Miracle Worker",
+        "description": ""
+      },
+      {
+        "name": "Wolf Cloak",
+        "description": "He wears the pelt of a white wolf, which gives him a 6+ save."
+      },
+      {
+        "name": "Strictures of Ulric",
+        "description": "He may never carry black powder weapons; Ulric frowns on crossbows and helmets too, as a lack of courage."
+      },
+      {
+        "name": "Intense Rivals",
+        "description": "He hates Witch Hunters, Warrior-Priests of Sigmar, Sigmarite Matriarchs and Sisters of Sigmar."
+      }
+    ],
+    "skills": [],
+    "spells": [],
+    "equipment": [
+      {
+        "item": "Dagger",
+        "quantity": 1
+      }
+    ],
+    "hired_sword": {
+      "hire_fee": {
+        "kind": "gold",
+        "gold": 60,
+        "dice": null,
+        "dice_multiplier": null,
+        "resources": [],
+        "note": ""
+      },
+      "upkeep_fee": {
+        "kind": "none",
+        "gold": null,
+        "dice": null,
+        "dice_multiplier": null,
+        "resources": [],
+        "note": ""
+      },
+      "rating": 5,
+      "grade": "2b",
+      "race": "Human",
+      "unique_to": "Middenheimers may hire him.",
+      "warbands": [
+        {
+          "type": "middenheimers",
+          "excluded": false
+        }
+      ],
+      "available_skill_types": [
+        "Combat",
+        "Academic",
+        "Strength",
+        "Speed"
+      ],
+      "available_special_skills": [
+        {
+          "name": "Son of Ulric",
+          "description": "Fangs and claws grow: he has -1 Ballistic Skill, fights unarmed with no penalty and cannot be disarmed, and is immune to the harm of cold that magic didn't cause."
+        },
+        {
+          "name": "Wolf Friend",
+          "description": "A wolf joins him, one more each time he takes this: M9 WS3 BS0 S3 T3 W1 I3 A1 Ld5. If it or he goes out of action it runs off, always back before the next battle. A wolf counts neither towards the warband's most warriors nor when treasure and wyrdstone are sold for income."
+        }
+      ],
+      "skill_group": {
+        "name": "Marks of Ulric",
+        "note": "Taken in place of a new skill when the advance roll is a double."
+      },
+      "hero_place": true,
+      "starting_xp": 12
+    }
+  },
+  {
+    "name": "Priest of Verena",
+    "type": "Hired Sword",
+    "description": "",
+    "movement": 4,
+    "weapon_skill": 3,
+    "ballistic_skill": 2,
+    "strength": 3,
+    "toughness": 3,
+    "wounds": 1,
+    "initiative": 3,
+    "attacks": 1,
+    "leadership": 8,
+    "armour_save": null,
+    "large": false,
+    "caster": "Priest",
+    "spell_types": [
+      "Prayers of Verena"
+    ],
+    "specials": [
+      {
+        "name": "Priest",
+        "description": ""
+      },
+      {
+        "name": "Miracle Worker",
+        "description": ""
+      },
+      {
+        "name": "Strictures of Verena",
+        "description": "He may carry only a sword."
+      }
+    ],
+    "skills": [],
+    "spells": [],
+    "equipment": [
+      {
+        "item": "Dagger",
+        "quantity": 1
+      }
+    ],
+    "hired_sword": {
+      "hire_fee": {
+        "kind": "gold",
+        "gold": 45,
+        "dice": null,
+        "dice_multiplier": null,
+        "resources": [],
+        "note": ""
+      },
+      "upkeep_fee": {
+        "kind": "none",
+        "gold": null,
+        "dice": null,
+        "dice_multiplier": null,
+        "resources": [],
+        "note": ""
+      },
+      "rating": 5,
+      "grade": "2b",
+      "race": "Human",
+      "unique_to": "Any human warband may hire him but Witch Hunters, Sisters of Sigmar, Pit Fighters, Pirates, Norse, Kislevites, Arabyans and Middenheimers.",
+      "warbands": [
+        {
+          "group": "humans",
+          "excluded": false
+        },
+        {
+          "type": "carnival-of-chaos",
+          "excluded": true
+        },
+        {
+          "type": "court-of-profane-pleasures",
+          "excluded": true
+        },
+        {
+          "type": "cult-of-the-possessed",
+          "excluded": true
+        },
+        {
+          "type": "cursed-cavalcade",
+          "excluded": true
+        },
+        {
+          "type": "disciples-of-maldred",
+          "excluded": true
+        },
+        {
+          "type": "khorne-raiders",
+          "excluded": true
+        },
+        {
+          "type": "marauders-of-chaos",
+          "excluded": true
+        },
+        {
+          "type": "norse-explorers-btb",
+          "excluded": true
+        },
+        {
+          "type": "norse-explorers-tc13",
+          "excluded": true
+        },
+        {
+          "type": "witch-hunters",
+          "excluded": true
+        },
+        {
+          "type": "sisters-of-sigmar",
+          "excluded": true
+        },
+        {
+          "type": "pit-fighters",
+          "excluded": true
+        },
+        {
+          "type": "pirates",
+          "excluded": true
+        },
+        {
+          "type": "sartosan-pirates",
+          "excluded": true
+        },
+        {
+          "type": "pirates-of-the-cathayan-sea",
+          "excluded": true
+        },
+        {
+          "type": "kislevites",
+          "excluded": true
+        },
+        {
+          "type": "arabian-tomb-raiders",
+          "excluded": true
+        },
+        {
+          "type": "araby-smugglers",
+          "excluded": true
+        },
+        {
+          "type": "arabyan-nomads",
+          "excluded": true
+        },
+        {
+          "type": "arabyan-theives",
+          "excluded": true
+        },
+        {
+          "type": "middenheimers",
+          "excluded": true
+        }
+      ],
+      "available_skill_types": [
+        "Academic"
+      ],
+      "available_special_skills": [
+        {
+          "name": "Librarian",
+          "description": "When a prayer of his is cast on a single model, he may pick another target within 3\" of it and roll to cast it again at +1 difficulty; each success may pass it on once more, +1 again each time, never above 12."
+        },
+        {
+          "name": "Owl Friend",
+          "description": "At the start of each shooting phase pick one warrior: he may re-roll failed rolls to hit with missiles. The owl never picks the same warrior twice running; it flies off when the priest goes out of action and returns after the battle, cannot be attacked or slain, and is lost if he dies, as his other equipment is."
+        }
+      ],
+      "skill_group": {
+        "name": "Marks of Verena",
+        "note": "Taken in place of a new skill when the advance roll is a double."
+      },
+      "hero_place": true,
+      "starting_xp": 12
+    }
+  },
+  {
+    "name": "War-Priest of Solkan",
+    "type": "Hired Sword",
+    "description": "",
+    "movement": 4,
+    "weapon_skill": 3,
+    "ballistic_skill": 2,
+    "strength": 3,
+    "toughness": 3,
+    "wounds": 1,
+    "initiative": 3,
+    "attacks": 1,
+    "leadership": 8,
+    "armour_save": null,
+    "large": false,
+    "caster": "Priest",
+    "spell_types": [
+      "Prayers of Verena"
+    ],
+    "specials": [
+      {
+        "name": "Priest",
+        "description": ""
+      },
+      {
+        "name": "Miracle Worker",
+        "description": ""
+      }
+    ],
+    "skills": [],
+    "spells": [],
+    "equipment": [
+      {
+        "item": "Dagger",
+        "quantity": 1
+      }
+    ],
+    "hired_sword": {
+      "hire_fee": {
+        "kind": "gold",
+        "gold": 45,
+        "dice": null,
+        "dice_multiplier": null,
+        "resources": [],
+        "note": ""
+      },
+      "upkeep_fee": {
+        "kind": "none",
+        "gold": null,
+        "dice": null,
+        "dice_multiplier": null,
+        "resources": [],
+        "note": ""
+      },
+      "rating": 5,
+      "grade": "2b",
+      "race": "Human",
+      "unique_to": "Any human warband may hire him but Witch Hunters, Sisters of Sigmar, Pit Fighters, Pirates, Norse, Kislevites, Arabyans and Middenheimers. A War-Priest of Solkan is hired as a Priest of Verena is.",
+      "warbands": [
+        {
+          "group": "humans",
+          "excluded": false
+        },
+        {
+          "type": "carnival-of-chaos",
+          "excluded": true
+        },
+        {
+          "type": "court-of-profane-pleasures",
+          "excluded": true
+        },
+        {
+          "type": "cult-of-the-possessed",
+          "excluded": true
+        },
+        {
+          "type": "cursed-cavalcade",
+          "excluded": true
+        },
+        {
+          "type": "disciples-of-maldred",
+          "excluded": true
+        },
+        {
+          "type": "khorne-raiders",
+          "excluded": true
+        },
+        {
+          "type": "marauders-of-chaos",
+          "excluded": true
+        },
+        {
+          "type": "norse-explorers-btb",
+          "excluded": true
+        },
+        {
+          "type": "norse-explorers-tc13",
+          "excluded": true
+        },
+        {
+          "type": "witch-hunters",
+          "excluded": true
+        },
+        {
+          "type": "sisters-of-sigmar",
+          "excluded": true
+        },
+        {
+          "type": "pit-fighters",
+          "excluded": true
+        },
+        {
+          "type": "pirates",
+          "excluded": true
+        },
+        {
+          "type": "sartosan-pirates",
+          "excluded": true
+        },
+        {
+          "type": "pirates-of-the-cathayan-sea",
+          "excluded": true
+        },
+        {
+          "type": "kislevites",
+          "excluded": true
+        },
+        {
+          "type": "arabian-tomb-raiders",
+          "excluded": true
+        },
+        {
+          "type": "araby-smugglers",
+          "excluded": true
+        },
+        {
+          "type": "arabyan-nomads",
+          "excluded": true
+        },
+        {
+          "type": "arabyan-theives",
+          "excluded": true
+        },
+        {
+          "type": "middenheimers",
+          "excluded": true
+        }
+      ],
+      "available_skill_types": [
+        "Strength"
+      ],
+      "available_special_skills": [
+        {
+          "name": "Witch-finder",
+          "description": "He must declare a charge against any follower of Chaos, warlock, necromancer, sorcerer or warp-tainted character he can reach, even one he cannot see."
+        },
+        {
+          "name": "Inquisitor",
+          "description": "He is Immune to Psychology and may never leave a combat. At the start of each new round of combat he fights in, roll a D6 for one enemy warrior who is neither Undead nor a follower of Chaos: on a 6 he is found hiding corruption and rolls on the Random Mutation chart, keeping what it gives."
+        }
+      ],
+      "skill_group": {
+        "name": "Marks of Solkan",
+        "note": "Taken in place of a new skill when the advance roll is a double."
+      },
+      "hero_place": true,
+      "starting_xp": 12
+    }
+  },
+  {
+    "name": "White Wizard",
+    "type": "Hired Sword",
+    "description": "",
+    "movement": 4,
+    "weapon_skill": 2,
+    "ballistic_skill": 2,
+    "strength": 3,
+    "toughness": 3,
+    "wounds": 1,
+    "initiative": 3,
+    "attacks": 1,
+    "leadership": 9,
+    "armour_save": null,
+    "large": false,
+    "caster": "Wizard",
+    "spell_types": [
+      "Lore of Light (Colleges of Magic)"
+    ],
+    "specials": [
+      {
+        "name": "Wizard",
+        "description": ""
+      },
+      {
+        "name": "Battle Wizard",
+        "description": ""
+      },
+      {
+        "name": "Cantrips of Illumination",
+        "description": "Enemies within 9\" of him may not hide."
+      }
+    ],
+    "skills": [],
+    "spells": [],
+    "equipment": [
+      {
+        "item": "Dagger",
+        "quantity": 1
+      }
+    ],
+    "hired_sword": {
+      "hire_fee": {
+        "kind": "gold",
+        "gold": 50,
+        "dice": null,
+        "dice_multiplier": null,
+        "resources": [],
+        "note": ""
+      },
+      "upkeep_fee": {
+        "kind": "none",
+        "gold": null,
+        "dice": null,
+        "dice_multiplier": null,
+        "resources": [],
+        "note": ""
+      },
+      "rating": 5,
+      "grade": "2b",
+      "race": "Human",
+      "unique_to": "Any human warband that is neither Chaos nor Sigmarite, or any elf warband, may hire him.",
+      "warbands": [
+        {
+          "group": "humans",
+          "excluded": false
+        },
+        {
+          "group": "elves",
+          "excluded": false
+        },
+        {
+          "type": "carnival-of-chaos",
+          "excluded": true
+        },
+        {
+          "type": "court-of-profane-pleasures",
+          "excluded": true
+        },
+        {
+          "type": "cult-of-the-possessed",
+          "excluded": true
+        },
+        {
+          "type": "cursed-cavalcade",
+          "excluded": true
+        },
+        {
+          "type": "disciples-of-maldred",
+          "excluded": true
+        },
+        {
+          "type": "khorne-raiders",
+          "excluded": true
+        },
+        {
+          "type": "marauders-of-chaos",
+          "excluded": true
+        },
+        {
+          "type": "norse-explorers-btb",
+          "excluded": true
+        },
+        {
+          "type": "norse-explorers-tc13",
+          "excluded": true
+        },
+        {
+          "type": "sisters-of-sigmar",
+          "excluded": true
+        },
+        {
+          "type": "witch-hunters",
+          "excluded": true
+        },
+        {
+          "type": "protectorate-of-sigmar",
+          "excluded": true
+        }
+      ],
+      "available_skill_types": [
+        "Academic",
+        "Speed"
+      ],
+      "available_special_skills": [
+        {
+          "name": "Shem's Burning Gaze",
+          "description": "He may raise a spell's difficulty by 1, as many times as he likes, each time for +3\" of range, +1 Strength and one more model affected, where the spell has them."
+        },
+        {
+          "name": "A Light in the Darkness",
+          "description": "He counts as a torch with a 24\" range for lighting."
+        },
+        {
+          "name": "Pacification",
+          "description": "Only a wizard whose warband follows the Guarding the Peace plot. When a wizard is arrested for a wizarding crime (necromancy, knowing more than one lore, wholesale destruction of property or citizens), this wizard may try to pacify him: if he passes a Leadership test, roll a D6. 1 Spawned: the victim becomes a Spawn of Chaos, and every member of this wizard's warband rolls on the Serious Injury chart. 2 Failed: the captured wizard is released. 3-4 Temporary: the victim is pacified for D3 rounds only, then goes back to his warband none the wiser. 5-6 Pacified: the victim forgets every spell, may never learn magic again and is no longer a wizard; this warband gains D3 campaign points."
+        }
+      ],
+      "skill_group": {
+        "name": "Attributes of Hysh",
+        "note": "Taken in place of a new skill when the advance roll is a double."
+      },
+      "hero_place": true,
+      "starting_xp": 12
+    }
+  },
+  {
+    "name": "Gold Wizard",
+    "type": "Hired Sword",
+    "description": "",
+    "movement": 4,
+    "weapon_skill": 2,
+    "ballistic_skill": 3,
+    "strength": 3,
+    "toughness": 3,
+    "wounds": 1,
+    "initiative": 3,
+    "attacks": 1,
+    "leadership": 8,
+    "armour_save": null,
+    "large": false,
+    "caster": "Wizard",
+    "spell_types": [
+      "Lore of Metal (Colleges of Magic)"
+    ],
+    "specials": [
+      {
+        "name": "Wizard",
+        "description": ""
+      },
+      {
+        "name": "Battle Wizard",
+        "description": ""
+      },
+      {
+        "name": "Cantrips of Smelting",
+        "description": "He may wear any metal armour, and it gives him +1 to his armour save."
+      }
+    ],
+    "skills": [],
+    "spells": [],
+    "equipment": [
+      {
+        "item": "Dagger",
+        "quantity": 1
+      }
+    ],
+    "hired_sword": {
+      "hire_fee": {
+        "kind": "gold",
+        "gold": 55,
+        "dice": null,
+        "dice_multiplier": null,
+        "resources": [],
+        "note": ""
+      },
+      "upkeep_fee": {
+        "kind": "none",
+        "gold": null,
+        "dice": null,
+        "dice_multiplier": null,
+        "resources": [],
+        "note": ""
+      },
+      "rating": 5,
+      "grade": "2b",
+      "race": "Human",
+      "unique_to": "Any human or dwarf warband may hire him.",
+      "warbands": [
+        {
+          "group": "humans",
+          "excluded": false
+        },
+        {
+          "group": "dwarfs",
+          "excluded": false
+        },
+        {
+          "type": "sisters-of-sigmar",
+          "excluded": true
+        },
+        {
+          "type": "witch-hunters",
+          "excluded": true
+        },
+        {
+          "type": "protectorate-of-sigmar",
+          "excluded": true
+        }
+      ],
+      "available_skill_types": [
+        "Academic",
+        "Shooting"
+      ],
+      "available_special_skills": [
+        {
+          "name": "Metalshifting",
+          "description": "All the damage he deals is flaming, and his attacks and damaging spells (Gehenna's Golden Hounds, Searing Doom) may wound on the target's armour save in place of the usual roll."
+        },
+        {
+          "name": "Lead to Gold",
+          "description": "He may sell a metal item at its full price. Then roll a D6: on a 1 it turned back before he got clear of the merchant, and he rolls on the Serious Injury chart."
+        },
+        {
+          "name": "Pacification",
+          "description": "Only a wizard whose warband follows the Guarding the Peace plot. When a wizard is arrested for a wizarding crime (necromancy, knowing more than one lore, wholesale destruction of property or citizens), this wizard may try to pacify him: if he passes a Leadership test, roll a D6. 1 Spawned: the victim becomes a Spawn of Chaos, and every member of this wizard's warband rolls on the Serious Injury chart. 2 Failed: the captured wizard is released. 3-4 Temporary: the victim is pacified for D3 rounds only, then goes back to his warband none the wiser. 5-6 Pacified: the victim forgets every spell, may never learn magic again and is no longer a wizard; this warband gains D3 campaign points."
+        }
+      ],
+      "skill_group": {
+        "name": "Attributes of Chamon",
+        "note": "Taken in place of a new skill when the advance roll is a double."
+      },
+      "hero_place": true,
+      "starting_xp": 12
+    }
+  },
+  {
+    "name": "Jade Wizard",
+    "type": "Hired Sword",
+    "description": "",
+    "movement": 4,
+    "weapon_skill": 2,
+    "ballistic_skill": 2,
+    "strength": 3,
+    "toughness": 3,
+    "wounds": 1,
+    "initiative": 3,
+    "attacks": 1,
+    "leadership": 8,
+    "armour_save": null,
+    "large": false,
+    "caster": "Wizard",
+    "spell_types": [
+      "Lore of Life (Colleges of Magic)"
+    ],
+    "specials": [
+      {
+        "name": "Wizard",
+        "description": ""
+      },
+      {
+        "name": "Battle Wizard",
+        "description": ""
+      },
+      {
+        "name": "Cantrips of Bloom",
+        "description": "He has +1 to cast while the season is Spring or the weather result is Rain."
+      }
+    ],
+    "skills": [],
+    "spells": [],
+    "equipment": [
+      {
+        "item": "Dagger",
+        "quantity": 1
+      }
+    ],
+    "hired_sword": {
+      "hire_fee": {
+        "kind": "gold",
+        "gold": 50,
+        "dice": null,
+        "dice_multiplier": null,
+        "resources": [],
+        "note": ""
+      },
+      "upkeep_fee": {
+        "kind": "none",
+        "gold": null,
+        "dice": null,
+        "dice_multiplier": null,
+        "resources": [],
+        "note": ""
+      },
+      "rating": 5,
+      "grade": "2b",
+      "race": "Human",
+      "unique_to": "Any human or elf warband may hire him.",
+      "warbands": [
+        {
+          "group": "humans",
+          "excluded": false
+        },
+        {
+          "group": "elves",
+          "excluded": false
+        },
+        {
+          "type": "sisters-of-sigmar",
+          "excluded": true
+        },
+        {
+          "type": "witch-hunters",
+          "excluded": true
+        },
+        {
+          "type": "protectorate-of-sigmar",
+          "excluded": true
+        }
+      ],
+      "available_skill_types": [
+        "Academic",
+        "Speed"
+      ],
+      "available_special_skills": [
+        {
+          "name": "Lifebloom",
+          "description": "Whenever he casts a Lore of Life spell, one model within 6\" of him may regain 1 wound."
+        },
+        {
+          "name": "Regrow",
+          "description": "Once each post-game he may cast it, difficulty 7, which nothing modifies: if it works, re-roll one dice of any one serious injury roll made for any warband that fought in his last battle."
+        },
+        {
+          "name": "Pacification",
+          "description": "Only a wizard whose warband follows the Guarding the Peace plot. When a wizard is arrested for a wizarding crime (necromancy, knowing more than one lore, wholesale destruction of property or citizens), this wizard may try to pacify him: if he passes a Leadership test, roll a D6. 1 Spawned: the victim becomes a Spawn of Chaos, and every member of this wizard's warband rolls on the Serious Injury chart. 2 Failed: the captured wizard is released. 3-4 Temporary: the victim is pacified for D3 rounds only, then goes back to his warband none the wiser. 5-6 Pacified: the victim forgets every spell, may never learn magic again and is no longer a wizard; this warband gains D3 campaign points."
+        }
+      ],
+      "skill_group": {
+        "name": "Attributes of Ghyran",
+        "note": "Taken in place of a new skill when the advance roll is a double."
+      },
+      "hero_place": true,
+      "starting_xp": 12
+    }
+  },
+  {
+    "name": "Celestial Wizard",
+    "type": "Hired Sword",
+    "description": "",
+    "movement": 4,
+    "weapon_skill": 2,
+    "ballistic_skill": 2,
+    "strength": 3,
+    "toughness": 2,
+    "wounds": 1,
+    "initiative": 3,
+    "attacks": 1,
+    "leadership": 9,
+    "armour_save": null,
+    "large": false,
+    "caster": "Wizard",
+    "spell_types": [
+      "Lore of Heavens (Colleges of Magic)"
+    ],
+    "specials": [
+      {
+        "name": "Wizard",
+        "description": ""
+      },
+      {
+        "name": "Battle Wizard",
+        "description": ""
+      },
+      {
+        "name": "Cantrips of Forecast",
+        "description": "At the start of the game he may change the weather roll by +1 or -1, and no weather affects anything within 3\" of him."
+      }
+    ],
+    "skills": [],
+    "spells": [],
+    "equipment": [
+      {
+        "item": "Dagger",
+        "quantity": 1
+      }
+    ],
+    "hired_sword": {
+      "hire_fee": {
+        "kind": "gold",
+        "gold": 45,
+        "dice": null,
+        "dice_multiplier": null,
+        "resources": [],
+        "note": ""
+      },
+      "upkeep_fee": {
+        "kind": "none",
+        "gold": null,
+        "dice": null,
+        "dice_multiplier": null,
+        "resources": [],
+        "note": ""
+      },
+      "rating": 5,
+      "grade": "2b",
+      "race": "Human",
+      "unique_to": "Any human warband may hire him.",
+      "warbands": [
+        {
+          "group": "humans",
+          "excluded": false
+        },
+        {
+          "type": "sisters-of-sigmar",
+          "excluded": true
+        },
+        {
+          "type": "witch-hunters",
+          "excluded": true
+        },
+        {
+          "type": "protectorate-of-sigmar",
+          "excluded": true
+        }
+      ],
+      "available_skill_types": [
+        "Academic"
+      ],
+      "available_special_skills": [
+        {
+          "name": "Celestial Folding",
+          "description": "He may fly when he moves: three times his Movement in any direction, ignoring terrain."
+        },
+        {
+          "name": "Reading the Stars",
+          "description": "In the exploration phase he may re-roll, or change by +1 or -1, up to three dice."
+        },
+        {
+          "name": "Pacification",
+          "description": "Only a wizard whose warband follows the Guarding the Peace plot. When a wizard is arrested for a wizarding crime (necromancy, knowing more than one lore, wholesale destruction of property or citizens), this wizard may try to pacify him: if he passes a Leadership test, roll a D6. 1 Spawned: the victim becomes a Spawn of Chaos, and every member of this wizard's warband rolls on the Serious Injury chart. 2 Failed: the captured wizard is released. 3-4 Temporary: the victim is pacified for D3 rounds only, then goes back to his warband none the wiser. 5-6 Pacified: the victim forgets every spell, may never learn magic again and is no longer a wizard; this warband gains D3 campaign points."
+        }
+      ],
+      "skill_group": {
+        "name": "Attributes of Azyr",
+        "note": "Taken in place of a new skill when the advance roll is a double."
+      },
+      "hero_place": true,
+      "starting_xp": 12
+    }
+  },
+  {
+    "name": "Grey Wizard",
+    "type": "Hired Sword",
+    "description": "",
+    "movement": 4,
+    "weapon_skill": 3,
+    "ballistic_skill": 4,
+    "strength": 3,
+    "toughness": 3,
+    "wounds": 1,
+    "initiative": 3,
+    "attacks": 1,
+    "leadership": 7,
+    "armour_save": null,
+    "large": false,
+    "caster": "Wizard",
+    "spell_types": [
+      "Lore of Shadows (Colleges of Magic)"
+    ],
+    "specials": [
+      {
+        "name": "Wizard",
+        "description": ""
+      },
+      {
+        "name": "Battle Wizard",
+        "description": ""
+      },
+      {
+        "name": "Cantrips of Deception",
+        "description": "He counts as hidden within 1\" of a terrain piece, even where the enemy can see him."
+      }
+    ],
+    "skills": [],
+    "spells": [],
+    "equipment": [
+      {
+        "item": "Dagger",
+        "quantity": 1
+      }
+    ],
+    "hired_sword": {
+      "hire_fee": {
+        "kind": "gold",
+        "gold": 55,
+        "dice": null,
+        "dice_multiplier": null,
+        "resources": [],
+        "note": ""
+      },
+      "upkeep_fee": {
+        "kind": "none",
+        "gold": null,
+        "dice": null,
+        "dice_multiplier": null,
+        "resources": [],
+        "note": ""
+      },
+      "rating": 5,
+      "grade": "2b",
+      "race": "Human",
+      "unique_to": "Human warbands that aren't Chaos, and Sea Ghosts, may hire him.",
+      "warbands": [
+        {
+          "group": "humans",
+          "excluded": false
+        },
+        {
+          "type": "sea-ghosts",
+          "excluded": false
+        },
+        {
+          "type": "carnival-of-chaos",
+          "excluded": true
+        },
+        {
+          "type": "court-of-profane-pleasures",
+          "excluded": true
+        },
+        {
+          "type": "cult-of-the-possessed",
+          "excluded": true
+        },
+        {
+          "type": "cursed-cavalcade",
+          "excluded": true
+        },
+        {
+          "type": "disciples-of-maldred",
+          "excluded": true
+        },
+        {
+          "type": "khorne-raiders",
+          "excluded": true
+        },
+        {
+          "type": "marauders-of-chaos",
+          "excluded": true
+        },
+        {
+          "type": "norse-explorers-btb",
+          "excluded": true
+        },
+        {
+          "type": "norse-explorers-tc13",
+          "excluded": true
+        },
+        {
+          "type": "sisters-of-sigmar",
+          "excluded": true
+        },
+        {
+          "type": "witch-hunters",
+          "excluded": true
+        },
+        {
+          "type": "protectorate-of-sigmar",
+          "excluded": true
+        }
+      ],
+      "available_skill_types": [
+        "Academic",
+        "Combat",
+        "Speed"
+      ],
+      "available_special_skills": [
+        {
+          "name": "Smoke and Mirrors",
+          "description": "After he casts a spell, he may swap places with a friendly model within 12\"."
+        },
+        {
+          "name": "Steed of Shadows",
+          "description": "Before each game he summons a shadow horse: a warhorse's profile, ignoring terrain and immune to psychology."
+        },
+        {
+          "name": "Pacification",
+          "description": "Only a wizard whose warband follows the Guarding the Peace plot. When a wizard is arrested for a wizarding crime (necromancy, knowing more than one lore, wholesale destruction of property or citizens), this wizard may try to pacify him: if he passes a Leadership test, roll a D6. 1 Spawned: the victim becomes a Spawn of Chaos, and every member of this wizard's warband rolls on the Serious Injury chart. 2 Failed: the captured wizard is released. 3-4 Temporary: the victim is pacified for D3 rounds only, then goes back to his warband none the wiser. 5-6 Pacified: the victim forgets every spell, may never learn magic again and is no longer a wizard; this warband gains D3 campaign points."
+        }
+      ],
+      "skill_group": {
+        "name": "Attributes of Ulgu",
+        "note": "Taken in place of a new skill when the advance roll is a double."
+      },
+      "hero_place": true,
+      "starting_xp": 12
+    }
+  },
+  {
+    "name": "Amethyst Wizard",
+    "type": "Hired Sword",
+    "description": "",
+    "movement": 4,
+    "weapon_skill": 3,
+    "ballistic_skill": 2,
+    "strength": 2,
+    "toughness": 2,
+    "wounds": 2,
+    "initiative": 3,
+    "attacks": 1,
+    "leadership": 7,
+    "armour_save": null,
+    "large": false,
+    "caster": "Wizard",
+    "spell_types": [
+      "Lore of Death (Colleges of Magic)"
+    ],
+    "specials": [
+      {
+        "name": "Wizard",
+        "description": ""
+      },
+      {
+        "name": "Battle Wizard",
+        "description": ""
+      },
+      {
+        "name": "The Thin Purple Line",
+        "description": "He hates Necromancers. He may never learn Necromancy by any means (a Book of the Dead among them) but one: when he miscasts, a 12 is Revelation of Unlife in place of Tzeentch's blessing. He learns a random Necromancy spell at once, may learn no more Lore of Death spells, no longer hates undead and loses any Attributes of Shyish."
+      },
+      {
+        "name": "Cantrips of the Afterlife",
+        "description": "If he took out at least one enemy with a Lore of Death spell in the battle, he may treat Dead on the Serious Injury chart as Full Recovery; or he may accept his death, and the warband gains D3 campaign points."
+      }
+    ],
+    "skills": [],
+    "spells": [],
+    "equipment": [
+      {
+        "item": "Dagger",
+        "quantity": 1
+      }
+    ],
+    "hired_sword": {
+      "hire_fee": {
+        "kind": "gold",
+        "gold": 35,
+        "dice": null,
+        "dice_multiplier": null,
+        "resources": [],
+        "note": ""
+      },
+      "upkeep_fee": {
+        "kind": "none",
+        "gold": null,
+        "dice": null,
+        "dice_multiplier": null,
+        "resources": [],
+        "note": ""
+      },
+      "rating": 5,
+      "grade": "2b",
+      "race": "Human",
+      "unique_to": "Any human warband may hire him. If any warrior learns Necromancy, he either executes that warrior or leaves the warband: the player's choice.",
+      "warbands": [
+        {
+          "group": "humans",
+          "excluded": false
+        },
+        {
+          "type": "sisters-of-sigmar",
+          "excluded": true
+        },
+        {
+          "type": "witch-hunters",
+          "excluded": true
+        },
+        {
+          "type": "protectorate-of-sigmar",
+          "excluded": true
+        }
+      ],
+      "available_skill_types": [
+        "Academic"
+      ],
+      "available_special_skills": [
+        {
+          "name": "Life Leeching",
+          "description": "Each time he takes an enemy out of action with a spell, he may give a wound to a warrior within 3\"."
+        },
+        {
+          "name": "The Fate of Bjuna",
+          "description": "Pick one enemy a Lore of Death spell took out of action: it is at -10 on its serious injury rolls."
+        },
+        {
+          "name": "Pacification",
+          "description": "Only a wizard whose warband follows the Guarding the Peace plot. When a wizard is arrested for a wizarding crime (necromancy, knowing more than one lore, wholesale destruction of property or citizens), this wizard may try to pacify him: if he passes a Leadership test, roll a D6. 1 Spawned: the victim becomes a Spawn of Chaos, and every member of this wizard's warband rolls on the Serious Injury chart. 2 Failed: the captured wizard is released. 3-4 Temporary: the victim is pacified for D3 rounds only, then goes back to his warband none the wiser. 5-6 Pacified: the victim forgets every spell, may never learn magic again and is no longer a wizard; this warband gains D3 campaign points."
+        }
+      ],
+      "skill_group": {
+        "name": "Attributes of Shyish",
+        "note": "Taken in place of a new skill when the advance roll is a double."
+      },
+      "hero_place": true,
+      "starting_xp": 12
+    }
+  },
+  {
+    "name": "Bright Wizard",
+    "type": "Hired Sword",
+    "description": "",
+    "movement": 4,
+    "weapon_skill": 3,
+    "ballistic_skill": 2,
+    "strength": 3,
+    "toughness": 3,
+    "wounds": 1,
+    "initiative": 4,
+    "attacks": 1,
+    "leadership": 7,
+    "armour_save": null,
+    "large": false,
+    "caster": "Wizard",
+    "spell_types": [
+      "Lore of Fire (Colleges of Magic)"
+    ],
+    "specials": [
+      {
+        "name": "Wizard",
+        "description": ""
+      },
+      {
+        "name": "Battle Wizard",
+        "description": ""
+      },
+      {
+        "name": "Cantrips of Flame",
+        "description": "Before every battle he gives the warband free torches, which cannot be sold."
+      }
+    ],
+    "skills": [],
+    "spells": [],
+    "equipment": [
+      {
+        "item": "Dagger",
+        "quantity": 1
+      }
+    ],
+    "hired_sword": {
+      "hire_fee": {
+        "kind": "gold",
+        "gold": 45,
+        "dice": null,
+        "dice_multiplier": null,
+        "resources": [],
+        "note": ""
+      },
+      "upkeep_fee": {
+        "kind": "none",
+        "gold": null,
+        "dice": null,
+        "dice_multiplier": null,
+        "resources": [],
+        "note": ""
+      },
+      "rating": 5,
+      "grade": "2b",
+      "race": "Human",
+      "unique_to": "Any human warband with no other magic user may hire him.",
+      "warbands": [
+        {
+          "group": "humans",
+          "excluded": false
+        },
+        {
+          "type": "sisters-of-sigmar",
+          "excluded": true
+        },
+        {
+          "type": "witch-hunters",
+          "excluded": true
+        },
+        {
+          "type": "protectorate-of-sigmar",
+          "excluded": true
+        }
+      ],
+      "available_skill_types": [
+        "Combat",
+        "Academic",
+        "Strength"
+      ],
+      "available_special_skills": [
+        {
+          "name": "Kindleflame",
+          "description": "Every spell he casts at a burning model has +1 Strength."
+        },
+        {
+          "name": "Flamesoul",
+          "description": "Fire holds no fear for him: a flaming hit does him only its normal damage, and a flaming attack heals him 1 wound."
+        },
+        {
+          "name": "Pacification",
+          "description": "Only a wizard whose warband follows the Guarding the Peace plot. When a wizard is arrested for a wizarding crime (necromancy, knowing more than one lore, wholesale destruction of property or citizens), this wizard may try to pacify him: if he passes a Leadership test, roll a D6. 1 Spawned: the victim becomes a Spawn of Chaos, and every member of this wizard's warband rolls on the Serious Injury chart. 2 Failed: the captured wizard is released. 3-4 Temporary: the victim is pacified for D3 rounds only, then goes back to his warband none the wiser. 5-6 Pacified: the victim forgets every spell, may never learn magic again and is no longer a wizard; this warband gains D3 campaign points."
+        }
+      ],
+      "skill_group": {
+        "name": "Attributes of Aqshy",
+        "note": "Taken in place of a new skill when the advance roll is a double."
+      },
+      "hero_place": true,
+      "starting_xp": 12
+    }
+  },
+  {
+    "name": "Amber Wizard",
+    "type": "Hired Sword",
+    "description": "",
+    "movement": 4,
+    "weapon_skill": 3,
+    "ballistic_skill": 3,
+    "strength": 3,
+    "toughness": 4,
+    "wounds": 1,
+    "initiative": 4,
+    "attacks": 1,
+    "leadership": 7,
+    "armour_save": null,
+    "large": false,
+    "caster": "Wizard",
+    "spell_types": [
+      "Lore of Beasts (Colleges of Magic)"
+    ],
+    "specials": [
+      {
+        "name": "Wizard",
+        "description": ""
+      },
+      {
+        "name": "Battle Wizard",
+        "description": ""
+      },
+      {
+        "name": "Cantrips of Instinct",
+        "description": "He counts as having an animal handling skill for every kind of animal."
+      }
+    ],
+    "skills": [],
+    "spells": [],
+    "equipment": [
+      {
+        "item": "Dagger",
+        "quantity": 1
+      }
+    ],
+    "hired_sword": {
+      "hire_fee": {
+        "kind": "gold",
+        "gold": 45,
+        "dice": null,
+        "dice_multiplier": null,
+        "resources": [],
+        "note": ""
+      },
+      "upkeep_fee": {
+        "kind": "none",
+        "gold": null,
+        "dice": null,
+        "dice_multiplier": null,
+        "resources": [],
+        "note": ""
+      },
+      "rating": 5,
+      "grade": "2b",
+      "race": "Human",
+      "unique_to": "Any human warband, or Sea Ghosts, may hire him.",
+      "warbands": [
+        {
+          "group": "humans",
+          "excluded": false
+        },
+        {
+          "type": "sea-ghosts",
+          "excluded": false
+        },
+        {
+          "type": "sisters-of-sigmar",
+          "excluded": true
+        },
+        {
+          "type": "witch-hunters",
+          "excluded": true
+        },
+        {
+          "type": "protectorate-of-sigmar",
+          "excluded": true
+        }
+      ],
+      "available_skill_types": [
+        "Combat",
+        "Academic",
+        "Strength"
+      ],
+      "available_special_skills": [
+        {
+          "name": "Wildheart",
+          "description": "He has +2 to his casting rolls when he casts at an animal of any kind."
+        },
+        {
+          "name": "Feral Soul",
+          "description": "He may fight unarmed with no penalty, and has +1 Attack when he does."
+        },
+        {
+          "name": "Pacification",
+          "description": "Only a wizard whose warband follows the Guarding the Peace plot. When a wizard is arrested for a wizarding crime (necromancy, knowing more than one lore, wholesale destruction of property or citizens), this wizard may try to pacify him: if he passes a Leadership test, roll a D6. 1 Spawned: the victim becomes a Spawn of Chaos, and every member of this wizard's warband rolls on the Serious Injury chart. 2 Failed: the captured wizard is released. 3-4 Temporary: the victim is pacified for D3 rounds only, then goes back to his warband none the wiser. 5-6 Pacified: the victim forgets every spell, may never learn magic again and is no longer a wizard; this warband gains D3 campaign points."
+        }
+      ],
+      "skill_group": {
+        "name": "Attributes of Ghur",
+        "note": "Taken in place of a new skill when the advance roll is a double."
+      },
+      "hero_place": true,
+      "starting_xp": 12
+    }
   }
 ]
