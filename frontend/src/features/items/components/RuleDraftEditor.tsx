@@ -63,9 +63,13 @@ export default function RuleDraftEditor({
             aria-hidden="true"
           />
           <span className="min-w-0 truncate">{title}</span>
-          <span className="shrink-0 border border-line px-1.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-            {rule.ruleId ? "shared rule" : "this item"}
-          </span>
+          {/* only a shared rule is tagged: one of the item's own is the plain case (William, 9 Dec
+              2026: "why does a new rule say This Item next to it", as the card dropped it on 7 Nov) */}
+          {rule.ruleId ? (
+            <span className="shrink-0 border border-line px-1.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+              shared rule
+            </span>
+          ) : null}
           {!open && rule.d6.length ? (
             <span className="shrink-0 text-xs font-normal text-muted-foreground">D6 table</span>
           ) : null}

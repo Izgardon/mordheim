@@ -57,6 +57,8 @@ describe("RulesField", () => {
       "true"
     );
     expect(screen.getByLabelText("Name")).toBeInTheDocument();
+    // the item's own rule wears no tag (William, 9 Dec 2026: "why does a new rule say This Item")
+    expect(screen.getByRole("button", { name: /New rule/ })).toHaveTextContent(/^New rule$/);
   });
 
   it("takes a roll's placeholder on Tab, carrying on from the row before", async () => {
