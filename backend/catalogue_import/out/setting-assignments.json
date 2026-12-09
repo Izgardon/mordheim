@@ -3088,21 +3088,6 @@
       "how": "overrides.json"
     },
     {
-      "name": "Lisette Leerer",
-      "setting": "mutiny-in-marienburg",
-      "how": "overrides.json"
-    },
-    {
-      "name": "Trancas Quendalmanliye",
-      "setting": "mutiny-in-marienburg",
-      "how": "overrides.json"
-    },
-    {
-      "name": "Sam Warble",
-      "setting": "mutiny-in-marienburg",
-      "how": "overrides.json"
-    },
-    {
       "name": "Strigany Seer",
       "setting": "karak-azgal",
       "how": "overrides.json"
@@ -3585,6 +3570,11 @@
       "how": "overrides.json"
     },
     {
+      "name": "Lisette Leerer",
+      "setting": "mutiny-in-marienburg",
+      "how": "overrides.json"
+    },
+    {
       "name": "Luthor the Looter",
       "setting": "mordheim-1c",
       "how": "mordheimer"
@@ -3650,6 +3640,11 @@
       "how": "mordheimer"
     },
     {
+      "name": "Sam Warble",
+      "setting": "mutiny-in-marienburg",
+      "how": "overrides.json"
+    },
+    {
       "name": "Sigmund Spindle, the Harvester of Flesh",
       "setting": "mordheim-2a",
       "how": "mordheimer"
@@ -3692,6 +3687,11 @@
     {
       "name": "The Headsman",
       "setting": "grade-3",
+      "how": "overrides.json"
+    },
+    {
+      "name": "Trancas Quendalmanliye",
+      "setting": "mutiny-in-marienburg",
       "how": "overrides.json"
     },
     {

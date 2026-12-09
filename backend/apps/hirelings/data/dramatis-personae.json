@@ -3161,5 +3161,325 @@
       "available_skill_types": [],
       "available_special_skills": []
     }
+  },
+  {
+    "name": "Lisette Leerer",
+    "description": "Saleswoman and enforcer for the League of Gentlemen Entrepreneurs, the most powerful crime organisation in the Free City of Marienburg.",
+    "movement": 4,
+    "weapon_skill": 6,
+    "ballistic_skill": 6,
+    "strength": 4,
+    "toughness": 4,
+    "wounds": 2,
+    "initiative": 7,
+    "attacks": 4,
+    "leadership": 9,
+    "armour_save": null,
+    "large": false,
+    "caster": "No",
+    "specials": [
+      {
+        "name": "Iron Amulet",
+        "description": "Her amulet uses the natural properties of metal to resist magic: any spell that would target the area of the wearer has its casting difficulty increased by 2."
+      },
+      {
+        "name": "League Business",
+        "description": "Roll a D6 for every rare item the warband gets hold of whose rarity is at least Rare 12. On a 1 the item is appropriated by the League of Gentlemen Entrepreneurs."
+      },
+      {
+        "name": "Guild Membership",
+        "description": "Lisette is an appointed enforcer protected by the Marienburg Gentleman's Club. She may not be placed under arrest."
+      },
+      {
+        "name": "Protection Racket",
+        "description": "Any human Hired Sword the warband encounters through a random happening or an exploration result may join a warband Lisette accompanies. The player may not actively hire a Hired Sword the warband could not normally hire. Such a Hired Sword may only be removed from the roster if his upkeep is not paid, if he dies from being taken out of action, or if an enemy model has captured him."
+      }
+    ],
+    "skills": [
+      "Resilient",
+      "Lightning Reflexes",
+      "Scale Sheer Surfaces",
+      "Dodge",
+      "Mighty Blow",
+      "Hide in Shadows",
+      "Step Aside"
+    ],
+    "spells": [],
+    "equipment": [
+      {
+        "item": "Rapier",
+        "quantity": 1
+      },
+      {
+        "item": "Stiletto Blade",
+        "quantity": 1
+      },
+      {
+        "item": "Knuckledusters",
+        "quantity": 1
+      },
+      {
+        "item": "Throwing Knives/Stars/Axes",
+        "quantity": 1
+      },
+      {
+        "item": "Blowpipe",
+        "quantity": 1
+      },
+      {
+        "item": "Toughened Leathers",
+        "quantity": 1
+      }
+    ],
+    "dramatis_persona": {
+      "hire_fee": {
+        "kind": "special",
+        "gold": null,
+        "dice": null,
+        "dice_multiplier": null,
+        "resources": [],
+        "note": "D3+1 Treasures or wyrdstone shards after each game she took part in."
+      },
+      "upkeep_fee": {
+        "kind": "none",
+        "gold": null,
+        "dice": null,
+        "dice_multiplier": null,
+        "resources": [],
+        "note": "Her hire fee is paid after each game she took part in."
+      },
+      "unique_to": "Any warband except Skaven",
+      "warbands": [
+        {
+          "group": "skaven",
+          "excluded": true
+        }
+      ],
+      "available_skill_types": [],
+      "available_special_skills": [],
+      "grade": "2b",
+      "rating": 100,
+      "race": "Human",
+      "stays": "always",
+      "payment_note": ""
+    }
+  },
+  {
+    "name": "Trancas Quendalmanliye",
+    "description": "A Wood Elf charlatan who keeps the casino door, and a wizard's apprentice turned gambler.",
+    "movement": 5,
+    "weapon_skill": 5,
+    "ballistic_skill": 4,
+    "strength": 3,
+    "toughness": 4,
+    "wounds": 3,
+    "initiative": 8,
+    "attacks": 1,
+    "leadership": 8,
+    "armour_save": null,
+    "large": false,
+    "caster": "Wizard",
+    "spell_types": [
+      "Lesser Magic"
+    ],
+    "spell_picks": 2,
+    "specials": [
+      {
+        "name": "Wizard",
+        "description": "Trancas was a wizard's apprentice and has two spells generated at random from the Lesser Magic list."
+      },
+      {
+        "name": "Songster",
+        "description": "Any friendly model within 6\" of Trancas may re-roll a failed Leadership test with +1 Leadership. This includes Rout tests."
+      },
+      {
+        "name": "Pick Locks",
+        "description": "When testing to open a locked door, Trancas only needs to make an Initiative test."
+      },
+      {
+        "name": "Hate Orcs and Dark Elves",
+        "description": "Trancas hates Orcs and Goblins, and Dark Elves as well."
+      },
+      {
+        "name": "Amulet of Thrice-Blessed Copper",
+        "description": "On a successful Toughness test Trancas is unaffected by any poison attack. Non-magical weapons inflict 1 Wound less when he is attacked in hand-to-hand combat."
+      }
+    ],
+    "skills": [
+      "Excellent Sight",
+      "Luck"
+    ],
+    "spells": [],
+    "equipment": [
+      {
+        "item": "Rapier",
+        "quantity": 1
+      },
+      {
+        "item": "Net",
+        "quantity": 1
+      },
+      {
+        "item": "Elven Boots",
+        "quantity": 1
+      },
+      {
+        "item": "Elven Cloak",
+        "quantity": 1
+      }
+    ],
+    "dramatis_persona": {
+      "hire_fee": {
+        "kind": "special",
+        "gold": null,
+        "dice": null,
+        "dice_multiplier": null,
+        "resources": [],
+        "note": "A quarter of all gold crowns earned after each game he took part in. Wyrdstone shards and treasures found must all be sold after the battle to work out his fee."
+      },
+      "upkeep_fee": {
+        "kind": "none",
+        "gold": null,
+        "dice": null,
+        "dice_multiplier": null,
+        "resources": [],
+        "note": "His hire fee is paid after each game he took part in."
+      },
+      "unique_to": "Any warband except Skaven and Undead",
+      "warbands": [
+        {
+          "group": "skaven",
+          "excluded": true
+        },
+        {
+          "group": "undead",
+          "excluded": true
+        }
+      ],
+      "available_skill_types": [],
+      "available_special_skills": [],
+      "grade": "2b",
+      "rating": 100,
+      "race": "Elf",
+      "stays": "always",
+      "payment_note": ""
+    }
+  },
+  {
+    "name": "Sam Warble",
+    "description": "The diminutive sleuth is famous for solving Marienburgers' problems for the right price, delving into suspicious characters and uncovering secrets. With a network of more informants than anyone else in the city, Sam Warble can find anything or anyone at a price.",
+    "movement": 4,
+    "weapon_skill": 5,
+    "ballistic_skill": 7,
+    "strength": 3,
+    "toughness": 4,
+    "wounds": 3,
+    "initiative": 9,
+    "attacks": 4,
+    "leadership": 10,
+    "armour_save": null,
+    "large": false,
+    "caster": "No",
+    "specials": [
+      {
+        "name": "Bribery",
+        "description": "Sam Warble can never be placed under arrest. Any warrior being placed or already placed under arrest can be released without rolling on the Conviction chart by paying a bribe."
+      },
+      {
+        "name": "Jack of All Trades",
+        "description": "Sam may use any item or weapon he encounters and wear any cloak or armour, and equipment may be bought for him as for any other member of the warband. Any weapon given to Sam is his to keep: he will not pass it to another member later."
+      },
+      {
+        "name": "Night Vision",
+        "description": "In an underground scenario Sam spots hidden enemies from twice his Initiative value in inches away."
+      },
+      {
+        "name": "Sixth Sense",
+        "description": "Once per game Sam may choose the result of any dice roll he makes, but not one made by another member of the warband."
+      },
+      {
+        "name": "Stealthy",
+        "description": "Sam can hide even after running, and can run while within 8\" of enemy models if he starts and ends his move hidden."
+      },
+      {
+        "name": "True Detective",
+        "description": "A warrior taken out of action in close combat by Sam Warble is placed under arrest whenever the injury roll on a D6 is 5-6, unless Sam's warband routed. Equipment belonging to a warrior placed under arrest cannot be kept by the warband unless it was impounded under the campaign's objectives, and confiscated items cannot be sold or traded."
+      },
+      {
+        "name": "Private Eye",
+        "description": "At the start of each battle nominate one of your opponent's warriors as Sam's mark. Treat this as a Bounty Hunter's mark, except that the mark is placed under arrest instead of earning a reward after the battle. Sam has +1 to hit his mark and must always move towards him."
+      }
+    ],
+    "skills": [
+      "Pick Locks",
+      "Trap Expert",
+      "Haggle",
+      "Spry",
+      "Hide in Shadows",
+      "Step Aside"
+    ],
+    "spells": [],
+    "equipment": [
+      {
+        "item": "Sword",
+        "quantity": 2
+      },
+      {
+        "item": "Sling",
+        "quantity": 1
+      },
+      {
+        "item": "Toughened Leathers",
+        "quantity": 1
+      },
+      {
+        "item": "Thief's Cloak",
+        "quantity": 1
+      }
+    ],
+    "dramatis_persona": {
+      "hire_fee": {
+        "kind": "gold",
+        "gold": 30,
+        "dice": null,
+        "dice_multiplier": null,
+        "resources": [],
+        "note": "30 gc after the first game he took part in, and 15 gc more for each later assignment with the same warband. If more than one player wants him, and the campaign's objectives do not say otherwise, he goes to the highest bidder."
+      },
+      "upkeep_fee": {
+        "kind": "none",
+        "gold": null,
+        "dice": null,
+        "dice_multiplier": null,
+        "resources": [],
+        "note": ""
+      },
+      "unique_to": "Any warband except Skaven, Undead, Beastmen and Orcs & Goblins",
+      "warbands": [
+        {
+          "group": "skaven",
+          "excluded": true
+        },
+        {
+          "group": "undead",
+          "excluded": true
+        },
+        {
+          "group": "beastmen",
+          "excluded": true
+        },
+        {
+          "group": "orcs-and-goblins",
+          "excluded": true
+        }
+      ],
+      "available_skill_types": [],
+      "available_special_skills": [],
+      "grade": "2b",
+      "rating": 100,
+      "race": "Halfling",
+      "stays": "always",
+      "payment_note": ""
+    }
   }
 ]

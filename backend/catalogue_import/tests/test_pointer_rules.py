@@ -258,7 +258,7 @@ class CommittedPointerTests(SimpleTestCase):
         none = ("Skaven of Clan Skryre (Athel Loren)", "Warlock Apprentice")  # "begins with no spells" (the audit's M3)
         self.assertEqual(picked, {**dict.fromkeys(two, 2), none: 0})
         picks = {name: row.get("spell_picks") for name, row in self.personae.items() if row.get("spell_picks")}
-        self.assertEqual(picks, {"Dark Emissary": 4, "Truthsayer": 3})
+        self.assertEqual(picks, {"Dark Emissary": 4, "Trancas Quendalmanliye": 2, "Truthsayer": 3})
 
     def test_the_personae_who_know_a_whole_lore_start_with_it(self):
         lores = {
@@ -295,6 +295,7 @@ class CommittedPointerTests(SimpleTestCase):
                 "Slave Master Haggard, the Stone Daemon of Suidock": ["Necromancy", "Rituals of Hashut"],
                 "The Crow Master": ["Necromancy"],
                 "The Grandmother": ["Lesser Magic", "Charms and Hexes"],
+                "Trancas Quendalmanliye": ["Lesser Magic"],
                 "Truthsayer": ["Lore of Light"],
             },
         )

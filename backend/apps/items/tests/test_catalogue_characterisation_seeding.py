@@ -191,11 +191,11 @@ class SeedAllTests(TestCase):
                 # the Cardinal of Contagion, whose stats William confirmed (13 Nov 2026), makes the fan-made trees 9
                 # the Marienburg Annual's three and its five Workin' Boyz (William, 23 Nov 2026)
                 # Mutiny in Marienburg's eleven Miracle Workers and the Annual's eight battle wizards (8 Dec 2026)
-                "HiredSword": 152,
+                "HiredSword": 149,
                 # mordheimer's 30 and our own 31 (apps/hirelings/data/dramatis-personae.json: Karak Azgal 5,
                 # Sartosa 5, Albion 2, Khemri 1, the fan-made trees 13, the Marienburg Annual 5), through the
                 # catalogue import
-                "DramatisPersona": 61,
+                "DramatisPersona": 64,
                 "WarbandTemplate": 149,  # mordheimer's New Warband Format pages (Tileans (old) left out), the PDFs' (the first seven grade 3 warbands and Athel Loren's four among them) and the two web pages'; the Arabian Tribes serve all three tribes
             },
         )
@@ -806,8 +806,8 @@ class SeedAllTests(TestCase):
         self.assertEqual(list(liche.special_links.filter(special__name__startswith="Wizard").values_list("special__name", "special__owner_kind")), [("Wizard (Liche)", "warband")])  # fmt: skip
         necromancer = TemplateFighter.objects.get(template__slug="undead", name="Necromancer")  # only ours
         self.assertEqual(list(necromancer.special_links.filter(special__type="Caster").values_list("special__name", flat=True)), ["Wizard"])  # fmt: skip
-        kept = ("Warlock", "Elf Mage", "Witch", "Dark Mage", "Trancas")  # the Fallen Sister's one spell is ours
-        self.assertEqual(owners, {f"Wizard ({name})": "hired_sword" for name in kept} | {f"Wizard ({name})": "dramatis_persona" for name in ("Dark Emissary", "Truthsayer", "The Grandmother")})  # fmt: skip
+        kept = ("Warlock", "Elf Mage", "Witch", "Dark Mage")  # the Fallen Sister's one spell is ours
+        self.assertEqual(owners, {f"Wizard ({name})": "hired_sword" for name in kept} | {f"Wizard ({name})": "dramatis_persona" for name in ("Dark Emissary", "Truthsayer", "The Grandmother", "Trancas")})  # fmt: skip
         # ours stays the caster's rule: the templates' Wizards link it, and a hire of a Wizard is given it
         self.assertIsNone(Special.objects.get(campaign__isnull=True, name="Wizard", type="Caster").archived_at)
         # William, 27 Nov 2026: a caster rule that says only that he starts with one at random from his list is ours

@@ -154,7 +154,6 @@ class HirelingSeederTests(TestCase):
                 "Dark Mage": ["Dark Magic", "Lesser Magic"],
                 "The Fallen Sister": ["Lesser Magic"],
                 "Dark Elf Sorceress (Dark Elf Corsairs)": ["Dark Elf Magic"],
-                "Trancas Quendalmanliye": ["Lesser Magic"],
                 "Necromancer": ["Necromancy"],
                 "Priest of Morr (Mousillon)": ["Rituals of Morr"],
                 "Alchemist": ["Potion Recipes"],
@@ -232,7 +231,6 @@ class HirelingSeederTests(TestCase):
                 "Norse Shaman": 2,  # two Runes
                 "Witch": 2,
                 "Dark Elf Sorceress (Dark Elf Corsairs)": 2,
-                "Trancas Quendalmanliye": 2,
                 "Alchemist": 2,  # two potion recipes
                 "Dark Maiden": 2,  # "She starts with two of them, determined at random"
                 "Priest of Morr (Mousillon)": 2,  # "He begins with two, determined at random"
@@ -482,7 +480,9 @@ class HirelingSeederTests(TestCase):
 
         output = run("seed_dramatis_personae")
 
-        self.assertIn("Created: 61, updated: 0.", output)  # the Marienburg Annual's five among them
+        self.assertIn(
+            "Created: 64, updated: 0.", output
+        )  # the Marienburg Annual's five and Mutiny in Marienburg's three among them
         aenur = DramatisPersona.objects.get(name="Aenur, the Sword of Twilight")
         self.assertEqual((aenur.hire_fee["gold"], aenur.stays, aenur.weapon_skill), (150, "one_battle", 8))
         self.assertFalse(aenur.for_everyone)

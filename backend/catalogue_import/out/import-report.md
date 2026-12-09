@@ -211,8 +211,8 @@ No conflicts: wherever both sites grade a warband they agree (mordheimer's "core
 | Kind | Ours | On mordheimer | Set in overrides.json | From a PDF page | From spells.json | Earliest adopter | Mordheim by default |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | skills | 531 | 153 | 85 | 270 | 0 | 5 | 18 |
-| hired swords | 152 | 71 | 81 | 0 | 0 | 0 | 0 |
-| dramatis personae | 61 | 30 | 31 | 0 | 0 | 0 | 0 |
+| hired swords | 149 | 71 | 78 | 0 | 0 | 0 | 0 |
+| dramatis personae | 64 | 30 | 34 | 0 | 0 | 0 | 0 |
 | lores | 86 | 0 | 0 | 0 | 86 | 0 | 0 |
 
 Not on mordheimer (skills), so Mordheim: [Animal] Handler, Ride [Animal], Seismic Toss, Juggernaut, Brick Wall, Frog Splash, Titanic Grip, Virtue of the Impetuous, Backstabber, ’ard ’ead, Captain Blood, Treasure Hunter, Luck, Transfixing Glare, Mist Form, Ratswarm Form, Bat Form, Giant Wolf Form.
