@@ -120,10 +120,9 @@ def sheet_health(
     return warband_health(warband, loaded.summary, loaded.rosters)
 
 
-def warband_sheet(warband: Warband, capabilities: dict[str, bool]) -> dict[str, Any]:
-    loaded = load_roster(warband)
-    rosters, summary = loaded.rosters, loaded.summary
-    # The item details once for every unit's items.
+def roster_bodies(rosters: dict[str, list[Any]]) -> dict[str, Any]:
+    """Each kind's units in detail shape by collection ("heroes", ...), the item details read once for every unit's
+    items (the sheet's, and a shared warband's public page: apps/workshop/services/public.py)."""
     items = [
         link.item
         for key, kind in KINDS.items()
@@ -131,6 +130,13 @@ def warband_sheet(warband: Warband, capabilities: dict[str, bool]) -> dict[str, 
         for link in getattr(unit, kind.items.relation).all()
     ]
     prefetch_related_objects(items, *item_detail_prefetches())
+    return {kind.collection: UNIT_SERIALIZERS[key].detail(rosters[key], many=True).data for key, kind in KINDS.items()}
+
+
+def warband_sheet(warband: Warband, capabilities: dict[str, bool]) -> dict[str, Any]:
+    loaded = load_roster(warband)
+    summary = loaded.summary
+    bodies = roster_bodies(loaded.rosters)
     return {
         "warband": WarbandSerializer(warband).data,
         "summary": summary,
@@ -146,7 +152,7 @@ def warband_sheet(warband: Warband, capabilities: dict[str, bool]) -> dict[str, 
         "workshop": workshop_facts(warband, summary),
         # the health check's lines, for whoever may edit it: [] for anyone else
         "health": sheet_health(warband, capabilities, loaded),
-        **{kind.collection: UNIT_SERIALIZERS[key].detail(rosters[key], many=True).data for key, kind in KINDS.items()},
+        **bodies,
     }
 
 

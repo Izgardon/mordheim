@@ -118,7 +118,7 @@ export function typeRows(
 
 /** The rule pills for a type in a variant: every variant's and the variant's own, every type's and the type's own (the Ostermarkers'). */
 export function rulesFor(
-  template: WarbandTemplate,
+  template: Pick<WarbandTemplate, "rules">,
   variant: string,
   /** Null for a template serving no type: its rules for every type. */
   typeId: number | null

@@ -54,7 +54,7 @@ export default function TemplateFighterCard({
   variant,
 }: {
   fighter: TemplateFighter;
-  template: WarbandTemplate;
+  template: Pick<WarbandTemplate, "lists">;
   variant: string;
 }) {
   const held = listsFor(template.lists, variant); // never another variant's list

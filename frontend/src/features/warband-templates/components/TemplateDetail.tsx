@@ -1,16 +1,7 @@
-import { useState } from "react";
-
 import { Button } from "@/components/ui/button";
-import { Chip } from "@/components/ui/chip";
-import { NestedItem, NestedList } from "@/components/ui/nested-list";
-import { DetailSection, FactLine, ReferenceDetail } from "@/features/reference/ReferenceDetail";
-import WarbandRules from "@/features/warbands/components/rules/WarbandRules";
 
 import { useWarbandTemplate } from "../api/template-queries";
-import { fightersFor, rulesFor, termsFor } from "../template-view";
-import TemplateFighterCard from "./TemplateFighterCard";
-import TemplateLists from "./TemplateLists";
-import TemplateUpgrades from "./TemplateUpgrades";
+import TemplateBody from "./TemplateBody";
 
 /** A campaign's template says whose it is: its own ("Custom"), or its house version of the book's. */
 const sourceLabel = (template: { campaign_id: number | null; replaces?: number | null }) =>
@@ -33,9 +24,8 @@ type TemplateDetailProps = {
 };
 
 /**
- * An open row of the Warbands page: the template's starting gold and warband size, its variant
- * switch (the type's own variant first), its rule pills (the warband sheet's rules modal), its
- * heroes and henchmen, and, beside them, its equipment lists and upgrades.
+ * An open row of the Warbands page (and a workshop's list): the template, read when it opens, as
+ * `TemplateBody` shows it, with Edit list and Copy to my lists where they are offered.
  */
 export default function TemplateDetail({
   campaignId,
@@ -48,7 +38,6 @@ export default function TemplateDetail({
   untitled = false,
 }: TemplateDetailProps) {
   const query = useWarbandTemplate(campaignId, templateId);
-  const [picked, setPicked] = useState<string | null>(null);
   const template = query.data;
 
   if (!template) {
@@ -59,10 +48,8 @@ export default function TemplateDetail({
     );
   }
 
-  const variant = picked ?? (preset || template.variants[0]?.key || "");
-  // on the web at the top of the right-hand column; on a phone above the figures, not under the lists
   const copy = onCopy && template.campaign_id === campaignId ? onCopy : undefined;
-  const editButton =
+  const actions =
     onEdit || copy ? (
       <div className="flex flex-wrap gap-2">
         {onEdit ? (
@@ -77,64 +64,16 @@ export default function TemplateDetail({
         ) : null}
       </div>
     ) : null;
-  const terms = termsFor(template, variant);
-  const shown = fightersFor(template.fighters, variant);
-  const heroes = shown.filter((fighter) => fighter.kind === "hero");
-  const henchmen = shown.filter((fighter) => fighter.kind === "henchman");
-  const card = (fighter: (typeof template.fighters)[number]) => (
-    <NestedItem key={fighter.id}>
-      <TemplateFighterCard fighter={fighter} template={template} variant={variant} />
-    </NestedItem>
-  );
 
   return (
-    <ReferenceDetail
+    <TemplateBody
+      template={template}
+      preset={preset}
+      typeId={typeId}
+      isMobile={isMobile}
       title={untitled ? "" : template.name}
       kind={[sourceLabel(template), template.source].filter(Boolean).join(" · ")}
-      isMobile={isMobile}
-      aside={
-        <>
-          {isMobile ? null : editButton}
-          <TemplateLists lists={template.lists} variant={variant} isMobile={isMobile} />
-          <TemplateUpgrades upgrades={template.upgrades} />
-        </>
-      }
-    >
-      {isMobile ? editButton : null}
-      <FactLine
-        facts={[
-          { label: "Starting gold", value: `${terms.gold} gc` },
-          { label: "Warband size", value: terms.mostWarriors },
-        ]}
-      />
-      {template.variants.length ? (
-        <div role="group" aria-label="Variant" className="flex flex-wrap gap-1.5">
-          {template.variants.map((entry) => (
-            <Chip
-              key={entry.key}
-              pressed={entry.key === variant}
-              onClick={() => setPicked(entry.key)}
-            >
-              {entry.name}
-            </Chip>
-          ))}
-        </div>
-      ) : null}
-      <WarbandRules
-        warbandName={template.name}
-        rules={rulesFor(template, variant, typeId)}
-        canEdit={false}
-      />
-      {heroes.length ? (
-        <DetailSection title="Heroes">
-          <NestedList label="Heroes">{heroes.map(card)}</NestedList>
-        </DetailSection>
-      ) : null}
-      {henchmen.length ? (
-        <DetailSection title="Henchmen">
-          <NestedList label="Henchmen">{henchmen.map(card)}</NestedList>
-        </DetailSection>
-      ) : null}
-    </ReferenceDetail>
+      actions={actions}
+    />
   );
 }
