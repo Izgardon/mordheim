@@ -104,6 +104,17 @@ describe("The item dialog's Simple and Advanced", () => {
     );
   });
 
+  it("asks no range of a melee weapon, and asks a ranged one's", async () => {
+    const user = setupUser();
+    const form = await openForm(user);
+
+    await pickOption(user, within(form).getByRole("combobox", { name: "Type" }), "Weapon");
+    await pickOption(user, within(form).getByRole("combobox", { name: "Subtype" }), "Melee");
+    expect(within(form).queryByLabelText("Range")).toBeNull();
+    await pickOption(user, within(form).getByRole("combobox", { name: "Subtype" }), "Ranged");
+    expect(within(form).getByLabelText("Range")).toBeInTheDocument();
+  });
+
   it("adds the rest in Advanced, and remembers the viewer's choice", async () => {
     const user = setupUser();
     let form = await openForm(user);

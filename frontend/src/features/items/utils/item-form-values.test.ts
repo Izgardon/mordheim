@@ -57,3 +57,21 @@ describe("An item's own rule's pre-battle roll", () => {
     expect(blankRule()).toMatchObject({ prebattleRoll: "", prebattleText: "" });
   });
 });
+
+describe("A weapon's range", () => {
+  // William, 9 Dec 2026: a melee item "doesn't need a range field as it is always close combat"
+  const values = (subtype: string, range: string) => ({
+    ...itemValuesOf(item({ type: "Weapon", subtype, range })),
+    range,
+  });
+
+  it("saves a melee weapon as Close Combat, keeping the reach one already holds", () => {
+    expect(itemPayload(values("Melee", "")).range).toBe("Close Combat");
+    expect(itemPayload(values("Melee", '4"')).range).toBe('4"');
+  });
+
+  it("keeps a ranged weapon's range as typed, and none as none", () => {
+    expect(itemPayload(values("Ranged", '24"')).range).toBe('24"');
+    expect(itemPayload(values("Ranged", "")).range).toBeNull();
+  });
+});

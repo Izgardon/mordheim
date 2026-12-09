@@ -86,7 +86,11 @@ export default function ItemFormFields({
           <CatalogueField layout="dialog" label="Subtype" htmlFor={id("subtype")}>
             <Select
               value={values.subtype}
-              onValueChange={(value) => form.setValue("subtype", value)}
+              onValueChange={(value) => {
+                form.setValue("subtype", value);
+                // a range typed for a ranged weapon doesn't follow it to Melee
+                if (value === "Melee" && value !== values.subtype) form.setValue("range", "");
+              }}
             >
               <SelectTrigger id={id("subtype")}>
                 <SelectValue placeholder="Select a subtype" />
@@ -100,7 +104,11 @@ export default function ItemFormFields({
         )}
       </div>
       <div className="grid gap-4 sm:grid-cols-3">
-        {values.type === "Weapon" ? text("range", "Range", 'Close Combat or 24"') : null}
+        {/* a melee weapon is always close combat (William, 9 Dec 2026: "it doesn't need a range
+            field"): its range saves as Close Combat, or the reach it already holds (item-form-values) */}
+        {values.type === "Weapon" && values.subtype !== "Melee"
+          ? text("range", "Range", 'Close Combat or 24"')
+          : null}
         {values.type === "Weapon" ? text("strength", "Strength", "As user") : null}
         {values.type === "Armour" ? text("save", "Save", "6+") : null}
       </div>

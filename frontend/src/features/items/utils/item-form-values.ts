@@ -157,6 +157,12 @@ const tablesOf = (rule: RuleDraft): RuleTable[] => {
 };
 
 /** The body an item create or edit sends (an edit sends no campaign_id). */
+/** What a melee weapon's range reads, as the book's do: the form asks none of it. */
+export const CLOSE_COMBAT = "Close Combat";
+
+const meleeWeapon = (values: ItemFormValues) =>
+  values.type === "Weapon" && values.subtype === "Melee";
+
 export function itemPayload(values: ItemFormValues): ItemWritePayload {
   return {
     name: values.name.trim(),
@@ -166,7 +172,7 @@ export function itemPayload(values: ItemFormValues): ItemWritePayload {
     single_use: values.type === "Miscellaneous" ? values.singleUse : false,
     flavour: values.flavour.trim(),
     strength: values.strength.trim() || null,
-    range: values.range.trim() || null,
+    range: meleeWeapon(values) ? values.range.trim() || CLOSE_COMBAT : values.range.trim() || null,
     save: values.save.trim() || null,
     source: values.source.trim(),
     link_url: values.linkUrl.trim(),
