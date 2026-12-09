@@ -27,4 +27,22 @@ describe("A side panel on a phone", () => {
     expect(sheet.className).not.toMatch(/w-\[760px\]|max-w-\[720px\]/);
     expect(sheet).toHaveClass("w-auto", "max-w-none");
   });
+
+  it("gives its header actions a line of their own under the title, the × beside the title", () => {
+    render(
+      <SidePanel
+        open
+        onOpenChange={() => undefined}
+        title="Edit wargear"
+        actions={<button type="button">Remove</button>}
+      >
+        <input aria-label="Name" />
+      </SidePanel>
+    );
+
+    const remove = screen.getByRole("button", { name: "Remove" });
+    const close = screen.getByRole("button", { name: /close/i });
+    expect(remove.closest("[data-surface-actions]")).not.toBeNull();
+    expect(close.closest("[data-surface-actions]")).toBeNull();
+  });
 });

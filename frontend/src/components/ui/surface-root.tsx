@@ -74,9 +74,13 @@ export function SurfaceRoot({
   const keyboard = useKeyboardFrame(sheet && open);
   const style = SURFACE_STYLE[variant];
 
+  // a phone's sheet gives its actions (Simple / Advanced, Remove, Revert) a line of their own under
+  // the title, the × staying beside it (William, 9 Dec 2026: "the top bar on mobile is still
+  // broken, look at editing an item, everything sits on top of each other")
+  const ownLine = sheet && Boolean(actions);
   const header = (
-    <header className={style.header}>
-      <div className="flex min-w-0 flex-col gap-0.5">
+    <header className={cn(style.header, ownLine && "flex-wrap")}>
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         {kicker ? <SurfaceKicker>{kicker}</SurfaceKicker> : null}
         <DialogPrimitive.Title className={style.title}>{title}</DialogPrimitive.Title>
         {description ? (
@@ -86,9 +90,14 @@ export function SurfaceRoot({
         ) : null}
       </div>
       <div className="flex shrink-0 items-center gap-3.5">
-        {actions}
+        {ownLine ? null : actions}
         <SurfaceClose variant={frame.variant} onClose={frame.closeAll} />
       </div>
+      {ownLine ? (
+        <div data-surface-actions="" className="flex basis-full flex-wrap items-center gap-2">
+          {actions}
+        </div>
+      ) : null}
     </header>
   );
 
