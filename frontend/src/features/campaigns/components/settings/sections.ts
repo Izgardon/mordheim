@@ -1,12 +1,19 @@
 import type { CampaignCapabilities } from "../../capabilities";
 import type { CampaignSummary } from "../../types/campaign-types";
 
-export type SectionId = "campaign" | "players" | "battles" | "warband" | "feedback";
+export type SectionId = "campaign" | "players" | "battles" | "warband" | "archived" | "feedback";
+
+/** What the menu reads besides the capabilities: whether the campaign holds anything archived. */
+export type SectionFacts = { archived: boolean };
 
 type Section = {
   id: SectionId;
   label: string;
-  shown: (capabilities: CampaignCapabilities, campaign: CampaignSummary) => boolean;
+  shown: (
+    capabilities: CampaignCapabilities,
+    campaign: CampaignSummary,
+    facts: SectionFacts
+  ) => boolean;
 };
 
 /**
@@ -25,15 +32,22 @@ const SECTIONS: Section[] = [
   { id: "players", label: "Players", shown: (caps) => caps.view_members },
   { id: "battles", label: "Battles", shown: (caps) => caps.manage_battles },
   { id: "warband", label: "Your warband", shown: () => true },
+  // William, 9 Dec 2026: "a campaigns setting section called archived that shows (if one exists)"
+  {
+    id: "archived",
+    label: "Archived",
+    shown: (caps, _, facts) => caps.archived_catalogue && facts.archived,
+  },
   { id: "feedback", label: "Feedback", shown: () => true },
 ];
 
 /** The sections this viewer may open, in order. */
 export function settingsSections(
   capabilities: CampaignCapabilities,
-  campaign: CampaignSummary
+  campaign: CampaignSummary,
+  facts: SectionFacts = { archived: false }
 ): Section[] {
-  return SECTIONS.filter((section) => section.shown(capabilities, campaign));
+  return SECTIONS.filter((section) => section.shown(capabilities, campaign, facts));
 }
 
 /**

@@ -103,24 +103,6 @@ export default function Skills() {
     <ReferencePage
       title="Skills"
       section="skills"
-      archived={
-        capabilities.archived_catalogue
-          ? [
-              {
-                kind: "skills",
-                campaignId,
-                canRestore: capabilities.edit_catalogue,
-                noun: "skills",
-              },
-              {
-                kind: "skill-groups",
-                campaignId,
-                canRestore: capabilities.edit_catalogue,
-                noun: "skill groups",
-              },
-            ]
-          : undefined
-      }
       actions={actions}
       filters={
         <>

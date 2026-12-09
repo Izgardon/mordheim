@@ -8,8 +8,6 @@ version changed with the book's values, and an item's book price. A house rule's
 
 from typing import Any
 
-from django.utils import timezone
-
 from apps.core.catalogue.payloads import BADGES
 from apps.hirelings.fees import make_fee
 from apps.items.services import HALF_PRICE_ARMOUR_EFFECT_KEY
@@ -25,8 +23,8 @@ def badges(row: dict[str, Any]) -> dict[str, Any]:
 
 
 class BadgeTests(CatalogueTestCase):
-    def row(self, kind: Any, entry_id: int, query: str = "") -> dict[str, Any]:
-        rows = self.get_as(self.player, f"{kind.list_url(self.campaign)}{query}").json()
+    def row(self, kind: Any, entry_id: int) -> dict[str, Any]:
+        rows = self.get_as(self.player, kind.list_url(self.campaign)).json()
         return next(row for row in rows if row["id"] == entry_id)
 
     def test_every_kind_lists_and_details_the_badges_after_its_own_keys(self):
@@ -68,18 +66,6 @@ class BadgeTests(CatalogueTestCase):
 
         self.assertEqual((version["replaces"], listed["replaces"]), (self.ogre.id, self.ogre.id))
         self.assertEqual(listed["book"], {"id": self.ogre.id, "name": "Ogre Bodyguard", "changes": {"name": "Ogre Bodyguard", "hire_fee": make_fee(gold=80)}})  # fmt: skip
-
-    def test_archived_and_removed_entries_say_since_when_in_the_archived_list(self):
-        archived = make_entry(SKILLS, "Ambush", campaign=self.campaign, archived_at=timezone.now())
-        self.delete_as(self.owner, f"{SKILLS.detail_url(self.infiltration[0].id)}?campaign_id={self.campaign.id}")
-
-        archived_row = self.row(SKILLS, archived.id, "&archived=1")
-        removed_row = self.row(SKILLS, self.infiltration[0].id, "&archived=1")
-        kept_row = self.row(SKILLS, self.infiltration[1].id, "&archived=1")
-
-        self.assertIsNotNone(archived_row["archived_at"])
-        self.assertIsNotNone(removed_row["archived_at"])
-        self.assertEqual(kept_row["archived_at"], None)
 
     def test_a_house_rule_clone_says_its_rule_and_its_book_price(self):
         self.post_as(

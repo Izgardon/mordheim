@@ -81,9 +81,9 @@ class WorkshopCatalogueTests(WorkshopTestCase):
     def test_it_keeps_no_archive_to_list_or_restore_from(self) -> None:
         made = self.own_item()
         Item.objects.filter(pk=made["id"]).update(archived_at=timezone.now())
-        self.refused(self.get_as(self.player, f"{ITEMS.list_url(self.workshop_id)}&archived=1"), NO_ARCHIVE)
+        self.refused(self.get_as(self.player, f"/api/campaigns/{self.workshop_id}/catalogue/archived/"), NO_ARCHIVE)
         self.refused(self.post_as(self.player, f"{ITEMS.detail_url(made['id'])}restore/"), NO_ARCHIVE)
-        archive = self.get_as(self.owner, f"{ITEMS.list_url(self.campaign)}&archived=1")
+        archive = self.get_as(self.owner, f"/api/campaigns/{self.campaign.id}/catalogue/archived/")
         self.assertEqual(archive.status_code, 200)  # a campaign keeps its archive
 
     def test_a_skill_joins_his_own_groups_never_a_book_one(self) -> None:

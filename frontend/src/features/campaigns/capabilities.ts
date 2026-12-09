@@ -34,7 +34,7 @@ export const CAMPAIGN_CAPABILITIES = [
   "edit_catalogue",
   "delete_catalogue",
   // What the catalogue does only in a campaign (William, 26 Nov 2026: a workshop is "New + edit own"):
-  // editing, removing or reverting a book entry there, and its archive (Show archived, Restore).
+  // editing, removing or reverting a book entry there, and its archive (Settings → Archived, Restore).
   "edit_book_catalogue",
   "archived_catalogue",
   "manage_rules",

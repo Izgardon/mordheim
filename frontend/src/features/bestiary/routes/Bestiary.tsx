@@ -56,16 +56,6 @@ export default function Bestiary() {
     <ReferencePage
       title="Bestiary"
       section="bestiary"
-      archived={
-        capabilities.archived_catalogue
-          ? {
-              kind: "bestiary",
-              campaignId,
-              canRestore: capabilities.edit_catalogue,
-              noun: "beasts",
-            }
-          : undefined
-      }
       actions={
         capabilities.edit_catalogue ? (
           <Button

@@ -9,7 +9,10 @@ import { useMediaQuery } from "@/lib/use-media-query";
 import { useTabScroll } from "@/lib/use-tab-scroll";
 import { cn } from "@/lib/utils";
 
+import { useArchivedCatalogue } from "@/features/catalogue/archived/archived-queries";
+
 import { campaignCapabilities, isArchived } from "../capabilities";
+import ArchivedSection from "../components/settings/ArchivedSection";
 import BattlesSection from "../components/settings/BattlesSection";
 import CampaignSection from "../components/settings/CampaignSection";
 import EndedBattles from "../components/settings/EndedBattles";
@@ -40,6 +43,8 @@ function SectionBody({ id, campaign }: { id: SectionId; campaign: CampaignSummar
       );
     case "warband":
       return <WarbandSection campaign={campaign} />;
+    case "archived":
+      return <ArchivedSection campaign={campaign} />;
     case "feedback":
       return (
         <FeedbackReportCard
@@ -63,7 +68,10 @@ export default function CampaignSettings() {
   const isMobile = useMediaQuery("(max-width: 960px)");
   const [params, setParams] = useSearchParams();
   const capabilities = campaignCapabilities(campaign);
-  const available = campaign ? settingsSections(capabilities, campaign) : [];
+  const archive = useArchivedCatalogue(campaign?.id ?? 0, capabilities.archived_catalogue);
+  // the section stays while it is open, so restoring its last entry doesn't move the page
+  const archived = Boolean(archive.data?.kinds.length) || params.get("section") === "archived";
+  const available = campaign ? settingsSections(capabilities, campaign, { archived }) : [];
   const asked = sectionFromUrl(params, available);
   // The web always shows a section; a phone shows the list until one is picked.
   const current = asked ?? (isMobile ? null : (available[0]?.id ?? null));

@@ -9,8 +9,6 @@ import type {
 
 type ListBestiaryOptions = {
   campaignId: number;
-  /** Archived entries and book entries removed for the campaign too (`?archived=1`). */
-  archived?: boolean;
   signal?: AbortSignal;
 };
 
@@ -20,9 +18,6 @@ type ListBestiaryOptions = {
  */
 export function listBestiaryEntries(options: ListBestiaryOptions) {
   const params = new URLSearchParams({ campaign_id: String(options.campaignId) });
-  if (options.archived) {
-    params.set("archived", "1");
-  }
   return apiRequest<BestiaryEntrySummary[]>(`/bestiary/?${params}`, { signal: options.signal });
 }
 

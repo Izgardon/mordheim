@@ -1,8 +1,8 @@
 """What the catalogue's "Custom" and "House rule" badges read (CAT-NEW-03), on every list row and detail.
 
 `replaces`: the book entry a version stands in for (null otherwise). With `campaign_id`, it tells a custom entry (a
-campaign row replacing nothing) from a version. `archived_at`: since when the entry is archived, or, for a book
-entry in a campaign's `?archived=1` list, removed from the campaign.
+campaign row replacing nothing) from a version. `archived_at`: since when the entry is archived (a detail read by
+its id; the lists leave archived entries out).
 `updated_by` (a display name) and `updated_at`: who last wrote the entry through the catalogue, and when. `book`:
 for a version, what the book says, for the tooltip ("Book: 5 gc"): the book entry's id and name, the fields the
 version changed with the book's values, and an item's book price. Items also carry `generated_effect_key` (a house
@@ -60,8 +60,7 @@ class EntryBadges(serializers.Serializer):
         return replaced
 
     def get_archived_at(self, entry: Any) -> str | None:
-        when = getattr(entry, "removed_at", None) or entry.archived_at
-        return WHEN.to_representation(when) if when else None
+        return WHEN.to_representation(entry.archived_at) if entry.archived_at else None
 
     def get_updated_by(self, entry: Any) -> str | None:
         return display_name(entry.updated_by) if entry.updated_by_id else None

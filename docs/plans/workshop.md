@@ -141,13 +141,13 @@ warband-or-list shape are gone.
   are edited and deleted as in a campaign. Scenarios, plots and exploration charts are never written there (403
   `workshop_campaign`). **The book's entries are read only**: an edit, a removal or a Revert of a book entry (or of a
   version), a book list's editor save, and a skill joining or leaving a book skill group (on `group_ids`) answer 403
-  `workshop_book_entry`. **No archive**: `?archived=1` and Restore answer 403 `workshop_no_archive`; deleting his
+  `workshop_book_entry`. **No archive**: Settings → Archived's read (`campaigns/<id>/catalogue/archived/`) and Restore answer 403 `workshop_no_archive`; deleting his
   entry while something holds it archives it all the same (it leaves his lists, shops and pickers; every unit, list,
   beast or hired sword holding it keeps it), answered `200 {outcome: "hidden", usage}`, and nothing lists or
   restores it. A `name_taken` match carries `editable` and `restorable`, both false for a book entry there (and its
   detail says "Pick another name." when no match is either). The workshop's `capabilities` are all false but
   `edit_catalogue` and `delete_catalogue`; `edit_book_catalogue` and `archived_catalogue` (true in a campaign) are
-  false, so the pages show no Edit or Revert on a book row and no Show archived.
+  false, so the pages show no Edit or Revert on a book row and no Archived section.
 - **His lists**: `POST warband-templates/ {name, campaign_id: <workshop>, ...}` makes one (with a code); the editor's
   section saves write his own lists only (a book template's: 403 `workshop_book_entry`; copy it into his lists
   instead), and the editor's warnings name no other list serving its type there (a workshop warband names the list it
@@ -238,7 +238,7 @@ there opens by its own id; import into my workshop no longer makes a workshop pe
   (a workshop path to one goes to its index), their writes refused.
 - The editor's "X serves it too" is dropped in a workshop; campaigns keep it.
 - A new warband by type uses the book's list for the type; "One of my lists" uses his own.
-- No list of archived imported content for campaign owners (the catalogue's `?archived=1` view stays); no Races page.
+- No list of archived imported content for campaign owners beyond Settings → Archived; no Races page.
 
 ### Open questions for William
 

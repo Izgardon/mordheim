@@ -12,8 +12,9 @@ method a view handles but `rules` doesn't name is refused (deny by default).
 
 A workshop (apps/workshop; William, 26 Nov 2026: "New + edit own") writes only the kinds a warband's units use
 (`in_workshop`), and there only its player's own entries: a write to a book entry (an edit, a removal, a Revert)
-answers 403 `workshop_book_entry`, and it keeps no archive (`?archived=1` and Restore: 403 `workshop_no_archive`). The
-campaign payload's `edit_book_catalogue` and `archived_catalogue` flags say the same (campaigns/access.py).
+answers 403 `workshop_book_entry`, and it keeps no archive (Settings → Archived's read and Restore: 403
+`workshop_no_archive`). The campaign payload's `edit_book_catalogue` and `archived_catalogue` flags say the same
+(campaigns/access.py).
 """
 
 from collections.abc import Mapping
@@ -35,6 +36,7 @@ from apps.campaigns.views.base import CampaignScopedView
 from apps.realtime.services import sender_socket_id
 
 from . import archive, cache, names, sharing, versions
+from .archived import archived_by_kind
 from .hooks import CampaignRequired
 from .kinds import CatalogueKindSpec
 from .usage import count_usage
@@ -101,8 +103,6 @@ class CatalogueCollectionView(CatalogueScopedView):
         campaign_id = parse_campaign_id(source.get("campaign_id"))  # garbage is a 400 (BUG-79)
         if campaign_id is not None:
             self.enter(method, campaign_id)
-            if method == "GET" and self.access.workshop and source.get("archived") in ("1", "true"):
-                raise WorkshopNoArchive()
         elif method != "GET":
             self.kind.hooks.missing_campaign()
 
@@ -292,3 +292,20 @@ class CatalogueUsageView(CatalogueEntryView):
         if self.campaign_id is None:
             raise CampaignRequired()
         return Response(count_usage(self.kind, self.entry.pk, self.campaign_id))
+
+
+class CatalogueArchivedView(CampaignScopedView):
+    """GET campaigns/<id>/catalogue/archived/: Settings → Archived, the campaign's archived and removed entries by
+    kind (archived.py) for any member (`archived_catalogue`; Restore is each kind's `restore/`, `edit_catalogue`). A
+    workshop keeps no archive: 403 `workshop_no_archive`."""
+
+    rules = {"GET": "archived_catalogue"}
+
+    def load_scope(self, method: str, **kwargs: Any) -> None:
+        self.enter_campaign(method, kwargs["campaign_id"])
+        if self.access.workshop:
+            raise WorkshopNoArchive()
+        self.check_rule(self.rules.get(method))
+
+    def get(self, request: Request, campaign_id: int) -> Response:
+        return Response({"kinds": archived_by_kind(campaign_id)})

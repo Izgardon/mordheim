@@ -1,12 +1,9 @@
 import type { ReactNode } from "react";
 
-import { Switch } from "@/components/ui/switch";
 import { TitleRule } from "@/components/ui/section-title";
-import { useCatalogueSearchParams } from "@/features/catalogue/hooks/useCatalogueSearchParams";
 import { RULES_LINKS } from "@/layouts/shell/campaign-nav";
 import { useMediaQuery } from "@/lib/use-media-query";
 
-import ArchivedEntries, { type ArchivedOptions } from "./ArchivedEntries";
 import { ReferenceActionsContext } from "./reference-actions";
 
 type ReferencePageProps = {
@@ -21,11 +18,6 @@ type ReferencePageProps = {
   filters?: ReactNode;
   /** One line above the list: "12 skills shown". */
   summary?: ReactNode;
-  /**
-   * The page's catalogue kind (or kinds: skills and skill groups): a Show archived switch beside
-   * the summary lists their archived entries above the list (`?archived=1`), each with Restore.
-   */
-  archived?: ArchivedOptions | ArchivedOptions[];
   children: ReactNode;
 };
 
@@ -36,14 +28,11 @@ const eyebrowOf = (section: string) =>
 /**
  * The reference pages' one layout (design E, E-Web-Items and E-Mobile-Items): "Reference" (or
  * "Rules") and the title with the page's buttons (on a phone the shell's top bar names the page
- * and the buttons sit beside the search box), the filters, a summary line with Show archived (the archived
- * entries, while shown), and the list of rows that open in place.
+ * and the buttons sit beside the search box), the filters, a summary line, and the list of rows that
+ * open in place. Archived entries are Settings → Archived's (William, 9 Dec 2026).
  */
 export default function ReferencePage(props: ReferencePageProps) {
   const isMobile = useMediaQuery("(max-width: 960px)");
-  const url = useCatalogueSearchParams();
-  const archived = props.archived ? [props.archived].flat() : [];
-  const showArchived = archived.length > 0 && url.get("archived") === "1";
   // on a phone the search box shows the buttons beside it; a page with no filters shows them alone
   const actionsBySearch = isMobile && Boolean(props.filters);
   return (
@@ -75,25 +64,11 @@ export default function ReferencePage(props: ReferencePageProps) {
             {props.filters}
           </section>
         ) : null}
-        {props.summary || archived.length ? (
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p role="status" className="m-0 text-[13px] text-text2">
-              {props.summary}
-            </p>
-            {archived.length ? (
-              <Switch
-                checked={showArchived}
-                onCheckedChange={(on) => url.set({ archived: on ? "1" : null })}
-                className="min-h-9"
-              >
-                Show archived
-              </Switch>
-            ) : null}
-          </div>
+        {props.summary ? (
+          <p role="status" className="m-0 text-[13px] text-text2">
+            {props.summary}
+          </p>
         ) : null}
-        {showArchived
-          ? archived.map((options) => <ArchivedEntries key={options.kind} options={options} />)
-          : null}
         {props.children}
       </div>
     </ReferenceActionsContext.Provider>

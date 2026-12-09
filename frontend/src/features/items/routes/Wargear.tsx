@@ -90,11 +90,6 @@ export default function Wargear() {
     <ReferencePage
       title="Wargear"
       section="items"
-      archived={
-        capabilities.archived_catalogue
-          ? { kind: "items", campaignId, canRestore: capabilities.edit_catalogue, noun: "wargear" }
-          : undefined
-      }
       actions={addButton}
       filters={
         <>

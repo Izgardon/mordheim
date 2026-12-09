@@ -55,6 +55,7 @@ MATRIX: list[tuple[str, str, dict[str, Any] | None, tuple[int, int, int, int]]] 
     ("GET", "chronicle/", None, OK_ALL),
     ("GET", "search/?q=ab", None, OK_ALL),
     ("GET", "top-killers/", None, OK_ALL),
+    ("GET", "catalogue/archived/", None, OK_ALL),  # Settings → Archived: every member reads it
     ("GET", "active-battles/", None, (403, 200, 200, 200)),
     ("POST", "active-battles/{battle}/cancel/", {}, (403, 200, 200, 200)),
     ("GET", "encampment-groups/", None, OK_ALL),
@@ -142,7 +143,7 @@ REPRESENTATIVE: dict[str, tuple[str, str, dict[str, Any] | None]] = {
     "edit_catalogue": ("POST", "/api/skills/", {"campaign_id": "{campaign}", "name": "Dodge"}),
     "delete_catalogue": ("DELETE", "/api/items/{item}/", None),  # an item nothing holds
     "edit_book_catalogue": ("PATCH", "/api/items/{book_item}/", {"campaign_id": "{campaign}", "name": "Long Rope"}),
-    "archived_catalogue": ("GET", "/api/items/?campaign_id={campaign}&archived=1", None),
+    "archived_catalogue": ("GET", "catalogue/archived/", None),
     "manage_rules": ("POST", "rules/", {"title": "No running"}),
     "manage_warbands": ("PATCH", "/api/warbands/{rival_warband}/", {"name": "Rats"}),
     "manage_encampments": ("PATCH", "encampments/{camp}/", {"name": "Camp 2"}),

@@ -84,11 +84,6 @@ export default function Spells() {
     <ReferencePage
       title="Spells"
       section="spells"
-      archived={
-        capabilities.archived_catalogue
-          ? { kind: "spells", campaignId, canRestore: capabilities.edit_catalogue, noun: "spells" }
-          : undefined
-      }
       actions={addButton}
       filters={
         <>

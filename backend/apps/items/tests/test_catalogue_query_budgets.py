@@ -119,7 +119,7 @@ class CatalogueQueryBudgetTests(CatalogueTestCase):
 
     def add_versions_archives_and_removals(self, label: str) -> None:
         """For each kind, a campaign version of a new book entry, an archived campaign entry and a removed book entry
-        (PR C: what the lists hide, and show with ?archived=1)."""
+        (PR C: what the lists hide)."""
         for kind in KINDS:
             book = make_entry(kind, f"{label} book {kind.key}")
             make_entry(kind, f"{label} version {kind.key}", campaign=self.campaign, replaces=book)
@@ -129,16 +129,14 @@ class CatalogueQueryBudgetTests(CatalogueTestCase):
 
     def test_lists_keep_their_budgets_with_versions_archives_and_removals(self):
         # CAT-TWEAK-03, -04, CAT-NEW-03: the version and removal rules are EXISTS in the list's own query, and the
-        # badges read joins and one annotation, so nothing is added, with or without ?archived=1, as rows grow
+        # badges read joins and one annotation, so nothing is added as rows grow
         self.add_campaign_rows("House")
         self.add_versions_archives_and_removals("First")
         before = {name: self.count("get", self.budget_url(template)) for name, (template, _, _) in LIST_BUDGETS.items()}
         self.add_versions_archives_and_removals("Second")
         for name, (template, _, with_campaign) in LIST_BUDGETS.items():
-            url = self.budget_url(template)
-            archived = f"{url}{'&' if '?' in url else '?'}archived=1"
             with self.subTest(list=name):
-                self.assertEqual((self.count("get", url), self.count("get", archived)), (before[name], before[name]))
+                self.assertEqual(self.count("get", self.budget_url(template)), before[name])
                 self.assertLessEqual(before[name], with_campaign)
 
     def test_the_items_list_costs_6_queries_with_campaign_rows_and_an_animal(self):

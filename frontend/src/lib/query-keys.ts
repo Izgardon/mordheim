@@ -111,12 +111,12 @@ export const queryKeys = {
     /** What removing one member would close (read each time the remove dialog opens). */
     memberRemoval: (campaignId: number, userId: number) =>
       ["campaign", campaignId, "members", userId, "removal"] as const,
-    /** A kind's catalogue list; every other list of the kind is keyed under it. */
+    /** A kind's catalogue list. */
     catalogue: (campaignId: number, kind: CatalogueKind) =>
       ["campaign", campaignId, "catalogue", kind] as const,
-    /** Another list of the kind (`catalogueListVariant`): with the archived entries, ... */
-    catalogueVariant: (campaignId: number, kind: CatalogueKind, variant: string) =>
-      ["campaign", campaignId, "catalogue", kind, variant] as const,
+    /** Settings → Archived: the archived and removed entries of every kind (read on each visit). */
+    archivedCatalogue: (campaignId: number) =>
+      ["campaign", campaignId, "catalogue-archived"] as const,
     /**
      * A kind's single entries with their links (hired swords', dramatis personae's details), or
      * one of them. Outside the lists' key, so a write to the lists doesn't read an entry it just

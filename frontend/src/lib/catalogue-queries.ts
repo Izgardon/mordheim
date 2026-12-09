@@ -42,50 +42,29 @@ type CatalogueEntries = {
 
 export type CatalogueEntry<K extends CatalogueKind> = CatalogueEntries[K];
 
-/**
- * A list beside a kind's default one, cached on its own under the kind's key: "archived" adds the
- * campaign's archived entries and removed book entries (`?archived=1`, CAT-TWEAK-04).
- */
-export type CatalogueListVariant = "archived";
-
 type Fetcher<K extends CatalogueKind> = (
   campaignId: number,
-  signal: AbortSignal,
-  variant?: CatalogueListVariant
+  signal: AbortSignal
 ) => Promise<CatalogueEntry<K>[]>;
 
-/** The Archived list asks for `?archived=1`; the default list sends nothing extra. */
-const archivedOf = (variant?: CatalogueListVariant) =>
-  variant === "archived" ? { archived: true } : {};
-
 const fetchers: { [K in CatalogueKind]: Fetcher<K> } = {
-  items: (campaignId, signal, variant) => listItems({ campaignId, signal, ...archivedOf(variant) }),
+  items: (campaignId, signal) => listItems({ campaignId, signal }),
   "item-rules": (campaignId, signal) => listItemRules({ campaignId, signal }),
-  skills: (campaignId, signal, variant) =>
-    listSkills({ campaignId, signal, ...archivedOf(variant) }),
-  "skill-groups": (campaignId, signal, variant) =>
-    listSkillGroups({ campaignId, signal, ...archivedOf(variant) }),
-  spells: (campaignId, signal, variant) =>
-    listSpells({ campaignId, signal, ...archivedOf(variant) }),
+  skills: (campaignId, signal) => listSkills({ campaignId, signal }),
+  "skill-groups": (campaignId, signal) => listSkillGroups({ campaignId, signal }),
+  spells: (campaignId, signal) => listSpells({ campaignId, signal }),
   specials: (campaignId, signal) => listSpecial({ campaignId, signal }),
   races: (campaignId, signal) => listRaces({ campaignId, signal }),
-  bestiary: (campaignId, signal, variant) =>
-    listBestiaryEntries({ campaignId, signal, ...archivedOf(variant) }),
-  "hired-swords": (campaignId, signal, variant) =>
-    listHirelingProfiles("hired-swords", { campaignId, signal, ...archivedOf(variant) }),
-  "dramatis-personae": (campaignId, signal, variant) =>
-    listHirelingProfiles("dramatis-personae", { campaignId, signal, ...archivedOf(variant) }),
+  bestiary: (campaignId, signal) => listBestiaryEntries({ campaignId, signal }),
+  "hired-swords": (campaignId, signal) =>
+    listHirelingProfiles("hired-swords", { campaignId, signal }),
+  "dramatis-personae": (campaignId, signal) =>
+    listHirelingProfiles("dramatis-personae", { campaignId, signal }),
 };
 
-/** The key of one of a kind's lists: the default one, or a variant under it. */
-export const catalogueListKey = (
-  campaignId: number,
-  kind: CatalogueKind,
-  variant?: CatalogueListVariant
-) =>
-  variant
-    ? queryKeys.campaign.catalogueVariant(campaignId, kind, variant)
-    : queryKeys.campaign.catalogue(campaignId, kind);
+/** The key of a kind's list. */
+export const catalogueListKey = (campaignId: number, kind: CatalogueKind) =>
+  queryKeys.campaign.catalogue(campaignId, kind);
 
 // The wording the pages showed before the move to TanStack Query.
 const errorLabels: Record<CatalogueKind, string> = {
@@ -109,20 +88,18 @@ function isCampaignId(campaignId: number | null | undefined): campaignId is numb
 
 type UseCatalogueOptions = {
   enabled?: boolean;
-  /** Another list of the kind than the default one. */
-  variant?: CatalogueListVariant;
 };
 
 /** One campaign catalogue list, shared and cached across every component that needs it. */
 export function useCatalogue<K extends CatalogueKind>(
   kind: K,
   campaignId: number | null | undefined,
-  { enabled = true, variant }: UseCatalogueOptions = {}
+  { enabled = true }: UseCatalogueOptions = {}
 ) {
   const hasCampaign = isCampaignId(campaignId);
   const query = useQuery({
-    queryKey: catalogueListKey(hasCampaign ? campaignId : 0, kind, variant),
-    queryFn: ({ signal }) => (fetchers[kind] as Fetcher<K>)(campaignId as number, signal, variant),
+    queryKey: catalogueListKey(hasCampaign ? campaignId : 0, kind),
+    queryFn: ({ signal }) => (fetchers[kind] as Fetcher<K>)(campaignId as number, signal),
     staleTime: CATALOGUE_STALE_TIME_MS,
     enabled: hasCampaign && enabled,
   });
@@ -178,7 +155,7 @@ export function upsertCatalogueEntry<K extends CatalogueKind>(
     return;
   }
   const queryKey = queryKeys.campaign.catalogue(campaignId, kind);
-  // The kind's lists (the default one and its variants); a cached single entry isn't a list.
+  // The kind's list; a cached single entry isn't a list.
   queryClient.setQueriesData({ queryKey }, (previous: unknown) =>
     Array.isArray(previous) ? placed(previous as CatalogueEntry<K>[], entry, replacedId) : previous
   );
@@ -187,7 +164,7 @@ export function upsertCatalogueEntry<K extends CatalogueKind>(
 
 /**
  * Drop an entry from every cached list of its kind, then refetch them: a deleted entry is gone,
- * and an archived or removed one comes back in the Archived list from the server.
+ * and an archived or removed one is Settings → Archived's.
  */
 export function removeCatalogueEntry(
   queryClient: QueryClient,

@@ -16,16 +16,13 @@ import { queryKeys } from "./query-keys";
 import type { ReactNode } from "react";
 
 const items = queryKeys.campaign.catalogue(7, "items");
-const archivedItems = queryKeys.campaign.catalogueVariant(7, "items", "archived");
 const bestiary = queryKeys.campaign.catalogue(7, "bestiary");
 const sheet = queryKeys.campaign.warbandSheet(7, 101);
 const stash = queryKeys.campaign.warbandStash(7, 101);
 
 function setup() {
   const queryClient = createTestQueryClient();
-  [items, archivedItems, bestiary, sheet, stash].forEach((key) =>
-    queryClient.setQueryData(key, [])
-  );
+  [items, bestiary, sheet, stash].forEach((key) => queryClient.setQueryData(key, []));
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   );
@@ -37,7 +34,7 @@ const stale = (queryClient: QueryClient, key: readonly unknown[]) =>
   queryClient.getQueryState(key)?.isInvalidated;
 
 describe("a beast's writes change the items list too", () => {
-  it("marks every items list stale when a beast is saved, removed or invalidated", () => {
+  it("marks the items list stale when a beast is saved, removed or invalidated", () => {
     for (const write of ["write", "remove", "invalidate"] as const) {
       const { queryClient, cache } = setup();
       if (write === "write") cache.write("bestiary", 7, bestiaryEntry(), 5);
@@ -45,7 +42,6 @@ describe("a beast's writes change the items list too", () => {
       if (write === "invalidate") void cache.invalidate("bestiary", 7);
 
       expect(stale(queryClient, items)).toBe(true);
-      expect(stale(queryClient, archivedItems)).toBe(true);
     }
   });
 

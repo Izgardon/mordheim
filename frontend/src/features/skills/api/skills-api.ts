@@ -14,8 +14,6 @@ import type {
 type ListOptions = {
   search?: string;
   campaignId?: number;
-  /** Archived entries and book entries removed for the campaign too (`?archived=1`). */
-  archived?: boolean;
   signal?: AbortSignal;
 };
 
@@ -26,9 +24,6 @@ function listPath(base: string, options: ListOptions) {
   }
   if (options.campaignId) {
     params.set("campaign_id", String(options.campaignId));
-  }
-  if (options.archived) {
-    params.set("archived", "1");
   }
   const query = params.toString();
   return query ? `${base}?${query}` : base;

@@ -4,8 +4,8 @@ CAT-TWEAK-04, CAT-NEW-05, CAT-TEST-25).
 DELETE of a custom entry deletes it when nothing holds it (204) and archives it when something does (200,
 `{"outcome": "archived", "usage"}`). DELETE of a book entry with the campaign's id removes it from that campaign
 alone (200, `{"outcome": "removed", "usage"}`). A version is refused (409 `use_revert`). Lists leave archived and
-removed entries out unless `?archived=1`; `POST restore/` brings them back; `GET usage/` counts the campaign's
-copies. Archived ids stay valid in unit writes, and buying one from a stale list warns `archived_entry`.
+removed entries out, which Settings → Archived lists (`GET campaigns/<id>/catalogue/archived/`, its own tests in
+test_catalogue_archived_section.py); `POST restore/` brings them back; `GET usage/` counts the campaign's copies. Archived ids stay valid in unit writes, and buying one from a stale list warns `archived_entry`.
 """
 
 from typing import Any
@@ -40,6 +40,13 @@ class ArchiveTestCase(CatalogueTestCase):
         self.assertEqual(response.status_code, 200)
         return [row["id"] for row in response.json()]
 
+    def archived_ids(self, kind: Any) -> list[int]:
+        """The kind's entries Settings → Archived lists for this campaign."""
+        response = self.get_as(self.player, self.url("catalogue/archived/"))
+        self.assertEqual(response.status_code, 200)
+        groups = [group for group in response.json()["kinds"] if group["kind"] == kind.key]
+        return [entry["id"] for group in groups for entry in group["entries"]]
+
     def book_delete(self, kind: Any, entry_id: int, user: Any = None) -> Any:
         return self.delete_as(user or self.owner, f"{kind.detail_url(entry_id)}?campaign_id={self.campaign.id}")
 
@@ -50,7 +57,7 @@ class CustomArchiveTests(ArchiveTestCase):
         self.hero.hero_skills.create(skill=ambush)
 
         archived = self.delete_as(self.owner, SKILLS.detail_url(ambush.id))
-        hidden, shown = self.ids(SKILLS), self.ids(SKILLS, "&archived=1")
+        hidden, shown = self.ids(SKILLS), self.archived_ids(SKILLS)
         restored = self.post_as(self.player, f"{SKILLS.detail_url(ambush.id)}restore/")
 
         self.assertEqual((archived.status_code, archived.json()), (200, {"outcome": "archived", "usage": {**NO_USE, "units": 1, "warbands": 1}}))  # fmt: skip
@@ -102,7 +109,7 @@ class BookRemovalTests(ArchiveTestCase):
 
         self.assertEqual((removed.status_code, removed.json()), (200, {"outcome": "removed", "usage": {**NO_USE, "warbands": 1, "stashes": 1}}))  # fmt: skip
         self.assertNotIn(self.book_axe.id, self.ids(ITEMS))
-        self.assertIn(self.book_axe.id, self.ids(ITEMS, "&archived=1"))
+        self.assertIn(self.book_axe.id, self.archived_ids(ITEMS))
         self.assertIn(self.book_axe.id, [row["id"] for row in self.get_as(self.outsider, ITEMS.list_url(self.elsewhere)).json()])  # fmt: skip
         self.assertIn(self.book_axe.id, [row["id"] for row in self.get_as(self.player, ITEMS.list_url()).json()])
         self.assertEqual(WarbandItem.objects.filter(item=self.book_axe).count(), 2)  # copies stay
@@ -120,7 +127,7 @@ class BookRemovalTests(ArchiveTestCase):
 
                 self.assertEqual(response.json(), {"outcome": "removed", "usage": NO_USE})
                 self.assertNotIn(entry.id, self.ids(kind))
-                self.assertIn(entry.id, self.ids(kind, "&archived=1"))
+                self.assertIn(entry.id, self.archived_ids(kind))
                 self.assertTrue(kind.model._default_manager.filter(id=entry.id).exists())
 
     def test_removing_a_book_entry_needs_delete_catalogue(self):

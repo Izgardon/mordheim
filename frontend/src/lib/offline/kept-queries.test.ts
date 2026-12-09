@@ -55,7 +55,7 @@ describe("the reads kept on the phone", () => {
     ["a member's removal", c.memberRemoval(1, 2)],
     ["the account deletion preview", queryKeys.account.deletionPreview()],
     ["a share code", queryKeys.sharedCode("ABCD1234")],
-    ["an archived list", c.catalogueVariant(1, "items", "archived")],
+    ["the archived entries", c.archivedCatalogue(1)],
     ["what holds an entry", c.catalogueUsage(1, "items", 3)],
     ["the warband lists' contents", c.warbandTemplateContents(1)],
     ["the ledger", c.warbandTreasury(1, 9)],

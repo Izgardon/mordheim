@@ -11,8 +11,10 @@ import { campaignFor, campaignSummary } from "@/test/campaign-fixtures";
 
 import { sectionFromUrl, settingsSections } from "./sections";
 
-const labels = (campaign = campaignSummary()) =>
-  settingsSections(campaignCapabilities(campaign), campaign).map((section) => section.label);
+const labels = (campaign = campaignSummary(), archived = false) =>
+  settingsSections(campaignCapabilities(campaign), campaign, { archived }).map(
+    (section) => section.label
+  );
 
 const landsOn = (section: string, campaign = campaignSummary()) =>
   sectionFromUrl(
@@ -35,6 +37,33 @@ describe("the settings menu", () => {
 
   it("gives a player neither Campaign nor an archive of any kind", () => {
     expect(labels(campaignFor("player"))).toEqual(["Your warband", "Feedback"]);
+  });
+});
+
+// William, 9 Dec 2026: "a campaigns setting section called archived that shows (if one exists)"
+describe("the Archived section", () => {
+  it("is listed only while the campaign holds something archived", () => {
+    expect(labels(campaignSummary(), false)).not.toContain("Archived");
+    expect(labels(campaignSummary(), true)).toEqual([
+      "Campaign",
+      "Players",
+      "Battles",
+      "Your warband",
+      "Archived",
+      "Feedback",
+    ]);
+  });
+
+  it("is every member's, as the archive is read by all", () => {
+    expect(labels(campaignFor("player"), true)).toEqual(["Your warband", "Archived", "Feedback"]);
+  });
+
+  it("is never a workshop's, which keeps no archive", () => {
+    const workshop = campaignSummary({
+      kind: "workshop",
+      capabilities: { edit_catalogue: true, delete_catalogue: true },
+    });
+    expect(labels(workshop, true)).not.toContain("Archived");
   });
 });
 

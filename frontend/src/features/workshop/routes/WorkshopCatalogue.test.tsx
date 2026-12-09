@@ -1,7 +1,8 @@
 /**
  * My workshop's catalogue pages (William, 26 Nov 2026: "New + edit own"): the book's entries are
- * read only there (no Edit, as the server's flags say), the player's own are edited, there is no
- * archive to show, and the campaign-only pages and links aren't there.
+ * read only there (no Edit, as the server's flags say), the player's own are edited, and the
+ * campaign-only pages and links aren't there. No reference page offers Show archived any more
+ * (William, 9 Dec 2026): a campaign's archive is Settings → Archived.
  */
 import { screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -89,7 +90,7 @@ afterEach(() => {
 });
 
 describe("my workshop's catalogue", () => {
-  it("edits my own spell, never a book one, and shows no archive", async () => {
+  it("edits my own spell, never a book one", async () => {
     const user = setupUser();
     renderApp(`/workshop/${WORKSHOP_ID}/spells`);
 
@@ -99,17 +100,16 @@ describe("my workshop's catalogue", () => {
     expect(screen.queryByRole("button", { name: "Edit spell" })).toBeNull();
     await user.click(screen.getByRole("button", { name: "Night Sight" }));
     expect(await screen.findByRole("button", { name: "Edit spell" })).toBeInTheDocument();
-    expect(screen.queryByRole("switch", { name: "Show archived" })).toBeNull();
   });
 
-  it("keeps a campaign's archive and its book edits", async () => {
+  it("keeps a campaign's book edits, and offers no Show archived there either", async () => {
     const user = setupUser();
     renderApp(`/campaigns/${CAMPAIGN_ID}/spells`);
 
     await user.click(await row(LESSER));
     await user.click(screen.getByRole("button", { name: "Fires of U'Zhul" }));
     expect(await screen.findByRole("button", { name: "Edit spell" })).toBeInTheDocument();
-    expect(screen.getByRole("switch", { name: "Show archived" })).toBeInTheDocument();
+    expect(screen.queryByRole("switch", { name: "Show archived" })).toBeNull();
   });
 
   it("edits my own special, not the book's Fear, and links no Rules page", async () => {

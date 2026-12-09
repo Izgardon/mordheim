@@ -7,8 +7,6 @@ type ListSpellsOptions = {
   type?: string;
   search?: string;
   campaignId?: number;
-  /** Archived entries and book entries removed for the campaign too (`?archived=1`). */
-  archived?: boolean;
   signal?: AbortSignal;
 };
 
@@ -34,9 +32,6 @@ export function listSpells(options: ListSpellsOptions = {}) {
   }
   if (options.campaignId) {
     params.set("campaign_id", String(options.campaignId));
-  }
-  if (options.archived) {
-    params.set("archived", "1");
   }
   const query = params.toString();
   const path = query ? `/spells/?${query}` : "/spells/";

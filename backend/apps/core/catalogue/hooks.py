@@ -75,12 +75,12 @@ class CatalogueHooks:
         in_play: InPlayScope | None = None,
     ) -> QuerySet[Any]:
         """The filtered rows a list shows, in order: the book's, or the campaign's with the book entries it hasn't
-        replaced or removed, archived and removed ones too with `?archived=1` (merge.py; a kind without versions,
-        by its name). `in_play`: what a row's links say is in play by (the campaign, or a shared body's settings)."""
+        replaced or removed (merge.py; a kind without versions, by its name). `in_play`: what a row's links say is in
+        play by (the campaign, or a shared body's settings)."""
         if campaign_id is None:
             return merge.book_rows(rows).order_by(*kind.order)
         if kind.versioned:
-            merged = merge.campaign_list(kind, rows, campaign_id, archived=params.get("archived") in ("1", "true"))
+            merged = merge.campaign_list(kind, rows, campaign_id)
         else:
             merged = merge.campaign_rows(rows, campaign_id, kind.name_field)
         return merged.order_by(*merge.campaign_first(*kind.order))
@@ -112,6 +112,10 @@ class CatalogueHooks:
         """Runs once the caller is known to be a member, before the method's rule: an entry (the campaign's or the
         book's) `action` (edit, delete, revert, restore) may not touch."""
 
+    def restorable(self, rows: QuerySet[Any]) -> QuerySet[Any]:
+        """The archived and removed rows Settings → Archived lists (archived.py): those `restore` doesn't refuse."""
+        return rows
+
     def create(self, serializer: Serializer, campaign_id: int) -> Model:
         entry: Model = serializer.save(campaign_id=campaign_id)
         return entry
@@ -138,6 +142,10 @@ class ItemHooks(CatalogueHooks):
             raise PermissionDenied(ANIMAL_ITEM)
         if entry.generated_effect_key and action != "edit":  # an edit detaches the clone (versions.editable)
             raise PermissionDenied(HOUSE_RULE_ITEM)
+
+    def restorable(self, rows: QuerySet[Any]) -> QuerySet[Any]:
+        """Never a beast's Animal item (it comes back with its beast) or a house rule's clone."""
+        return rows.filter(bestiary_entry__isnull=True).exclude(generated_effect_key__gt="")
 
     def create(self, serializer: Serializer, campaign_id: int) -> Model:
         return item_writes.create_item(campaign_id, serializer.validated_data)

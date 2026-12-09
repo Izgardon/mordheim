@@ -2,8 +2,7 @@
 nothing of its own for the kind, keyed by the settings in play rather than by the campaign.
 
 What a campaign's list body holds, kind by kind (views.list_data and hooks.py):
-- its rows: the campaign's own entries and versions, and the book's it has not replaced or removed (merge.py), its
-  archived and removed ones with `?archived=1`;
+- its rows: the campaign's own entries and versions, and the book's it has not replaced or removed (merge.py);
 - each row's `in_play`, and a template's types' `in_play`, by the settings it ticked (every one in a workshop);
 - what another kind's campaign rows make of a row: a skill group's skills as the campaign's versions of them
   (`CatalogueKindSpec.reads_campaign`);
