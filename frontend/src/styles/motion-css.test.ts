@@ -29,7 +29,7 @@ describe("the iron plate's motion", () => {
       ".motion-key",
       "svg.lucide-chevron-down",
       ".motion-fold[data-fold]",
-      "[data-plate-thud]",
+      ".motion-fold[data-fold] > .motion-fold-clip",
       "[data-surface][data-state]",
       "[data-surface-scrim][data-state]",
       "[data-surface-pane][data-pushing]",

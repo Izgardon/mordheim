@@ -20,10 +20,13 @@
   /* a chevron turning */
   --dur-plate-turn: 260ms;
   --ease-plate-turn: cubic-bezier(0.6, 0, 0.25, 1.5);
-  /* a fold opening (its height), then the thud of its landing */
-  --dur-plate-fold: 280ms;
+  /* a fold opening: its height travels and stops hard at full, and in that same moment its content
+     drops a pixel or two past its place and settles (William, 9 Dec 2026: the landing "happen at
+     the same time it fully opens", never a jolt after) */
+  --dur-plate-fold: 300ms;
   --ease-plate-fold: cubic-bezier(0.7, 0, 0.2, 1);
-  --dur-plate-thud: 160ms;
+  --ease-plate-settle: cubic-bezier(0.3, 0, 0.3, 1);
+  --plate-fold-land: 2px;
   /* a drawer, sheet, modal or pushed view coming in, with a slight overshoot; going out, faster */
   --dur-plate-slide: 300ms;
   --ease-plate-slide: cubic-bezier(0.75, 0, 0.25, 1.12);
@@ -95,24 +98,41 @@ svg.lucide-chevron-left {
 }
 
 .motion-fold[data-fold="opening"] {
-  animation: plate-unfold var(--dur-plate-fold) var(--ease-plate-fold) both;
+  animation: plate-unfold var(--dur-plate-fold) linear both;
+}
+
+.motion-fold[data-fold="opening"] > .motion-fold-clip {
+  animation: plate-unfold-land var(--dur-plate-fold) linear both;
 }
 
 .motion-fold[data-fold="closing"] {
   animation: plate-shut var(--dur-plate-exit) var(--ease-plate-exit) both;
 }
 
-/* the container a fold opened in lands (lib/motion/play-once.ts) */
-[data-plate-thud] {
-  animation: plate-thud var(--dur-plate-thud) ease-out;
+/* the height reaches full at 75%, the moment the content lands past its place, and both settle
+   together in the last quarter */
+@keyframes plate-unfold {
+  0% {
+    grid-template-rows: 0fr;
+    animation-timing-function: var(--ease-plate-fold);
+  }
+  75%,
+  100% {
+    grid-template-rows: 1fr;
+  }
 }
 
-@keyframes plate-unfold {
-  from {
-    grid-template-rows: 0fr;
+@keyframes plate-unfold-land {
+  0% {
+    transform: translateY(calc(var(--plate-fold-land) * -2));
+    animation-timing-function: var(--ease-plate-fold);
   }
-  to {
-    grid-template-rows: 1fr;
+  75% {
+    transform: translateY(var(--plate-fold-land));
+    animation-timing-function: var(--ease-plate-settle);
+  }
+  100% {
+    transform: translateY(0);
   }
 }
 
@@ -122,21 +142,6 @@ svg.lucide-chevron-left {
   }
   to {
     grid-template-rows: 0fr;
-  }
-}
-
-@keyframes plate-thud {
-  0% {
-    transform: translateY(0);
-  }
-  35% {
-    transform: translateY(2px);
-  }
-  70% {
-    transform: translateY(-1px);
-  }
-  100% {
-    transform: translateY(0);
   }
 }
 
@@ -311,7 +316,7 @@ svg.lucide-chevron-left {
   }
 
   .motion-fold[data-fold],
-  [data-plate-thud],
+  .motion-fold[data-fold] > .motion-fold-clip,
   [data-surface-scrim][data-state],
   [data-surface][data-state],
   [data-surface-pane][data-pushing],

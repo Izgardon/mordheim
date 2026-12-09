@@ -50,7 +50,7 @@ describe("Fold", () => {
     expect(document.querySelector("[data-fold]")).toHaveAttribute("data-fold", "open");
   });
 
-  it("unfolds, lands its container with a thud, and keeps its content while it shuts", () => {
+  it("unfolds and settles in one move, leaving its container still, and keeps its content while it shuts", () => {
     pretendAnimating();
     const { rerender } = render(<Row open={false} />);
     rerender(<Row open />);
@@ -61,7 +61,8 @@ describe("Fold", () => {
       fireEvent.animationEnd(fold);
     });
     expect(fold).toHaveAttribute("data-fold", "open");
-    expect(screen.getByTestId("row")).toHaveAttribute("data-plate-thud");
+    // the landing is the fold's own (William, 9 Dec 2026): nothing jolts the container after
+    expect(screen.getByTestId("row")).not.toHaveAttribute("data-plate-thud");
 
     rerender(<Row open={false} />);
     expect(fold).toHaveAttribute("data-fold", "closing");

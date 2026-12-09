@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
-import { playOnce, whenAnimationEnds } from "@/lib/motion/play-once";
+import { whenAnimationEnds } from "@/lib/motion/play-once";
 
 type Phase = "shut" | "opening" | "open" | "closing";
 
@@ -13,8 +13,8 @@ export function nextPhase(phase: Phase, open: boolean, snapShut: boolean): Phase
 
 /**
  * The open part of a collapsible (a unit card's body, an open row's content), opened as an iron
- * plate drops (styles/motion.css: its height grows from nothing, then the container it opened in
- * lands with a small thud) and shut the same way back, its content kept until it is gone. Settled,
+ * plate drops (styles/motion.css: its height grows from nothing and stops hard, its content landing a
+ * pixel past its place and settling in the same moment) and shut the same way back, its content kept until it is gone. Settled,
  * the fold and its clip are no boxes at all (`display: contents`), so the content lays out as if
  * it stood in the container itself; one already open when it first renders doesn't move (pages
  * never animate in). With no animation to wait on (reduced motion, tests) it changes at once.
@@ -40,13 +40,9 @@ export function Fold({
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el || (phase !== "opening" && phase !== "closing")) return;
-    return whenAnimationEnds(el, (animated) => {
-      if (phase === "opening") {
-        setPhase((now) => (now === "opening" ? "open" : now));
-        if (animated) playOnce(el.parentElement, "data-plate-thud");
-      } else {
-        setPhase((now) => (now === "closing" ? "shut" : now));
-      }
+    return whenAnimationEnds(el, () => {
+      if (phase === "opening") setPhase((now) => (now === "opening" ? "open" : now));
+      else setPhase((now) => (now === "closing" ? "shut" : now));
     });
   }, [phase]);
 

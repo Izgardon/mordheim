@@ -35,9 +35,8 @@ export function whenAnimationEnds(el: Element, done: (animated: boolean) => void
 }
 
 /**
- * Plays a one-shot animation keyed on an attribute (`data-plate-thud`, `data-plate-travel`) on an
- * element React doesn't style that way: set it (again, from the start), then take it off when the
- * animation ends.
+ * Plays a one-shot animation keyed on an attribute (`data-plate-travel`) on an element React
+ * doesn't style that way: set it (again, from the start), then take it off when the animation ends.
  */
 export function playOnce(el: Element | null | undefined, attribute: string) {
   if (!el) return;

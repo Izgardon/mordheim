@@ -22,7 +22,7 @@ describe("motion timing", () => {
   });
 
   it("ends with the last animation's delay and duration, a short list of times repeating", () => {
-    expect(animationTotalMs(style("plate-unfold, plate-thud", "0.28s, 0.16s", "0s, 0.28s"))).toBe(
+    expect(animationTotalMs(style("plate-unfold, plate-unfold-land", "0.28s, 0.16s", "0s, 0.28s"))).toBe(
       440
     );
     expect(animationTotalMs(style("a, b", "0.3s", "0s"))).toBe(300);
