@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /campaigns
+Disallow: /workshop
+Disallow: /account
+Disallow: /auth/
+Disallow: /reset-password
+
+Sitemap: https://thechronicler.co.uk/sitemap.xml

@@ -34,6 +34,10 @@
       "handle": "filesystem"
     },
     {
+      "src": "/about/?",
+      "dest": "/about/index.html"
+    },
+    {
       "src": "/.*",
       "dest": "/index.html"
     }

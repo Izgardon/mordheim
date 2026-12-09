@@ -20,9 +20,10 @@ const directive = (name: string) =>
     .find((part) => part.startsWith(`${name} `)) ?? "";
 
 describe("vercel.json", () => {
-  it("keeps the routes valid: headers continue, then the filesystem, then the SPA fallback", () => {
+  it("keeps the routes valid: headers continue, then the filesystem, the public page, then the SPA fallback", () => {
     expect(routes[0]).toMatchObject({ src: "/(.*)", continue: true });
-    expect(routes.findIndex((route) => route.handle === "filesystem")).toBe(routes.length - 2);
+    expect(routes.findIndex((route) => route.handle === "filesystem")).toBe(routes.length - 3);
+    expect(routes[routes.length - 2]).toEqual({ src: "/about/?", dest: "/about/index.html" });
     expect(routes[routes.length - 1]).toEqual({ src: "/.*", dest: "/index.html" });
   });
 

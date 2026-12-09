@@ -100,6 +100,12 @@ describe("Landing on desktop", () => {
     );
     expect(cardCalls()).toEqual([]);
   });
+
+  it("links the public What it does page as a plain link, a full load Vercel serves", () => {
+    renderLanding();
+
+    expect(screen.getByRole("link", { name: "What it does" })).toHaveAttribute("href", "/about");
+  });
 });
 
 describe("Landing on a phone", () => {

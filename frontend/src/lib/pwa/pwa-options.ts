@@ -58,6 +58,8 @@ export const pwaOptions: Partial<VitePWAOptions> = {
   workbox: {
     // every hashed file, the shell and the icons; the fonts' Latin files only
     globPatterns: ["**/*.{js,css,html,ico,png,svg,webmanifest}", "assets/*-latin-*.woff2"],
+    // the public "What it does" page and the link previews' picture: never the app's
+    globIgnores: ["about/**", "og-image.png"],
     navigateFallback: null, // a page is network-first (pagePlugin), never the stored copy first
     directoryIndex: null, // so "/" isn't answered from the precache ahead of the network
     cleanupOutdatedCaches: true,

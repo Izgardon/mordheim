@@ -8,6 +8,13 @@ export default function Landing() {
   return (
     <AuthShell video={<LandingVideo />} credit={<FootageCredit />}>
       <AuthCard />
+      {/* The public page (prerendered HTML served by Vercel, not a route of the app): a full load. */}
+      <a
+        href="/about"
+        className="w-fit text-sm font-semibold text-accent-text underline-offset-2 hover:text-head hover:underline"
+      >
+        What it does
+      </a>
     </AuthShell>
   );
 }

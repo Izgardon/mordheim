@@ -107,4 +107,8 @@ describe("the service worker's options", () => {
       "assets/*-latin-*.woff2",
     ]);
   });
+
+  it("leaves the public What it does page and the link previews' picture out of the precache", () => {
+    expect(workbox.globIgnores).toEqual(["about/**", "og-image.png"]);
+  });
 });

@@ -21,6 +21,10 @@ your control til i say otherwise", and the same day: "Free to merge whatever you
   (`br-late-breeze-b9e8ksw2`), database `neondb`, role `neondb_owner`.
 - Backend on Render (Starter, Frankfurt): `https://mordheim-1.onrender.com`. Frontend on Vercel:
   `https://mordheim-eight.vercel.app`. Both deploy from `main`.
+- The site's domain (William, 9 Dec 2026): **`thechronicler.co.uk`**, registered at Cloudflare (its DNS there), pointed
+  at Vercel. The canonical address, robots.txt, the sitemap and the link previews name it. Once it serves the site,
+  `mordheim-eight.vercel.app` redirects (308) to it in Vercel's Domains, and Render's `FRONTEND_URL` and
+  `CORS_ALLOWED_ORIGINS` carry it.
 
 **Wiping prod** (the boot seed skips a complete catalogue, so new rows only reach prod through a wipe). **Not on
 every merge** (William, 11 Nov 2026: "do whatever you think is best regarding seeding, i dont need to use the app
