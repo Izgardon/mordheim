@@ -3,6 +3,7 @@ import { ChevronDown } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { ENTRY_SUB, ENTRY_TITLE } from "@/components/ui/entry-text";
+import { Fold } from "@/components/ui/fold";
 import { Lozenge } from "@/components/ui/gem";
 import { cn } from "@/lib/utils";
 
@@ -208,12 +209,12 @@ export function ReferenceRow(props: ReferenceRowProps) {
       ) : (
         button
       )}
-      {open && props.children ? (
-        // a nested list inside reaches out to the row's edges, short of its open band (nested-list.tsx)
+      <Fold open={open && Boolean(props.children)}>
+        {/* a nested list inside reaches out to the row's edges, short of its open band (nested-list.tsx) */}
         <div className={props.cells ? "" : "px-3 pb-3.5 [--nest-l:10px] [--nest-r:12px]"}>
           {props.children}
         </div>
-      ) : null}
+      </Fold>
     </li>
   );
 }

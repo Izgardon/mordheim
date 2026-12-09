@@ -4,6 +4,7 @@ import { ArrowUpRight, ChevronDown, X } from "lucide-react";
 
 import { ATTENTION_BAND, ATTENTION_TEXT } from "@/components/ui/attention";
 import { Card } from "@/components/ui/card";
+import { Fold } from "@/components/ui/fold";
 import { IconButton } from "@/components/ui/icon-button";
 import { useCampaignExplorationChart } from "@/features/exploration/api/exploration-queries";
 import { cn } from "@/lib/utils";
@@ -82,7 +83,7 @@ export default function AfterBattle({ camp }: { camp: OpenCamp }) {
             <X className="h-4 w-4" aria-hidden="true" />
           </IconButton>
         </div>
-        {open ? (
+        <Fold open={open}>
           <div className="flex flex-col gap-4 border-t border-line p-4">
             <StillToDo
               campaignId={camp.campaignId}
@@ -104,7 +105,7 @@ export default function AfterBattle({ camp }: { camp: OpenCamp }) {
               />
             </div>
           </div>
-        ) : null}
+        </Fold>
       </div>
       <SellDialog camp={camp} open={modal === "sell"} onClose={() => setModal(null)} />
       <VeteransDialog camp={camp} open={modal === "recruit"} onClose={() => setModal(null)} />

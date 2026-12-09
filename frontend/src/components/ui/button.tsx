@@ -15,10 +15,12 @@ const CARVED =
 
 /**
  * A forged key (William, 7 Dec 2026: "i am not the biggest fan of our buttons ... they just feel a
- * bit flat"): a bevelled rim lit at its top and left, a shallow drop under it (toned down, William, 7 Dec 2026: "slightly tone down the 3dness"), pressed 1 px in with
- * the light falling the other way; disabled, a cold plate whose letters still read, nothing pressed.
+ * bit flat"): a bevelled rim lit at its top and left, a shallow drop under it (toned down, William, 7 Dec 2026: "slightly tone down the 3dness"), pressed in with the
+ * light falling the other way; disabled, a cold plate whose letters still read, nothing pressed.
+ * The press is the iron plate's (William, 9 Dec 2026: "Lets go with B"; styles/motion.css's
+ * `motion-key`): down fast to a hard stop, held, and back with a pixel's recoil on release.
  */
-const PRESS = "active:translate-y-px";
+const PRESS = "active:translate-y-plate-sink";
 const COLD =
   "disabled:translate-y-0 disabled:bg-raised disabled:bg-fill-cold disabled:text-muted-foreground disabled:opacity-100 disabled:shadow-forged-cold disabled:[border-color:var(--key-rim-cold)] disabled:[text-shadow:none]";
 
@@ -48,7 +50,7 @@ const IRON = cn(
  * a button that holds only an icon use `IconButton`, which requires a label.
  */
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap border text-sm font-bold leading-none transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap border text-sm font-bold leading-none motion-key focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -56,7 +58,8 @@ const buttonVariants = cva(
         secondary: cn(CARVED, IRON, "text-ink", COLD),
         ghost: cn(
           "border-transparent bg-transparent text-text2 hover:bg-raised hover:text-head hover:shadow-forged-cold hover:[border-color:var(--key-rim-cold)]",
-          "active:translate-y-px active:shadow-forged-press"
+          PRESS,
+          "active:shadow-forged-press"
         ),
         danger: cn(
           CARVED,
@@ -66,8 +69,10 @@ const buttonVariants = cva(
           COLD
         ),
         // an empty slot to add to (Add rule, Add item, Add a unit): dashed, in the book serif
-        dashed:
-          "border-dashed border-strong bg-transparent text-accent-text hover:bg-raised active:translate-y-px [&_svg]:size-3.5",
+        dashed: cn(
+          "border-dashed border-strong bg-transparent text-accent-text hover:bg-raised [&_svg]:size-3.5",
+          PRESS
+        ),
         // IconButton's iron stud
         stud: cn(IRON, "text-text2 hover:text-head", COLD),
       },

@@ -11,6 +11,7 @@ import { ChevronLeft, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
+import { whenAnimationEnds } from "@/lib/motion/play-once";
 import { cn } from "@/lib/utils";
 
 import { SurfaceContext, type SurfaceFrameApi, type SurfaceVariant } from "./surface-context";
@@ -90,6 +91,8 @@ type SurfacePaneProps = {
   footer?: ReactNode;
   /** Another view is up: this one is kept, as it was left, out of sight. */
   hidden?: boolean;
+  /** A view pushed over another: it slides in over it once, as it opens (styles/motion.css). */
+  pushed?: boolean;
   children: ReactNode;
 };
 
@@ -97,7 +100,8 @@ type SurfacePaneProps = {
  * One view of a surface: its header, scrolling body, dock and footer. A question raised inside it
  * (`ConfirmDialog`) is drawn in its footer in place of the buttons, which stay mounted, hidden.
  */
-export function SurfacePane({ frame, header, dock, footer, hidden, children }: SurfacePaneProps) {
+export function SurfacePane(props: SurfacePaneProps) {
+  const { frame, header, dock, footer, hidden, children } = props;
   const style = SURFACE_STYLE[frame.variant];
   const [confirmSlot, setConfirmSlot] = useState<HTMLElement | null>(null);
   const [asking, setAsking] = useState<string[]>([]);
@@ -115,11 +119,19 @@ export function SurfacePane({ frame, header, dock, footer, hidden, children }: S
     if (!hidden && body.current) body.current.scrollTop = scrolled.current;
   }, [hidden]);
   const questioned = asking.length > 0;
+  const pane = useRef<HTMLDivElement>(null);
+  const [pushing, setPushing] = useState(Boolean(props.pushed));
+  useLayoutEffect(() => {
+    if (!pushing || !pane.current) return;
+    return whenAnimationEnds(pane.current, () => setPushing(false));
+  }, [pushing]);
 
   return (
     <SurfaceContext.Provider value={value}>
       <div
+        ref={pane}
         data-surface-pane
+        data-pushing={pushing || undefined}
         hidden={hidden}
         className={cn("flex min-h-0 flex-1 flex-col", hidden && "hidden")}
       >

@@ -3,6 +3,7 @@ import { ChevronDown, ChevronsUp, Pencil } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Fold } from "@/components/ui/fold";
 import { GameIcon } from "@/components/ui/game-icons";
 import { IconButton } from "@/components/ui/icon-button";
 import type { CampaignSummary } from "@/features/campaigns/types/campaign-types";
@@ -109,11 +110,10 @@ export default function UnitCard(props: UnitCardProps) {
 
   const name = unit.name;
   const seal = sealMetal(entry);
-  // the badges and (open) out of actions sit on the row under the head (William, 22 Nov 2026):
-  // a hero's opposite his trading action, and a hired sword's and dramatis persona's on that same
-  // row (William, 5 Dec 2026: "all cards have this structure where the kills and level ups live
-  // there"); a group's beside its members. Closed, no out of actions; open, no picks (the boxes
-  // show them).
+  // the badges and (open) out of actions sit on the row under the head (William, 22 Nov 2026): a
+  // hero's opposite his trading action, a hired sword's and dramatis persona's on that same row
+  // (William, 5 Dec 2026: "all cards have this structure where the kills and level ups live
+  // there"); a group's beside its members. Closed, no out of actions; open, no picks (boxes do).
   const badgesAt = !isGroup(entry) ? "row" : members.length ? "members" : "head";
   const picks = open ? null : (
     <UnitPendingPicks
@@ -242,7 +242,9 @@ export default function UnitCard(props: UnitCardProps) {
           />
         )}
       </div>
-      {props.children}
+      <Fold open={open} snapShut>
+        {props.children}
+      </Fold>
     </Card>
   );
 }

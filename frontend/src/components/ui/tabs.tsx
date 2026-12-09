@@ -4,6 +4,8 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Gem } from "@/components/ui/gem";
 import { cn } from "@/lib/utils";
 
+import { useGemTravel } from "./tab-travel";
+
 type TabListProps = React.HTMLAttributes<HTMLDivElement> & {
   /** The tablist's accessible name ("Warband", "Campaign"). */
   "aria-label": string;
@@ -69,12 +71,14 @@ function MoreTabs({ side, onPress }: { side: "before" | "after"; onPress: () => 
  * A row of tabs on a ruled line (Forge): small leather tabs, never oversized. A row wider than its
  * place scrolls sideways, and says so (William, 6 Dec 2026: "Tab sections aren't clear that they
  * keep scrolling"): the edge with more tabs past it fades into the page under a brass chevron, which
- * scrolls the row on; the tab picked scrolls into view.
+ * scrolls the row on; the tab picked scrolls into view, and its ember travels there from the tab
+ * left (`useGemTravel`).
  */
 export const TabList = React.forwardRef<HTMLDivElement, TabListProps>(
   ({ className, children, ...props }, ref) => {
     const inner = React.useRef<HTMLDivElement | null>(null);
     const overflow = useOverflow(inner);
+    useGemTravel(inner);
     const setRefs = (el: HTMLDivElement | null) => {
       inner.current = el;
       if (typeof ref === "function") ref(el);

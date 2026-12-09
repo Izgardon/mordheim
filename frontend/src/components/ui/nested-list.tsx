@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 
 import { ENTRY_SUB, ENTRY_TITLE } from "@/components/ui/entry-text";
+import { Fold } from "@/components/ui/fold";
 import { cn } from "@/lib/utils";
 
 /*
@@ -160,11 +161,13 @@ export function NestedRow({
           )}
         />
       </button>
-      {body ? (
-        <div data-nested-open="" className={cn(CHILD_PAD, "pb-3 pt-0.5")}>
-          {children}
-        </div>
-      ) : null}
+      <Fold open={Boolean(body)}>
+        {children ? (
+          <div data-nested-open="" className={cn(CHILD_PAD, "pb-3 pt-0.5")}>
+            {children}
+          </div>
+        ) : null}
+      </Fold>
     </li>
   );
 }

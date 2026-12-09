@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { SidePanel } from "@/components/ui/side-panel";
+import { Odometer } from "@/components/ui/odometer";
 import { useCampaignCapabilities } from "@/features/campaigns/capabilities";
 import { useWarbandHireTemplate } from "@/features/warbands/api/warband-template-queries";
 import type { TemplateUpgrade } from "@/features/warbands/types/hire-template-types";
@@ -127,10 +128,10 @@ export default function StorePanel(props: StorePanelProps) {
             {purse.kind === "cost" ? (
               <>
                 <span className="font-sans text-xs font-semibold text-faint">Cost </span>
-                {purse.cost + basket.total}
+                <Odometer value={purse.cost + basket.total} />
               </>
             ) : (
-              left
+              <Odometer value={left} />
             )}{" "}
             <span className="font-sans text-xs font-semibold text-faint">gc</span>
           </span>

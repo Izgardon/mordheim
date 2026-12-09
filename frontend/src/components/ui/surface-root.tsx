@@ -11,29 +11,31 @@ import { SURFACE_STYLE, SurfaceClose, SurfaceKicker, SurfacePane } from "./surfa
 import type { SurfaceProps } from "./surface-props";
 import { useSurfaceFrame } from "./use-surface-frame";
 
-const SCRIM =
-  "fixed inset-0 z-50 bg-scrim data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0";
+const SCRIM = "fixed inset-0 z-50 bg-scrim";
 
-const PLATE =
-  "z-[60] flex flex-col border-iron bg-panel bg-fill-plate text-ink data-[state=open]:animate-in data-[state=closed]:animate-out";
+const PLATE = "z-[60] flex flex-col border-iron bg-panel bg-fill-plate text-ink";
 
-/** Where each frame sits and how it comes in. */
+/**
+ * Where each frame sits. How it comes in and goes out is the iron plate's (styles/motion.css, keyed
+ * on `data-surface` and Radix's `data-state`): a drawer from the right, a sheet from below, a modal
+ * dropped into place, each with a slight overshoot, and out faster.
+ */
 const FRAME: Record<SurfaceVariant, string> = {
   // a panel from the right, about 600 px: the store, the stash, the forms
   drawer: cn(
     PLATE,
-    "fixed inset-y-0 right-0 w-[600px] max-w-full border-l-2 shadow-[inset_0_0_0_1px_var(--iron-dark),var(--shadow-bevel),-18px_0_40px_var(--color-shadow)] data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right"
+    "fixed inset-y-0 right-0 w-[600px] max-w-full border-l-2 shadow-[inset_0_0_0_1px_var(--iron-dark),var(--shadow-bevel),-18px_0_40px_var(--color-shadow)]"
   ),
   // a short read or a confirm in the web's middle; a field's list floats out past its edge (useFloating)
   modal: cn(
     PLATE,
-    "fixed left-1/2 top-1/2 max-h-[90vh] w-[calc(100%-2rem)] max-w-[560px] -translate-x-1/2 -translate-y-1/2 overflow-visible border-2 shadow-[inset_0_0_0_1px_var(--iron-dark),var(--shadow-bevel),0_24px_60px_var(--color-shadow)] duration-200 data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95"
+    "fixed left-1/2 top-1/2 max-h-[90vh] w-[calc(100%-2rem)] max-w-[560px] -translate-x-1/2 -translate-y-1/2 overflow-visible border-2 shadow-[inset_0_0_0_1px_var(--iron-dark),var(--shadow-bevel),0_24px_60px_var(--color-shadow)]"
   ),
   // full height but for the status bar, so the handle and the × stay reachable (William, 20 Nov
   // 2026: "should be able to go full height as we need the space")
   sheet: cn(
     PLATE,
-    "fixed inset-x-0 bottom-0 max-h-[calc(100dvh-env(safe-area-inset-top,0px))] overscroll-x-none border-t-2 shadow-[inset_0_0_0_1px_var(--iron-dark),var(--shadow-bevel),0_-16px_40px_var(--color-shadow)] data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom"
+    "fixed inset-x-0 bottom-0 max-h-[calc(100dvh-env(safe-area-inset-top,0px))] overscroll-x-none border-t-2 shadow-[inset_0_0_0_1px_var(--iron-dark),var(--shadow-bevel),0_-16px_40px_var(--color-shadow)]"
   ),
 };
 
@@ -95,6 +97,7 @@ export function SurfaceRoot({
         {/* a tap outside closes it there and goes no further (scrimTap) */}
         <DialogPrimitive.Overlay
           data-testid="surface-scrim"
+          data-surface-scrim=""
           onClick={scrimTap(frame.closeAll)}
           className={cn(SCRIM, sheet && "pointer-events-none")}
         />

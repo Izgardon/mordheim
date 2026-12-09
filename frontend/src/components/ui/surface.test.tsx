@@ -3,6 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import { pretendAnimating } from "@/test/animating";
+
 import { Button } from "./button";
 import { ConfirmDialog } from "./confirm-dialog";
 import { useDiscardChanges } from "./discard-changes";
@@ -39,6 +41,20 @@ function StartBattle({ onClose = () => undefined }: { onClose?: () => void }) {
 }
 
 describe("A surface opened inside another", () => {
+  // the iron plate (William, 9 Dec 2026): a pushed view slides in over the one under it, once
+  it("slides a pushed view in, and drops the move once it lands", async () => {
+    const user = userEvent.setup();
+    render(<StartBattle />);
+    const spy = pretendAnimating("plate-in-right");
+    await user.click(screen.getByRole("button", { name: "Who plays whom" }));
+
+    const pane = screen.getByText("Anna v Jorg").closest("[data-surface-pane]")!;
+    expect(pane).toHaveAttribute("data-pushing");
+    fireEvent.animationEnd(pane);
+    expect(pane).not.toHaveAttribute("data-pushing");
+    spy.mockRestore();
+  });
+
   it("takes over the same frame, with a way back naming the first", async () => {
     const user = userEvent.setup();
     render(<StartBattle />);

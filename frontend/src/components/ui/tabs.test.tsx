@@ -1,7 +1,11 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { pretendAnimating } from "@/test/animating";
 
 import { Tab, TabList, tabOverflow } from "./tabs";
+
+afterEach(() => vi.restoreAllMocks());
 
 describe("Tabs", () => {
   // Forge (William, 6 Dec 2026): the ember marks the one selected thing
@@ -71,5 +75,38 @@ describe("Tabs", () => {
       delete (HTMLElement.prototype as { scrollWidth?: number }).scrollWidth;
       delete (HTMLElement.prototype as { clientWidth?: number }).clientWidth;
     }
+  });
+
+  // the iron plate (William, 9 Dec 2026: "Lets go with B"): the ember travels to the tab picked
+  it("sends the ember from the tab left to the one picked", () => {
+    pretendAnimating("plate-travel");
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (
+      this: Element
+    ) {
+      const left = this.textContent === "Log" ? 140 : 20;
+      return {
+        left,
+        x: left,
+        top: 0,
+        y: 0,
+        width: 100,
+        height: 40,
+        right: left + 100,
+        bottom: 40,
+      } as DOMRect;
+    });
+    const Row = ({ on }: { on: "Roster" | "Log" }) => (
+      <TabList aria-label="Warband">
+        <Tab selected={on === "Roster"}>Roster</Tab>
+        <Tab selected={on === "Log"}>Log</Tab>
+      </TabList>
+    );
+    const { rerender } = render(<Row on="Roster" />);
+    expect(document.querySelector("[data-plate-travel]")).toBeNull();
+
+    rerender(<Row on="Log" />);
+    const gem = screen.getByRole("tab", { name: "Log" }).querySelector<SVGElement>("[data-gem]")!;
+    expect(gem).toHaveAttribute("data-plate-travel");
+    expect(gem.style.getPropertyValue("--plate-travel-from")).toBe("-120px");
   });
 });

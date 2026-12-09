@@ -1,0 +1,322 @@
+/*
+ * Motion: the iron plate (William, 9 Dec 2026: "Lets go with B"). Weight, never bounce: a fast
+ * travel, a hard stop and a small recoil of a pixel or two, like an iron plate dropping into place.
+ * Every timing in the app is a token here, and every move is a named keyframe here; components only
+ * name them (the classes and attributes below, `lib/motion/`). Only transform and opacity move
+ * (and grid-template-rows for a fold's height); every move is under about a third of a second;
+ * nothing loops or moves on its own, and pages never animate in. A reader who asks for reduced
+ * motion gets none of it: everything changes at once (the block at the end).
+ */
+:root {
+  /* a key: down fast to a hard stop, held, then back with a pixel's recoil on release */
+  --plate-sink: 2px;
+  --dur-plate-press: 70ms;
+  --ease-plate-press: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-plate-release: 240ms;
+  --ease-plate-release: cubic-bezier(0.2, 0.8, 0.2, 2.2);
+  /* a key's colours, as before */
+  --dur-plate-tint: 150ms;
+  --ease-plate-tint: cubic-bezier(0.4, 0, 0.2, 1);
+  /* a chevron turning */
+  --dur-plate-turn: 260ms;
+  --ease-plate-turn: cubic-bezier(0.6, 0, 0.25, 1.5);
+  /* a fold opening (its height), then the thud of its landing */
+  --dur-plate-fold: 280ms;
+  --ease-plate-fold: cubic-bezier(0.7, 0, 0.2, 1);
+  --dur-plate-thud: 160ms;
+  /* a drawer, sheet, modal or pushed view coming in, with a slight overshoot; going out, faster */
+  --dur-plate-slide: 300ms;
+  --ease-plate-slide: cubic-bezier(0.75, 0, 0.25, 1.12);
+  --dur-plate-exit: 200ms;
+  --ease-plate-exit: cubic-bezier(0.4, 0, 1, 1);
+  /* how far a modal drops into place */
+  --plate-drop: 16px;
+  /* the selected tab's ember travelling to the new tab */
+  --dur-plate-tab: 280ms;
+  --ease-plate-tab: cubic-bezier(0.75, 0, 0.25, 1.25);
+  /* a counter's digits rolling: the base, then each digit moved (at most --plate-odo-steps-max) */
+  --dur-plate-odo: 180ms;
+  --dur-plate-odo-step: 25ms;
+  --plate-odo-steps-max: 6;
+  --ease-plate-odo: cubic-bezier(0.75, 0, 0.25, 1.2);
+  /* a toast dropping in */
+  --dur-plate-toast: 320ms;
+  --ease-plate-toast: cubic-bezier(0.7, 0, 0.3, 1.35);
+}
+
+/* ---- Keys (components/ui/button.tsx): the press is `active:translate-y-plate-sink` ---- */
+.motion-key {
+  transition:
+    color var(--dur-plate-tint) var(--ease-plate-tint),
+    background-color var(--dur-plate-tint) var(--ease-plate-tint),
+    border-color var(--dur-plate-tint) var(--ease-plate-tint),
+    text-decoration-color var(--dur-plate-tint) var(--ease-plate-tint),
+    fill var(--dur-plate-tint) var(--ease-plate-tint),
+    stroke var(--dur-plate-tint) var(--ease-plate-tint),
+    transform var(--dur-plate-release) var(--ease-plate-release);
+}
+
+.motion-key:active {
+  transition:
+    color var(--dur-plate-tint) var(--ease-plate-tint),
+    background-color var(--dur-plate-tint) var(--ease-plate-tint),
+    border-color var(--dur-plate-tint) var(--ease-plate-tint),
+    text-decoration-color var(--dur-plate-tint) var(--ease-plate-tint),
+    fill var(--dur-plate-tint) var(--ease-plate-tint),
+    stroke var(--dur-plate-tint) var(--ease-plate-tint),
+    transform var(--dur-plate-press) var(--ease-plate-press);
+}
+
+/* ---- Chevrons: every one that turns (an open row's, a card's, a disclosure's) ---- */
+svg.lucide-chevron-down,
+svg.lucide-chevron-up,
+svg.lucide-chevron-right,
+svg.lucide-chevron-left {
+  transition: transform var(--dur-plate-turn) var(--ease-plate-turn);
+}
+
+/* ---- Folds (components/ui/fold.tsx): settled, the fold and its clip are no boxes at all ---- */
+.motion-fold,
+.motion-fold > .motion-fold-clip {
+  display: contents;
+}
+
+.motion-fold:is([data-fold="opening"], [data-fold="closing"]) {
+  display: grid;
+  grid-template-rows: 1fr;
+  min-width: 0;
+}
+
+.motion-fold:is([data-fold="opening"], [data-fold="closing"]) > .motion-fold-clip {
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.motion-fold[data-fold="opening"] {
+  animation: plate-unfold var(--dur-plate-fold) var(--ease-plate-fold) both;
+}
+
+.motion-fold[data-fold="closing"] {
+  animation: plate-shut var(--dur-plate-exit) var(--ease-plate-exit) both;
+}
+
+/* the container a fold opened in lands (lib/motion/play-once.ts) */
+[data-plate-thud] {
+  animation: plate-thud var(--dur-plate-thud) ease-out;
+}
+
+@keyframes plate-unfold {
+  from {
+    grid-template-rows: 0fr;
+  }
+  to {
+    grid-template-rows: 1fr;
+  }
+}
+
+@keyframes plate-shut {
+  from {
+    grid-template-rows: 1fr;
+  }
+  to {
+    grid-template-rows: 0fr;
+  }
+}
+
+@keyframes plate-thud {
+  0% {
+    transform: translateY(0);
+  }
+  35% {
+    transform: translateY(2px);
+  }
+  70% {
+    transform: translateY(-1px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+/* ---- Surfaces (components/ui/surface-root.tsx): Radix's data-state says which way ---- */
+[data-surface-scrim][data-state="open"] {
+  animation: plate-fade-in var(--dur-plate-slide) ease-out;
+}
+
+[data-surface-scrim][data-state="closed"] {
+  animation: plate-fade-out var(--dur-plate-exit) var(--ease-plate-exit) forwards;
+}
+
+[data-surface="drawer"][data-state="open"] {
+  animation: plate-in-right var(--dur-plate-slide) var(--ease-plate-slide);
+}
+
+[data-surface="drawer"][data-state="closed"] {
+  animation: plate-out-right var(--dur-plate-exit) var(--ease-plate-exit) forwards;
+}
+
+[data-surface="sheet"][data-state="open"] {
+  animation: plate-in-bottom var(--dur-plate-slide) var(--ease-plate-slide);
+}
+
+[data-surface="sheet"][data-state="closed"] {
+  animation: plate-out-bottom var(--dur-plate-exit) var(--ease-plate-exit) forwards;
+}
+
+[data-surface="modal"][data-state="open"] {
+  animation: plate-in-drop var(--dur-plate-slide) var(--ease-plate-slide);
+}
+
+[data-surface="modal"][data-state="closed"] {
+  animation: plate-out-drop var(--dur-plate-exit) var(--ease-plate-exit) forwards;
+}
+
+/* a view pushed over another slides in over it, its frame clipping it on the way */
+[data-surface-pane][data-pushing] {
+  animation: plate-in-right var(--dur-plate-slide) var(--ease-plate-slide);
+}
+
+[data-surface]:has([data-surface-pane][data-pushing]) {
+  overflow-x: clip;
+}
+
+@keyframes plate-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes plate-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes plate-in-right {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes plate-out-right {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes plate-in-bottom {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes plate-out-bottom {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+/* the modal is centred by its own translate(-50%, -50%), which these keep */
+@keyframes plate-in-drop {
+  from {
+    transform: translate(-50%, calc(-50% - var(--plate-drop)));
+    opacity: 0;
+  }
+}
+
+@keyframes plate-out-drop {
+  to {
+    transform: translate(-50%, calc(-50% - var(--plate-drop) / 2));
+    opacity: 0;
+  }
+}
+
+/* ---- Tabs (components/ui/tabs.tsx): the ember travels from the tab left to the one picked ---- */
+[data-gem][data-plate-travel] {
+  position: relative;
+  z-index: 1;
+  animation: plate-travel var(--dur-plate-tab) var(--ease-plate-tab);
+}
+
+@keyframes plate-travel {
+  from {
+    transform: translateX(var(--plate-travel-from, 0px));
+  }
+}
+
+/* ---- Counters (components/ui/odometer.tsx): each changed digit rolls on its own strip ---- */
+.motion-odo-col {
+  position: relative;
+  display: inline-block;
+}
+
+.motion-odo-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.motion-odo-strip {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  height: 1000%;
+  flex-direction: column;
+  text-align: center;
+  transform: translateY(var(--odo-to));
+  animation: plate-odometer
+    calc(
+      var(--dur-plate-odo) + min(var(--odo-steps), var(--plate-odo-steps-max)) *
+        var(--dur-plate-odo-step)
+    )
+    var(--ease-plate-odo) both;
+}
+
+.motion-odo-strip > span {
+  flex: 1 1 0;
+}
+
+@keyframes plate-odometer {
+  from {
+    transform: translateY(var(--odo-from));
+  }
+  to {
+    transform: translateY(var(--odo-to));
+  }
+}
+
+/* ---- Toasts (sonner): drop in; a swipe and the way out stay sonner's own ---- */
+[data-sonner-toaster]
+  [data-sonner-toast][data-mounted="true"]:not([data-removed="true"]):not([data-swiping="true"]) {
+  transition:
+    transform var(--dur-plate-toast) var(--ease-plate-toast),
+    opacity var(--dur-plate-toast) ease-out,
+    height var(--dur-plate-toast) var(--ease-plate-fold),
+    box-shadow 200ms;
+}
+
+/* ---- Reduced motion: none of it, everything at once (sonner's own block stills the toasts) ---- */
+@media (prefers-reduced-motion: reduce) {
+  .motion-key,
+  .motion-key:active,
+  svg.lucide-chevron-down,
+  svg.lucide-chevron-up,
+  svg.lucide-chevron-right,
+  svg.lucide-chevron-left {
+    transition: none;
+  }
+
+  .motion-fold[data-fold],
+  [data-plate-thud],
+  [data-surface-scrim][data-state],
+  [data-surface][data-state],
+  [data-surface-pane][data-pushing],
+  [data-gem][data-plate-travel],
+  .motion-odo-strip {
+    animation: none;
+  }
+}

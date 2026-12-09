@@ -2,6 +2,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { ChevronDown, TriangleAlert } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
+import { Fold } from "@/components/ui/fold";
 import { cn } from "@/lib/utils";
 
 import type { HealthLine } from "../../types/warband-sheet";
@@ -108,7 +109,7 @@ export default function HealthCheck({
           {lines.length} {lines.length === 1 ? "thing" : "things"} to look at
         </span>
       </button>
-      {collapsed ? null : (
+      <Fold open={!collapsed}>
         <ul className="m-0 flex list-none flex-col border-t border-line p-0">
           {lines.map((line, index) => (
             <li key={`${line.code}-${index}`} className="border-t border-line first:border-t-0">
@@ -116,7 +117,7 @@ export default function HealthCheck({
             </li>
           ))}
         </ul>
-      )}
+      </Fold>
     </Card>
   );
 }

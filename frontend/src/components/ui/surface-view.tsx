@@ -69,6 +69,7 @@ export function SurfaceView({
       dock={dock}
       footer={footer}
       hidden={index !== frame.views.length - 1}
+      pushed
     >
       {children}
     </SurfacePane>,

@@ -57,6 +57,10 @@ module.exports = {
         "fill-tab-on": "var(--fill-tab-on)",
         "fill-warning": "var(--fill-warning)",
       },
+      // the iron plate's motion (styles/motion.css): a key's press sinks it `translate-y-plate-sink`
+      translate: {
+        "plate-sink": "var(--plate-sink)",
+      },
       boxShadow: {
         bevel: "var(--shadow-bevel)",
         lift: "var(--shadow-lift)",

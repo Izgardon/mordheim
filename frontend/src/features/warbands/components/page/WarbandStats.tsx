@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { GameIcon, type GameIconName } from "@/components/ui/game-icons";
+import { Odometer } from "@/components/ui/odometer";
 import { FIT_VALUE, useFitRow } from "@/lib/use-fit-row";
 import { cn } from "@/lib/utils";
 
@@ -51,7 +52,8 @@ function StatValue({ label, value, unit, hint, onClick }: Total) {
     "block w-full overflow-hidden whitespace-nowrap text-left font-display text-[26px] font-bold text-head";
   const shown = (
     <>
-      {value} {unit ? <span className="text-[0.5em] font-semibold text-faint">{unit}</span> : null}
+      <Odometer value={value} />{" "}
+      {unit ? <span className="text-[0.5em] font-semibold text-faint">{unit}</span> : null}
     </>
   );
   if (!onClick) {

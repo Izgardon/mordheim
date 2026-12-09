@@ -1,6 +1,7 @@
 import { Minus, Plus } from "lucide-react";
 
 import { IconButton } from "@/components/ui/icon-button";
+import { Odometer } from "@/components/ui/odometer";
 import type { CampaignSummary } from "@/features/campaigns/types/campaign-types";
 import { formatFee } from "@/features/hirelings/fees";
 
@@ -45,7 +46,9 @@ export default function UnitXp({
           ) : null}
           <div className="flex min-w-40 flex-1 flex-col gap-1">
             <XpTrack xp={xp.xp} thresholds={xp.thresholds} ready={xp.advanceReady} />
-            <span className="font-mono text-xs text-muted-foreground">{xp.text}</span>
+            <span className="font-mono text-xs text-muted-foreground">
+              <Odometer value={xp.text} />
+            </span>
           </div>
           {canEdit ? (
             <IconButton aria-label="One XP more" className="h-9 w-9" onClick={() => onXp(1)}>

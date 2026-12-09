@@ -10,6 +10,7 @@
 @import "@fontsource/cinzel/700.css";
 @import "./features/rules/styles/rules.css";
 @import "./styles/forge/forge.css";
+@import "./styles/motion.css";
 
 @tailwind base;
 @tailwind components;

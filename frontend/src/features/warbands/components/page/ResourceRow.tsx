@@ -2,6 +2,7 @@ import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { EllipsisVertical, Minus, Plus } from "lucide-react";
 
 import { IconButton } from "@/components/ui/icon-button";
+import { Odometer } from "@/components/ui/odometer";
 
 import type { WarbandResource } from "../../types/warband-types";
 
@@ -54,7 +55,7 @@ export default function ResourceRow({
           </IconButton>
         ) : null}
         <span className="min-w-[26px] text-center font-display text-2xl font-semibold text-head">
-          {resource.amount}
+          <Odometer value={resource.amount} />
         </span>
         {canEdit ? (
           <>
