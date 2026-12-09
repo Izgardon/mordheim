@@ -3425,6 +3425,11 @@
       "how": "overrides.json"
     },
     {
+      "name": "Ark'il'hes, Daemon Prince of Arkhar",
+      "setting": "mutiny-in-marienburg",
+      "how": "overrides.json"
+    },
+    {
       "name": "Belandysh, Condemned Champion of Chen",
       "setting": "border-town-burning",
       "how": "mordheimer"
@@ -3687,6 +3692,11 @@
     {
       "name": "The Headsman",
       "setting": "grade-3",
+      "how": "overrides.json"
+    },
+    {
+      "name": "The South Dock Strangler",
+      "setting": "mutiny-in-marienburg",
       "how": "overrides.json"
     },
     {

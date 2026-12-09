@@ -481,8 +481,8 @@ class HirelingSeederTests(TestCase):
         output = run("seed_dramatis_personae")
 
         self.assertIn(
-            "Created: 64, updated: 0.", output
-        )  # the Marienburg Annual's five and Mutiny in Marienburg's three among them
+            "Created: 66, updated: 0.", output
+        )  # the Marienburg Annual's five and Mutiny in Marienburg's five among them
         aenur = DramatisPersona.objects.get(name="Aenur, the Sword of Twilight")
         self.assertEqual((aenur.hire_fee["gold"], aenur.stays, aenur.weapon_skill), (150, "one_battle", 8))
         self.assertFalse(aenur.for_everyone)

@@ -361,6 +361,154 @@
     }
   },
   {
+    "name": "Ark'il'hes, Daemon Prince of Arkhar",
+    "description": "A Kurgan warlord who rose to daemonhood after taking Cathay in the Second Siege, then was banished to the Realm of Chaos by a priest of Morr; a century on, cultists may summon him again. The book also gives him 75 experience points.",
+    "movement": 8,
+    "weapon_skill": 7,
+    "ballistic_skill": 3,
+    "strength": "4/7",
+    "toughness": "5/6",
+    "wounds": 4,
+    "initiative": 6,
+    "attacks": "3/6",
+    "leadership": 9,
+    "armour_save": "4+",
+    "large": false,
+    "caster": "No",
+    "specials": [
+      {
+        "name": "Summoning the Prince",
+        "description": "Once the warband has a summoning circle from the Lodge, a Wizard who knows Chaos magic (the Rituals of Dhar or of Hashut among them) may draw the circle during a match: place a 4\" blast template in front of him. Drawing it takes his whole turn. The ritual then takes D3 turns, during which he can do nothing but concentrate. At the end of them the Prince appears, though he isn't fully corporeal until the start of the warband's next turn.\n\nUntil he is, an enemy may stop the ritual in one of two ways: by making the Wizard lose a wound, knocking him down or taking him out of action, or by disrupting the circle, which any fighter does by moving into contact with it. Roll on the Summoning Disruption table once for each fighter who does.\n\nD6 | Result\n1 | Oh, shit! It is too late: the Daemon has already fully manifested. The circle is removed and the Daemon charges the fighter who disrupted it at once.\n2-3 | Clumsy Kick. The fighter fails to disrupt the circle. Nothing happens.\n4-5 | Fade Away. The circle breaks before the Daemon fully materialises. Remove the circle and the Daemon.\n6 | Rampage! The Daemon breaks free of the summoner's will. The circle is removed and the Daemon charges the fighter who summoned him at once. From then on he behaves as an aggressive roaming creature."
+      },
+      {
+        "name": "Demonic Essence",
+        "description": "He can't hold his form in the mortal world for long and must be summoned each game. To summon him again after using the circle successfully, the warband pays his upkeep: the supplies for a new circle."
+      },
+      {
+        "name": "Leader",
+        "description": "Any warrior within 6\" of him may use his Leadership for Leadership tests. He is always the leader of any warband he joins."
+      },
+      {
+        "name": "Mark of Arkhar",
+        "description": "He has the Mark of Arkhar as the Marauders of Chaos describe it: he is subject to frenzy (added into his profile)."
+      },
+      {
+        "name": "Bloated Foulness",
+        "description": ""
+      },
+      {
+        "name": "Regeneration",
+        "description": ""
+      },
+      {
+        "name": "Cause Fear",
+        "description": ""
+      },
+      {
+        "name": "Daemonic Aura",
+        "description": "He has a natural 5+ armour save, which magic weapons and spells negate. His attacks count as magical."
+      },
+      {
+        "name": "Flying",
+        "description": "He triples his Movement when running, and ignores terrain when moving."
+      },
+      {
+        "name": "Chosen Servant of Chaos",
+        "description": "Taken out of action, he doesn't drop his Chaos artefacts: roll for his serious injuries at once instead. If he dies, place markers for the artefacts."
+      },
+      {
+        "name": "Immune to Poison",
+        "description": ""
+      },
+      {
+        "name": "Immune to Psychology",
+        "description": "He is immune to psychology and automatically passes every Leadership test, his warband's Rout tests included."
+      },
+      {
+        "name": "Broadsword of Damnation",
+        "description": "A Chaos artefact that counts as a double-handed weapon. A warrior taken out of action by a critical hit from it becomes a Spawn of Chaos under the Chaos player's control, and dies permanently after the battle. Nothing destroys or breaks it: not the Sword Breaker's Trap Blade, a Whip's Disarm or anything else that would break a weapon."
+      },
+      {
+        "name": "Dragon Scale Armour",
+        "description": "A Chaos artefact: a 4+ armour save that can't be lowered past 6+. A spell targeting the wearer fails on a D6 roll of 4+ (roll once for a spell such as Silver Arrows of Arha, not once for each arrow). It doesn't stop its wearer casting spells or rituals of his own."
+      },
+      {
+        "name": "Ghartok's Skull",
+        "description": "A Chaos artefact that counts as a helmet. When its wearer is wounded by a critical hit, on a D6 roll of 4+ the hit counts as a normal one instead. Unlike other armour it doesn't stop its wearer casting spells or rituals."
+      },
+      {
+        "name": "Liber Chaotica",
+        "description": "A Chaos artefact holding all the rituals of Tchar, Onogal, Shornaal and Chaos Undivided (the Chaos Rituals). A spellcaster holding it may use every spell of his own list, though he must still learn a spell twice (spend two skills) to lower its Difficulty for good. A non-spellcaster may pick one random spell from the Rituals of Chaos Undivided before the battle, and try to cast it as a spellcaster would. A leader with the Mark of Arkhar has a 2+ save against magic, and is immune to every Chaos ritual, the Rituals of Hashut included."
+      },
+      {
+        "name": "Stone of Luck",
+        "description": "He may re-roll one dice per game."
+      },
+      {
+        "name": "Bone Bow",
+        "description": "Range 36\", Strength as user (4)."
+      }
+    ],
+    "skills": [
+      "Mighty Blow",
+      "Strongman",
+      "Resilient"
+    ],
+    "spells": [],
+    "equipment": [
+      {
+        "item": "Double-handed Weapon",
+        "quantity": 1,
+        "shown_as": "Broadsword of Damnation"
+      },
+      {
+        "item": "Helmet",
+        "quantity": 1,
+        "shown_as": "Ghartok's Skull"
+      },
+      {
+        "item": "Rabbit's Foot",
+        "quantity": 1
+      },
+      {
+        "item": "Holy (Unholy) Relic",
+        "quantity": 1,
+        "shown_as": "Unholy Relic"
+      },
+      {
+        "item": "Healing Herbs",
+        "quantity": 1
+      }
+    ],
+    "dramatis_persona": {
+      "hire_fee": {
+        "kind": "gold",
+        "gold": 200,
+        "dice": null,
+        "dice_multiplier": null,
+        "resources": [],
+        "note": "And D6 campaign points."
+      },
+      "upkeep_fee": {
+        "kind": "gold",
+        "gold": 50,
+        "dice": null,
+        "dice_multiplier": null,
+        "resources": [],
+        "note": "And D3 campaign points, each time he is summoned again."
+      },
+      "unique_to": "Only a warband with the Summoning Circle from the Lodge may hire him.",
+      "warbands": [],
+      "available_skill_types": [],
+      "available_special_skills": [],
+      "grade": "2b",
+      "rating": 136,
+      "race": "Daemon",
+      "stays": "always",
+      "payment_note": ""
+    }
+  },
+  {
     "name": "Belandysh, Condemned Champion of Chen",
     "description": "Belandysh was once a powerful Chaos Champion and Chieftain to the Tribe of the Rising Eagle, notable for their devotion to Chen, as Tchar is known amongst the Hung. When he turned from Chen’s paths, the Lord of Change blessed Belandysh in punishment, mutating the champion into a living symbol of constant change, gifting Belandysh a powerful blade that would deform his enemies into Chaos Spawn. Now he perfectly represents his former patron and can never be free, save in death. Perhaps that is the way the Master of Transfiguration meant for Belandysh to be after all.\n\nTol'Agath: M 8, WS 3, BS 0, S D6, T D6, W 1, I 3, A 1, Ld 5.\nYou need to add Tol'Agath's profile yourself: a hire holds only his own.\n\nAlso carries: Broadsword of Damnation.\nAlso has: Ride.",
     "movement": 4,
@@ -3083,7 +3231,7 @@
   },
   {
     "name": "Lisette Leerer",
-    "description": "Saleswoman and enforcer for the League of Gentlemen Entrepreneurs, the most powerful crime organisation in the Free City of Marienburg.",
+    "description": "An assassin, saleswoman and enforcer for the League of Gentlemen Entrepreneurs, Marienburg's most powerful crime organisation.",
     "movement": 4,
     "weapon_skill": 6,
     "ballistic_skill": 6,
@@ -3520,7 +3668,7 @@
   },
   {
     "name": "Mor'Kahn, the Black Sea Devil",
-    "description": "A Dark Elf corsair from Marienburg's campaign, disfigured in the warp and masked in burnished gold. The Annual prints his Attacks as 3/4; his profile holds 3.",
+    "description": "A Dark Elf corsair from Marienburg's campaign, disfigured in the warp and masked in burnished gold.",
     "movement": 5,
     "weapon_skill": 7,
     "ballistic_skill": 5,
@@ -3528,7 +3676,7 @@
     "toughness": 4,
     "wounds": 3,
     "initiative": 6,
-    "attacks": 3,
+    "attacks": "3/4",
     "leadership": 10,
     "armour_save": null,
     "large": false,
@@ -4264,7 +4412,7 @@
     "specials": [
       {
         "name": "Immune to Psychology",
-        "description": ""
+        "description": "He is immune to psychology and automatically passes every Leadership test he has to take."
       },
       {
         "name": "Scaly Skin",
@@ -4446,7 +4594,7 @@
   },
   {
     "name": "Sam Warble",
-    "description": "The diminutive sleuth is famous for solving Marienburgers' problems for the right price, delving into suspicious characters and uncovering secrets. With a network of more informants than anyone else in the city, Sam Warble can find anything or anyone at a price.",
+    "description": "A halfling private investigator who solves Marienburgers' problems for a price, with more informants than anyone else in the city.",
     "movement": 4,
     "weapon_skill": 5,
     "ballistic_skill": 7,
@@ -4462,7 +4610,7 @@
     "specials": [
       {
         "name": "Bribery",
-        "description": "Sam Warble can never be placed under arrest. Any warrior being placed or already placed under arrest can be released without rolling on the Conviction chart by paying a bribe."
+        "description": "Sam Warble can never be placed under arrest. A warrior being placed or already placed under arrest can be released without rolling on the Conviction chart by paying the constabulary a bribe: gold crowns equal to double the warrior's experience points."
       },
       {
         "name": "Jack of All Trades",
@@ -4477,16 +4625,36 @@
         "description": "Once per game Sam may choose the result of any dice roll he makes, but not one made by another member of the warband."
       },
       {
-        "name": "Stealthy",
-        "description": "Sam can hide even after running, and can run while within 8\" of enemy models if he starts and ends his move hidden."
-      },
-      {
         "name": "True Detective",
         "description": "A warrior taken out of action in close combat by Sam Warble is placed under arrest whenever the injury roll on a D6 is 5-6, unless Sam's warband routed. Equipment belonging to a warrior placed under arrest cannot be kept by the warband unless it was impounded under the campaign's objectives, and confiscated items cannot be sold or traded."
       },
       {
         "name": "Private Eye",
-        "description": "At the start of each battle nominate one of your opponent's warriors as Sam's mark. Treat this as a Bounty Hunter's mark, except that the mark is placed under arrest instead of earning a reward after the battle. Sam has +1 to hit his mark and must always move towards him."
+        "description": "At the start of each battle nominate one of your opponent's warriors as Sam's mark. Treat this as a Bounty Hunter's mark, except that the mark is placed under arrest instead of earning a reward after the battle. Sam has +1 to hit his mark and must always move towards him. Sam's mark may be a suspect thought to be above the law: an Emissary with diplomatic immunity or a member of the League."
+      },
+      {
+        "name": "Ithilmar and Gromril Swords",
+        "description": "Of his two short swords, one is ithilmar and the other gromril, each with its material's rules."
+      },
+      {
+        "name": "Unarmed Fighter",
+        "description": "Sam suffers no penalties for fighting unarmed."
+      },
+      {
+        "name": "Disarm",
+        "description": "A critical hit by Sam always has the same result: he knocks his opponent's weapon from his hand (if the opponent carries two, roll to see which). For the rest of this combat the opponent fights with whatever back-up weapon his equipment holds, or unarmed if he has none. Roll to wound and take armour saves as normal."
+      },
+      {
+        "name": "Fleet Footed",
+        "description": "Sam may flee from enemies to escape from a combat without them striking any blows on him."
+      },
+      {
+        "name": "Underworld Contacts",
+        "description": "A Hero visiting a bordello, casino, dream parlour or the like (see Infamous Haunts) with Sam, while the warband has him hired, may re-roll any dice he rolls there. The second result must be accepted."
+      },
+      {
+        "name": "Very Resilient",
+        "description": "Sam has +1 Toughness, already in his profile, which takes him past the usual maximum for a halfling."
       }
     ],
     "skills": [
@@ -4495,13 +4663,15 @@
       "Haggle",
       "Spry",
       "Hide in Shadows",
-      "Step Aside"
+      "Step Aside",
+      "Stealthy"
     ],
     "spells": [],
     "equipment": [
       {
         "item": "Sword",
-        "quantity": 2
+        "quantity": 2,
+        "shown_as": "Short Sword"
       },
       {
         "item": "Sling",
@@ -5399,6 +5569,83 @@
     }
   },
   {
+    "name": "The South Dock Strangler",
+    "description": "A serial killer haunting Marienburg's South Docks, who is secretly one of the campaign's own heroes.",
+    "movement": "-",
+    "weapon_skill": "-",
+    "ballistic_skill": "-",
+    "strength": "-",
+    "toughness": "-",
+    "wounds": "-",
+    "initiative": "-",
+    "attacks": "-",
+    "leadership": "-",
+    "armour_save": null,
+    "large": false,
+    "caster": "No",
+    "specials": [
+      {
+        "name": "Profile Left Blank",
+        "description": "The book prints his profile, equipment and skills blank for your campaign to decide: set them on his card once he is hired."
+      },
+      {
+        "name": "Who Is the Strangler?",
+        "description": "Before he can be hired his identity must be found. When he first appears, list every Hero then in the campaign as a suspect (the book gives an evidence sheet: the suspects with their warbands, and the murders put down to the Strangler). From then on strike a Hero from the list whenever the Strangler appears in a game that Hero is in, and whenever the Hero dies permanently, unless the Strangler killed him: he may have staged his own death. When one name is left, the Strangler is identified and arrested at once. If he is arrested by being captured during his random happening, pick the Strangler at random from the names left. Once revealed, he never returns to his old warband: strike him from its roster."
+      },
+      {
+        "name": "Immune to Psychology",
+        "description": ""
+      },
+      {
+        "name": "Cause Fear",
+        "description": ""
+      },
+      {
+        "name": "Strangle",
+        "description": "When he charges he may give up his normal attacks to make two unarmed attacks. If both hit, each player rolls a D6 and adds his model's Strength, the Strangler +2 more. If the defender scores higher he breaks free and the combat goes on as normal; if the Strangler scores higher, the victim dies permanently."
+      }
+    ],
+    "skills": [
+      "Infiltration",
+      "Scale Sheer Surfaces",
+      "Ambidextrous"
+    ],
+    "spells": [],
+    "equipment": [],
+    "dramatis_persona": {
+      "hire_fee": {
+        "kind": "gold",
+        "gold": null,
+        "dice": null,
+        "dice_multiplier": null,
+        "resources": [
+          {
+            "resource": "Campaign points",
+            "amount": 1
+          }
+        ],
+        "note": "Free to the warband that rescues him."
+      },
+      "upkeep_fee": {
+        "kind": "none",
+        "gold": null,
+        "dice": null,
+        "dice_multiplier": null,
+        "resources": [],
+        "note": ""
+      },
+      "unique_to": "Any warband except those following the Guarding the Peace or Drowning the Witch plots. He stays one match at a time, and a warband that hired him for the last match can't hire him again.",
+      "warbands": [],
+      "available_skill_types": [],
+      "available_special_skills": [],
+      "grade": "2b",
+      "rating": 60,
+      "race": "",
+      "stays": "one_battle",
+      "payment_note": ""
+    }
+  },
+  {
     "name": "Trancas Quendalmanliye",
     "description": "A Wood Elf charlatan who keeps the casino door, and a wizard's apprentice turned gambler.",
     "movement": 5,
@@ -5427,21 +5674,22 @@
         "description": "Any friendly model within 6\" of Trancas may re-roll a failed Leadership test with +1 Leadership. This includes Rout tests."
       },
       {
-        "name": "Pick Locks",
-        "description": "When testing to open a locked door, Trancas only needs to make an Initiative test."
-      },
-      {
         "name": "Hate Orcs and Dark Elves",
         "description": "Trancas hates Orcs and Goblins, and Dark Elves as well."
       },
       {
         "name": "Amulet of Thrice-Blessed Copper",
         "description": "On a successful Toughness test Trancas is unaffected by any poison attack. Non-magical weapons inflict 1 Wound less when he is attacked in hand-to-hand combat."
+      },
+      {
+        "name": "Lasso",
+        "description": "His lasso counts as a net, except that it can never be discarded."
       }
     ],
     "skills": [
       "Excellent Sight",
-      "Luck"
+      "Luck",
+      "Pick Locks"
     ],
     "spells": [],
     "equipment": [
@@ -5451,7 +5699,8 @@
       },
       {
         "item": "Net",
-        "quantity": 1
+        "quantity": 1,
+        "shown_as": "Lasso"
       },
       {
         "item": "Elven Boots",

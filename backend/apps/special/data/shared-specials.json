@@ -813,6 +813,26 @@
       "why": "Automatically passes all Leadership-based tests."
     },
     {
+      "name": "Immune to Psychology (Oxyotl)",
+      "rule": "Immune to Psychology",
+      "owners": [
+        {
+          "dramatis_persona": "Oxyotl"
+        }
+      ],
+      "why": "Automatically passes all Leadership tests."
+    },
+    {
+      "name": "Immune to Psychology (Ark'il'hes)",
+      "rule": "Immune to Psychology",
+      "owners": [
+        {
+          "dramatis_persona": "Ark'il'hes, Daemon Prince of Arkhar"
+        }
+      ],
+      "why": "Automatically passes all Leadership tests, his warband's Rout tests included."
+    },
+    {
       "name": "Immune to Psychology (Madbrains)",
       "rule": "Immune to Psychology",
       "owners": [

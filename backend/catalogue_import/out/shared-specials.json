@@ -745,6 +745,16 @@
       "name": "Immune to Psychology (Ippan Shu)"
     },
     {
+      "owner": "Oxyotl",
+      "rule": "Immune to Psychology",
+      "name": "Immune to Psychology (Oxyotl)"
+    },
+    {
+      "owner": "Ark'il'hes, Daemon Prince of Arkhar",
+      "rule": "Immune to Psychology",
+      "name": "Immune to Psychology (Ark'il'hes)"
+    },
+    {
       "owner": "Nightmare",
       "rule": "Immune to Psychology (Mount)",
       "name": "Immune to Psychology (Nightmare)"
@@ -1052,16 +1062,6 @@
       "name": "Hatred (Grave Robber)"
     },
     {
-      "owner": "Halfling Thief",
-      "rule": "Pick Locks",
-      "name": "Pick Locks (Halfling Thief)"
-    },
-    {
-      "owner": "Trancas Quendalmanliye",
-      "rule": "Pick Locks",
-      "name": "Pick Locks (Trancas Quendalmanliye)"
-    },
-    {
       "owner": "Chaos Centaur",
       "rule": "Drunken",
       "name": "Drunken (Chaos Centaur)"
@@ -1107,14 +1107,14 @@
       "name": "Fly (Aksho'akhash the Vile Dreadwing, Lord of the Carrion Throne)"
     },
     {
-      "owner": "Ninja Gnoblar",
-      "rule": "Stealthy",
-      "name": "Stealthy (Ninja Gnoblar)"
+      "owner": "Halfling Pimp",
+      "rule": "Underworld Contacts",
+      "name": "Underworld Contacts (Halfling Pimp)"
     },
     {
       "owner": "Sam Warble",
-      "rule": "Stealthy",
-      "name": "Stealthy (Sam Warble)"
+      "rule": "Underworld Contacts",
+      "name": "Underworld Contacts (Sam Warble)"
     },
     {
       "owner": "Bertha Bestraufrung, High Matriarch of the Sisterhood",

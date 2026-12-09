@@ -170,8 +170,11 @@ class SeedAllTests(TestCase):
                 # each characteristic an injury lowers gives its injury as a special (William, 1 Dec 2026), 8 more;
                 # the Plague Cart's and the Slaaneshi Devout's later profiles as rules of their own (the lists audit,
                 # 7 Dec 2026), 2 more; Mutiny in Marienburg's priests' 19 rules of their own and the Annual's
-                # wizards' 9, and the Miracle Worker and Battle Wizard they share (William, 8 Dec 2026), 30 more
-                "Special": 2034,
+                # wizards' 9, and the Miracle Worker and Battle Wizard they share (William, 8 Dec 2026), 30 more;
+                # Mutiny in Marienburg's personae against their pages (9 Dec 2026): Ark'il'hes' 14 rules of his own,
+                # the South Dock Strangler's 3, Sam Warble's 6 more less his Stealthy (the skill), Trancas's Lasso
+                # for his Pick Locks (the skill) and Oxyotl's Immune to Psychology kept his own, 23 more
+                "Special": 2057,
                 # 14 mounts, 10 pets (the Sorcerous Society's four familiars), 39 creatures (17 from MiM, 28 Border
                 # Town Burning's Beasts of the East)
                 # 15 mounts (the Sealed City's Beast of Burden the newest), 12 pets (the Sorcerous Society's four
@@ -186,16 +189,18 @@ class SeedAllTests(TestCase):
                 # (the items audit, 27 Nov 2026)
                 "BestiaryEntry": 97,
                 # the Dark Elf Corsairs' three Specialists (their Assassin is our Dark Elf Assassin), Mutiny in
-                # Marienburg's eleven Specialists and three Dramatis Personae, and broheim's hired sword section's
-                # 35 (Karak Azgal 6, Mousillon 6, Khemri 3, the Sealed City 6, Sartosa 6, the fan-made trees 8)
+                # Marienburg's eleven Specialists (its three Dramatis Personae are personae since 9 Dec 2026), and
+                # broheim's hired sword section's 35 (Karak Azgal 6, Mousillon 6, Khemri 3, the Sealed City 6,
+                # Sartosa 6, the fan-made trees 8)
                 # the Cardinal of Contagion, whose stats William confirmed (13 Nov 2026), makes the fan-made trees 9
                 # the Marienburg Annual's three and its five Workin' Boyz (William, 23 Nov 2026)
                 # Mutiny in Marienburg's eleven Miracle Workers and the Annual's eight battle wizards (8 Dec 2026)
                 "HiredSword": 149,
-                # mordheimer's 30 and our own 31 (apps/hirelings/data/dramatis-personae.json: Karak Azgal 5,
-                # Sartosa 5, Albion 2, Khemri 1, the fan-made trees 13, the Marienburg Annual 5), through the
-                # catalogue import
-                "DramatisPersona": 64,
+                # mordheimer's 30 and our own 36 (apps/hirelings/data/dramatis-personae.json: Karak Azgal 5,
+                # Sartosa 5, Albion 2, Khemri 1, the fan-made trees 13, the Marienburg Annual 5, Mutiny in Marienburg
+                # 5: its three, moved from the hired swords, and the South Dock Strangler and Ark'il'hes, 9 Dec 2026),
+                # through the catalogue import
+                "DramatisPersona": 66,
                 "WarbandTemplate": 149,  # mordheimer's New Warband Format pages (Tileans (old) left out), the PDFs' (the first seven grade 3 warbands and Athel Loren's four among them) and the two web pages'; the Arabian Tribes serve all three tribes
             },
         )
@@ -399,9 +404,9 @@ class SeedAllTests(TestCase):
                     114,
                     0,
                     13,
-                    11,
+                    13,
                     37,
-                ),  # fighters, upgrades, hired swords, dramatis personae (Nibbles' Horrible Scars), beasts (13 of the East, 12 Marienburg's, 9 the Annual's)
+                ),  # fighters, upgrades, hired swords, dramatis personae (Nibbles' Horrible Scars, the South Dock Strangler, Ark'il'hes), beasts (13 of the East, 12 Marienburg's, 9 the Annual's)
                 "Stupidity": (11, 0, 0, 0, 4),  # Marienburg's Troll and Chaos Troll
                 "Immune to Psychology": (
                     66,
@@ -409,8 +414,8 @@ class SeedAllTests(TestCase):
                     4,
                     7,
                     1,
-                ),  # Marienburg's Cultists of Chaos, the Annual's two Chaos swords and Oxyotl; the Headless Horseman's his own
-                "Immune to Poison": (63, 0, 4, 5, 8),
+                ),  # Marienburg's Cultists of Chaos, the Annual's two Chaos swords and the South Dock Strangler; the Headless Horseman's, Oxyotl's and Ark'il'hes' their own
+                "Immune to Poison": (63, 0, 4, 6, 8),  # Ark'il'hes among the personae
                 "Hideous": (
                     0,
                     7,
@@ -447,6 +452,9 @@ class SeedAllTests(TestCase):
                 "Immune to Psychology (Belandysh)": "dramatis_persona",
                 "Immune to Psychology (Ippan Shu)": "dramatis_persona",
                 "Immune to Psychology (The Headless Horseman)": "dramatis_persona",  # still rolls on Whoa Boy!
+                # both pass every Leadership test, Ark'il'hes his warband's Rout tests too (9 Dec 2026)
+                "Immune to Psychology (Oxyotl)": "dramatis_persona",
+                "Immune to Psychology (Ark'il'hes)": "dramatis_persona",
                 "Immune to Psychology (Nightmare)": "beast",  # a mount's book rule only beasts hold (7 Nov 2026)
                 # the daemons', plants' and Terracotta Soldier's of the East: every Leadership-based test passed
                 "Immune to Psychology (Beasts of the East)": "beast",
