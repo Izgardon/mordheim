@@ -1,7 +1,8 @@
 /**
  * Starting a campaign: the published campaign at the top (Mordheim to begin with). Picking one
- * shows what it sets, its pages greyed and still clickable, and its settings ticked on top of the
- * grade preset's; departing from one of its pages warns and is allowed.
+ * shows what it sets, its settings greyed and still clickable, and its settings ticked on top of
+ * the grade preset's; departing from one warns and is allowed. The campaign type says what it
+ * means, and More settings holds the rest (William, 10 Dec 2026).
  */
 import { screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -93,6 +94,11 @@ describe("the campaign you are playing", () => {
       preset_id: 1,
       preset: "1c",
       enable_locations: false,
+      enable_campaign_points: false,
+      enable_map: false,
+      max_heroes: 6,
+      hero_death_roll: "d66",
+      default_resource_name: "Wyrdstone",
     });
   });
 
@@ -102,6 +108,7 @@ describe("the campaign you are playing", () => {
 
     await user.selectOptions(await screen.findByRole("combobox", { name: "Playing" }), "2");
     expect(screen.getByText(/It sets Trade locations on\./)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /More settings/ }));
     const locations = screen.getByRole("button", { name: "Trade locations" });
     expect(locations).toHaveAttribute("aria-pressed", "true");
 
@@ -117,5 +124,59 @@ describe("the campaign you are playing", () => {
       enable_locations: false,
       setting_ids: [1, 9],
     });
+  });
+});
+
+describe("the campaign type", () => {
+  it("is a normal campaign until one is picked, says what each enables, and warns for both", async () => {
+    const onCreate = vi.fn().mockResolvedValue(undefined);
+    const user = await openDialog(onCreate);
+    expect(screen.getByText(/A normal campaign/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Campaign points" }));
+    expect(screen.queryByText(/A normal campaign/)).not.toBeInTheDocument();
+    expect(screen.getByText(/follows a plot/)).toBeInTheDocument();
+    expect(screen.queryByText(/they contradict/)).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Campaign map" }));
+    expect(screen.getByText(/districts of Mordheim/)).toBeInTheDocument();
+    expect(screen.getByText(/they contradict\. Feel free to make it work\./)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Start campaign" }));
+    await waitFor(() => expect(onCreate).toHaveBeenCalled());
+    expect(onCreate.mock.calls[0][0]).toMatchObject({
+      enable_campaign_points: true,
+      enable_map: true,
+    });
+  });
+
+  it("sends More settings as changed", async () => {
+    const onCreate = vi.fn().mockResolvedValue(undefined);
+    const user = await openDialog(onCreate);
+
+    await user.click(screen.getByRole("button", { name: /More settings/ }));
+    await user.click(screen.getByRole("button", { name: "Blood pacts" }));
+    await user.selectOptions(screen.getByLabelText("Hero death roll"), "d100");
+    const resource = screen.getByLabelText("Main resource");
+    await user.clear(resource);
+    await user.type(resource, "Treasure");
+
+    await user.click(screen.getByRole("button", { name: "Start campaign" }));
+    await waitFor(() => expect(onCreate).toHaveBeenCalled());
+    expect(onCreate.mock.calls[0][0]).toMatchObject({
+      enable_blood_pacts: true,
+      hero_death_roll: "d100",
+      default_resource_name: "Treasure",
+    });
+  });
+
+  it("asks before closing with anything filled in", async () => {
+    const onCreate = vi.fn().mockResolvedValue(undefined);
+    const user = await openDialog(onCreate);
+
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(
+      await screen.findByRole("alertdialog", { name: "Discard your changes?" })
+    ).toBeInTheDocument();
   });
 });

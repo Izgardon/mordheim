@@ -13,9 +13,7 @@ const plural = (count: number, word: string) => `${count} ${count === 1 ? word :
 /** The campaign-wide switches, in the order the Features row lists them. */
 export const FEATURES = [
   { key: "enable_encampments", label: "Encampments" },
-  { key: "enable_map", label: "Campaign map" },
   { key: "enable_locations", label: "Trade locations" },
-  { key: "enable_campaign_points", label: "Plots and CP" },
   { key: "enable_blood_pacts", label: "Blood pacts" },
   { key: "underdog_experience", label: "Underdog experience" },
   { key: "accolades", label: "Accolades" },

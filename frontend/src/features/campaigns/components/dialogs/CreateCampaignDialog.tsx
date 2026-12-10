@@ -3,30 +3,27 @@ import { useState } from "react";
 
 // components
 import { Button } from "@components/button";
-import { Chip } from "@components/chip";
 import { Input } from "@components/input";
+import { useDiscardChanges } from "@/components/ui/discard-changes";
 import { SidePanel } from "@/components/ui/side-panel";
 import { NumberInput } from "@components/number-input";
 import { useCampaignPresets } from "../../api/preset-queries";
 import { useSettingsList } from "../../api/settings-queries";
 import ContentInPlay from "../settings/ContentInPlay";
-import { defaultPreset, pageDepartures, presetPages } from "../settings/campaign-preset";
+import {
+  CREATE_DEFAULTS,
+  defaultPreset,
+  presetValues,
+  type CreateValues,
+} from "../settings/campaign-preset";
 import { DEFAULT_PRESET } from "../settings/content-in-play";
-import { PRESET_DIM } from "../settings/PresetNote";
 import { Field, FormError } from "../settings/settings-ui";
+import CampaignTypeField from "./CampaignTypeField";
+import CreateCampaignMore from "./CreateCampaignMore";
 import CreateCampaignPreset from "./CreateCampaignPreset";
 // types
 import type { CampaignCreatePayload } from "../../types/campaign-types";
 import { getErrorMessage } from "@/lib/get-error-message";
-import { cn } from "@/lib/utils";
-
-const PAGES = [
-  { key: "enable_encampments", label: "Encampments" },
-  { key: "enable_map", label: "Campaign map" },
-  { key: "enable_locations", label: "Trade locations" },
-] as const;
-type Pages = Record<(typeof PAGES)[number]["key"], boolean>;
-const NO_PAGES: Pages = { enable_encampments: false, enable_map: false, enable_locations: false };
 
 const DEFAULT_SEATS = 6;
 
@@ -37,20 +34,23 @@ type CreateCampaignDialogProps = {
 };
 
 /**
- * Start a campaign (design E): which published campaign you are playing (Mordheim to begin with,
- * William 17 Nov 2026), then its name, seats, its pages and the content in play (a grade preset,
- * Up to 1c to begin with, the settings adjustable); a modal on the web, a sheet on a phone.
+ * Start a campaign: which published campaign you are playing (Mordheim to begin with, William 17
+ * Nov 2026), its name, its type (William, 10 Dec 2026: campaign points, the map, both or neither),
+ * More settings folded (blood pacts, encampments, trade locations, most heroes, the death roll, the
+ * main resource), its seats and the content in play (a grade preset, Up to 1c to begin with); a
+ * drawer on the web, a sheet on a phone.
  *
- * The campaign picked dictates the rules: its pages show its values, greyed and still clickable,
- * and departing from one warns. The content in play is only guided by it: its settings are ticked
- * on top of the grade preset's and can be unticked again.
+ * The campaign picked dictates the rules: the settings it sets show its values, greyed and still
+ * clickable, and departing from one warns. The content in play is only guided by it: its settings
+ * are ticked on top of the grade preset's and can be unticked again. Closing with anything filled
+ * in asks first (more than 8 inputs).
  */
 export default function CreateCampaignDialog({ onCreate, className }: CreateCampaignDialogProps) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [seats, setSeats] = useState(DEFAULT_SEATS);
-  // the pages once the player touches them; until then the campaign preset's (null: untouched)
-  const [pages, setPages] = useState<Pages | null>(null);
+  // what the player changed of the type and More settings; the rest is the campaign preset's
+  const [changes, setChanges] = useState<Partial<CreateValues>>({});
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const content = useSettingsList({ enabled: open }); // read as the dialog opens
@@ -61,8 +61,8 @@ export default function CreateCampaignDialog({ onCreate, className }: CreateCamp
   const preset = content.data?.presets.find((entry) => entry.grade === DEFAULT_PRESET);
   const rows = campaigns.data ?? [];
   const playing = rows.find((row) => row.id === presetId) ?? defaultPreset(rows);
-  const shownPages: Pages = pages ?? { ...NO_PAGES, ...presetPages(playing) };
-  const departures = pageDepartures(playing, shownPages);
+  const values: CreateValues = { ...CREATE_DEFAULTS, ...presetValues(playing), ...changes };
+  const change = (next: Partial<CreateValues>) => setChanges({ ...changes, ...next });
   const settingIds = [
     ...new Set([...(picked ?? preset?.setting_ids ?? []), ...(playing?.setting_ids ?? [])]),
   ];
@@ -72,7 +72,7 @@ export default function CreateCampaignDialog({ onCreate, className }: CreateCamp
     if (!nextOpen) {
       setName("");
       setSeats(DEFAULT_SEATS);
-      setPages(null);
+      setChanges({});
       setPresetId(null);
       setPicked(null);
       setError("");
@@ -88,7 +88,14 @@ export default function CreateCampaignDialog({ onCreate, className }: CreateCamp
       await onCreate({
         name: name.trim(),
         max_players: seats,
-        ...shownPages,
+        enable_campaign_points: values.enable_campaign_points,
+        enable_map: values.enable_map,
+        enable_blood_pacts: values.enable_blood_pacts,
+        enable_encampments: values.enable_encampments,
+        enable_locations: values.enable_locations,
+        max_heroes: values.max_heroes,
+        hero_death_roll: values.hero_death_roll,
+        default_resource_name: values.main_resource.trim(),
         preset_id: playing?.id ?? null,
         // the settings in play: the grade preset's unless adjusted, with the campaign's added
         ...(picked || playing?.setting_ids.length
@@ -103,6 +110,11 @@ export default function CreateCampaignDialog({ onCreate, className }: CreateCamp
     }
   };
 
+  const dirty = Boolean(
+    name.trim() || presetId || picked || Object.keys(changes).length || seats !== DEFAULT_SEATS
+  );
+  const discard = useDiscardChanges({ dirty, onClose: () => handleOpenChange(false) });
+
   return (
     <>
       <Button className={className} onClick={() => handleOpenChange(true)}>
@@ -110,16 +122,16 @@ export default function CreateCampaignDialog({ onCreate, className }: CreateCamp
       </Button>
       <SidePanel
         open={open}
-        onOpenChange={handleOpenChange}
+        onOpenChange={(next) => (next ? handleOpenChange(true) : discard.close())}
         kicker="Campaigns"
         title="Start a new campaign"
-        description="Name it, pick its pages and what is in play, then share its join code with your players."
+        description="Name it, pick its type and what is in play, then share its join code with your players."
         footer={
           <div className="grid w-full grid-cols-[1fr_2fr] gap-2">
             <Button
               variant="secondary"
               className="min-h-12"
-              onClick={() => handleOpenChange(false)}
+              onClick={discard.close}
               disabled={isSubmitting}
             >
               Cancel
@@ -141,7 +153,7 @@ export default function CreateCampaignDialog({ onCreate, className }: CreateCamp
             disabled={isSubmitting}
             onPick={(next) => {
               setPresetId(next.id);
-              setPages(null); // its pages show until the player departs from them
+              setChanges({}); // what it sets shows until the player departs from it
             }}
           />
           <Field label="Campaign name" htmlFor="campaign-name">
@@ -154,35 +166,8 @@ export default function CreateCampaignDialog({ onCreate, className }: CreateCamp
               className="h-11 text-base md:h-11"
             />
           </Field>
-          <div className="flex flex-col gap-1.5">
-            <span id="campaign-pages-label" className={CAPTION_CLASS}>
-              Pages
-            </span>
-            <div
-              role="group"
-              aria-labelledby="campaign-pages-label"
-              className="grid grid-cols-2 gap-2"
-            >
-              {PAGES.map((page) => (
-                <Chip
-                  key={page.key}
-                  pressed={shownPages[page.key]}
-                  onClick={() => setPages({ ...shownPages, [page.key]: !shownPages[page.key] })}
-                  className={cn(
-                    "min-h-11 px-3 text-sm font-bold",
-                    page.key in presetPages(playing) && PRESET_DIM
-                  )}
-                >
-                  {page.label}
-                </Chip>
-              ))}
-            </div>
-            {departures.map((warning) => (
-              <p key={warning} className="m-0 text-[13px] text-accent-text">
-                {warning}
-              </p>
-            ))}
-          </div>
+          <CampaignTypeField values={values} playing={playing} onChange={change} />
+          <CreateCampaignMore values={values} playing={playing} onChange={change} />
           <Field label="Seats" htmlFor="campaign-size" hint="2 to 16.">
             <NumberInput
               id="campaign-size"
@@ -196,6 +181,10 @@ export default function CreateCampaignDialog({ onCreate, className }: CreateCamp
           </Field>
           <div className="flex flex-col gap-2">
             <span className={CAPTION_CLASS}>Content in play</span>
+            <span className="text-xs text-muted-foreground">
+              The warbands, items, skills, spells, hired swords and the rest of the catalogue
+              players can use.
+            </span>
             {content.data ? (
               <ContentInPlay
                 compact
@@ -210,6 +199,7 @@ export default function CreateCampaignDialog({ onCreate, className }: CreateCamp
           </div>
           <FormError message={error} />
         </form>
+        {discard.confirm}
       </SidePanel>
     </>
   );

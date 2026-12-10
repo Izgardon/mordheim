@@ -90,6 +90,10 @@ export type CampaignCreatePayload = {
   enable_encampments?: boolean;
   enable_locations?: boolean;
   enable_map?: boolean;
+  enable_campaign_points?: boolean;
+  enable_blood_pacts?: boolean;
+  /** Blank: the preset's main resource, else Wyrdstone. */
+  default_resource_name?: string;
 };
 
 export type CampaignUpdatePayload = {

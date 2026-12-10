@@ -1,8 +1,9 @@
 /**
  * Settings → Campaign (William, 27 Nov 2026: "too long and awkward and poorly sectioned"): the
  * name first, then the preset, the content, the rules and the danger zone, the long parts folded.
- * Campaign points, labelled "Plots and CP" (William, 16 Nov 2026), and Blood pacts are switches
- * beside Encampments and Locations under Features, off at first, saved as they flip; and archiving
+ * Campaign points and the map are the Campaign type card's, apart from the rest (William, 10 Dec
+ * 2026); Blood pacts is a switch beside Encampments and Locations under Features, off at first,
+ * saved as it flips; and archiving
  * the campaign is the last card on the page (William, 18 Nov 2026), the only one an archived
  * campaign keeps.
  */
@@ -64,10 +65,17 @@ const openFeatures = async (user: ReturnType<typeof setupUser>) =>
 describe("the sections", () => {
   const cards = () => screen.getAllByRole("region").map((card) => card.getAttribute("aria-label"));
 
-  it("puts the name first, then the preset, the content, the rules and the danger zone", () => {
+  it("puts the name first, then the preset, the campaign type, the content, the rules and the danger zone", () => {
     show(campaign);
 
-    expect(cards()).toEqual(["Campaign", "Preset", "Content", "Rules", "Danger zone"]);
+    expect(cards()).toEqual([
+      "Campaign",
+      "Preset",
+      "Campaign type",
+      "Content",
+      "Rules",
+      "Danger zone",
+    ]);
     expect(
       within(screen.getByRole("region", { name: "Campaign" })).getByRole("textbox", {
         name: "Campaign name",
@@ -92,15 +100,16 @@ describe("the sections", () => {
   });
 });
 
-describe("Plots and CP", () => {
-  it("is off at first and switches on for every warband", async () => {
+describe("Campaign type", () => {
+  it("holds campaign points and the map apart from Features, saying what each means", async () => {
     const user = setupUser();
     fakeApi.on(`PATCH /campaigns/${campaign.id}/`, (body: object) => ({ ...campaign, ...body }));
     show(campaign);
-    await openFeatures(user);
 
-    const toggle = screen.getByRole("switch", { name: "Plots and CP" });
+    expect(screen.getByText(/A normal campaign/)).toBeInTheDocument();
+    const toggle = screen.getByRole("switch", { name: "Campaign points" });
     expect(toggle).not.toBeChecked();
+    expect(screen.getByRole("switch", { name: "Campaign map" })).not.toBeChecked();
     await user.click(toggle);
 
     await waitFor(() =>
@@ -108,6 +117,17 @@ describe("Plots and CP", () => {
         enable_campaign_points: true,
       })
     );
+    await openFeatures(user);
+    expect(
+      within(screen.getByRole("group", { name: "Features" })).queryByRole("switch", {
+        name: "Campaign map",
+      })
+    ).not.toBeInTheDocument();
+  });
+
+  it("warns when both are on", () => {
+    show({ ...campaign, enable_campaign_points: true, enable_map: true });
+    expect(screen.getByText(/they contradict/)).toBeInTheDocument();
   });
 });
 

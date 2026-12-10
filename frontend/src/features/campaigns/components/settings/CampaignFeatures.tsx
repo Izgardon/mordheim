@@ -9,8 +9,8 @@ import { FEATURES, featuresSummary } from "./settings-summaries";
 import { FormError } from "./settings-ui";
 
 /**
- * The Encampments page, Locations, Plots (campaign points: William's label of 16 Nov 2026) and
- * Blood pacts, switched on or off for everyone; each saves as it flips. One the campaign's preset
+ * The Encampments page, Locations, Blood pacts, underdog experience and accolades, switched on or
+ * off for everyone (campaign points and the map are the Campaign type card's); each saves as it flips. One the campaign's preset
  * sets is greyed and still operable, and warns once the owner has departed from it.
  */
 export default function CampaignFeatures({ campaign }: { campaign: CampaignSummary }) {

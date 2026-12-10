@@ -195,6 +195,46 @@ class CampaignApiTests(APITestCase):
         self.assertTrue(settings.enable_encampments)
         self.assertTrue(settings.enable_locations)
 
+    def test_create_campaign_takes_the_campaign_type_and_more_settings(self):
+        # William, 10 Dec 2026: the form's campaign type (campaign points, the map) and its More settings
+        owner = self._create_user("owner@example.com", "Owner")
+        self.client.force_authenticate(user=owner)
+
+        response = self.client.post(
+            "/api/campaigns/",
+            {
+                "name": "Cut-throats",
+                "enable_campaign_points": True,
+                "enable_map": True,
+                "enable_blood_pacts": True,
+                "hero_death_roll": "d100",
+                "max_heroes": 7,
+                "default_resource_name": "  Treasure ",
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 201)
+        settings = CampaignSettings.objects.get(campaign_id=response.data["id"])
+        self.assertTrue(settings.enable_campaign_points)
+        self.assertTrue(settings.enable_map)
+        self.assertTrue(settings.enable_blood_pacts)
+        self.assertEqual(settings.hero_death_roll, "d100")
+        self.assertEqual(settings.max_heroes, 7)
+        self.assertEqual(settings.default_resource_name, "Treasure")
+
+    def test_create_campaign_leaves_a_blank_main_resource_as_wyrdstone(self):
+        owner = self._create_user("owner@example.com", "Owner")
+        self.client.force_authenticate(user=owner)
+
+        response = self.client.post("/api/campaigns/", {"name": "Plain", "default_resource_name": " "}, format="json")
+
+        self.assertEqual(response.status_code, 201)
+        settings = CampaignSettings.objects.get(campaign_id=response.data["id"])
+        self.assertEqual(settings.default_resource_name, "Wyrdstone")
+        self.assertFalse(settings.enable_campaign_points)
+        self.assertFalse(settings.enable_blood_pacts)
+
     def test_patch_campaign_updates_encampments_and_locations(self):
         owner = self._create_user("owner@example.com", "Owner")
         campaign = self._create_campaign(owner)

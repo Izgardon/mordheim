@@ -18,7 +18,7 @@ from apps.exploration.selectors import book_chart_id
 
 from ..constants import OWNER
 from ..in_play import DEFAULT_PRESET, preset_ids, set_settings
-from ..models import Campaign, CampaignMembership, CampaignSettings
+from ..models import DEFAULT_RESOURCE_NAME, Campaign, CampaignMembership, CampaignSettings
 from . import codes
 from .map_layout import ensure_map
 
@@ -47,6 +47,10 @@ CREATE_DEFAULTS: dict[str, Any] = {  # what a campaign starts on when neither it
     "enable_encampments": False,
     "enable_locations": False,
     "enable_map": False,
+    "enable_campaign_points": False,
+    "enable_blood_pacts": False,
+    "hero_death_roll": "d66",
+    "default_resource_name": DEFAULT_RESOURCE_NAME,
 }
 
 

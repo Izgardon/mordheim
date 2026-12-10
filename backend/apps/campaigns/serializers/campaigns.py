@@ -153,6 +153,11 @@ class CampaignCreateSerializer(serializers.Serializer):
     enable_encampments = serializers.BooleanField(required=False)
     enable_locations = serializers.BooleanField(required=False)
     enable_map = serializers.BooleanField(required=False)
+    # the campaign type and the settings under More settings (William, 10 Dec 2026), as the form sends them
+    enable_campaign_points = serializers.BooleanField(required=False)
+    enable_blood_pacts = serializers.BooleanField(required=False)
+    hero_death_roll = serializers.ChoiceField(choices=["d66", "d100"], required=False)
+    default_resource_name = serializers.CharField(required=False, max_length=120, allow_blank=True)
     max_players = serializers.IntegerField(default=8)
     max_heroes = serializers.IntegerField(required=False, min_value=0, max_value=SMALLINT_MAX)
     max_hired_swords = serializers.IntegerField(default=3, min_value=0, max_value=SMALLINT_MAX)
@@ -163,6 +168,13 @@ class CampaignCreateSerializer(serializers.Serializer):
         if value < 2 or value > 16:
             raise serializers.ValidationError("Max players must be between 2 and 16")
         return value
+
+    def validate(self, attrs):
+        """A blank main resource is one left to the preset, else Wyrdstone."""
+        name = attrs.pop("default_resource_name", None)
+        if name is not None and name.strip():
+            attrs["default_resource_name"] = name.strip()
+        return attrs
 
 
 class CampaignUpdateSerializer(serializers.Serializer):

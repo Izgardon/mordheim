@@ -60,7 +60,7 @@ function PlotRowView({
 }
 
 /**
- * Settings → Rules → Plots, shown while Plots and CP is on: which plots the campaign plays
+ * Settings → Campaign type → Plots, shown while campaign points are on: which plots the campaign plays
  * with, from every setting, under each setting's heading in the settings' order (`plotGroups`). A plot whose setting isn't
  * ticked is greyed and still pickable, with the warning beside it once picked. Switching Plots on
  * gave the campaign its preset's plots; from then on this list is the list.

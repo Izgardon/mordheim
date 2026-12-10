@@ -13,30 +13,70 @@ export function setsLine(sets: CampaignPresetSet[]) {
   return sets.map((entry) => `${entry.label} ${entry.text}`).join(" · ");
 }
 
-/** The pages the creation dialog's chips switch. */
-const PAGE_FIELDS = ["enable_encampments", "enable_map", "enable_locations"] as const;
-export type PresetPageField = (typeof PAGE_FIELDS)[number];
-const isPage = (field: string): field is PresetPageField =>
-  (PAGE_FIELDS as readonly string[]).includes(field);
+/**
+ * What the creation form sets (William, 10 Dec 2026: the campaign type, then More settings), by the
+ * field a preset dictates it as, and what each starts on when the preset says nothing.
+ */
+export type CreateValues = {
+  enable_campaign_points: boolean;
+  enable_map: boolean;
+  enable_blood_pacts: boolean;
+  enable_encampments: boolean;
+  enable_locations: boolean;
+  max_heroes: number;
+  hero_death_roll: "d66" | "d100";
+  main_resource: string;
+};
+export type CreateField = keyof CreateValues;
 
-/** The pages a preset switches on or off, for the creation dialog's chips (left out: it says nothing). */
-export function presetPages(preset: CampaignPreset | undefined) {
-  const pages: Partial<Record<PresetPageField, boolean>> = {};
+export const CREATE_DEFAULTS: CreateValues = {
+  enable_campaign_points: false,
+  enable_map: false,
+  enable_blood_pacts: false,
+  enable_encampments: false,
+  enable_locations: false,
+  max_heroes: 6,
+  hero_death_roll: "d66",
+  main_resource: "Wyrdstone",
+};
+
+const isCreateField = (field: string): field is CreateField => field in CREATE_DEFAULTS;
+
+/** What a preset dictates of the creation form's values (left out: it says nothing). */
+export function presetValues(preset: CampaignPreset | undefined): Partial<CreateValues> {
+  const values: Partial<Record<CreateField, unknown>> = {};
   for (const entry of preset?.sets ?? []) {
-    if (isPage(entry.field)) pages[entry.field] = Boolean(entry.value);
+    if (!isCreateField(entry.field)) continue;
+    const kind = typeof CREATE_DEFAULTS[entry.field];
+    values[entry.field] =
+      kind === "boolean"
+        ? Boolean(entry.value)
+        : kind === "number"
+          ? Number(entry.value)
+          : String(entry.value);
   }
-  return pages;
+  return values as Partial<CreateValues>;
 }
 
+const same = (a: unknown, b: unknown) =>
+  typeof a === "string" && typeof b === "string"
+    ? a.trim().toLowerCase() === b.trim().toLowerCase()
+    : a === b;
+
 /**
- * The server's warning for each page the chips now disagree with the preset about ("Mutiny in
- * Marienburg sets Trade locations: on."). Greyed but clickable: departing warns, it never blocks.
+ * The server's warning for each of `fields` the form now disagrees with the preset about ("Mutiny
+ * in Marienburg sets Trade locations: on."). Greyed but operable: departing warns, never blocks.
  */
-export function pageDepartures(
+export function createDepartures(
   preset: CampaignPreset | undefined,
-  pages: Record<PresetPageField, boolean>
+  values: CreateValues,
+  fields: readonly CreateField[]
 ) {
+  const dictated = presetValues(preset);
   return (preset?.sets ?? [])
-    .filter((entry) => isPage(entry.field) && Boolean(entry.value) !== pages[entry.field])
+    .filter((entry) => {
+      if (!isCreateField(entry.field) || !fields.includes(entry.field)) return false;
+      return !same(dictated[entry.field], values[entry.field]);
+    })
     .map((entry) => entry.departure);
 }

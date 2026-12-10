@@ -309,7 +309,7 @@ DICTATED: tuple[Dictated, ...] = (
     Dictated("enable_locations", "Trade locations"),
     Dictated("enable_encampments", "Encampments"),
     Dictated("enable_map", "Campaign map"),
-    Dictated("enable_campaign_points", "Plots and CP"),
+    Dictated("enable_campaign_points", "Campaign points"),
     Dictated("enable_blood_pacts", "Blood pacts"),
     Dictated("underdog_experience", "Underdog experience"),
     Dictated("accolades", "Accolades"),

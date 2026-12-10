@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import type { CampaignPreset } from "../../types/campaign-types";
-import { defaultPreset, pageDepartures, presetPages, setsLine } from "./campaign-preset";
+import {
+  CREATE_DEFAULTS,
+  createDepartures,
+  defaultPreset,
+  presetValues,
+  setsLine,
+} from "./campaign-preset";
 
 const preset = (changes: Partial<CampaignPreset> = {}): CampaignPreset => ({
   id: 2,
@@ -47,17 +53,39 @@ describe("the campaign preset helpers", () => {
     expect(setsLine(mordheim.sets)).toBe("");
   });
 
-  it("reads the pages a preset switches, leaving out the ones it says nothing about", () => {
-    expect(presetPages(preset())).toEqual({ enable_locations: true });
-    expect(presetPages(mordheim)).toEqual({});
+  it("reads what a preset sets of the creation form, leaving out what it says nothing about", () => {
+    expect(presetValues(preset())).toEqual({ enable_locations: true, max_heroes: 6 });
+    expect(presetValues(mordheim)).toEqual({});
   });
 
-  it("warns, in the server's words, for a page the player has departed from", () => {
-    const pages = { enable_encampments: false, enable_map: false, enable_locations: false };
-    expect(pageDepartures(preset(), pages)).toEqual([
+  it("warns, in the server's words, for a setting the player has departed from", () => {
+    const fields = ["enable_locations", "max_heroes"] as const;
+    expect(createDepartures(preset(), CREATE_DEFAULTS, fields)).toEqual([
       "Mutiny in Marienburg sets Trade locations: on.",
     ]);
-    expect(pageDepartures(preset(), { ...pages, enable_locations: true })).toEqual([]);
-    expect(pageDepartures(mordheim, pages)).toEqual([]);
+    expect(
+      createDepartures(
+        preset(),
+        { ...CREATE_DEFAULTS, enable_locations: true, max_heroes: 5 },
+        fields
+      )
+    ).toEqual(["Mutiny in Marienburg sets Most heroes: 6."]);
+    expect(createDepartures(preset(), CREATE_DEFAULTS, ["max_heroes"])).toEqual([]);
+  });
+
+  it("reads a main resource case-blind, so Treasure set as treasure is no departure", () => {
+    const treasure = preset({
+      sets: [
+        {
+          field: "main_resource",
+          label: "Main resource",
+          value: "Treasure",
+          text: "Treasure",
+          departure: "Mutiny in Marienburg sets Main resource: Treasure.",
+        },
+      ],
+    });
+    const values = { ...CREATE_DEFAULTS, main_resource: "treasure " };
+    expect(createDepartures(treasure, values, ["main_resource"])).toEqual([]);
   });
 });
