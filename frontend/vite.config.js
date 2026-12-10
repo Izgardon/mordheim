@@ -21,6 +21,20 @@ export default defineConfig({
   define: {
     __APP_BUILD__: JSON.stringify(APP_BUILD),
   },
+  build: {
+    rollupOptions: {
+      output: {
+        // Short names for the lazy chunks and their stylesheets: the entry lists every one of them
+        // to preload it, so each name is bytes on the first visit (about 3.8 KiB of its gzip with
+        // the module names). Still "<name>-<hash>", which vercel.json caches for good.
+        chunkFileNames: "assets/c-[hash].js",
+        assetFileNames: (asset) =>
+          asset.names?.some((name) => name.endsWith(".css"))
+            ? "assets/s-[hash][extname]"
+            : "assets/[name]-[hash][extname]",
+      },
+    },
+  },
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
