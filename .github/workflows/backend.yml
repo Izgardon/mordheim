@@ -7,7 +7,7 @@ on:
     paths: ["backend/**", ".github/workflows/backend.yml"]
   pull_request:
     paths: ["backend/**", ".github/workflows/backend.yml"]
-  # coverage once a week (Monday 05:17 UTC) and by hand; every push runs the faster parallel tests without it
+  # coverage once a week (Monday 05:17 UTC) and by hand; every push runs the tests without it, which is faster
   schedule:
     - cron: "17 5 * * 1"
   workflow_dispatch:
@@ -65,10 +65,10 @@ jobs:
       # DJANGO_DEBUG is unset here, so these are production's settings (HTTPS hardening, the 50-character key)
       - name: Deploy checks
         run: uv run python manage.py check --deploy --fail-level WARNING
-      # one test process per CPU; tblib (a dev dependency) names a failing test as a serial run does
+      # serial: --parallel stalled on GitHub's runner (10 Dec 2026, no test finishing after four minutes)
       - name: Tests
         if: github.event_name == 'push' || github.event_name == 'pull_request'
-        run: uv run python manage.py test --noinput --parallel auto
+        run: uv run python manage.py test --noinput
       - name: Tests (with coverage)
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: uv run coverage run manage.py test --noinput
