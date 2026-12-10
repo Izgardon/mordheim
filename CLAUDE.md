@@ -149,7 +149,7 @@ npm run lint           # eslint; exhaustive-deps warnings are capped, new ones f
 npm run format         # prettier --write src (format:check in CI)
 ```
 
-In Docker: `docker exec mordheim-frontend-1 npm run <script>`. CI (`.github/workflows/ci.yml`) runs all of these, plus the backend's ruff, ruff format, mypy, migration check and coverage-instrumented tests. Formatting-only commits are listed in `.git-blame-ignore-revs`.
+In Docker: `docker exec mordheim-frontend-1 npm run <script>`. CI runs all of these, plus the backend's ruff, ruff format, mypy, migration check and tests, each half only when its own folder changes (William, 10 Dec 2026, saving minutes before the repo went private): `.github/workflows/backend.yml` on `backend/**` (tests `--parallel auto`; coverage only in its weekly run and by hand) and `frontend.yml` on `frontend/**`; a docs-only push runs neither. Formatting-only commits are listed in `.git-blame-ignore-revs`.
 
 ## Backend (Django REST API)
 

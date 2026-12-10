@@ -69,7 +69,7 @@ Compose points the frontend and backend at the local soketi. Never run them outs
 
 ## Checks
 
-CI (`.github/workflows/ci.yml`) runs all of these, and every commit must pass them.
+CI runs all of these, and every commit must pass them: `.github/workflows/backend.yml` when `backend/` changes (its tests in parallel, with coverage weekly and on demand) and `frontend.yml` when `frontend/` changes. A push that touches neither, such as docs, runs nothing.
 
 Backend, in `backend/`:
 

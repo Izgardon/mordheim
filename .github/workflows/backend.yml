@@ -1,17 +1,25 @@
-name: CI
+name: Backend
 
+# Runs only when the backend (or this file) changes: a docs or frontend push spends no backend minutes.
 on:
   push:
     branches: [main]
+    paths: ["backend/**", ".github/workflows/backend.yml"]
   pull_request:
+    paths: ["backend/**", ".github/workflows/backend.yml"]
+  # coverage once a week (Monday 05:17 UTC) and by hand; every push runs the faster parallel tests without it
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: backend-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   backend:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: backend
@@ -42,6 +50,8 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
       - name: Install dependencies
         run: uv sync --all-extras --locked
       - name: Lint
@@ -55,34 +65,13 @@ jobs:
       # DJANGO_DEBUG is unset here, so these are production's settings (HTTPS hardening, the 50-character key)
       - name: Deploy checks
         run: uv run python manage.py check --deploy --fail-level WARNING
+      # one test process per CPU; tblib (a dev dependency) names a failing test as a serial run does
+      - name: Tests
+        if: github.event_name == 'push' || github.event_name == 'pull_request'
+        run: uv run python manage.py test --noinput --parallel auto
       - name: Tests (with coverage)
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: uv run coverage run manage.py test --noinput
       - name: Coverage report
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: uv run coverage report
-
-  frontend:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: frontend
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      - name: Install dependencies
-        run: npm ci
-      - name: Type check
-        run: npm run typecheck
-      - name: Lint
-        run: npm run lint
-      - name: Format
-        run: npm run format:check
-      - name: Tests
-        run: npm run test:run
-      - name: Build
-        run: npm run build
-      - name: Bundle size
-        run: npm run size
