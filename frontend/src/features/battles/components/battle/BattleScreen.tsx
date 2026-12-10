@@ -44,6 +44,7 @@ import AddNeutralGroupSheet from "./AddNeutralGroupSheet";
 import AddUnitSheet from "./AddUnitSheet";
 import { EditStatsSheet, type EditableUnit } from "./UnitSheets";
 import { sideId, type BattleUnitView } from "./battle-units";
+import StickyStrip from "./StickyStrip";
 
 type Panel = "menu" | "rules" | "notes" | "edit" | "add" | "neutral" | "cancel" | "end";
 
@@ -464,9 +465,7 @@ export default function BattleScreen({ screen, isMobile }: { screen: Screen; isM
           {nextRoundButton}
         </BattleTools>
       </header>
-      {/* held under the top as the page scrolls, so the sides stay a tap away and a strike at a
-          side not shown has its chip to land on (William, 10 Dec 2026) */}
-      <div className="sticky top-0 z-10 -mx-10 border-b border-line bg-bar px-10 py-1">{strip}</div>
+      <StickyStrip>{strip}</StickyStrip>
       <div className="grid grid-cols-[minmax(0,1fr)_minmax(300px,360px)] items-start gap-6">
         <main className="flex min-w-0 flex-col gap-2.5">
           {config.actionError ? (
