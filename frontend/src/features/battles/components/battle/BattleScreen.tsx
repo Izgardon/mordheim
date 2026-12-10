@@ -464,7 +464,9 @@ export default function BattleScreen({ screen, isMobile }: { screen: Screen; isM
           {nextRoundButton}
         </BattleTools>
       </header>
-      {strip}
+      {/* held under the top as the page scrolls, so the sides stay a tap away and a strike at a
+          side not shown has its chip to land on (William, 10 Dec 2026) */}
+      <div className="sticky top-0 z-10 -mx-10 border-b border-line bg-bar px-10 py-1">{strip}</div>
       <div className="grid grid-cols-[minmax(0,1fr)_minmax(300px,360px)] items-start gap-6">
         <main className="flex min-w-0 flex-col gap-2.5">
           {config.actionError ? (
@@ -472,7 +474,7 @@ export default function BattleScreen({ screen, isMobile }: { screen: Screen; isM
           ) : null}
           {shown}
         </main>
-        <aside className="sticky top-4 flex flex-col gap-3">
+        <aside className="sticky top-[88px] flex flex-col gap-3">
           {happenings}
           {feedBox}
         </aside>

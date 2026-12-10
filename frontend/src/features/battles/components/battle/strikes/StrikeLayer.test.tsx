@@ -1,7 +1,8 @@
 /**
- * The strike layer (William, 10 Dec 2026): the attack flies from the killer's card and lands on the
- * victim's, who falls; the killer flashes and his medal drops; another player's strike brings its
- * victim into view first; and with no animation running nothing is left on the screen.
+ * The strike layer (William, 10 Dec 2026): the attack winds up on the killer's card, flies and lands
+ * on the victim's, who shakes and falls; the killer flashes and his medal appears; the reader's own
+ * waits for his kill sheet to have gone; another player's brings its victim into view first; one
+ * whose target is off the screen lands at its edge; and with no animation running nothing is left.
  */
 import { act, cleanup, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -9,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Strikes } from "@/features/battles/hooks/useStrikes";
 import { pretendAnimating } from "@/test/animating";
 
-import { SCROLL_WAIT_MS } from "./strike-dom";
+import { SCROLL_WAIT_MS, SHEET_WAIT_MS } from "./strike-dom";
 import type { Strike } from "./strike-plan";
 import StrikeLayer from "./StrikeLayer";
 
@@ -65,12 +66,16 @@ afterEach(() => {
 });
 
 describe("StrikeLayer", () => {
-  it("sends the slash from the killer's card to the victim's, who falls, and drops the medal on the killer", async () => {
+  it("winds up and sends the slash from the killer's card to the victim's, who shakes and falls, and shows the medal on the killer", async () => {
     pretendAnimating();
     const done = layer([strike()]);
     const page = document.body;
     expect(page.querySelector(".strike-layer")?.getAttribute("aria-hidden")).toBe("true");
+    expect(page.querySelector("[data-strike-windup='melee']")).not.toBeNull();
     expect(page.querySelector("[data-strike-flight='melee']")).not.toBeNull();
+    expect(
+      page.querySelector<HTMLElement>("[data-strike-card='w4:hero:9']")?.dataset.strikeShake
+    ).toBe("flies");
     expect(page.querySelector("[data-strike-hit='melee']")).not.toBeNull();
     expect(page.querySelector("[data-strike-fall]")).not.toBeNull();
     expect(page.querySelector(".strike-flash")).not.toBeNull();
@@ -84,11 +89,59 @@ describe("StrikeLayer", () => {
     pretendAnimating();
     const first = layer([strike({ theme: "shooting" }), strike({ id: 5, theme: "magic" })]);
     expect(document.querySelector("[data-strike-flight='shooting']")).not.toBeNull();
+    expect(document.querySelector("[data-strike-hit='shooting'] .strike-fly")).not.toBeNull();
+    expect(document.querySelector(".strike-thunk")).not.toBeNull();
     expect(document.querySelector("[data-strike-flight='magic']")).not.toBeNull();
+    expect(document.querySelectorAll("[data-strike='5'] .strike-mote")).toHaveLength(4);
     first.unmount();
     layer([strike({ id: 6, theme: "other" })]);
     expect(document.querySelector("[data-strike-flight]")).toBeNull();
+    expect(document.querySelector("[data-strike-windup]")).toBeNull();
+    expect(document.querySelector("[data-strike-hit='other']")).not.toBeNull();
     expect(document.querySelector("[data-strike-fall]")).not.toBeNull();
+    expect(
+      document.querySelector<HTMLElement>("[data-strike-card='w4:hero:9']")?.dataset.strikeShake
+    ).toBe("at-once");
+  });
+
+  it("waits for the reader's own kill sheet to start closing and finish going before it plays", async () => {
+    vi.useFakeTimers();
+    pretendAnimating();
+    const sheet = document.createElement("div");
+    sheet.dataset.surface = "drawer";
+    sheet.dataset.state = "open";
+    document.body.append(sheet);
+    layer([strike()]);
+    expect(document.querySelector("[data-strike='4']")).toBeNull();
+    await act(async () => sheet.setAttribute("data-state", "closed"));
+    act(() => vi.advanceTimersByTime(100));
+    expect(document.querySelector("[data-strike='4']")).toBeNull(); // still sliding away
+    act(() => vi.advanceTimersByTime(400));
+    expect(document.querySelector("[data-strike='4'] [data-strike-flight]")).not.toBeNull();
+  });
+
+  it("plays anyway when the sheet never closes", () => {
+    vi.useFakeTimers();
+    pretendAnimating();
+    const sheet = document.createElement("div");
+    sheet.dataset.surface = "drawer";
+    sheet.dataset.state = "open";
+    document.body.append(sheet);
+    layer([strike()]);
+    act(() => vi.advanceTimersByTime(SHEET_WAIT_MS));
+    expect(document.querySelector("[data-strike='4']")).not.toBeNull();
+  });
+
+  it("lands at the screen's edge, on the way to a victim's chip scrolled off it", () => {
+    pretendAnimating();
+    const chip = document.createElement("button");
+    chip.dataset.strikeSide = "warband:4";
+    chip.getBoundingClientRect = () => ({ left: 10, top: -200, width: 150, height: 52 }) as DOMRect;
+    document.body.append(chip);
+    layer([strike({ id: 7, victim: "w4:hero:99" })]);
+    expect(document.querySelector("[data-strike='7'] [data-strike-hit='melee']")).not.toBeNull();
+    expect(document.querySelector("[data-strike='7'] [data-strike-fall]")).toBeNull();
+    expect(chip.dataset.strikeShake).toBeUndefined();
   });
 
   it("ends at once with nothing left when no animation runs (reduced motion)", () => {

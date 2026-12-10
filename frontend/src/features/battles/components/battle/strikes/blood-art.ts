@@ -6,7 +6,7 @@
 const round = (value: number) => Math.round(value * 10) / 10;
 
 /** A steady run of numbers from 0 to 1 for a seed (a hash of the seed and each step). */
-function seeded(seed: number) {
+export function seeded(seed: number) {
   let step = 0;
   return () => {
     step += 1;

@@ -4,19 +4,25 @@ import { createPortal } from "react-dom";
 import type { Strikes } from "@/features/battles/hooks/useStrikes";
 import { whenAnimationEnds } from "@/lib/motion/play-once";
 
-import { ArrowShape, Burst, SlashCut, StrikeFlight } from "./StrikeArt";
 import StrikeFall from "./StrikeFall";
+import { StrikeFlight, StrikeMotes } from "./StrikeFlightArt";
+import StrikeImpact from "./StrikeImpact";
+import StrikeWindup from "./StrikeWindup";
 import {
-  afterClosingSurfaces,
+  afterBeat,
+  afterOwnSheet,
   boxOf,
   crackBoxOf,
   readerBusy,
   scrollToCard,
+  seenBoxOf,
+  shake,
+  shownBoxOf,
   strikeCard,
   strikeSideChip,
   viewport,
 } from "./strike-dom";
-import { centre, flight, scrollFirst, type Box } from "./strike-geometry";
+import { scrollFirst, type Box } from "./strike-geometry";
 import type { Strike } from "./strike-plan";
 import { sceneOf, type Scene } from "./strike-scene";
 
@@ -31,79 +37,65 @@ const placed = (box: Box): CSSProperties => ({
   height: box.height,
 });
 
-/** Where the attack lands: a cut across a card, a shot stuck in it, a burst of magic or a blow. */
-function StrikeHit({ scene }: { scene: Scene }) {
-  const { hit, path, theme } = scene;
-  if (!hit || !theme) return null;
-  const point = centre(hit);
-  const size = scene.onCard ? Math.min(120, Math.max(64, hit.height * 0.7)) : hit.height * 1.4;
-  const burst = (
-    <div
-      className="strike-piece strike-hit"
-      style={{ transform: `translate(${point.x - size / 2}px, ${point.y - size / 2}px)` }}
-    >
-      <Burst theme={theme} size={size} />
-    </div>
+const none = () => undefined;
+
+/** Lays the strike out from the screen as it is now, and shakes what it lands on. */
+function layOut(strike: Strike): { scene: Scene | null; struck: HTMLElement | null } {
+  const victimCard = strikeCard(strike.victim);
+  const victimChip = strikeSideChip(strike.victimSide);
+  const scene = sceneOf(
+    strike,
+    {
+      killerCard: seenBoxOf(strikeCard(strike.killer)),
+      killerChip: seenBoxOf(strikeSideChip(strike.killerSide)),
+      victimCard: seenBoxOf(victimCard),
+      victimChip: seenBoxOf(victimChip),
+      crack: crackBoxOf(victimCard),
+    },
+    viewport()
   );
-  if (!scene.onCard) return burst;
-  if (theme === "melee") {
-    return (
-      <div data-strike-hit="melee" className="strike-piece strike-hit" style={placed(hit)}>
-        <SlashCut />
-      </div>
-    );
-  }
-  const angle = path ? flight(path.from, path.to).angle : 0;
-  return (
-    <>
-      {burst}
-      {theme === "shooting" ? (
-        // the arrow stays where it struck, its tip in the card
-        <div
-          className="strike-piece strike-hit"
-          style={{ transform: `translate(${point.x}px, ${point.y}px) rotate(${angle}deg)` }}
-        >
-          <ArrowShape style={{ position: "absolute", left: -60, top: -9 }} />
-        </div>
-      ) : null}
-    </>
-  );
+  const struck = scene?.on === "card" ? victimCard : scene?.on === "chip" ? victimChip : null;
+  return { scene, struck };
 }
 
-/** One strike: brings another player's victim into view first, then lays it out and plays it. */
+/**
+ * One strike: waits for the reader's own kill sheet to go, or brings another player's victim into
+ * view, then lays it out and plays it.
+ */
 function StrikeRun({ strike, onDone }: { strike: Strike; onDone: (id: number) => void }) {
   const [scene, setScene] = useState<Scene | null>(null);
   const root = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
-    let stop: () => void = () => undefined;
-    const measure = () => {
-      const victimCard = strikeCard(strike.victim);
-      const measured = {
-        killerCard: boxOf(strikeCard(strike.killer)),
-        killerChip: boxOf(strikeSideChip(strike.killerSide)),
-        victimCard: boxOf(victimCard),
-        victimChip: boxOf(strikeSideChip(strike.victimSide)),
-        crack: crackBoxOf(victimCard),
-      };
-      const laid = sceneOf(strike, measured, viewport());
-      if (laid) setScene(laid);
-      else onDone(strike.id);
-    };
+    let stop: () => void = none;
+    let unshake: () => void = none;
     const play = () => {
-      stop = afterClosingSurfaces(measure);
+      const laid = layOut(strike);
+      if (!laid.scene) {
+        onDone(strike.id);
+        return;
+      }
+      setScene(laid.scene);
+      unshake = shake(laid.struck, laid.scene.flight ? "flies" : "at-once");
     };
+    const end = () => {
+      stop();
+      unshake();
+    };
+    if (strike.own) {
+      stop = afterOwnSheet(play);
+      return end;
+    }
     const card = strikeCard(strike.victim);
-    const busy = readerBusy();
-    if (card && scrollFirst({ own: strike.own, victim: boxOf(card), view: viewport(), busy })) {
-      const unscroll = scrollToCard(card, play);
-      return () => {
-        unscroll();
-        stop();
-      };
+    const seen = { victim: boxOf(card), seen: shownBoxOf(card) };
+    if (card && scrollFirst({ own: false, ...seen, busy: readerBusy() })) {
+      stop = scrollToCard(card, () => {
+        stop = afterBeat(play);
+      });
+      return end;
     }
     play();
-    return () => stop();
+    return end;
     // a strike is laid out once, when it comes
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -114,28 +106,35 @@ function StrikeRun({ strike, onDone }: { strike: Strike; onDone: (id: number) =>
   }, [onDone, scene, strike.id]);
 
   if (!scene) return null;
-  const { path, theme } = scene;
-  const flying = path && theme && theme !== "other" ? { path, theme } : null;
+  const { flight, hit, on, theme } = scene;
+  const flies = flight && theme && theme !== "other" ? theme : null;
   return (
     <div
       ref={root}
       data-strike={strike.id}
-      data-flies={flying ? "" : undefined}
+      data-flies={flies ? "" : undefined}
       data-medals={scene.medals.length ? "" : undefined}
       className="strike-run"
     >
       {scene.flash ? (
         <div className="strike-piece strike-flash" style={placed(scene.flash)}>
-          <div className="absolute inset-0 border-2 border-ember bg-[var(--ember-tint)]" />
+          <div className="absolute inset-0 border-[3px] border-ember-hi bg-[var(--ember-tint)] shadow-[inset_0_0_26px_var(--ember)]" />
         </div>
       ) : null}
-      {flying ? (
-        <StrikeFlight
-          theme={flying.theme}
-          path={{ ...flying.path, angle: flight(flying.path.from, flying.path.to).angle }}
+      {flies && flight && scene.windup ? (
+        <StrikeWindup theme={flies} at={scene.windup} angle={flight.angle} />
+      ) : null}
+      {flies && flight ? <StrikeFlight theme={flies} flight={flight} /> : null}
+      {flies === "magic" && flight ? <StrikeMotes flight={flight} /> : null}
+      {theme && hit && on ? (
+        <StrikeImpact
+          seed={strike.id}
+          theme={theme}
+          hit={hit}
+          on={on}
+          angle={flight ? flight.angle - flight.arc.tilt : 0}
         />
       ) : null}
-      <StrikeHit scene={scene} />
       {scene.fall ? (
         <StrikeFall seed={strike.id} card={scene.fall.card} crack={scene.fall.crack} />
       ) : null}

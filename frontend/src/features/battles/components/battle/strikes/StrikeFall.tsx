@@ -1,6 +1,8 @@
 import { useMemo } from "react";
 
 import { spatterShapes } from "./blood-art";
+import type { ThrowSpec } from "./scatter-art";
+import StrikeScatter from "./StrikeScatter";
 import type { Box } from "./strike-geometry";
 
 const at = (box: Box) => ({
@@ -9,23 +11,37 @@ const at = (box: Box) => ({
   height: box.height,
 });
 
-/** Blood in old blood, struck across the card: a splash, its darker heart and its drops. */
+/** The drops thrown out past the splash, landing and staying a while. */
+const DROPLETS: ThrowSpec = { count: 11, near: 10, far: [40, 72], size: [1.6, 3.4] };
+
+/**
+ * Blood in old blood, struck across the card: a splash, its darker heart and its drops, and
+ * droplets thrown out past it.
+ */
 export function BloodSpatter({ seed, size }: { seed: number; size: number }) {
   const shapes = useMemo(() => spatterShapes(seed), [seed]);
   return (
     <svg width={size} height={size} viewBox="-50 -50 100 100" className="overflow-visible">
-      <g className="strike-spatter" transform={`rotate(${shapes.turn})`}>
-        <path d={shapes.splash} fill="var(--strike-blood)" fillOpacity=".92" />
-        <path d={shapes.heart} fill="var(--strike-blood-dark)" />
-        {shapes.drops.map((drop, index) => (
-          <ellipse
-            key={index}
-            rx={drop.rx}
-            ry={drop.ry}
-            fill="var(--strike-blood)"
-            transform={`rotate(${drop.turn}) translate(${drop.far} 0)`}
-          />
-        ))}
+      <StrikeScatter
+        seed={seed + 7}
+        piece="drop"
+        colours={["var(--strike-blood)", "var(--strike-blood-dark)"]}
+        spec={DROPLETS}
+      />
+      <g transform={`rotate(${shapes.turn})`}>
+        <g className="strike-spatter strike-own-box">
+          <path d={shapes.splash} fill="var(--strike-blood)" fillOpacity=".92" />
+          <path d={shapes.heart} fill="var(--strike-blood-dark)" />
+          {shapes.drops.map((drop, index) => (
+            <ellipse
+              key={index}
+              rx={drop.rx}
+              ry={drop.ry}
+              fill="var(--strike-blood)"
+              transform={`rotate(${drop.turn}) translate(${drop.far} 0)`}
+            />
+          ))}
+        </g>
       </g>
     </svg>
   );
@@ -70,11 +86,12 @@ export function StatCrack() {
 }
 
 /**
- * A model going out of action (William, 10 Dec 2026): the card takes the blood, dims, and its stat
- * line cracks, before it settles into its own out-of-action look.
+ * A model going out of action (William, 10 Dec 2026): the card takes the blood, its droplets
+ * flying out, dims, and the crack spreads across its stat line, before it settles into its own
+ * out-of-action look.
  */
 export default function StrikeFall({ seed, card, crack }: { seed: number; card: Box; crack: Box }) {
-  const size = Math.min(150, Math.max(70, Math.min(card.width, card.height) * 0.8));
+  const size = Math.min(190, Math.max(96, Math.min(card.width, card.height) * 1.1));
   return (
     <>
       <div data-strike-fall className="strike-piece strike-hit" style={at(card)}>
