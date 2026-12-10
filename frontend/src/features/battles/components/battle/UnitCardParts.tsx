@@ -4,6 +4,7 @@ import type { PrebattleUnit } from "@/features/battles/components/prebattle/preb
 import { cn } from "@/lib/utils";
 
 import { STATUS_LABEL, type UnitStatus } from "./battle-units";
+import TickCount from "./strikes/TickCount";
 
 /** The status colours (design E): standing is good, down or stunned accent, out of action danger. */
 export const STATUS_TONE: Record<UnitStatus, string> = {
@@ -56,7 +57,7 @@ export function KillButton({
           kills > 0 ? "bg-accent-soft text-accent-hi" : "bg-page text-muted-foreground"
         )}
       >
-        {kills}
+        <TickCount value={kills} />
       </span>
     </button>
   );

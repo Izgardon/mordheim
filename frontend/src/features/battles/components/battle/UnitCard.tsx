@@ -39,6 +39,10 @@ type UnitCardProps = {
   recent?: boolean;
   /** The new round stood him up or knocked him down: a chip until closed or the round ends. */
   roundMark?: { mark: RoundMark; onDismiss: () => void } | null;
+  /** His mark key, which a kill's strike finds his card by (`strikes/`). */
+  strikeKey?: string;
+  /** Going out of action this moment: his stat line stays until it has cracked. */
+  falling?: boolean;
   onOpen: (tab: GearTab) => void;
   actions?: UnitCardActions;
 };
@@ -60,6 +64,8 @@ export default function UnitCard({
   typeLine,
   recent,
   roundMark,
+  strikeKey,
+  falling = false,
   onOpen,
   actions,
 }: UnitCardProps) {
@@ -69,6 +75,7 @@ export default function UnitCard({
   return (
     <article
       aria-label={unit.displayName}
+      data-strike-card={strikeKey}
       className={cn(
         "flex flex-col gap-[9px] border bg-surface px-3 py-[11px]",
         out ? "border-danger-line" : "border-border",
@@ -98,8 +105,10 @@ export default function UnitCard({
           onDismiss={roundMark.onDismiss}
         />
       ) : null}
-      {out ? null : (
-        <StatStrip values={statValues(view.stats, view.written)} highlighted={view.highlighted} />
+      {out && !falling ? null : (
+        <div data-strike-part="stats">
+          <StatStrip values={statValues(view.stats, view.written)} highlighted={view.highlighted} />
+        </div>
       )}
       {view.mount ? (
         <div className="flex items-center justify-between gap-2.5">

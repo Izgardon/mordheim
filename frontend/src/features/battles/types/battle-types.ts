@@ -444,6 +444,10 @@ export type UnitKillPayload = {
   victim_ooa?: boolean;
   earned_xp?: boolean;
   source?: "battle" | "postbattle";
+  /** How it was done, as the kill sheet asked. */
+  how?: "melee" | "shooting" | "magic" | "other";
+  /** The battle accolades the take-down earned as the fight stood, by code (the server's). */
+  accolades?: string[];
   [field: string]: unknown;
 };
 

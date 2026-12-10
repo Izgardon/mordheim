@@ -53,6 +53,7 @@ export default function SideStrip({
             type="button"
             role="tab"
             aria-selected={on}
+            data-strike-side={side.id}
             onClick={() => onSelect(side.id)}
             // a small iron plate bound at its corners; the side you look at brass-edged, your own
             // with its ember

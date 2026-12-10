@@ -12,6 +12,8 @@ import type { BattleEvent } from "@/features/battles/types/battle-types";
 
 /** One side's marks: the mark a model wears now, and closing it. */
 export type SideRoundMarks = {
+  /** Where a model's marks are kept (`round-marks.ts`), which his card carries for a strike too. */
+  key: (key: string) => string;
   of: (key: string, status: UnitStatus) => RoundMark | null;
   dismiss: (key: string) => void;
 };
@@ -62,6 +64,7 @@ export function useRoundMarks(battleId: number, events: BattleEvent[], round: nu
 
   const side = useCallback(
     (toKey: (key: string) => string): SideRoundMarks => ({
+      key: toKey,
       of: (key, status) =>
         dismissed.includes(toKey(key)) ? null : markShown(changes.get(toKey(key)), status),
       dismiss: (key) => close(toKey(key)),

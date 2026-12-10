@@ -176,6 +176,7 @@ describe("WarbandUnits", () => {
     // William, 7 Dec 2026: "an individual marker on units that stood up/went to being knocked down"
     const dismiss = vi.fn();
     const roundMarks = {
+      key: (key: string) => `w1:${key}`,
       of: (key: string) =>
         key === "hero:1"
           ? ("stood_up" as const)
@@ -206,5 +207,10 @@ describe("WarbandUnits", () => {
 
     await user.click(within(wolf).getByRole("button", { name: "Close Stood up on Captain Wolf" }));
     expect(dismiss).toHaveBeenCalledWith("hero:1");
+
+    // a kill's strike finds each card, and a henchman's tile, by the same mark key
+    expect(wolf).toHaveAttribute("data-strike-card", "w1:hero:1");
+    const youngbloods = screen.getByRole("article", { name: "Youngbloods" });
+    expect(youngbloods.querySelector("[data-strike-card='w1:henchman:2']")).not.toBeNull();
   });
 });

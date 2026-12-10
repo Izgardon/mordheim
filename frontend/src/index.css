@@ -483,6 +483,14 @@ table tbody tr:nth-child(even) {
        tint and a quiet ember line, never a fill */
     --ember-tint: rgba(217, 119, 43, 0.16);
     --ember-line: #8a4a1f;
+    /* a kill in battle (battle/strikes/): blood in old blood, a cut's dark edge, and arcane light a
+       cold, quiet violet (never neon) with the ember at its heart */
+    --strike-blood: #7a2a22;
+    --strike-blood-dark: #4a1712;
+    --strike-cut: #160c08;
+    --strike-arcane: #9d93d6;
+    --strike-arcane-hi: #e4def8;
+    --strike-arcane-deep: #3f3870;
     /* red for warnings and danger only; "good" is steel, never green */
     --color-danger-bg: #2a1310;
     --color-danger-line: #7a3528;

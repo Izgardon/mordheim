@@ -45,6 +45,14 @@
   /* a toast dropping in */
   --dur-plate-toast: 320ms;
   --ease-plate-toast: cubic-bezier(0.7, 0, 0.3, 1.35);
+  /* a kill in battle (features/battles/components/battle/strikes/): the attack flies from the
+     killer's card, gathering speed into the hit; the hit, the victim's fall and the killer's flash
+     land and fade together; an accolade's medal drops onto the killer and is held a moment */
+  --dur-plate-strike-travel: 320ms;
+  --ease-plate-strike-travel: cubic-bezier(0.55, 0, 0.85, 0.45);
+  --dur-plate-strike-hit: 460ms;
+  --dur-plate-strike-medal: 640ms;
+  --ease-plate-strike-medal: cubic-bezier(0.7, 0, 0.2, 1.3);
 }
 
 /* ---- Keys (components/ui/button.tsx): the press is `active:translate-y-plate-sink` ---- */
@@ -304,6 +312,245 @@ svg.lucide-chevron-left {
     box-shadow 200ms;
 }
 
+/* ---- Strikes (battle/strikes/): on their own layer, taking no pointer. Every piece is unseen at
+   rest, so with no animation (reduced motion) nothing shows and the strike ends at once. ---- */
+.strike-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.strike-run {
+  --strike-delay: 0ms;
+  --strike-medal: 0ms;
+  animation: plate-strike-life
+    calc(var(--strike-delay) + max(var(--dur-plate-strike-hit), var(--strike-medal))) linear;
+}
+
+.strike-run[data-flies] {
+  --strike-delay: var(--dur-plate-strike-travel);
+}
+
+.strike-run[data-medals] {
+  --strike-medal: var(--dur-plate-strike-medal);
+}
+
+.strike-piece {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+}
+
+.strike-flight {
+  animation: plate-strike-flight var(--dur-plate-strike-travel) var(--ease-plate-strike-travel);
+}
+
+.strike-hit,
+.strike-spatter,
+.strike-burst {
+  animation: plate-strike-hit var(--dur-plate-strike-hit) var(--ease-plate-settle)
+    var(--strike-delay) both;
+}
+
+.strike-spatter,
+.strike-burst {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.strike-burst {
+  animation-name: plate-strike-burst;
+}
+
+.strike-spatter {
+  animation-name: plate-strike-spatter;
+}
+
+.strike-cut,
+.strike-crack {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: plate-strike-draw var(--dur-plate-strike-hit) var(--ease-plate-fold)
+    var(--strike-delay) both;
+}
+
+.strike-dim {
+  animation: plate-strike-dim var(--dur-plate-strike-hit) linear var(--strike-delay) both;
+}
+
+.strike-flash {
+  animation: plate-strike-flash var(--dur-plate-strike-hit) ease-out;
+}
+
+.strike-medal {
+  animation: plate-strike-medal var(--dur-plate-strike-medal) linear var(--strike-delay) both;
+}
+
+/* the killer's count: the new figure drops into place as a counter's digit rolls */
+.strike-tick {
+  display: inline-block;
+  animation: plate-strike-tick var(--dur-plate-odo) var(--ease-plate-odo) both;
+}
+
+@keyframes plate-strike-tick {
+  from {
+    opacity: 0;
+    transform: translateY(-0.6em);
+  }
+}
+
+/* the whole strike's length, which ends it (lib/motion reads it) */
+@keyframes plate-strike-life {
+  from,
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes plate-strike-flight {
+  0% {
+    opacity: 0;
+    transform: translate(var(--sx), var(--sy)) rotate(var(--angle)) scale(0.7);
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate(var(--ex), var(--ey)) rotate(var(--angle)) scale(1);
+  }
+}
+
+/* each hit waits for the flight hidden (its 0% held back), then shows at once */
+@keyframes plate-strike-hit {
+  0% {
+    opacity: 0;
+  }
+  1%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes plate-strike-burst {
+  0% {
+    opacity: 0;
+    transform: scale(0.35);
+  }
+  1% {
+    opacity: 1;
+    transform: scale(0.35);
+    animation-timing-function: var(--ease-plate-fold);
+  }
+  45% {
+    opacity: 0.9;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+@keyframes plate-strike-spatter {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  1% {
+    opacity: 1;
+    transform: scale(0.5);
+    animation-timing-function: var(--ease-plate-press);
+  }
+  18% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  26%,
+  72% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+@keyframes plate-strike-draw {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 1;
+  }
+  1% {
+    opacity: 1;
+    stroke-dashoffset: 1;
+  }
+  30%,
+  72% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+  100% {
+    opacity: 0;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes plate-strike-dim {
+  0% {
+    opacity: 0;
+  }
+  35%,
+  70% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes plate-strike-flash {
+  0% {
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* a hard drop onto the card, a pixel or two past its place and back, held, then gone */
+@keyframes plate-strike-medal {
+  0% {
+    opacity: 0;
+    transform: translateY(-28px);
+    animation-timing-function: var(--ease-plate-strike-medal);
+  }
+  28% {
+    opacity: 1;
+    transform: translateY(2px);
+    animation-timing-function: var(--ease-plate-settle);
+  }
+  36%,
+  80% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+}
+
 /* ---- Reduced motion: none of it, everything at once (sonner's own block stills the toasts) ---- */
 @media (prefers-reduced-motion: reduce) {
   .motion-key,
@@ -321,7 +568,10 @@ svg.lucide-chevron-left {
   [data-surface][data-state],
   [data-surface-pane][data-pushing],
   [data-gem][data-plate-travel],
-  .motion-odo-strip {
+  .motion-odo-strip,
+  .strike-run,
+  .strike-run *,
+  .strike-tick {
     animation: none;
   }
 }

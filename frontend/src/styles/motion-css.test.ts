@@ -35,6 +35,9 @@ describe("the iron plate's motion", () => {
       "[data-surface-pane][data-pushing]",
       "[data-gem][data-plate-travel]",
       ".motion-odo-strip",
+      ".strike-run",
+      ".strike-run *",
+      ".strike-tick",
     ]) {
       expect(reduced).toContain(selector);
     }

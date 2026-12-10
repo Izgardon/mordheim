@@ -1,5 +1,7 @@
 import BattleSkeleton from "@/features/battles/components/battle/BattleSkeleton";
 import BattleScreen from "@/features/battles/components/battle/BattleScreen";
+import { StrikeFalling } from "@/features/battles/components/battle/strikes/strike-context";
+import StrikeLayer from "@/features/battles/components/battle/strikes/StrikeLayer";
 import { useBattleEntranceReady } from "@/features/battles/hooks/useBattleEntrance";
 import { useBattleScreen } from "@/features/battles/hooks/useBattleScreen";
 import { allRostersSettled } from "@/features/battles/utils/battle-rosters";
@@ -19,5 +21,11 @@ export default function BattleActive() {
   if (!settled) {
     return <BattleSkeleton phase="active" />;
   }
-  return <BattleScreen screen={screen} isMobile={isMobile} />;
+  // kills and outs of action play over the screen (William, 10 Dec 2026)
+  return (
+    <StrikeFalling.Provider value={screen.strikes.falling}>
+      <BattleScreen screen={screen} isMobile={isMobile} />
+      <StrikeLayer strikes={screen.strikes} />
+    </StrikeFalling.Provider>
+  );
 }

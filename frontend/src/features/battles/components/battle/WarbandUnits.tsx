@@ -15,6 +15,7 @@ import {
   type BattleUnitView,
 } from "./battle-units";
 import GroupCard from "./GroupCard";
+import { useStrikeFalling } from "./strikes/strike-context";
 import UnitCard from "./UnitCard";
 import type { GearTab } from "./UnitCardParts";
 import { useRecentStatus } from "./use-recent-status";
@@ -65,6 +66,7 @@ export default function WarbandUnits({
   const recent = useRecentStatus(
     allViews(sections).map((view) => [view.unit.key, view.status] as const)
   );
+  const falling = useStrikeFalling();
   const markOf = (view: BattleUnitView) => {
     const mark = roundMarks?.of(view.unit.key, view.status);
     return mark ? { mark, onDismiss: () => roundMarks?.dismiss(view.unit.key) } : null;
@@ -75,6 +77,8 @@ export default function WarbandUnits({
       view={view}
       recent={recent.has(view.unit.key)}
       roundMark={markOf(view)}
+      strikeKey={roundMarks?.key(view.unit.key)}
+      falling={falling.has(roundMarks?.key(view.unit.key) ?? "")}
       typeLine={titleCase(
         [distinctType(view.unit), TYPE_SUFFIX[view.unit.kind]].filter(Boolean).join(" · ")
       )}

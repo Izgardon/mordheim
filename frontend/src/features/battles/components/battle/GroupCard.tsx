@@ -18,6 +18,7 @@ import {
   type GearTab,
 } from "./UnitCardParts";
 import RoundMarkChip from "./RoundMarkChip";
+import TickCount from "./strikes/TickCount";
 
 /**
  * What a group card may do. Left out for another warband's group: everything about it is visible,
@@ -51,7 +52,7 @@ function MemberLines({ member }: { member: BattleUnitView }) {
       <span className="truncate text-[13px] font-bold text-ink">{member.unit.displayName}</span>
       <span className="text-[11px]">{STATUS_LABEL[member.status]}</span>
       <span className="text-[11px] text-muted-foreground">
-        {member.kills === 1 ? "1 kill" : `${member.kills} kills`}
+        <TickCount value={member.kills} /> {member.kills === 1 ? "kill" : "kills"}
       </span>
       {member.unit.gaps?.length ? (
         <span className="truncate text-[11px] text-danger">
@@ -136,6 +137,7 @@ export default function GroupCard({
           return (
             <div
               key={member.unit.key}
+              data-strike-card={roundMarks?.key(member.unit.key)}
               className={cn(
                 "flex flex-col border",
                 STATUS_TONE[member.status],

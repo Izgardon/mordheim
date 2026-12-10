@@ -49,3 +49,24 @@ describe("the battle card's mount switch", () => {
     );
   });
 });
+
+describe("the battle card as a strike finds it (William, 10 Dec 2026)", () => {
+  const out = (falling: boolean) =>
+    render(
+      <UnitCard
+        view={unitView(rider(), { out_of_action: true } as never)}
+        typeLine="Captain"
+        strikeKey="w3:hero:1"
+        falling={falling}
+        onOpen={vi.fn()}
+      />
+    );
+
+  it("carries its mark key, and keeps its stat line while it falls so the line can crack", () => {
+    const { container, unmount } = out(true);
+    expect(container.querySelector("[data-strike-card='w3:hero:1']")).not.toBeNull();
+    expect(container.querySelector("[data-strike-part='stats']")).not.toBeNull();
+    unmount();
+    expect(out(false).container.querySelector("[data-strike-part='stats']")).toBeNull();
+  });
+});

@@ -99,6 +99,7 @@ export function NeutralGroupUnits({
         return (
           <div
             key={creature.key}
+            data-strike-card={roundMarks?.key(creature.key)}
             className="flex flex-col gap-2 border border-border bg-surface px-3 py-2.5"
           >
             <div className="flex items-baseline justify-between gap-2">
