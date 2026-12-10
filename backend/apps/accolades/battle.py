@@ -163,6 +163,14 @@ def _take_downs(found: _Found, enemies: list[BattleKill]) -> None:
         _turns(found, theirs)
 
 
+def earned_at(kill: BattleKill, kills: list[BattleKill]) -> list[str]:
+    """The codes of the accolades placed at one take-down as the fight stands (`kills`: the battle's live kills, his
+    among them): First Blood, a tally or a turn this kill completed."""
+    found = _Found()
+    _take_downs(found, sorted((entry for entry in kills if is_enemy(entry)), key=fight_order))
+    return [award.code for award in found.awards if award.kill is not None and award.kill.id == kill.id]
+
+
 def battle_awards(battle: Battle, fighters: list[Fighter], kills: list[BattleKill]) -> list[Award]:
     """The battle accolades its fight earned (`kills`: its live kills in fight order)."""
     found = _Found()

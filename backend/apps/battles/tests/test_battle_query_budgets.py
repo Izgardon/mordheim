@@ -96,8 +96,9 @@ class BattleQueryBudgetTests(BattleTestCase):
                 "unit_kill",
                 "unit-kill",
                 {"killer_unit_key": h, "victim_unit_key": self.r},
-                14,
-            ),  # + the victim out of action, + its battle_kill row (next step 9)
+                17,
+            ),  # + the victim out of action, + its battle_kill row (next step 9); + the live kills, and as this one
+            # earns First Blood, the campaign's settings and the event's update (accolades/services/at_kill.py)
             (
                 "item_used",
                 "events",

@@ -3,6 +3,8 @@
 from rest_framework import status
 from rest_framework.response import Response
 
+from apps.accolades.services.at_kill import carry_accolades
+
 from ..models import Battle, BattleEvent, BattleParticipant
 from ..models.kill import HOWS
 from ..services.broadcast import ALL
@@ -165,6 +167,7 @@ class CampaignBattleUnitKillView(BattleWriteView):
         if (refusal := _kill_refusal(scope, self.input["source"])) is not None:
             return refusal
         events, changed = record_kill(scope.battle, scope.player, self.input, scope.user)
+        carry_accolades(scope.battle, events[0])
         moments_follow_kills(scope.battle)
         return Written(events, changed=changed, status=status.HTTP_201_CREATED)
 

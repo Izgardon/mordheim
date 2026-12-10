@@ -230,6 +230,8 @@ class BattleKillAndOoaTests(BattleTestCase):
                 "round": 1,  # the round it happened in (next step 6)
                 "victim_ooa": True,  # the kill took the victim out of action (next step 6)
                 "notes": "clean",
+                # the battle accolades it earned as the fight stood (William, 10 Dec 2026: the medal drop)
+                "accolades": ["first_blood", "giant_slayer"],
             },
         )
         kill = BattleKill.objects.get(event_id=data["events"][0]["id"])  # its row (next step 9)
