@@ -1,5 +1,7 @@
 import * as React from "react";
 
+import { claimOutsidePress } from "./outside-press";
+
 /** With less room than this below its field, a list opens over it (when there is more room). */
 const MIN_ROOM = 160;
 /** Kept between a list and the window's edge. */
@@ -25,12 +27,25 @@ const samePlace = (a: Place | null, b: Place) =>
  * the modal for its focus trap, Tab order, scrolling and outside clicks. A fixed box is placed
  * against its containing block (a modal with a transform, else the window), which `origin`, a
  * zero-size fixed probe beside the list, measures; the place is measured every frame while open,
- * so the list follows its field as the body scrolls.
+ * so the list follows its field as the body scrolls. A press outside the field and its list while
+ * it is open is the list's (`claimOutsidePress`): it closes the list, never the surface around it.
  */
 export function useFloating(open: boolean, { maxHeight = 288, gap = 0 } = {}) {
   const anchorRef = React.useRef<HTMLElement | null>(null);
   const originRef = React.useRef<HTMLSpanElement | null>(null);
   const [place, setPlace] = React.useState<Place | null>(null);
+
+  React.useEffect(() => {
+    if (!open) return;
+    const press = (event: PointerEvent) => {
+      const anchor = anchorRef.current;
+      if (anchor && event.target instanceof Node && !anchor.contains(event.target)) {
+        claimOutsidePress(event);
+      }
+    };
+    document.addEventListener("pointerdown", press, true);
+    return () => document.removeEventListener("pointerdown", press, true);
+  }, [open]);
 
   React.useLayoutEffect(() => {
     if (!open) {
