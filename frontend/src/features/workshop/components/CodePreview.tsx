@@ -67,8 +67,11 @@ export default function CodePreview({
         <Input
           id={id}
           value={code}
-          onChange={(event) => onCode(event.target.value)}
-          maxLength={CODE_LENGTH + 4}
+          // a pasted link shows as its code
+          onChange={(event) => {
+            const typed = event.target.value;
+            onCode(typed.includes("/") ? cleanCode(typed) : typed);
+          }}
           autoComplete="off"
           autoCapitalize="characters"
           spellCheck={false}

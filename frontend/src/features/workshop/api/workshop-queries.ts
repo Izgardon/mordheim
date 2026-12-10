@@ -25,8 +25,21 @@ import type {
 } from "../types/workshop-types";
 import { contentArrived } from "./content-arrived";
 
-/** A code as the server reads it: case-blind, spaces and dashes ignored. */
-export const cleanCode = (typed: string) => typed.toUpperCase().replace(/[\s-]/g, "");
+/**
+ * A code as the server reads it: case-blind, spaces and dashes ignored, and a pasted link to a
+ * shared page (".../w/XCDT8WZQ") read as its code, as Copy link gives one.
+ */
+export const cleanCode = (typed: string) =>
+  (
+    typed
+      .trim()
+      .replace(/[?#].*$/, "")
+      .replace(/\/+$/, "")
+      .split("/")
+      .pop() ?? ""
+  )
+    .toUpperCase()
+    .replace(/[\s-]/g, "");
 
 /** Codes are 8 characters: a preview is read once one is typed in full. */
 export const CODE_LENGTH = 8;
