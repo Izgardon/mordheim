@@ -112,6 +112,8 @@ describe("A surface opened inside another", () => {
 });
 
 /** A long form in a drawer: closing it with changes asks first. */
+const closePanel = () => screen.getByRole("button", { name: "Close panel" });
+
 function LongForm({ onClose = () => undefined }: { onClose?: () => void }) {
   const [open, setOpen] = useState(true);
   const [name, setName] = useState("Axe");
@@ -184,6 +186,48 @@ describe("A question raised inside a surface", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  // William, 10 Dec 2026: asked where the close came from, then "could we make it center of screen
+  // and not full width?"
+  it.each([
+    ["the ×", (user: ReturnType<typeof userEvent.setup>) => user.click(closePanel())],
+    ["Escape", (user: ReturnType<typeof userEvent.setup>) => user.keyboard("{Escape}")],
+    [
+      "a click outside",
+      (user: ReturnType<typeof userEvent.setup>) => user.click(screen.getByTestId("surface-scrim")),
+    ],
+  ])("asks in a card in the screen's middle when %s closes it", async (_, closeFromTop) => {
+    const user = userEvent.setup();
+    render(<LongForm />);
+    await user.type(screen.getByRole("textbox", { name: "Name" }), "s");
+
+    await closeFromTop(user);
+
+    const question = screen.getByRole("alertdialog", { name: "Discard your changes?" });
+    expect(question.closest("[data-surface-ask]")).not.toBeNull();
+    expect(document.querySelector("[data-surface]")).not.toContainElement(question);
+    expect(within(question).getByRole("button", { name: "Keep editing" })).toHaveFocus();
+
+    await user.click(within(question).getByRole("button", { name: "Keep editing" }));
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Edit item" })).toBeVisible();
+    expect(screen.getByRole("textbox", { name: "Name" })).toHaveValue("Axes");
+  });
+
+  it("answers no to the card on a click outside it, the surface staying", async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    render(<LongForm onClose={onClose} />);
+    await user.type(screen.getByRole("textbox", { name: "Name" }), "s");
+    await user.click(closePanel());
+
+    const scrims = document.querySelectorAll<HTMLElement>("[data-surface-scrim]");
+    await user.click(scrims[scrims.length - 1]);
+
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByRole("heading", { name: "Edit item" })).toBeVisible();
+  });
+
   it("keeps a refusal in it, still asking", () => {
     render(
       <SidePanel open onOpenChange={() => undefined} title="Edit item">
@@ -227,14 +271,16 @@ describe("A view whose form asks first", () => {
     );
   }
 
-  it("asks in its own footer when the × closes everything, then closes all on Discard", async () => {
+  it("asks in the screen's middle when the × closes everything, then closes all on Discard", async () => {
     const user = userEvent.setup();
     render(<StoreWithForm />);
     await user.click(screen.getByRole("button", { name: "Add item" }));
     await user.type(screen.getByRole("textbox", { name: "Name" }), "Pike");
 
     await user.click(screen.getByRole("button", { name: "Close panel" }));
-    expect(screen.getByRole("alertdialog", { name: "Discard your changes?" })).toBeVisible();
+    const question = screen.getByRole("alertdialog", { name: "Discard your changes?" });
+    expect(question).toBeVisible();
+    expect(question.closest("[data-surface-ask]")).not.toBeNull();
 
     await user.click(screen.getByRole("button", { name: "Discard" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();

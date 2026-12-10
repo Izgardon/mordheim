@@ -1,12 +1,14 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 
-import type { StackedView, SurfaceFrameApi, SurfaceVariant } from "./surface-context";
+import type { AskAt, StackedView, SurfaceFrameApi, SurfaceVariant } from "./surface-context";
 
 /**
  * A surface's stack of views and the order its Escape answers in. `onClose` is the surface's own
  * closing (its caller's `onOpenChange(false)`), reached through `closeAll`: each view pushed over
  * it is closed first, newest first, and one that asks first ("Discard your changes?") holds the
- * rest until it is answered.
+ * rest until it is answered. Every close from the surface's top (the ×, the scrim, a drag, Escape,
+ * a view's Back) runs through `fromTop`, so a question it raises knows to ask in the screen's
+ * middle (`askAt`), the flag kept until the closes it set off have run.
  */
 export function useSurfaceFrame({
   variant,
@@ -28,6 +30,24 @@ export function useSurfaceFrame({
   const close = useRef(onClose);
   close.current = onClose;
   const escapes = useRef<{ id: string; answer: () => void }[]>([]);
+  const topClose = useRef(false);
+  const holders = useRef(new Set<string>());
+
+  const fromTop = useCallback((run: () => void) => {
+    topClose.current = true;
+    try {
+      run();
+    } finally {
+      // the views it closes close in a layout effect of the same update, before this runs
+      window.setTimeout(() => (topClose.current = false), 0);
+    }
+  }, []);
+  const askAt = useCallback((): AskAt => (topClose.current ? "top" : "bottom"), []);
+  const hold = useCallback((id: string, holding: boolean) => {
+    if (holding) holders.current.add(id);
+    else holders.current.delete(id);
+  }, []);
+  const holding = useCallback(() => holders.current.size > 0, []);
 
   const pushView = useCallback((view: StackedView) => {
     setViews((list) => [...list.filter((each) => each.id !== view.id), view]);
@@ -45,9 +65,11 @@ export function useSurfaceFrame({
     );
   }, []);
   const closeAll = useCallback(() => {
-    if (viewsNow.current.length) setClosing(true);
-    else close.current();
-  }, []);
+    fromTop(() => {
+      if (viewsNow.current.length) setClosing(true);
+      else close.current();
+    });
+  }, [fromTop]);
   const stopClosing = useCallback(() => {
     closingView.current = null;
     setClosing(false);
@@ -61,9 +83,9 @@ export function useSurfaceFrame({
   /** Escape: the newest question or view answers it, else the surface closes. */
   const escape = useCallback(() => {
     const newest = escapes.current[escapes.current.length - 1];
-    if (newest) newest.answer();
+    if (newest) fromTop(newest.answer);
     else closeAll();
-  }, [closeAll]);
+  }, [closeAll, fromTop]);
 
   // closing everything: the newest view closes, then the next, then the surface itself
   useLayoutEffect(() => {
@@ -95,6 +117,10 @@ export function useSurfaceFrame({
       renameView,
       dropView,
       closeAll,
+      fromTop,
+      askAt,
+      hold,
+      holding,
       stopClosing,
       addEscape,
       removeEscape,
@@ -108,6 +134,10 @@ export function useSurfaceFrame({
       renameView,
       dropView,
       closeAll,
+      fromTop,
+      askAt,
+      hold,
+      holding,
       stopClosing,
       addEscape,
       removeEscape,

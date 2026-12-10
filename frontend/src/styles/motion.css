@@ -35,6 +35,9 @@
   --ease-plate-exit: cubic-bezier(0.4, 0, 1, 1);
   /* how far a modal drops into place */
   --plate-drop: 16px;
+  /* a sheet holding changes refusing to go: back up from where it was let go, then a shake of "no" */
+  --dur-plate-refuse: 320ms;
+  --plate-refuse-shake: 4px;
   /* the selected tab's ember travelling to the new tab */
   --dur-plate-tab: 280ms;
   --ease-plate-tab: cubic-bezier(0.75, 0, 0.25, 1.25);
@@ -196,6 +199,23 @@ svg.lucide-chevron-left {
   animation: plate-out-drop var(--dur-plate-exit) var(--ease-plate-exit) forwards;
 }
 
+/* a sheet that won't close, let go (components/ui/use-sheet-drag.ts): back up from where it was let
+   go (--sheet-pulled), then a shake of "no". Its coming in stays named first, so it isn't replayed */
+[data-surface="sheet"][data-state="open"][data-sheet-refused] {
+  animation:
+    plate-in-bottom var(--dur-plate-slide) var(--ease-plate-slide),
+    plate-sheet-refuse var(--dur-plate-refuse) linear;
+}
+
+/* a question asked from a surface's top: a small card dropped into the screen's middle over it */
+[data-surface-ask][data-state="open"] {
+  animation: plate-in-drop var(--dur-plate-slide) var(--ease-plate-slide);
+}
+
+[data-surface-ask][data-state="closed"] {
+  animation: plate-out-drop var(--dur-plate-exit) var(--ease-plate-exit) forwards;
+}
+
 /* a view pushed over another slides in over it, its frame clipping it on the way */
 [data-surface-pane][data-pushing] {
   animation: plate-in-right var(--dur-plate-slide) var(--ease-plate-slide);
@@ -226,6 +246,27 @@ svg.lucide-chevron-left {
 @keyframes plate-out-right {
   to {
     transform: translateX(100%);
+  }
+}
+
+@keyframes plate-sheet-refuse {
+  0% {
+    transform: translateY(var(--sheet-pulled, 0px));
+  }
+  45% {
+    transform: translateY(0);
+  }
+  60% {
+    transform: translateX(calc(-1 * var(--plate-refuse-shake)));
+  }
+  75% {
+    transform: translateX(var(--plate-refuse-shake));
+  }
+  90% {
+    transform: translateX(calc(-0.5 * var(--plate-refuse-shake)));
+  }
+  100% {
+    transform: none;
   }
 }
 
@@ -1018,6 +1059,8 @@ svg.lucide-chevron-left {
   .motion-fold[data-fold] > .motion-fold-clip,
   [data-surface-scrim][data-state],
   [data-surface][data-state],
+  [data-surface][data-state][data-sheet-refused],
+  [data-surface-ask][data-state],
   [data-surface-pane][data-pushing],
   [data-gem][data-plate-travel],
   .motion-odo-strip,

@@ -1,6 +1,6 @@
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 
-import { scrimTap } from "@/components/ui/scrim-tap";
+import { scrimPress, scrimTap } from "@/components/ui/scrim-tap";
 import { useSheetDrag } from "@/components/ui/use-sheet-drag";
 import { keyboardSheetStyle, useKeyboardFrame } from "@/lib/use-keyboard-frame";
 import { cn } from "@/lib/utils";
@@ -45,9 +45,11 @@ const FRAME: Record<SurfaceVariant, string> = {
 
 /**
  * A surface opened from a page: the Radix dialog, its scrim and frame, its first view and the
- * views pushed over it. A phone's sheet is dragged down from anywhere to close (`useSheetDrag`)
- * and sits on the keyboard while it is up (`useKeyboardFrame`). Every way out (the ×, the scrim,
- * a drag, Escape with nothing to answer) goes through `closeAll`.
+ * views pushed over it. A phone's sheet is dragged down from anywhere to close (`useSheetDrag`),
+ * resisting while a form in it holds changes, and sits on the keyboard while it is up
+ * (`useKeyboardFrame`). Every way out (the ×, the scrim, a drag, Escape with nothing to answer)
+ * goes through `closeAll`, a close from the top: a question it raises is asked in the screen's
+ * middle.
  */
 export function SurfaceRoot({
   variant,
@@ -70,7 +72,7 @@ export function SurfaceRoot({
     rootTitle: typeof title === "string" ? title : "",
     onClose: () => onOpenChange(false),
   });
-  const dragRef = useSheetDrag(frame.closeAll, sheet);
+  const dragRef = useSheetDrag(frame.closeAll, sheet, frame.holding);
   const keyboard = useKeyboardFrame(sheet && open);
   const style = SURFACE_STYLE[variant];
 
@@ -111,6 +113,7 @@ export function SurfaceRoot({
         <DialogPrimitive.Overlay
           data-testid="surface-scrim"
           data-surface-scrim=""
+          onMouseDown={scrimPress}
           onClick={scrimTap(frame.closeAll)}
           className={cn(SCRIM, sheet && "pointer-events-none")}
         />

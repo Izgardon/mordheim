@@ -10,7 +10,7 @@ import type { SurfaceProps } from "./surface-props";
  * complicated secondary modals then we have to think of a better solution"): its own header,
  * whose kicker is the way back naming the view under it, its body and footer, while the view
  * under it is kept as it was left, out of sight. Back (or Escape) closes it alone; the × closes
- * them all.
+ * them all. Both are its top, so a question either raises is asked in the screen's middle.
  */
 export function SurfaceView({
   surface,
@@ -53,7 +53,7 @@ export function SurfaceView({
   const header = (
     <header className={style.header}>
       <div className="flex min-w-0 flex-col items-start gap-0.5">
-        <SurfaceBack to={under} onBack={() => back.current()} />
+        <SurfaceBack to={under} onBack={() => frame.fromTop(() => back.current())} />
         <h2 className={style.title}>{title}</h2>
       </div>
       <div className="flex shrink-0 items-center gap-3.5">

@@ -1,5 +1,6 @@
 import { useCallback, useLayoutEffect, useRef } from "react";
 
+import { whenAnimationEnds } from "@/lib/motion/play-once";
 import { ownsItsGestures, scrollPanes } from "@/lib/touch-gestures";
 
 /**
@@ -11,6 +12,13 @@ export const SHEET_DISMISS_MIN = 100;
 export const SHEET_DISMISS_MAX = 220;
 export const sheetDismissDistance = (height: number) =>
   Math.min(SHEET_DISMISS_MAX, Math.max(SHEET_DISMISS_MIN, Math.round(height / 3)));
+/**
+ * A sheet whose form holds changes resists the finger (William, 10 Dec 2026: the spring-back says
+ * no): it moves less the further it is pulled, never past `SHEET_RESIST_MAX`.
+ */
+const SHEET_RESIST_MAX = 80;
+export const sheetResisted = (pulled: number) =>
+  Math.round((SHEET_RESIST_MAX * pulled) / (pulled + SHEET_RESIST_MAX));
 /** How far a finger moves before the gesture counts as a drag, a scroll or a swipe, not a tap. */
 const SLOP = 8;
 /** A quick flick down closes a sheet dragged less than the distance: px per ms over its last moves. */
@@ -26,6 +34,8 @@ type Gesture = {
   y: number;
   dragging: boolean;
   offset: number;
+  /** The finger's own travel down, which a held sheet follows only partly. */
+  pulled: number;
   samples: { y: number; t: number }[];
 };
 
@@ -33,13 +43,29 @@ function flicked(gesture: Gesture, now: number) {
   const recent = gesture.samples.filter((sample) => sample.t >= now - FLICK_WINDOW);
   const first = recent[0];
   const last = recent[recent.length - 1];
-  if (!first || !last || gesture.offset < FLICK_TRAVEL) return false;
+  if (!first || !last || gesture.pulled < FLICK_TRAVEL) return false;
   const elapsed = last.t - first.t;
   return elapsed >= 10 && (last.y - first.y) / elapsed > FLICK_SPEED;
 }
 
+/**
+ * Back up from where it was let go and a shake of "no" (styles/motion.css: `data-sheet-refused`,
+ * none with reduced motion).
+ */
+function refuse(sheet: HTMLElement, from: number) {
+  sheet.style.transition = "none";
+  sheet.style.transform = "";
+  sheet.style.setProperty("--sheet-pulled", `${from}px`);
+  sheet.removeAttribute("data-sheet-refused");
+  sheet.setAttribute("data-sheet-refused", "");
+  whenAnimationEnds(sheet, () => {
+    sheet.removeAttribute("data-sheet-refused");
+    sheet.style.transition = "";
+  });
+}
+
 /** Makes `sheet` follow a finger (or a mouse on its fixed parts) down; answers the detach. */
-function follow(sheet: HTMLElement, close: () => void) {
+function follow(sheet: HTMLElement, close: () => void, holding: () => boolean) {
   let gesture: Gesture | null = null;
   let guardUntil = 0;
   let settle = 0;
@@ -60,7 +86,14 @@ function follow(sheet: HTMLElement, close: () => void) {
     if (ownsItsGestures(target, sheet)) return;
     const panes = scrollPanes(target, sheet);
     if (touch ? panes.some((pane) => pane.scrollTop > 0) : panes.length > 0) return;
-    gesture = { x, y, dragging: false, offset: 0, samples: [{ y, t: performance.now() }] };
+    gesture = {
+      x,
+      y,
+      dragging: false,
+      offset: 0,
+      pulled: 0,
+      samples: [{ y, t: performance.now() }],
+    };
   };
 
   /** Moves the sheet with the gesture once it is a drag; answers whether it is one. */
@@ -78,7 +111,8 @@ function follow(sheet: HTMLElement, close: () => void) {
       gesture.dragging = true;
     }
     const now = performance.now();
-    gesture.offset = Math.max(0, dy);
+    gesture.pulled = Math.max(0, dy);
+    gesture.offset = holding() ? sheetResisted(gesture.pulled) : gesture.pulled;
     gesture.samples.push({ y, t: now });
     while (gesture.samples.length > 1 && gesture.samples[0].t < now - FLICK_WINDOW) {
       gesture.samples.shift();
@@ -93,10 +127,16 @@ function follow(sheet: HTMLElement, close: () => void) {
     if (!done?.dragging) return;
     const now = performance.now();
     const distance = sheetDismissDistance(sheet.getBoundingClientRect().height);
-    const closing = !cancelled && (done.offset > distance || flicked(done, now));
+    const closing = !cancelled && (done.pulled > distance || flicked(done, now));
+    guardUntil = now + CLICK_GUARD_MS;
+    // a sheet holding changes won't go: it springs back saying no, then asks
+    if (closing && holding()) {
+      refuse(sheet, done.offset);
+      close();
+      return;
+    }
     // closing first: a phone dialog closes through a click on its own Close, which is no stray
     if (closing) close();
-    guardUntil = now + CLICK_GUARD_MS;
     if (!closing) {
       place(0, true);
       return;
@@ -178,20 +218,34 @@ function follow(sheet: HTMLElement, close: () => void) {
  * Drag a phone's bottom sheet down to close it (William, 25 Nov 2026: from anywhere, not just the
  * handle): its header and footer always, its body while scrolled to the top and moving down. The
  * sheet follows the finger and closes past `sheetDismissDistance` of its height or on a quick flick, else
- * springs back. Taps, fields, sliders, steppers, sideways rows and `data-no-sheet-drag` are left
- * alone. The listeners are native so touchmove can be cancelled (React's is passive); the answer
+ * springs back. While a form in it holds changes (`holding`) it resists the finger, and a pull
+ * that would close it springs back with a shake before the question is asked. Taps, fields,
+ * sliders, steppers, sideways rows and `data-no-sheet-drag` are left alone. The listeners are native so touchmove can be cancelled (React's is passive); the answer
  * is a ref for the sheet's own element (the dialog content).
  */
-export function useSheetDrag(onClose: () => void, enabled = true) {
+export function useSheetDrag(
+  onClose: () => void,
+  enabled = true,
+  holding: () => boolean = () => false
+) {
   const closeRef = useRef(onClose);
+  const holdingRef = useRef(holding);
   useLayoutEffect(() => {
     closeRef.current = onClose;
+    holdingRef.current = holding;
   });
   const detach = useRef<(() => void) | null>(null);
   return useCallback(
     (node: HTMLElement | null) => {
       detach.current?.();
-      detach.current = node && enabled ? follow(node, () => closeRef.current()) : null;
+      detach.current =
+        node && enabled
+          ? follow(
+              node,
+              () => closeRef.current(),
+              () => holdingRef.current()
+            )
+          : null;
     },
     [enabled]
   );

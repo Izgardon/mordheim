@@ -8,7 +8,8 @@ import { useMediaQuery } from "@/lib/use-media-query";
 import { cn } from "@/lib/utils";
 
 import { ConfirmStrip } from "./confirm-strip";
-import { PHONE, useSurface, type SurfaceContextValue } from "./surface-context";
+import { scrimPress, scrimTap } from "./scrim-tap";
+import { PHONE, useSurface, type AskAt, type SurfaceContextValue } from "./surface-context";
 
 type ConfirmDialogProps = {
   open: boolean;
@@ -29,6 +30,8 @@ type ConfirmDialogProps = {
   children?: ReactNode;
   /** Why the last confirm failed: shown in the question, which stays. */
   error?: string;
+  /** Inside a surface, where it is asked: a card in the screen's middle (top), or its footer (the default). */
+  at?: AskAt;
 };
 
 type Resolved = Required<
@@ -36,8 +39,12 @@ type Resolved = Required<
 > &
   ConfirmDialogProps;
 
-/** Inside a surface: its footer becomes the question (`ConfirmStrip`) until it is answered. */
-function ConfirmInPlace({ surface, ...props }: Resolved & { surface: SurfaceContextValue }) {
+/** Inside a surface, raised from its footer: the footer becomes the question until it is answered. */
+function ConfirmInFooter({
+  surface,
+  at: _at,
+  ...props
+}: Resolved & { surface: SurfaceContextValue }) {
   const { open } = props;
   const { ask, confirmSlot } = surface.pane;
   const { addEscape, removeEscape, stopClosing } = surface.frame;
@@ -60,6 +67,61 @@ function ConfirmInPlace({ surface, ...props }: Resolved & { surface: SurfaceCont
   if (!open || !confirmSlot) return null;
   return createPortal(<ConfirmStrip {...props} onCancel={() => cancel.current()} />, confirmSlot);
 }
+
+/**
+ * Inside a surface, raised from its top (a drag down, a tap outside, its × or Escape): a small
+ * card in the screen's middle over it (William, 10 Dec 2026: "could we make it center of screen
+ * and not full width?"), where the eye is whichever end the close came from. A tap outside it,
+ * Escape or No answers no and the surface stays; its first button, the safe one, is focused.
+ */
+function ConfirmCentred({
+  surface,
+  at: _at,
+  className,
+  ...props
+}: Resolved & { surface: SurfaceContextValue }) {
+  const { stopClosing } = surface.frame;
+  const cancel = () => {
+    props.onCancel?.();
+    props.onOpenChange(false);
+    stopClosing();
+  };
+  const title = props.title ?? props.confirmText;
+  return (
+    <DialogPrimitive.Root open={props.open} onOpenChange={(next) => (next ? null : cancel())}>
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Overlay
+          data-surface-scrim=""
+          onMouseDown={scrimPress}
+          onClick={scrimTap(cancel)}
+          className="fixed inset-0 z-[70] bg-scrim"
+        />
+        <DialogPrimitive.Content
+          data-metal="plate"
+          data-surface-ask=""
+          aria-describedby={undefined}
+          className={cn(ASK_CARD, className)}
+        >
+          <ConfirmStrip
+            {...props}
+            title={
+              <DialogPrimitive.Title asChild>
+                <span>{title}</span>
+              </DialogPrimitive.Title>
+            }
+            onCancel={cancel}
+          />
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
+  );
+}
+
+const ASK_CARD = cn(
+  "fixed left-1/2 top-1/2 z-[80] w-[calc(100%-2rem)] max-w-[420px] -translate-x-1/2 -translate-y-1/2",
+  "border-2 border-iron bg-panel bg-fill-plate px-5 pb-5 pt-4 text-ink",
+  "shadow-[inset_0_0_0_1px_var(--iron-dark),var(--shadow-bevel),0_24px_60px_var(--color-shadow)]"
+);
 
 /** From a page, with no surface open: a small modal (a sheet on a phone). */
 function ConfirmModal(props: Resolved) {
@@ -113,10 +175,11 @@ function ConfirmModal(props: Resolved) {
 }
 
 /**
- * A yes/no question. Raised inside a drawer, modal or sheet it is asked in that surface's footer,
- * in place (William, 7 Dec 2026: "ideally in certain places we would just add the new actions
- * onto that current modal ... for simple things like discard"): Escape or No answers no, a refusal
- * stays in it. Raised from a page, it is a small modal of its own.
+ * A yes/no question. Raised inside a drawer, modal or sheet from its footer it is asked there, in
+ * place (William, 7 Dec 2026: "ideally in certain places we would just add the new actions onto
+ * that current modal ... for simple things like discard"); raised from its top (`at`), it is a
+ * small card in the screen's middle. Escape or No answers no, a refusal stays in it. Raised from a
+ * page, it is a small modal of its own.
  */
 export function ConfirmDialog({
   confirmText = "Confirm",
@@ -127,9 +190,10 @@ export function ConfirmDialog({
 }: ConfirmDialogProps) {
   const surface = useSurface();
   const resolved = { confirmText, cancelText, confirmVariant, cancelVariant, ...props };
-  return surface ? (
-    <ConfirmInPlace surface={surface} {...resolved} />
+  if (!surface) return <ConfirmModal {...resolved} />;
+  return props.at === "top" ? (
+    <ConfirmCentred surface={surface} {...resolved} />
   ) : (
-    <ConfirmModal {...resolved} />
+    <ConfirmInFooter surface={surface} {...resolved} />
   );
 }

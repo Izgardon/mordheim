@@ -18,3 +18,11 @@ export function scrimTap(close: () => void) {
     if (event.currentTarget.dataset.state === "open") close();
   };
 }
+
+/**
+ * The scrim's mousedown moves no focus: a question a tap outside raises ("Discard your changes?")
+ * keeps its safe answer focused rather than losing it to the page's body.
+ */
+export function scrimPress(event: MouseEvent<HTMLElement>) {
+  event.preventDefault();
+}
