@@ -82,7 +82,7 @@ type StatusOf = (key: string, server: UnitStatus) => UnitStatus;
 
 const showing = (view: BattleUnitView, statusOf: StatusOf): BattleUnitView => {
   const status = statusOf(view.unit.key, view.status);
-  return status === view.status ? view : { ...view, status };
+  return status === view.status ? view : { ...view, status, tapped: true };
 };
 
 /** Your units as the cards show them: a status still being tapped through in place of the server's. */

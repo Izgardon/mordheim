@@ -8,6 +8,7 @@ import {
   statValues,
   type BattleGroupView,
   type BattleUnitView,
+  type UnitStatus,
 } from "./battle-units";
 import {
   KillButton,
@@ -18,7 +19,9 @@ import {
   type GearTab,
 } from "./UnitCardParts";
 import RoundMarkChip from "./RoundMarkChip";
+import { useStrikeFalling } from "./strikes/strike-context";
 import TickCount from "./strikes/TickCount";
+import { useWornStatus, type Worn } from "./use-worn-status";
 
 /**
  * What a group card may do. Left out for another warband's group: everything about it is visible,
@@ -46,11 +49,11 @@ type GroupCardProps = {
 };
 
 /** A model's lines inside its tile: its name, status, kills and the loadout rows it lacks. */
-function MemberLines({ member }: { member: BattleUnitView }) {
+function MemberLines({ member, label }: { member: BattleUnitView; label: UnitStatus }) {
   return (
     <>
       <span className="truncate text-[13px] font-bold text-ink">{member.unit.displayName}</span>
-      <span className="text-[11px]">{STATUS_LABEL[member.status]}</span>
+      <span className="text-[11px]">{STATUS_LABEL[label]}</span>
       <span className="text-[11px] text-muted-foreground">
         <TickCount value={member.kills} /> {member.kills === 1 ? "kill" : "kills"}
       </span>
@@ -84,9 +87,13 @@ export default function GroupCard({
   actions,
 }: GroupCardProps) {
   const { group, members } = entry;
+  const falling = useStrikeFalling();
+  const wornOf = useWornStatus((key) => falling.has(roundMarks?.key(key) ?? ""));
+  const worn = new Map<string, Worn>(members.map((member) => [member.unit.key, wornOf(member)]));
+  const lookOf = (member: BattleUnitView) => worn.get(member.unit.key)?.look ?? member.status;
   const kills = members.reduce((sum, member) => sum + member.kills, 0);
-  const allOut = members.every((member) => member.status === "out_of_action");
-  const first = members.find((member) => member.status !== "out_of_action") ?? members[0];
+  const allOut = members.every((member) => lookOf(member) === "out_of_action");
+  const first = members.find((member) => lookOf(member) !== "out_of_action") ?? members[0];
   // the group's note, as main's group card kept it: on the first model with a note, else the first
   const noted = members.find((member) => member.info?.notes?.trim()) ?? members[0];
   const note = noted?.info?.notes?.trim() ?? "";
@@ -134,29 +141,33 @@ export default function GroupCard({
       <div className="grid grid-cols-[repeat(auto-fill,minmax(100px,1fr))] gap-1.5">
         {members.map((member) => {
           const mark = roundMarks?.of(member.unit.key, member.status);
+          const { look, label } = worn.get(member.unit.key) ?? {
+            look: member.status,
+            label: member.status,
+          };
           return (
             <div
               key={member.unit.key}
               data-strike-card={roundMarks?.key(member.unit.key)}
               className={cn(
                 "flex flex-col border",
-                STATUS_TONE[member.status],
+                STATUS_TONE[look],
                 recentKeys?.has(member.unit.key) && "status-flash"
               )}
             >
               {actions ? (
                 <button
                   type="button"
-                  aria-label={`${member.unit.displayName}: ${STATUS_LABEL[member.status]}. Tap for the next`}
+                  aria-label={`${member.unit.displayName}: ${STATUS_LABEL[label]}. Tap for the next`}
                   disabled={!actions.canAct || Boolean(actions.savingKeys[member.unit.key])}
                   onClick={() => actions.onCycle(member.unit.key)}
                   className={cn(TILE, "disabled:opacity-60")}
                 >
-                  <MemberLines member={member} />
+                  <MemberLines member={member} label={label} />
                 </button>
               ) : (
                 <div className={TILE}>
-                  <MemberLines member={member} />
+                  <MemberLines member={member} label={label} />
                 </div>
               )}
               {mark ? (

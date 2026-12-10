@@ -5,8 +5,9 @@ import { toParticipantRosters } from "@/features/battles/api/battle-queries";
 import { battleRosters, ME, myParticipant } from "@/test/battle-fixtures";
 import { setupUser } from "@/test/user-event";
 
-import { battleSections } from "./battle-units";
+import { battleSections, type BattleGroupView } from "./battle-units";
 import GroupCard from "./GroupCard";
+import { StrikeFalling } from "./strikes/strike-context";
 
 function renderGroup(information: Parameters<typeof myParticipant>[0] = {}) {
   const participant = myParticipant(information);
@@ -88,5 +89,55 @@ describe("GroupCard notes", () => {
     );
 
     expect(onNote).toHaveBeenCalledWith("henchman:2");
+  });
+});
+
+describe("a henchman's tile as he goes out of action (William, 10 Dec 2026: crack first, then go)", () => {
+  const marks = { key: (key: string) => `w1:${key}`, of: () => null, dismiss: vi.fn() };
+  const group = (
+    information: Parameters<typeof myParticipant>[0],
+    tapped = false
+  ): BattleGroupView => {
+    const [entry] = battleSections(
+      myParticipant(information),
+      toParticipantRosters(battleRosters())[ME.id]
+    ).groups;
+    return {
+      ...entry,
+      members: entry.members.map((member) =>
+        tapped && member.unit.key === "henchman:2"
+          ? { ...member, status: "out_of_action", tapped: true }
+          : member
+      ),
+    };
+  };
+  const card = (entry: BattleGroupView, falling: string[]) => (
+    <StrikeFalling.Provider value={new Set(falling)}>
+      <GroupCard entry={entry} onOpen={vi.fn()} roundMarks={marks} />
+    </StrikeFalling.Provider>
+  );
+  const tile = () => document.querySelector<HTMLElement>("[data-strike-card='w1:henchman:2']");
+
+  it("keeps his standing look while another player's kill of him plays, then turns out of action", () => {
+    const { rerender } = render(card(group({}), []));
+    expect(tile()).toHaveTextContent("Standing");
+    const out = group({ unit_information_json: { "henchman:2": { out_of_action: true } } });
+    rerender(card(out, ["w1:henchman:2"]));
+    expect(tile()).toHaveTextContent("Standing");
+    expect(tile()?.className).not.toMatch(/danger/);
+    rerender(card(out, []));
+    expect(tile()).toHaveTextContent("Out of action");
+    expect(tile()?.className).toMatch(/danger/);
+  });
+
+  it("reads out of action at once when tapped to, still in its look before, through the strike", () => {
+    const { rerender } = render(card(group({}), []));
+    rerender(card(group({}, true), []));
+    expect(tile()).toHaveTextContent("Out of action");
+    expect(tile()?.className).not.toMatch(/danger/);
+    const out = group({ unit_information_json: { "henchman:2": { out_of_action: true } } });
+    rerender(card(out, ["w1:henchman:2"]));
+    expect(tile()).toHaveTextContent("Out of action");
+    expect(tile()?.className).not.toMatch(/danger/);
   });
 });

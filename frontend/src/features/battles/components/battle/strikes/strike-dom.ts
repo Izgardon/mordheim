@@ -179,3 +179,14 @@ export function shake(el: HTMLElement | null, lands: "flies" | "at-once"): () =>
     release();
   };
 }
+
+/**
+ * A falling model's stat line fades as his crack does, at the strike's end (`data-strike-fade`,
+ * styles/motion.css), so the card settles into its out-of-action look with nothing jumping back.
+ * Held faded until the strike lets go, when the line itself goes.
+ */
+export function fadeAtEnd(el: Element | null, lands: "flies" | "at-once"): () => void {
+  if (!el) return () => undefined;
+  el.setAttribute("data-strike-fade", lands);
+  return () => el.removeAttribute("data-strike-fade");
+}

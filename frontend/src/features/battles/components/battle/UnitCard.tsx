@@ -71,6 +71,10 @@ export default function UnitCard({
 }: UnitCardProps) {
   const { unit, status } = view;
   const out = status === "out_of_action";
+  // the stat line stays while he falls, so it cracks before it goes (William, 10 Dec 2026: "can
+  // it crack first then dissappear"), and while out of action is only tapped to here: the strike
+  // comes with the server's answer, and the line must not go and come back for it
+  const stats = !out || falling || view.tapped === true;
   const note = view.info?.notes?.trim() ?? "";
   return (
     <article
@@ -105,7 +109,7 @@ export default function UnitCard({
           onDismiss={roundMark.onDismiss}
         />
       ) : null}
-      {out && !falling ? null : (
+      {!stats ? null : (
         <div data-strike-part="stats">
           <StatStrip values={statValues(view.stats, view.written)} highlighted={view.highlighted} />
         </div>

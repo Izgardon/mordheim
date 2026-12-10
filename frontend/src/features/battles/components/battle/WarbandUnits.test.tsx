@@ -16,6 +16,8 @@ import {
   opponentParticipant,
 } from "@/test/battle-fixtures";
 
+import { sectionsShowing } from "@/features/battles/hooks/useBufferedStatus";
+
 import { battleSections } from "./battle-units";
 import { STATUS_MARK_MS } from "./use-recent-status";
 import WarbandUnits, { type WarbandUnitActions } from "./WarbandUnits";
@@ -212,5 +214,31 @@ describe("WarbandUnits", () => {
     expect(wolf).toHaveAttribute("data-strike-card", "w1:hero:1");
     const youngbloods = screen.getByRole("article", { name: "Youngbloods" });
     expect(youngbloods.querySelector("[data-strike-card='w1:henchman:2']")).not.toBeNull();
+  });
+});
+
+describe("a stat line as a model goes out of action (William, 10 Dec 2026: crack first, then go)", () => {
+  it("stays while out of action is only tapped to, so it never goes before the strike cracks it", () => {
+    const sections = sectionsOf(true);
+    const hero = sections.heroes[0];
+    const tapped = sectionsShowing(sections, (key, server) =>
+      key === hero.unit.key ? "out_of_action" : server
+    );
+    render(
+      <WarbandUnits sections={tapped} isMobile={false} onOpen={vi.fn()} actions={actions()} />
+    );
+    const card = screen.getByRole("article", { name: hero.unit.displayName });
+    expect(within(card).getByRole("button", { name: /status: Out of action/ })).toBeInTheDocument();
+    expect(card.querySelector("[data-strike-part='stats']")).not.toBeNull();
+  });
+
+  it("goes once the server's out of action stands with no strike holding it", () => {
+    const sections = sectionsOf(true, { "hero:1": { out_of_action: true } });
+    const hero = sections.heroes.find((view) => view.unit.key === "hero:1");
+    render(
+      <WarbandUnits sections={sections} isMobile={false} onOpen={vi.fn()} actions={actions()} />
+    );
+    const card = screen.getByRole("article", { name: hero?.unit.displayName });
+    expect(card.querySelector("[data-strike-part='stats']")).toBeNull();
   });
 });

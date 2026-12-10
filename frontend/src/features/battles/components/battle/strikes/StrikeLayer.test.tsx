@@ -67,7 +67,8 @@ afterEach(() => {
 
 describe("StrikeLayer", () => {
   it("winds up and sends the slash from the killer's card to the victim's, who shakes and falls, and shows the medal on the killer", async () => {
-    pretendAnimating();
+    // long enough that the strike is still playing however slowly the medals' chunk loads
+    pretendAnimating("plate-test", "30s");
     const done = layer([strike()]);
     const page = document.body;
     expect(page.querySelector(".strike-layer")?.getAttribute("aria-hidden")).toBe("true");
@@ -79,8 +80,9 @@ describe("StrikeLayer", () => {
     expect(page.querySelector("[data-strike-hit='melee']")).not.toBeNull();
     expect(page.querySelector("[data-strike-fall]")).not.toBeNull();
     expect(page.querySelector(".strike-flash")).not.toBeNull();
-    await waitFor(() =>
-      expect(page.querySelector("[data-strike-medal='first_blood']")).not.toBeNull()
+    await waitFor(
+      () => expect(page.querySelector("[data-strike-medal='first_blood']")).not.toBeNull(),
+      { timeout: 4000 }
     );
     expect(done).not.toHaveBeenCalled();
   });
@@ -142,6 +144,17 @@ describe("StrikeLayer", () => {
     expect(document.querySelector("[data-strike='7'] [data-strike-hit='melee']")).not.toBeNull();
     expect(document.querySelector("[data-strike='7'] [data-strike-fall]")).toBeNull();
     expect(chip.dataset.strikeShake).toBeUndefined();
+  });
+
+  it("fades the victim's cracked stat line at the end, and lets it go with the strike", () => {
+    pretendAnimating();
+    const stats = document.createElement("div");
+    stats.dataset.strikePart = "stats";
+    document.querySelector("[data-strike-card='w4:hero:9']")?.append(stats);
+    const done = layer([strike()]);
+    expect(stats.dataset.strikeFade).toBe("flies");
+    done.unmount();
+    expect(stats.dataset.strikeFade).toBeUndefined();
   });
 
   it("ends at once with nothing left when no animation runs (reduced motion)", () => {

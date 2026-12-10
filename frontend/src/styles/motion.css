@@ -480,6 +480,25 @@ svg.lucide-chevron-left {
   animation-delay: calc(var(--dur-plate-strike-windup) + var(--dur-plate-strike-travel));
 }
 
+/* a falling model's stat line, cracked, fades with its crack at the strike's end */
+[data-strike-fade] {
+  animation: plate-strike-fade var(--dur-plate-strike-hit) linear both;
+}
+
+[data-strike-fade="flies"] {
+  animation-delay: calc(var(--dur-plate-strike-windup) + var(--dur-plate-strike-travel));
+}
+
+@keyframes plate-strike-fade {
+  0%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
 /* the killer's card lit ember from the wind-up through the impact */
 .strike-flash {
   animation: plate-strike-flash calc(var(--strike-delay) + var(--dur-plate-strike-hit)) linear;
@@ -1005,6 +1024,7 @@ svg.lucide-chevron-left {
   .strike-run,
   .strike-run *,
   [data-strike-shake],
+  [data-strike-fade],
   .strike-tick {
     animation: none;
   }

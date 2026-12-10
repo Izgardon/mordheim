@@ -13,6 +13,7 @@ import {
   afterOwnSheet,
   boxOf,
   crackBoxOf,
+  fadeAtEnd,
   readerBusy,
   scrollToCard,
   seenBoxOf,
@@ -39,8 +40,12 @@ const placed = (box: Box): CSSProperties => ({
 
 const none = () => undefined;
 
-/** Lays the strike out from the screen as it is now, and shakes what it lands on. */
-function layOut(strike: Strike): { scene: Scene | null; struck: HTMLElement | null } {
+/** Lays the strike out from the screen as it is now: what it lands on, and the line it cracks. */
+function layOut(strike: Strike): {
+  scene: Scene | null;
+  struck: HTMLElement | null;
+  stats: Element | null;
+} {
   const victimCard = strikeCard(strike.victim);
   const victimChip = strikeSideChip(strike.victimSide);
   const scene = sceneOf(
@@ -55,7 +60,10 @@ function layOut(strike: Strike): { scene: Scene | null; struck: HTMLElement | nu
     viewport()
   );
   const struck = scene?.on === "card" ? victimCard : scene?.on === "chip" ? victimChip : null;
-  return { scene, struck };
+  const stats = scene?.fall
+    ? (victimCard?.querySelector("[data-strike-part='stats']") ?? null)
+    : null;
+  return { scene, struck, stats };
 }
 
 /**
@@ -69,6 +77,7 @@ function StrikeRun({ strike, onDone }: { strike: Strike; onDone: (id: number) =>
   useLayoutEffect(() => {
     let stop: () => void = none;
     let unshake: () => void = none;
+    let unfade: () => void = none;
     const play = () => {
       const laid = layOut(strike);
       if (!laid.scene) {
@@ -76,11 +85,14 @@ function StrikeRun({ strike, onDone }: { strike: Strike; onDone: (id: number) =>
         return;
       }
       setScene(laid.scene);
-      unshake = shake(laid.struck, laid.scene.flight ? "flies" : "at-once");
+      const lands = laid.scene.flight ? "flies" : "at-once";
+      unshake = shake(laid.struck, lands);
+      unfade = fadeAtEnd(laid.stats, lands);
     };
     const end = () => {
       stop();
       unshake();
+      unfade();
     };
     if (strike.own) {
       stop = afterOwnSheet(play);

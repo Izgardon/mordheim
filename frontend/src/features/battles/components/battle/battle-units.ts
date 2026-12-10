@@ -105,6 +105,8 @@ export type BattleUnitView = {
   /** "Warhorse" while the unit has one (ridden or dismounted). */
   mount: string | null;
   dismounted: boolean;
+  /** Its status was tapped to on this screen and isn't the server's yet (`useBufferedStatus`). */
+  tapped?: boolean;
 };
 
 export function unitView(
