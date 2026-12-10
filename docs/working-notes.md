@@ -73,7 +73,7 @@ PKCE, the code exchanged **server-side**, so no client secret ever reaches a bro
 are unset is left out of `GET auth/sso/providers/`, so the sign-in page shows only what is set up.
 
 **Render environment variables** (the backend; Vercel needs none):
-- `FRONTEND_URL` = `https://mordheim-eight.vercel.app` — **set it before the provider credentials.** Both the
+- `FRONTEND_URL` = `https://thechronicler.co.uk` (set 9 Dec 2026) — **set it before the provider credentials.** Both the
   reset links and the OAuth redirect URI are built from it, so with `DJANGO_DEBUG` off the backend refuses to start
   without an `https://` value once `RESEND_API_KEY` or a provider's pair is set. While all of them are unset
   nothing reads it, so deploying social sign-in with no credentials yet cannot stop gunicorn.
@@ -82,12 +82,12 @@ are unset is left out of `GET auth/sso/providers/`, so the sign-in page shows on
 
 **The redirect URIs to register** (the provider sends the player back to the *frontend*, which posts the code to the
 backend, so no token ever rides in a URL):
-- `https://mordheim-eight.vercel.app/auth/callback/google` and `.../auth/callback/discord`
+- `https://thechronicler.co.uk/auth/callback/google` and `.../auth/callback/discord`
 - `http://localhost:5173/auth/callback/google` and `.../auth/callback/discord` (local)
 
 **Google Cloud Console**: APIs & Services → OAuth consent screen (External, the app's name, support email, scopes
 `openid`, `email`, `profile`), then Credentials → Create credentials → OAuth client ID → Web application, with the
-four redirect URIs above under "Authorised redirect URIs" and `https://mordheim-eight.vercel.app` plus
+four redirect URIs above under "Authorised redirect URIs" and `https://thechronicler.co.uk` plus
 `http://localhost:5173` under "Authorised JavaScript origins". While the consent screen is in Testing, only the
 accounts listed under Test users can sign in.
 
