@@ -147,11 +147,9 @@ def _against_all_odds(found: _Found, fighter: Fighter, losers: list[Fighter]) ->
     found.awards.append(Award("against_all_odds", fighter.participant.warband_id, unit, detail))
 
 
-def battle_awards(battle: Battle, fighters: list[Fighter], kills: list[BattleKill]) -> list[Award]:
-    """The battle accolades its fight earned (`kills`: its live kills in fight order)."""
-    found = _Found()
-    in_it = {fighter.participant.warband_id for fighter in fighters}
-    enemies = [kill for kill in kills if is_enemy(kill) and kill.killer_warband_id in in_it]
+def _take_downs(found: _Found, enemies: list[BattleKill]) -> None:
+    """The accolades placed at a take-down (`enemies`: the enemy take-downs in fight order): First Blood, then each
+    unit's tallies and turns."""
     first = next((kill for kill in enemies if kill.phase == FIGHT), None)
     if first is not None and first.round == 1:
         found.add(
@@ -163,6 +161,14 @@ def battle_awards(battle: Battle, fighters: list[Fighter], kills: list[BattleKil
     for theirs in by_unit.values():
         _tallies(found, theirs)
         _turns(found, theirs)
+
+
+def battle_awards(battle: Battle, fighters: list[Fighter], kills: list[BattleKill]) -> list[Award]:
+    """The battle accolades its fight earned (`kills`: its live kills in fight order)."""
+    found = _Found()
+    in_it = {fighter.participant.warband_id for fighter in fighters}
+    enemies = [kill for kill in kills if is_enemy(kill) and kill.killer_warband_id in in_it]
+    _take_downs(found, enemies)
     _champions(found, fighters, enemies)
     winners = set(battle.winner_warband_ids_json or [])
     losers = [fighter for fighter in fighters if fighter.participant.warband_id not in winners]
