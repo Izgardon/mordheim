@@ -13,14 +13,16 @@ class Banner(models.TextChoices):
     TATTERED = "tattered", "Tattered"
     FORKED = "forked", "Forked"
     GONFALON = "gonfalon", "Gonfalon"
-    SQUARE = "square", "Square"
-    TRIANGLE = "triangle", "Triangle"
-    ROUNDED = "rounded", "Rounded"
-    NOTCHED = "notched", "Notched"
     SHIELD = "shield", "Shield"
     WAR_BANNER = "war_banner", "War banner"
     ORIFLAMME = "oriflamme", "Oriflamme"
     SCALLOPED = "scalloped", "Scalloped"
+    # The evil four (William, 11 Dec 2026: "can we swap out some banner shape options for some more evil ones"),
+    # in place of square, triangle, rounded and notched; each hangs from its own bar and top.
+    FLAYED_HIDE = "flayed_hide", "Flayed hide"
+    BAT_WING = "bat_wing", "Bat wing"
+    MAW = "maw", "Maw"
+    TROPHY = "trophy", "Trophy standard"
 
 
 class Sigil(models.TextChoices):

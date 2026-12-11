@@ -3,6 +3,7 @@ the sigil's colour, read with the warband's row; the banner's field is its dice 
 
 from typing import Any
 
+from apps.warbands.heraldry import Banner
 from apps.warbands.models import Warband
 
 from .roster_support import RosterTestCase
@@ -67,3 +68,12 @@ class HeraldryTests(RosterTestCase):
         for sigil in ("kraken", "sea_serpent", "crowned_skull", "crossed_axes", "blood_chalice", "dead_tree"):
             self.assertEqual(self._patch({"banner": "pennant", "sigil": sigil}).status_code, 200, sigil)
             self.assertEqual(self._heraldry(), ("pennant", sigil, ""))
+
+    def test_the_evil_shapes_replace_the_four_plainest(self):
+        for shape in ("flayed_hide", "bat_wing", "maw", "trophy"):
+            self.assertEqual(self._patch({"banner": shape}).status_code, 200, shape)
+            self.assertEqual(self._heraldry(), (shape, "", ""))
+        for gone in ("square", "triangle", "rounded", "notched"):
+            answer = self._patch({"banner": gone})
+            self.assertEqual(answer.data, {"banner": [f"There is no banner called {gone}."]}, gone)
+        self.assertEqual(len(Banner.choices), 14)

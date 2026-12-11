@@ -3,9 +3,17 @@ import { describe, expect, it } from "vitest";
 
 import { Banner } from "./Banner";
 import { BANNER_ART } from "./banner-art";
+import { GILT_FITTINGS } from "./banner-fittings";
+import { EVIL_BANNER_ART } from "./evil-banner-art";
+import { BANNER_SHAPES } from "./heraldry";
 import { Sigil } from "./Sigil";
 
 const cloth = (container: HTMLElement, d: string) => container.querySelector(`path[d="${d}"]`);
+const fittingPaths = (container: HTMLElement, part: string) =>
+  [...container.querySelectorAll(`[data-fitting="${part}"] path`)].map((path) =>
+    path.getAttribute("d")
+  );
+const EVIL: string[] = ["flayed_hide", "bat_wing", "maw", "trophy"];
 
 describe("the banner", () => {
   it("hangs its shape from a gilt rod in the field colour, its sigil in its own", () => {
@@ -24,7 +32,7 @@ describe("the banner", () => {
     );
     expect(cloth(container, BANNER_ART.gonfalon.cloth)).toHaveStyle({ fill: "#1f3a93" });
     expect(cloth(container, BANNER_ART.gonfalon.trim)).not.toBeNull();
-    expect(container.querySelector("svg > rect")).not.toBeNull(); // the rod
+    expect(cloth(container, GILT_FITTINGS.bar[0].d)).toHaveAttribute("data-metal", "gilt"); // the rod
     // The sigil is its Game Icon, nested on the cloth's heart in its own colour.
     const mark = container.querySelector('svg > svg[data-sigil="eagle"]');
     expect(mark).toHaveStyle({ color: "#d4a73c" });
@@ -40,6 +48,56 @@ describe("the banner", () => {
     expect(war.container.querySelector("[data-sigil]")).toBeNull(); // a plain field
     const torn = render(<Banner shape="tattered" sigil="skull" colour="red" />);
     expect(cloth(torn.container, BANNER_ART.tattered.cloth)).toHaveAttribute(
+      "fill-rule",
+      "evenodd"
+    );
+  });
+
+  it("hangs the classic ten from the gilt rod and its finials", () => {
+    const classic = BANNER_SHAPES.filter(({ key }) => !EVIL.includes(key));
+    expect(classic).toHaveLength(10);
+    for (const { key } of classic) {
+      const { container, unmount } = render(<Banner shape={key} sigil="rat" colour="red" />);
+      expect(fittingPaths(container, "bar")).toEqual([GILT_FITTINGS.bar[0].d]);
+      expect(fittingPaths(container, "top")).toEqual([GILT_FITTINGS.top[0].d]);
+      expect(container.querySelector('[data-fitting="hung"]')).toBeNull();
+      expect(container.querySelector("[data-sigil]")).toHaveAttribute("y", "40");
+      unmount();
+    }
+  });
+
+  it("hangs each evil shape from its own bar and top, set with chaos stars or a skull", () => {
+    const evil = BANNER_SHAPES.filter(({ key }) => EVIL.includes(key));
+    expect(evil.map(({ name }) => name)).toEqual([
+      "Flayed hide",
+      "Bat wing",
+      "Maw",
+      "Trophy standard",
+    ]);
+    const tops = new Set<string>();
+    for (const { key } of evil) {
+      const art = EVIL_BANNER_ART[key as keyof typeof EVIL_BANNER_ART];
+      const { container, unmount } = render(<Banner shape={key} sigil="rat" colour="red" />);
+      const bar = fittingPaths(container, "bar");
+      const top = fittingPaths(container, "top");
+      expect(bar).toEqual(art.fittings.bar.map((part) => part.d));
+      expect(top).toEqual(art.fittings.top.map((part) => part.d));
+      expect(bar).not.toContain(GILT_FITTINGS.bar[0].d);
+      expect(top).not.toContain(GILT_FITTINGS.top[0].d);
+      // Its bar is iron or bone, never the classic gilt.
+      const metals = [...container.querySelectorAll('[data-fitting="bar"] path')].map((path) =>
+        path.getAttribute("data-metal")
+      );
+      expect(metals.every((metal) => metal === "iron" || metal === "bone")).toBe(true);
+      expect(container.querySelector("[data-sigil]")).toHaveAttribute("y", String(art.sigil.y));
+      tops.add(top.join(""));
+      unmount();
+    }
+    expect(tops.size).toBe(4); // each its own top
+    // The trophy standard hangs chains and skulls and takes an arrow; its holes are cut.
+    const trophy = render(<Banner shape="trophy" sigil={null} colour="red" />);
+    expect(fittingPaths(trophy.container, "hung")).toHaveLength(4);
+    expect(cloth(trophy.container, BANNER_ART.trophy.cloth)).toHaveAttribute(
       "fill-rule",
       "evenodd"
     );

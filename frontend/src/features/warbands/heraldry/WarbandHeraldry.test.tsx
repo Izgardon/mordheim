@@ -109,7 +109,7 @@ describe("heraldry on the warband page", () => {
     // Dec 2026: "can the banner be vertical on mobile too just short and to the left of the title")
     const own = within(header()).getByRole("button", { name: "Change your banner" });
     expect(own.querySelector("svg")).toHaveAttribute("data-banner", "oriflamme");
-    expect(own.querySelector("svg > rect")).not.toBeNull(); // the rod
+    expect(own.querySelector('[data-fitting="bar"] path')).not.toBeNull(); // the rod
     expect(own.compareDocumentPosition(screen.getByRole("heading", { level: 1 }))).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING
     );

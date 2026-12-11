@@ -1,7 +1,11 @@
+import type { Fittings } from "./banner-fittings";
+import { EVIL_BANNER_ART } from "./evil-banner-art";
+
 /**
  * The banner shapes (heraldry): each hung on a 120 x 220 box from its top edge (its `cloth`, the `trim`
- * of fringe or tassels drawn in gilt, the `cords` its tassels hang by, a gilt `pole` behind it). Our own
- * path data.
+ * of fringe or tassels drawn in gilt, the `cords` its tassels hang by, a gilt `pole` behind it), the
+ * `sigil` placed on its cloth's heart (left out: at 30, 40, 60 across), and the bar, top and trophies
+ * it hangs from (`fittings`; left out: the gilt rod and its finials). Our own path data.
  */
 export type BannerArt = {
   name: string;
@@ -10,9 +14,12 @@ export type BannerArt = {
   trim?: string;
   cords?: string;
   pole?: string;
+  sigil?: { x: number; y: number; size: number };
+  fittings?: Fittings;
 };
 
-export const BANNER_ART = {
+/** The classic shapes, hung from the gilt rod. */
+const CLASSIC_BANNER_ART = {
   swallowtail: {
     name: "Swallowtail",
     cloth: "M4 0H116V200L60 166 4 200Z",
@@ -36,14 +43,6 @@ export const BANNER_ART = {
     cords: "M20 196v10M60 196v10M100 196v10",
     trim: "M16.5 206h7l-1.5 12h-4ZM56.5 206h7l-1.5 12h-4ZM96.5 206h7l-1.5 12h-4Z",
   },
-  square: {
-    name: "Square",
-    cloth: "M4 0H116V124H4Z",
-    trim: "M5 124h3.4v12h-3.4ZM11 124h3.4v16h-3.4ZM17 124h3.4v12h-3.4ZM23 124h3.4v16h-3.4ZM29 124h3.4v12h-3.4ZM35 124h3.4v16h-3.4ZM41 124h3.4v12h-3.4ZM47 124h3.4v16h-3.4ZM53 124h3.4v12h-3.4ZM59 124h3.4v16h-3.4ZM65 124h3.4v12h-3.4ZM71 124h3.4v16h-3.4ZM77 124h3.4v12h-3.4ZM83 124h3.4v16h-3.4ZM89 124h3.4v12h-3.4ZM95 124h3.4v16h-3.4ZM101 124h3.4v12h-3.4ZM107 124h3.4v16h-3.4ZM113 124h3.4v12h-3.4Z",
-  },
-  triangle: { name: "Triangle", cloth: "M4 0H116L60 216Z" },
-  rounded: { name: "Rounded", cloth: "M4 0H116V150A56 56 0 0 1 4 150Z" },
-  notched: { name: "Notched", cloth: "M4 0H116V206H86A26 26 0 0 0 34 206H4Z" },
   shield: {
     name: "Shield",
     cloth: "M4 0H116V110C116 160 92 192 60 214 28 192 4 160 4 110Z",
@@ -63,4 +62,10 @@ export const BANNER_ART = {
     cloth:
       "M4 0H116V176a11.2 11.2 0 0 1-22.4 0a11.2 11.2 0 0 1-22.4 0a11.2 11.2 0 0 1-22.4 0a11.2 11.2 0 0 1-22.4 0a11.2 11.2 0 0 1-22.4 0Z",
   },
+} as const satisfies Record<string, BannerArt>;
+
+/** Every shape, in the editor's order: the classic ten, then the evil four. */
+export const BANNER_ART = {
+  ...CLASSIC_BANNER_ART,
+  ...EVIL_BANNER_ART,
 } as const satisfies Record<string, BannerArt>;
