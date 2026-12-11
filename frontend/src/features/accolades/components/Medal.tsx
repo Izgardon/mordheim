@@ -6,8 +6,8 @@ import { accoladeIcon } from "../accolade-icons";
 import { METALS, RIBBONS, VERDIGRIS, medalWear } from "../medal-art";
 import type { AccoladeTheme, AccoladeTier } from "../types";
 
-/** Where the medal hangs under its ribbon, in the drawing's units: a long ribbon for a card's drape. */
-const DROPS = { short: 36, long: 64 } as const;
+/** Where the medal hangs under its ribbon, in the drawing's units. */
+const DROP = 36;
 
 /**
  * One accolade's medal, the one drawing every page uses: a round struck medal whose metal gives the
@@ -23,7 +23,6 @@ export default function Medal({
   icon,
   seed,
   count = 1,
-  ribbon: length = "short",
   className,
 }: {
   tier: AccoladeTier;
@@ -33,11 +32,9 @@ export default function Medal({
   /** What its weathering is drawn from: the accolade's code and its unit. */
   seed: string;
   count?: number;
-  /** How far it hangs: "long" for the medals a collapsed card drapes from its top edge. */
-  ribbon?: keyof typeof DROPS;
   className?: string;
 }) {
-  const drop = DROPS[length];
+  const drop = DROP;
   const end = drop + 10;
   const id = useId().replace(/:/g, "");
   const metal = METALS[tier];

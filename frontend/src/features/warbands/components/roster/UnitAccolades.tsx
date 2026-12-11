@@ -1,19 +1,17 @@
-import type { ComponentProps } from "react";
-
 import { useAccoladeRegistry } from "@/features/accolades/api/accolade-queries";
 import { accoladesOn, membersAccolades } from "@/features/accolades/accolade-view";
 import type { CampaignSummary } from "@/features/campaigns/types/campaign-types";
-import { cn } from "@/lib/utils";
 
-import { AccoladeLine, AccoladeStack } from "./AccoladeMedals";
-import { isGroup, liveMembers, xpInfo, type RosterUnit } from "./unit-view";
+import { AccoladeCount, AccoladeLine } from "./AccoladeMedals";
+import { isGroup, liveMembers, type RosterUnit } from "./unit-view";
 
 /**
- * A unit card's accolades (William, 3 Dec 2026), while the campaign has them on: closed, the small
- * medals hang from the card's top edge beside its buttons (William, 4 Dec 2026: "so they kind of
- * drape down from the top"); open, every medal in a line, each opening its own. A henchmen group's closed card hangs
- * its members' together, and open leaves them to each member's line (`GroupMembers`). Under
- * Advance ready, which sits across the top edge, they hang just below it instead.
+ * A unit card's accolades (William, 3 Dec 2026), while the campaign has them on: closed, one medal
+ * counting them beside his XP, leaving the top line to his name (William, 11 Dec 2026: "i ideally
+ * want the top line to allow as much width for the name as possible", then "just show a medal box
+ * on minimised card that can be clicked to see them all as now"); open, every medal in a line, each
+ * opening its own. A henchmen group's closed card counts its members' together, and open leaves
+ * them to each member's line (`GroupMembers`).
  */
 export default function UnitAccolades({
   entry,
@@ -28,14 +26,11 @@ export default function UnitAccolades({
   if (!accoladesOn(campaign)) return null;
   const campaignId = campaign?.id ?? 0;
   const { name } = entry.unit;
-  const under = Boolean(xpInfo(entry, campaign)?.advanceReady);
   if (isGroup(entry)) {
     if (open) return null;
     const together = membersAccolades(liveMembers(entry.unit), registry);
     const seed = `group:${entry.unit.id}`;
-    return (
-      <Drape accolades={together} name={name} seed={seed} campaignId={campaignId} under={under} />
-    );
+    return <AccoladeCount accolades={together} name={name} seed={seed} campaignId={campaignId} />;
   }
   const props = {
     accolades: entry.unit.accolades,
@@ -43,14 +38,5 @@ export default function UnitAccolades({
     seed: `${entry.kind}:${entry.unit.id}`,
     campaignId,
   };
-  return open ? <AccoladeLine {...props} /> : <Drape {...props} under={under} />;
-}
-
-/** The stack hung from the card's top edge: its ribbons start on the border (the card's 1px and 14px padding). */
-function Drape({ under, ...props }: ComponentProps<typeof AccoladeStack> & { under: boolean }) {
-  return (
-    <div data-medal-drape className={cn("shrink-0", !under && "-mt-4")}>
-      <AccoladeStack {...props} align="end" hang />
-    </div>
-  );
+  return open ? <AccoladeLine {...props} /> : <AccoladeCount {...props} />;
 }

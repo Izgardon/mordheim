@@ -4,9 +4,6 @@ import { formatDate } from "@/lib/dates";
 import type { AccoladeRegistry } from "./api/accolade-queries";
 import type { Accolade, AccoladeEarned, UnitAccolade } from "./types";
 
-/** How many medals a collapsed card stacks before "+N" (William, 3 Dec 2026). */
-export const STACK_SHOWN = 6;
-
 const TIER_RANK = { gold: 0, silver: 1, bronze: 2 } as const;
 
 /** A unit's accolade with the registry's words for it. */

@@ -1,14 +1,10 @@
 import { useAccoladeRegistry } from "@/features/accolades/api/accolade-queries";
-import {
-  STACK_SHOWN,
-  shownAccolades,
-  type ShownAccolade,
-} from "@/features/accolades/accolade-view";
+import { shownAccolades, type ShownAccolade } from "@/features/accolades/accolade-view";
 import AccoladeDetails from "@/features/accolades/components/AccoladeDetails";
 import AccoladeHistory from "@/features/accolades/components/AccoladeHistory";
 import Medal from "@/features/accolades/components/Medal";
+import MedalCount from "@/features/accolades/components/MedalCount";
 import type { UnitAccolade } from "@/features/accolades/types";
-import { cn } from "@/lib/utils";
 
 import BadgePopover from "./BadgePopover";
 
@@ -22,16 +18,7 @@ type MedalsProps = {
   align?: "start" | "end";
 };
 
-/** A drape's medals: a touch smaller and closer on a phone, where the card's head is narrow. */
-const HANG_SIZE = "block h-[37px] w-[22px] max-[960px]:h-[34px] max-[960px]:w-5";
-const HANG_OVERLAP = "-ml-1.5 max-[960px]:-ml-2";
-
-type StackProps = MedalsProps & {
-  /** Hung from a card's top edge on long ribbons, rather than standing in a row. */
-  hang?: boolean;
-};
-
-function medal(shown: ShownAccolade, seed: string, className: string, long = false) {
+function medal(shown: ShownAccolade, seed: string, className: string) {
   const { accolade } = shown;
   return (
     <Medal
@@ -40,30 +27,22 @@ function medal(shown: ShownAccolade, seed: string, className: string, long = fal
       icon={accolade.icon}
       seed={`${accolade.code}:${seed}`}
       count={shown.count}
-      ribbon={long ? "long" : "short"}
       className={className}
     />
   );
 }
 
 /**
- * A collapsed card's accolades (William, 3 Dec 2026): the small medals overlapping, gold first and
- * on top, the first six then "+N", one button opening every one with when and where he earned it.
- * The card hangs them from its top edge (`UnitAccolades`); a henchman's line holds his in the row.
+ * A collapsed card's accolades (William, 11 Dec 2026: "just show a medal box on minimised card that
+ * can be clicked to see them all as now. maybe just a generic medal with a number inside saying how
+ * many they have"): one medal counting every medal he holds, opening them all with when and where
+ * he earned each. It sits beside his XP (`UnitAccolades`), leaving the top line to his name.
  */
-export function AccoladeStack({
-  accolades,
-  name,
-  seed,
-  campaignId,
-  align = "start",
-  hang = false,
-}: StackProps) {
+export function AccoladeCount({ accolades, name, seed, campaignId, align = "start" }: MedalsProps) {
   const shown = shownAccolades(accolades, useAccoladeRegistry());
   if (!shown.length) return null;
-  const more = shown.length - STACK_SHOWN;
+  const total = shown.reduce((sum, entry) => sum + entry.count, 0);
   const names = shown.map((entry) => entry.accolade.name).join(", ");
-  const stacked = shown.slice(0, STACK_SHOWN);
   return (
     <BadgePopover
       kicker="Accolades"
@@ -71,30 +50,7 @@ export function AccoladeStack({
       label={`Accolades: ${names}`}
       align={align}
       bare
-      badge={
-        <span data-medal-stack className="flex items-start">
-          {stacked.map((entry, index) => (
-            <span
-              key={entry.code}
-              data-accolade={entry.code}
-              className={cn("relative", index > 0 && (hang ? HANG_OVERLAP : "-ml-1.5"))}
-              style={{ zIndex: stacked.length - index }}
-            >
-              {medal(entry, seed, hang ? HANG_SIZE : "block h-[31px] w-[22px]", hang)}
-            </span>
-          ))}
-          {more > 0 ? (
-            <span
-              className={cn(
-                "ml-1 self-end font-mono text-[11px] leading-none text-muted-foreground",
-                hang ? "mb-2" : "mb-1.5"
-              )}
-            >
-              +{more}
-            </span>
-          ) : null}
-        </span>
-      }
+      badge={<MedalCount count={total} />}
     >
       <AccoladeDetails accolades={shown} seed={seed} campaignId={campaignId} />
     </BadgePopover>

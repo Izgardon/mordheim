@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { CARD_LINE } from "@/components/ui/entry-text";
 import { GameIcon, type GameIconName } from "@/components/ui/game-icons";
 import { cn } from "@/lib/utils";
@@ -42,7 +44,7 @@ export function unitLines(entry: RosterUnit, itemName: (item: Item) => string): 
  */
 const CAPTION = "inline-block w-[22px] indent-0 align-[-2px]";
 const LINE = cn("m-0 min-w-0 break-words pl-[22px] -indent-[22px] text-text2", CARD_LINE);
-const XP_TEXT = cn("ml-auto shrink-0 whitespace-nowrap font-mono text-muted-foreground", CARD_LINE);
+const XP_TEXT = cn("whitespace-nowrap font-mono text-muted-foreground", CARD_LINE);
 
 /**
  * A closed card's lists, one line per kind captioned by its icon (William, 8 Nov 2026: "instead
@@ -54,13 +56,21 @@ export default function UnitLines({
   entry,
   itemName,
   xpText,
+  xpAside,
 }: {
   entry: RosterUnit;
   itemName: (item: Item) => string;
   xpText: string;
+  /** Beside his XP: the medal counting his accolades. */
+  xpAside?: ReactNode;
 }) {
   const lines = unitLines(entry, itemName);
-  const xp = <span className={XP_TEXT}>{xpText}</span>;
+  const xp = (
+    <span className="ml-auto flex shrink-0 items-center gap-2 self-center">
+      <span className={XP_TEXT}>{xpText}</span>
+      {xpAside}
+    </span>
+  );
   if (!lines.length) return <div className="flex">{xp}</div>;
   return (
     <div className="flex flex-col gap-0.5">

@@ -33,13 +33,6 @@ describe("Medal", () => {
     expect(draw("gold").querySelector(`stop[stop-color="${VERDIGRIS}"]`)).toBeNull();
   });
 
-  it("hangs lower on a long ribbon", () => {
-    const { container } = render(
-      <Medal tier="gold" theme="coin" icon="GiTargeted" seed="gilded:hero:1" ribbon="long" />
-    );
-    expect(container.querySelector("svg")!.getAttribute("viewBox")).toBe("0 0 100 168");
-  });
-
   it("wears the same way each time it is drawn", () => {
     const draw = () =>
       render(

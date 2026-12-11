@@ -427,26 +427,26 @@ describe("A unit's accolades on his card", () => {
       unit: makeHero({ name: "Aldric", accolades: [held("massacre", 4), held("veteran", 9)] }),
     }) as RosterUnit;
 
-  it("hangs them in the closed card's head, after his name and before its buttons", async () => {
+  // William, 11 Dec 2026: "can we try moving the medals on the minimised card underneath the xp
+  // line as i ideally want the top line to allow as much width for the name as possible"
+  it("lines them up under the closed card's XP line, leaving its top line to his name", async () => {
     fakeApi.reset();
     fakeApi.on("GET /accolades/", ACCOLADE_REGISTRY);
     renderCard(hero(), false, campaign);
 
     const medals = await screen.findByRole("button", { name: "Accolades: Massacre, Veteran" });
-    const drape = medals.closest("[data-medal-drape]")!;
-    const name = screen.getByText("Aldric");
     const open = screen.getByRole("button", { name: "Open Aldric" });
-    expect(name.compareDocumentPosition(drape) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(drape.compareDocumentPosition(open) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(drape.parentElement).toBe(open.closest("div.flex.items-start"));
+    expect(open.closest("div.flex.items-start")).not.toContainElement(medals);
+    const xp = screen.getByText(/XP/);
+    expect(xp.compareDocumentPosition(medals) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it("names them below the head of an open card, with nothing hung from its edge", async () => {
+  it("names them below the head of an open card", async () => {
     fakeApi.reset();
     fakeApi.on("GET /accolades/", ACCOLADE_REGISTRY);
     renderCard(hero(), true, campaign);
 
     await screen.findByRole("region", { name: "Accolades of Aldric" });
-    expect(document.querySelector("[data-medal-drape]")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Accolades: Massacre, Veteran" })).toBeNull();
   });
 });

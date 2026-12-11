@@ -43,7 +43,7 @@ const show = (entry: RosterUnit, open = false, shown: CampaignSummary | null = c
     </MemoryRouter>
   );
 
-/** The stacked medals, in the order drawn. */
+/** The medals in a line, in the order drawn. */
 const medals = (element: HTMLElement) =>
   [...element.querySelectorAll<HTMLElement>("[data-accolade]")].map(
     (medal) => medal.dataset.accolade
@@ -55,22 +55,15 @@ beforeEach(() => {
 });
 
 describe("UnitAccolades", () => {
-  it("stacks the first six on a closed card, then +N, and opens them all", async () => {
+  // William, 11 Dec 2026: "just show a medal box on minimised card that can be clicked to see them
+  // all as now. maybe just a generic medal with a number inside saying how many they have"
+  it("counts every medal in one on a closed card, and opens them all", async () => {
     const user = setupUser();
     show({ kind: "hero", unit: makeHero({ name: "Aldric", accolades: EIGHT }) });
 
     const stack = await screen.findByRole("button", { name: /^Accolades: Massacre, Battlemage/ });
-    expect(medals(stack)).toEqual([
-      "massacre",
-      "battlemage",
-      "veteran",
-      "gilded",
-      "giant_slayer",
-      "kingslayer",
-    ]);
-    expect(stack.querySelectorAll('svg[viewBox="0 0 100 168"]')).toHaveLength(6);
-    expect(within(stack).getByText("+2")).toBeInTheDocument();
-    expect(stack.closest("[data-medal-drape]")).toHaveClass("-mt-4");
+    expect(stack).toHaveTextContent("9");
+    expect(medals(stack)).toEqual([]);
 
     await user.click(stack);
 
@@ -133,7 +126,7 @@ describe("UnitAccolades", () => {
     expect(screen.getByText("Earned once")).toBeInTheDocument();
   });
 
-  it("stacks a henchmen group's members' together on its closed card", async () => {
+  it("counts a henchmen group's members' medals together on its closed card", async () => {
     const group = makeVeteranHenchmenGroup({
       henchmen: [
         { id: 61, name: "Blade One", dead: false, accolades: [held("kingslayer", 3)] },
@@ -148,15 +141,7 @@ describe("UnitAccolades", () => {
     show({ kind: "henchmen_group", unit: group });
 
     const stack = await screen.findByRole("button", { name: "Accolades: Massacre, Kingslayer" });
-    expect(medals(stack)).toEqual(["massacre", "kingslayer"]);
-    expect(stack.textContent).toContain("×2");
-  });
-
-  it("hangs them just under Advance ready, which sits across the card's top edge", async () => {
-    show({ kind: "hero", unit: makeHero({ level_up: 1, accolades: [held("massacre", 4)] }) });
-
-    const stack = await screen.findByRole("button", { name: "Accolades: Massacre" });
-    expect(stack.closest("[data-medal-drape]")).not.toHaveClass("-mt-4");
+    expect(stack).toHaveTextContent("3");
   });
 
   it("shows none while the campaign has them off, or when he has none", async () => {
