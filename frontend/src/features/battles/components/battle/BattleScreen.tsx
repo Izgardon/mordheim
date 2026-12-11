@@ -287,6 +287,7 @@ export default function BattleScreen({ screen, isMobile }: { screen: Screen; isM
         heroes={sections?.heroes ?? []}
         round={round}
         canAct={canAct}
+        onEndBattle={screen.canFinishMine ? () => screen.finishing.setIsOpen(true) : undefined}
       />
     </>
   );
