@@ -1,7 +1,7 @@
 /**
- * Random happenings in battle (William, 2 Dec 2026): the campaign's charts flagged for battle,
- * rolled with the app's dice or typed from the table, the server's result shown in full and the
- * roll posted to every player's feed.
+ * Random happenings in battle (William, 2 Dec 2026): the campaign's charts rolled each turn (the
+ * game's own are the pre-battle's, William, 10 Dec 2026), rolled with the app's dice or typed from
+ * the table, the server's result shown in full and the roll posted to every player's feed.
  */
 import { screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -37,6 +37,7 @@ const SEASIDE = {
   ],
 };
 const BOOTY = { ...SEASIDE, id: 8, title: "Booty", battle_roll: "", rows: [] };
+const WEATHER = { ...SEASIDE, id: 9, title: "Weather", dice: "2D6", battle_roll: "game_start" };
 const PARTICIPANTS = [
   { user: { id: 1, label: "Anna" } },
   { user: { id: 2, label: "Bert" } },
@@ -79,13 +80,13 @@ beforeEach(() => {
   fakeApi.reset();
   applied.mockReset();
   vi.mocked(showRoll).mockClear();
-  fakeApi.on("GET /campaigns/3/campaign-charts/", [SEASIDE, BOOTY]);
+  fakeApi.on("GET /campaigns/3/campaign-charts/", [WEATHER, SEASIDE, BOOTY]);
   fakeApi.on("POST /campaigns/3/battles/5/chart-rolls/", { events: [] });
 });
 
 describe("random happenings", () => {
-  it("shows nothing for a campaign with no chart flagged for battle", async () => {
-    fakeApi.on("GET /campaigns/3/campaign-charts/", [BOOTY]);
+  it("shows nothing for a campaign with no chart rolled each turn, the game's being the pre-battle's", async () => {
+    fakeApi.on("GET /campaigns/3/campaign-charts/", [BOOTY, WEATHER]);
     renderWithQueryClient(<Harness events={[]} />);
     await waitFor(() => expect(fakeApi.countOf("GET /campaigns/3/campaign-charts/")).toBe(1));
     expect(screen.queryByRole("button", { name: /Random happenings/ })).not.toBeInTheDocument();
@@ -101,6 +102,8 @@ describe("random happenings", () => {
     await user.click(bar);
     const card = screen.getByRole("article", { name: "Seaside Situations" });
     expect(screen.queryByRole("article", { name: "Booty" })).not.toBeInTheDocument();
+    // the game's own charts are rolled in the pre-battle (William, 10 Dec 2026)
+    expect(screen.queryByRole("article", { name: "Weather" })).not.toBeInTheDocument();
     await user.click(within(card).getByRole("button", { name: "Roll D66" }));
 
     await waitFor(() => expect(applied).toHaveBeenCalled());

@@ -3,7 +3,8 @@ each campaign type if they offer one, so it should be an easy enough thing to ge
 flag the correct chart").
 
 A chart flagged `battle_roll` (`game_start` or `each_turn`, campaigns/models/charts.py) is rolled by a player in the
-fight, with the app's dice or the faces he rolled at the table. The server totals them, finds the result the total
+fight, or by one still in its pre-battle, where the game's own charts are rolled (William, 10 Dec 2026: "can we move
+start of the game rolls like weather into the pre battle"), with the app's dice or the faces he rolled at the table. The server totals them, finds the result the total
 lands on (campaigns/services/chart_lookup.py) and writes a `chart_rolled` event, which the battle's broadcast carries
 to every player and the feed shows. The event names the result's row rather than carrying its text, so the message
 stays small: the screens read the text from the campaign's charts, which they hold. Nothing is applied to a unit.

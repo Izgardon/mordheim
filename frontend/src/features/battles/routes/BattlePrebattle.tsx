@@ -4,6 +4,7 @@ import { useOutletContext } from "react-router-dom";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import BattleInvitation from "@/features/battles/components/prebattle/BattleInvitation";
 import PrebattleBody from "@/features/battles/components/prebattle/PrebattleBody";
+import PrebattleStartConfirm from "@/features/battles/components/prebattle/PrebattleStartConfirm";
 import BattleNotesSheet from "@/features/battles/components/shared/BattleNotesSheet";
 import { usePrebattlePage } from "@/features/battles/hooks/usePrebattlePage";
 import type { CampaignLayoutContext } from "@/features/campaigns/routes/CampaignLayout";
@@ -78,16 +79,7 @@ export default function BattlePrebattle() {
       ) : (
         <PrebattleBody page={page} isMobile={isMobile} onOpenNotes={() => openNotes(true)} />
       )}
-      <ConfirmDialog
-        open={start.isOpen}
-        onOpenChange={start.openChange}
-        description={flags.startQuestion}
-        confirmText="Start battle"
-        confirmVariant="primary"
-        isConfirming={start.isStarting}
-        error={start.error}
-        onConfirm={() => void start.start()}
-      />
+      <PrebattleStartConfirm start={start} flags={flags} />
       <ConfirmDialog
         open={creatorCancel.isOpen}
         onOpenChange={(open) => {

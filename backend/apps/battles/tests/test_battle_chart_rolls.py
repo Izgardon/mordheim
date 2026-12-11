@@ -2,7 +2,7 @@
 charts flagged for battle, with the app's dice or the faces he rolled at the table, and the server's lookup of the
 result goes to every player's feed as a `chart_rolled` event. Nothing is applied to a unit."""
 
-from apps.battles.models import BattleEvent
+from apps.battles.models import Battle, BattleEvent, BattleParticipant
 from apps.campaigns.models import CampaignChart
 
 from .battle_support import BattleTestCase
@@ -67,3 +67,47 @@ class ChartRollTests(BattleTestCase):
         self.assertEqual(self.roll(self.campaign_owner, self.seaside, [1, 1]).status_code, 404)  # not a player
         self.finish(self.battle_id, [])
         self.assertEqual(self.roll(self.player, self.seaside, [1, 1]).status_code, 400)
+
+
+class PreBattleChartRollTests(BattleTestCase):
+    """The game's own rolls (the weather) are made in the pre-battle (William, 10 Dec 2026: "can we move start of the
+    game rolls like weather into the pre battle"), by anyone still in it."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.weather = CampaignChart.objects.create(
+            campaign=self.campaign, title="Weather", dice="2D6", battle_roll="game_start"
+        )
+        self.fog = self.weather.rows.create(order=0, result="2-6", name="Fog", text="Visibility is 8 inches.")
+        self.clear = self.weather.rows.create(order=1, result="7-12", name="Clear", text="Nothing changes.")
+        self.battle_id = self.to_prebattle()
+
+    def roll(self, user, faces: list[int]):
+        return self.post_as(
+            user, self.url(self.battle_id, "chart-rolls"), {"chart_id": self.weather.id, "faces": faces}
+        )
+
+    def test_a_player_in_the_pre_battle_rolls_the_games_chart(self):
+        self.assertEqual(self.battle(self.battle_id).status, "prebattle")
+        self.battle_events.reset_mock()
+        with self.assertNumQueries(10):  # the write, the chart and its results, the answer
+            answer = self.ok(self.roll(self.viewer, [2, 3]), 201).data
+
+        payload = answer["events"][0]["payload_json"]
+        self.assertEqual((payload["when"], payload["total"], payload["row"]["id"]), ("game_start", 5, self.fog.id))
+        self.assertEqual(self.battle_events.call_count, 1)
+        self.assertIn("chart_rolled", self.event_types(self.battle_id))
+
+    def test_not_by_someone_who_left_the_pre_battle_or_isnt_in_it(self):
+        BattleParticipant.objects.filter(battle_id=self.battle_id, user=self.viewer).update(
+            status=BattleParticipant.STATUS_CANCELED_PREBATTLE
+        )
+        refused = self.roll(self.viewer, [3, 4])
+        self.assertEqual((refused.status_code, refused.data["code"]), (400, "not_in_battle"))
+        self.assertEqual(self.roll(self.campaign_owner, [3, 4]).status_code, 404)  # not a player
+        self.assertFalse(BattleEvent.objects.filter(type="chart_rolled").exists())
+
+    def test_not_while_the_battle_is_still_gathering_its_players(self):
+        Battle.objects.filter(id=self.battle_id).update(status=Battle.STATUS_INVITING)
+        refused = self.roll(self.player, [3, 4])
+        self.assertEqual((refused.status_code, refused.data["code"]), (400, "battle_status_changed"))

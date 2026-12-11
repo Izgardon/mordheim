@@ -5,6 +5,7 @@ import { useAuth } from "@/features/auth/hooks/use-auth";
 import { useBattleNotesDialog } from "@/features/battles/hooks/useBattleNotesDialog";
 import { useCreatorCancel } from "@/features/battles/hooks/useCreatorCancel";
 import { useDeclineInvite } from "@/features/battles/hooks/useDeclineInvite";
+import { useGameStartCharts } from "@/features/battles/hooks/useGameStartCharts";
 import { useRefreshOpenBattles } from "@/features/battles/hooks/useOpenCampaignBattles";
 import { useParticipantSelection } from "@/features/battles/hooks/useParticipantSelection";
 import { usePrebattleConfig } from "@/features/battles/hooks/usePrebattleConfig";
@@ -22,8 +23,8 @@ import { prebattleFlags } from "@/features/battles/utils/prebattle-flags";
 
 /**
  * Everything the prebattle page shows and does, from the battle `BattleLayout` shares: whose
- * warband is shown, your form and ratings, Ready Up, Start and Cancel, item uses, Decline, and the
- * page's dialogs.
+ * warband is shown, your form and ratings, the game's charts, Ready Up, Start and Cancel, item uses,
+ * Decline, and the page's dialogs.
  */
 export function usePrebattlePage() {
   const { user } = useAuth();
@@ -70,6 +71,14 @@ export function usePrebattlePage() {
     setActionError: ready.setActionError,
   });
   const start = usePrebattleStart({ campaignId, battleId, applyBattleResponse });
+  const gameStart = useGameStartCharts({
+    campaignId,
+    battleId,
+    events,
+    participants,
+    userId: user?.id,
+    applyBattleResponse,
+  });
   const creatorCancel = useCreatorCancel({ campaignId, battleId, applyBattleResponse });
   const refreshOpenBattles = useRefreshOpenBattles(campaignId);
   const declining = useDeclineInvite({
@@ -93,6 +102,7 @@ export function usePrebattlePage() {
     isUpdatingReady: ready.isUpdatingReady,
     isSavingConfig: ready.isSavingConfig,
     isStartingBattle: start.isStarting,
+    gameStartWarning: gameStart.warning,
   });
 
   const leaveBattle = useCallback(() => {
@@ -113,6 +123,7 @@ export function usePrebattlePage() {
     getUsedSingleUseItemCount,
     items,
     start,
+    gameStart,
     creatorCancel,
     declining,
     flags,

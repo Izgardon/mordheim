@@ -21,6 +21,7 @@ export function prebattleFlags({
   isUpdatingReady,
   isSavingConfig,
   isStartingBattle,
+  gameStartWarning = null,
 }: {
   battleState: BattleState;
   capabilities: BattleCapabilities | null;
@@ -30,6 +31,8 @@ export function prebattleFlags({
   isUpdatingReady: boolean;
   isSavingConfig: boolean;
   isStartingBattle: boolean;
+  /** The game's charts not rolled yet ("Weather hasn't been rolled."), which Start warns of. */
+  gameStartWarning?: string | null;
 }) {
   const { status } = battleState.battle;
   const { participants } = battleState;
@@ -71,9 +74,25 @@ export function prebattleFlags({
     // The creator sees Start (greyed out until everyone is ready), and so does anyone else the
     // server lets start (decision 4: any participant, after a confirm).
     showStart: isBattleCreator || mayStart,
-    startQuestion: isBattleCreator
-      ? "All participants are ready. Start the battle now?"
-      : `${creatorLabel(battleState)} created this battle. Start it anyway?`,
+    // warned, never refused, of the game's rolls not made (William, 10 Dec 2026)
+    startQuestion: [
+      gameStartWarning,
+      isBattleCreator
+        ? gameStartWarning
+          ? "Start anyway?"
+          : "All participants are ready. Start the battle now?"
+        : `${creatorLabel(battleState)} created this battle. Start it anyway?`,
+    ]
+      .filter(Boolean)
+      .join(" "),
+    startConfirmText: gameStartWarning ? "Start anyway" : "Start battle",
+    // a roll on the game's charts, by anyone still in the pre-battle
+    canRollCharts: Boolean(
+      currentParticipant &&
+        status === "prebattle" &&
+        currentParticipant.status !== "declined" &&
+        currentParticipant.status !== "canceled_prebattle"
+    ),
     canEditOwnConfig: Boolean(
       isOwnSelected &&
         currentParticipant &&

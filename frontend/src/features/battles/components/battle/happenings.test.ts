@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { BattleEvent, BattleParticipant } from "@/features/battles/types/battle-types";
 import type { CampaignChart } from "@/features/rules/types/rule-types";
 
-import { battleCharts, happenings } from "./happenings";
+import { gameStartCharts, happenings, unrolledWarning } from "./happenings";
 
 const chart = (id: number, title: string, battle_roll: CampaignChart["battle_roll"], order = id) =>
   ({
@@ -50,58 +50,79 @@ const WEATHER = chart(2, "Spring weather", "game_start", 9);
 const BOOTY = chart(3, "Booty", "");
 
 describe("random happenings", () => {
-  it("lists only the charts flagged for battle, the game's before each turn's", () => {
-    expect(battleCharts([SEASIDE, BOOTY, WEATHER]).map((entry) => entry.title)).toEqual([
-      "Spring weather",
+  it("are each turn's charts alone, in their order", () => {
+    const later = chart(5, "Strange events", "each_turn", 0);
+    const list = happenings([SEASIDE, BOOTY, WEATHER, later], [], PARTICIPANTS, 1, 7);
+    expect(list.map((entry) => entry.chart.title)).toEqual([
+      "Strange events",
       "Seaside Situations",
     ]);
   });
 
-  it("keeps the game's roll all battle and shows each turn's for this round only", () => {
-    const events = [
-      rolled(1, 8, 2, 1, 21),
-      rolled(2, 7, 1, 1, 11),
-      rolled(3, 8, 1, 2, null),
-      rolled(4, 8, 2, 2, 20),
-    ];
-    const [weather, seaside] = happenings([SEASIDE, WEATHER], events, PARTICIPANTS, 2, 7);
+  it("shows each turn's rolls for this round only, due until you roll it", () => {
+    const events = [rolled(1, 8, 2, 1, 21), rolled(2, 7, 1, 1, 11), rolled(3, 8, 1, 2, null)];
+    const [seaside] = happenings([SEASIDE, WEATHER], events, PARTICIPANTS, 2, 7);
 
-    expect(weather.rolls.map((entry) => [entry.eventId, entry.row?.text])).toEqual([
-      [4, "Low text."],
-    ]);
-    expect(weather.due).toBe(false);
     expect(seaside.rolls.map((entry) => [entry.who, entry.row])).toEqual([["Bert", null]]);
     expect(seaside.due).toBe(true); // not yours this round yet
 
-    const later = happenings(
+    const [later] = happenings(
       [SEASIDE, WEATHER],
-      [...events, rolled(5, 7, 1, 2, 11)],
+      [...events, rolled(4, 7, 1, 2, 11)],
       PARTICIPANTS,
       2,
       7
     );
-    expect(later[1].due).toBe(false);
-    expect(later[1].rolls.map((entry) => entry.who)).toEqual(["Bert", "You"]);
+    expect(later.due).toBe(false);
+    expect(later.rolls.map((entry) => entry.who)).toEqual(["Bert", "You"]);
+  });
+});
+
+describe("the game's charts", () => {
+  it("are the game start's alone, each keeping its latest roll, whatever the round", () => {
+    const events = [rolled(1, 8, 2, 1, 21), rolled(2, 7, 1, 1, 11), rolled(4, 8, 2, 2, 20)];
+    const [weather, ...rest] = gameStartCharts([SEASIDE, WEATHER, BOOTY], events, PARTICIPANTS, 7);
+
+    expect(rest).toEqual([]);
+    expect(weather.rolls.map((entry) => [entry.eventId, entry.who, entry.row?.text])).toEqual([
+      [4, "Bert", "Low text."],
+    ]);
+    expect(weather.due).toBe(false);
   });
 
-  it("counts the game's roll done once any of its charts is rolled", () => {
+  it("count as rolled once any of them is, by anyone", () => {
     const autumn = chart(4, "Autumn weather", "game_start");
-    const [fall, spring] = happenings(
+    const [fall, spring] = gameStartCharts(
       [WEATHER, autumn],
       [rolled(1, 8, 4, 1, 40)],
       PARTICIPANTS,
-      1,
       7
     );
     expect([spring.due, fall.due]).toEqual([false, false]);
     expect([spring.rolls.length, fall.rolls.length]).toEqual([0, 1]);
   });
 
-  it("is due from the start, and reads a result the chart no longer holds by its words", () => {
-    const [weather] = happenings([WEATHER], [], PARTICIPANTS, 1, 7);
+  it("are due from the start, and read a result the chart no longer holds by its words", () => {
+    const [weather] = gameStartCharts([WEATHER], [], PARTICIPANTS, 7);
     expect(weather.due).toBe(true);
 
-    const [edited] = happenings([WEATHER], [rolled(1, 7, 2, 1, 999)], PARTICIPANTS, 1, 7);
+    const [edited] = gameStartCharts([WEATHER], [rolled(1, 7, 2, 1, 999)], PARTICIPANTS, 7);
     expect(edited.rolls[0].row).toEqual({ id: 999, result: "7-66", name: "High", text: "" });
+  });
+});
+
+describe("the start's warning", () => {
+  it("names the game's charts while none is rolled, and nothing once one is or there are none", () => {
+    const summer = chart(4, "Summer weather", "game_start", 10);
+    const autumn = chart(6, "Autumn weather", "game_start", 11);
+    expect(unrolledWarning(gameStartCharts([WEATHER], [], PARTICIPANTS, 7))).toBe(
+      "Spring weather hasn't been rolled."
+    );
+    expect(unrolledWarning(gameStartCharts([WEATHER, summer, autumn], [], PARTICIPANTS, 7))).toBe(
+      "Spring weather, Summer weather or Autumn weather hasn't been rolled."
+    );
+    const rolledOne = gameStartCharts([WEATHER, summer], [rolled(1, 8, 4, 1, 40)], PARTICIPANTS, 7);
+    expect(unrolledWarning(rolledOne)).toBeNull();
+    expect(unrolledWarning(gameStartCharts([SEASIDE, BOOTY], [], PARTICIPANTS, 7))).toBeNull();
   });
 });

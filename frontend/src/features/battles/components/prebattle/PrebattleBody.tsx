@@ -9,6 +9,7 @@ import { numberedOr } from "@/features/battles/utils/battle-number";
 import { participantProgress } from "@/features/battles/utils/participant-progress";
 import { cn } from "@/lib/utils";
 
+import PrebattleGameStart from "./PrebattleGameStart";
 import PrebattleUnits from "./PrebattleUnits";
 
 const TONE = { waiting: "accent", done: "good", left: "danger" } as const;
@@ -161,6 +162,7 @@ export default function PrebattleBody({ page, isMobile, onOpenNotes }: Prebattle
 
       <div className="flex flex-wrap items-start gap-6">
         <div className="flex min-w-0 flex-[999_1_520px] flex-col gap-4">
+          <PrebattleGameStart charts={page.gameStart} canAct={flags.canRollCharts} />
           <Card as="section" aria-labelledby="units-h" className="flex flex-col gap-3 p-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 id="units-h" className="m-0 font-display text-lg font-semibold text-head">
