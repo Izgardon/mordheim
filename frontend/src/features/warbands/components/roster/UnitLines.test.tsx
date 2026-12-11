@@ -19,6 +19,7 @@ import {
 
 import type { WarbandHireling } from "../../types/warband-types";
 import UnitCard from "./UnitCard";
+import UnitLines from "./UnitLines";
 import type { RosterUnit } from "./unit-view";
 
 const renderCard = (entry: RosterUnit, open = false) =>
@@ -147,5 +148,31 @@ describe("A closed card's lines", () => {
     renderCard({ kind: "hero", unit: wizard }, true);
 
     expect(screen.queryByText("Specials", { selector: "p span" })).toBeNull();
+  });
+});
+
+// William, 11 Dec 2026: "put it under the xp line, bottom right corner in more of a button box"
+describe("A closed card's corner", () => {
+  const corner = <button type="button">Accolades: Massacre</button>;
+  const drawn = (entry: RosterUnit) =>
+    renderWithQueryClient(
+      <UnitLines entry={entry} itemName={(item) => item.name} xpText="XP 26" corner={corner} />
+    );
+
+  it("sits beside the last line, under his XP", () => {
+    drawn({
+      kind: "hero",
+      unit: makeHero({ items: [sword], skills: [makeSkill({ name: "Step Aside" })] }),
+    });
+    const medal = screen.getByRole("button", { name: "Accolades: Massacre" });
+    expect(medal.closest("div")).toHaveTextContent("Step Aside");
+    expect(medal.closest("div")).not.toHaveTextContent("XP 26");
+  });
+
+  it("takes a row of its own when his XP's line is the only one", () => {
+    drawn({ kind: "hero", unit: makeHero({ items: [sword], skills: [] }) });
+    const medal = screen.getByRole("button", { name: "Accolades: Massacre" });
+    expect(medal.parentElement).toHaveClass("justify-end");
+    expect(medal.parentElement).not.toHaveTextContent("Sword");
   });
 });

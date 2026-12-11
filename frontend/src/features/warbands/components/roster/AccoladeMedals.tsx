@@ -36,7 +36,8 @@ function medal(shown: ShownAccolade, seed: string, className: string) {
  * A collapsed card's accolades (William, 11 Dec 2026: "just show a medal box on minimised card that
  * can be clicked to see them all as now. maybe just a generic medal with a number inside saying how
  * many they have"): one medal counting every medal he holds, opening them all with when and where
- * he earned each. It sits beside his XP (`UnitAccolades`), leaving the top line to his name.
+ * he earned each, in a flat bordered box (William, 11 Dec 2026: "in more of a button box, can be
+ * flat just a border really") in the card's bottom right under his XP (`UnitAccolades`).
  */
 export function AccoladeCount({ accolades, name, seed, campaignId, align = "start" }: MedalsProps) {
   const shown = shownAccolades(accolades, useAccoladeRegistry());
@@ -50,7 +51,11 @@ export function AccoladeCount({ accolades, name, seed, campaignId, align = "star
       label={`Accolades: ${names}`}
       align={align}
       bare
-      badge={<MedalCount count={total} />}
+      badge={
+        <span className="flex h-9 items-center border border-line px-2.5 hover:border-strong">
+          <MedalCount count={total} />
+        </span>
+      }
     >
       <AccoladeDetails accolades={shown} seed={seed} campaignId={campaignId} />
     </BadgePopover>

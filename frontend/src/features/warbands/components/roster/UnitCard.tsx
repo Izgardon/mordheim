@@ -238,7 +238,7 @@ export default function UnitCard(props: UnitCardProps) {
             entry={entry}
             itemName={(item) => itemLabel(unit, item)}
             xpText={xp ? xp.text : "No XP"}
-            xpAside={<UnitAccolades entry={entry} campaign={campaign} />}
+            corner={<UnitAccolades entry={entry} campaign={campaign} />}
           />
         )}
       </div>

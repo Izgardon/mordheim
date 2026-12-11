@@ -44,34 +44,40 @@ export function unitLines(entry: RosterUnit, itemName: (item: Item) => string): 
  */
 const CAPTION = "inline-block w-[22px] indent-0 align-[-2px]";
 const LINE = cn("m-0 min-w-0 break-words pl-[22px] -indent-[22px] text-text2", CARD_LINE);
-const XP_TEXT = cn("whitespace-nowrap font-mono text-muted-foreground", CARD_LINE);
+const XP_TEXT = cn("ml-auto shrink-0 whitespace-nowrap font-mono text-muted-foreground", CARD_LINE);
 
 /**
  * A closed card's lists, one line per kind captioned by its icon (William, 8 Nov 2026: "instead
  * of saying items, skills etc for their row titles, lets just use the icons we have for them"),
- * wrapping when long, with his XP on the first line's right. A group's loadout cost is on the open
- * card (William, 8 Nov 2026: "can remove the loadout line on henchmen cards").
+ * wrapping when long, with his XP on the first line's right and `corner` (his medal count) under
+ * it in the bottom right: beside the last line, or on a row of its own when the first is the last
+ * (William, 11 Dec 2026: "put it under the xp line, bottom right corner"). A group's loadout cost is
+ * on the open card (William, 8 Nov 2026: "can remove the loadout line on henchmen cards").
  */
 export default function UnitLines({
   entry,
   itemName,
   xpText,
-  xpAside,
+  corner,
 }: {
   entry: RosterUnit;
   itemName: (item: Item) => string;
   xpText: string;
-  /** Beside his XP: the medal counting his accolades. */
-  xpAside?: ReactNode;
+  /** The bottom right corner, under his XP: the medal counting his accolades. */
+  corner?: ReactNode;
 }) {
   const lines = unitLines(entry, itemName);
-  const xp = (
-    <span className="ml-auto flex shrink-0 items-center gap-2 self-center">
-      <span className={XP_TEXT}>{xpText}</span>
-      {xpAside}
-    </span>
-  );
-  if (!lines.length) return <div className="flex">{xp}</div>;
+  const xp = <span className={XP_TEXT}>{xpText}</span>;
+  const own = corner && lines.length < 2 ? <div className="flex justify-end">{corner}</div> : null;
+  if (!lines.length) {
+    return (
+      <div className="flex flex-col gap-1">
+        <div className="flex">{xp}</div>
+        {own}
+      </div>
+    );
+  }
+  const last = lines.length - 1;
   return (
     <div className="flex flex-col gap-0.5">
       {lines.map((line, index) => (
@@ -87,8 +93,12 @@ export default function UnitLines({
             {line.names.join(", ")}
           </p>
           {index === 0 ? xp : null}
+          {index > 0 && index === last && corner ? (
+            <span className="ml-auto shrink-0 self-end">{corner}</span>
+          ) : null}
         </div>
       ))}
+      {own}
     </div>
   );
 }

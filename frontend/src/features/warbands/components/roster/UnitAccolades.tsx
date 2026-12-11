@@ -7,7 +7,7 @@ import { isGroup, liveMembers, type RosterUnit } from "./unit-view";
 
 /**
  * A unit card's accolades (William, 3 Dec 2026), while the campaign has them on: closed, one medal
- * counting them beside his XP, leaving the top line to his name (William, 11 Dec 2026: "i ideally
+ * counting them in the bottom right under his XP, leaving the top line to his name (William, 11 Dec 2026: "i ideally
  * want the top line to allow as much width for the name as possible", then "just show a medal box
  * on minimised card that can be clicked to see them all as now"); open, every medal in a line, each
  * opening its own. A henchmen group's closed card counts its members' together, and open leaves
