@@ -34,7 +34,6 @@ import {
 import { useBattle } from "@/features/battles/state/battle-context";
 import type { BattleCreatureStatus, BattleState } from "@/features/battles/types/battle-types";
 import { battleFeed } from "@/features/battles/utils/battle-feed";
-import { newestOwnEvent } from "@/features/battles/utils/battle-events";
 import { getErrorMessage } from "@/lib/get-error-message";
 
 /** Who a kill took out: a model of another warband, a neutral creature, or a name typed in. */
@@ -79,7 +78,7 @@ export function useBattleScreen() {
     applyBattleResponse,
     setActionError: config.setActionError,
   });
-  const { undo, offerUndo } = useEventUndo({ campaignId, battleId, applyBattleResponse });
+  const { undo } = useEventUndo({ campaignId, battleId, applyBattleResponse });
   const finishing = useFinishMine({ campaignId, battleId, applyBattleResponse });
   const creatorCancel = useCreatorCancel({ campaignId, battleId, applyBattleResponse });
   const happenings = useHappenings({
@@ -171,11 +170,11 @@ export function useBattleScreen() {
         how: kill.how,
         earned_xp: kill.earnedXp,
       });
+      // no toast: the strike shows it was logged (William, 11 Dec 2026: "lets get rid of the kill
+      // logged notification as well"); a mis-tapped kill is undone from the feed or postbattle (BUG-11)
       applyBattleResponse(next);
-      // A mis-tapped kill can be undone at once, from the feed, or from postbattle (BUG-11).
-      offerUndo("Kill logged.", newestOwnEvent(next.events, "unit_kill_recorded", userId)?.id);
     },
-    [applyBattleResponse, battleId, campaignId, offerUndo, userId]
+    [applyBattleResponse, battleId, campaignId]
   );
 
   const changeTheRound = useCallback(
