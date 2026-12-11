@@ -26,6 +26,7 @@ import {
 import { scrollFirst, type Box } from "./strike-geometry";
 import type { Strike } from "./strike-plan";
 import { sceneOf, type Scene } from "./strike-scene";
+import { holdStrip } from "./strip-peek";
 
 // the accolades' drawing loads after the screen (its chunk is the medals' own)
 const medals = () => import("./StrikeMedals");
@@ -78,7 +79,12 @@ function StrikeRun({ strike, onDone }: { strike: Strike; onDone: (id: number) =>
     let stop: () => void = none;
     let unshake: () => void = none;
     let unfade: () => void = none;
+    let unpeek: () => void = none;
+    // a phone's strip scrolled away comes back first, so the strike can land on its chips
     const play = () => {
+      unpeek = holdStrip(lay);
+    };
+    const lay = () => {
       const laid = layOut(strike);
       if (!laid.scene) {
         onDone(strike.id);
@@ -93,6 +99,7 @@ function StrikeRun({ strike, onDone }: { strike: Strike; onDone: (id: number) =>
       stop();
       unshake();
       unfade();
+      unpeek();
     };
     if (strike.own) {
       stop = afterOwnSheet(play);

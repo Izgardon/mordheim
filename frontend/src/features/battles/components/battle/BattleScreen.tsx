@@ -435,8 +435,15 @@ export default function BattleScreen({ screen, isMobile }: { screen: Screen; isM
           {nextRoundButton}
         </header>
         <OfflineBar />
-        <div className="shrink-0 border-b border-line bg-bar px-3 py-2">{strip}</div>
         <JumpScroller>
+          {/* scrolls away with the column, and peeks back in for a strike (William, 11 Dec 2026;
+              strikes/strip-peek.ts) */}
+          <div
+            data-strike-strip=""
+            className="relative z-10 -mx-3 -mt-2.5 shrink-0 border-b border-line bg-bar px-3 py-2 data-[strip-peek]:sticky data-[strip-peek]:top-0"
+          >
+            {strip}
+          </div>
           {happenings}
           {feedBox}
           {config.actionError ? (

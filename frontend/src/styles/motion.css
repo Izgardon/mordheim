@@ -66,6 +66,10 @@
   --plate-strike-shake: 5px;
   --dur-plate-strike-medal: 1500ms;
   --dur-plate-strike-mote: 700ms;
+  /* the phone's battle strip, scrolled away, sliding in at the column's top for a strike and away
+     once the last one ends (William, 11 Dec 2026) */
+  --dur-plate-strip-in: 200ms;
+  --dur-plate-strip-out: 180ms;
 }
 
 /* ---- Keys (components/ui/button.tsx): the press is `active:translate-y-plate-sink` ---- */
@@ -1044,6 +1048,34 @@ svg.lucide-chevron-left {
   }
 }
 
+/* ---- The phone's battle strip peeking back in for a strike (strikes/strip-peek.ts): held at the
+   column's top while `data-strip-peek` is on, so nothing under it moves ---- */
+[data-strike-strip][data-strip-peek="in"] {
+  animation: plate-strip-in var(--dur-plate-strip-in) var(--ease-plate-slide) both;
+}
+
+[data-strike-strip][data-strip-peek="out"] {
+  animation: plate-strip-out var(--dur-plate-strip-out) var(--ease-plate-exit) both;
+}
+
+@keyframes plate-strip-in {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes plate-strip-out {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-100%);
+  }
+}
+
 /* ---- Reduced motion: none of it, everything at once (sonner's own block stills the toasts) ---- */
 @media (prefers-reduced-motion: reduce) {
   .motion-key,
@@ -1068,6 +1100,7 @@ svg.lucide-chevron-left {
   .strike-run *,
   [data-strike-shake],
   [data-strike-fade],
+  [data-strip-peek],
   .strike-tick {
     animation: none;
   }

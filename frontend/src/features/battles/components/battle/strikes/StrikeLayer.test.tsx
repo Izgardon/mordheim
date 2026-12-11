@@ -157,6 +157,25 @@ describe("StrikeLayer", () => {
     expect(stats.dataset.strikeFade).toBeUndefined();
   });
 
+  it("peeks a phone's strip scrolled away back in before it lays out, and lets it go after", () => {
+    vi.useFakeTimers();
+    pretendAnimating();
+    const strip = document.createElement("div");
+    strip.dataset.strikeStrip = "";
+    strip.getBoundingClientRect = () => ({ left: 0, top: -300, width: 390, height: 70 }) as DOMRect;
+    document.body.append(strip);
+    const done = layer([strike()]);
+    expect(strip.dataset.stripPeek).toBe("in");
+    expect(document.querySelector("[data-strike='4']")).toBeNull(); // still sliding in
+    act(() => vi.advanceTimersByTime(400));
+    expect(document.querySelector("[data-strike='4'] [data-strike-flight]")).not.toBeNull();
+    expect(strip.dataset.stripPeek).toBe("in");
+    done.unmount();
+    expect(strip.dataset.stripPeek).toBe("out");
+    act(() => vi.advanceTimersByTime(400));
+    expect(strip.dataset.stripPeek).toBeUndefined();
+  });
+
   it("ends at once with nothing left when no animation runs (reduced motion)", () => {
     const done = layer([strike()]);
     expect(done).toHaveBeenCalledWith(4);
