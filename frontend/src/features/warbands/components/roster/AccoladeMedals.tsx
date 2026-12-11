@@ -53,7 +53,7 @@ export function AccoladeCount({ accolades, name, seed, campaignId, align = "star
       bare
       badge={
         <span className="flex h-7 items-center border border-line px-1.5 hover:border-strong">
-          <MedalCount count={total} className="h-6 w-[17px]" />
+          <MedalCount count={total} className="h-6 w-[19px]" />
         </span>
       }
     >
