@@ -31,10 +31,14 @@ function VictimRow({
   entry,
   on,
   onPick,
+  member = false,
 }: {
   entry: VictimOption;
   on: boolean;
   onPick: (id: string) => void;
+  /** A henchman under his open group: indented to sit under the group's marker (William, 11 Dec
+   * 2026: "Can we increase indentation of the henchmen units so a bit clearer"). */
+  member?: boolean;
 }) {
   return (
     <button
@@ -44,6 +48,7 @@ function VictimRow({
       onClick={() => onPick(entry.id)}
       className={cn(
         "flex min-h-12 w-full items-center gap-3 border-t border-line px-2.5 py-1 text-left",
+        member && "pl-9",
         on && "bg-accent-soft"
       )}
     >
@@ -110,7 +115,13 @@ function VictimGroup({
           className="border-l-[3px] border-l-accent-line bg-page"
         >
           {entry.members.map((member) => (
-            <VictimRow key={member.id} entry={member} on={member.id === victimId} onPick={onPick} />
+            <VictimRow
+              key={member.id}
+              entry={member}
+              on={member.id === victimId}
+              onPick={onPick}
+              member
+            />
           ))}
         </div>
       ) : null}
