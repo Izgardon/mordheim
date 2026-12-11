@@ -10,6 +10,9 @@ William said it.
 your control til i say otherwise", and the same day: "Free to merge whatever you need and keep going."
 - Prod data is disposable: wipe and reseed it, and merge to main (which deploys), without asking. Tell him
   afterwards what was done. This lasts until he says otherwise; if he revokes it, ask first again.
+- **Commit and ship without asking** (William, 11 Dec 2026: "you can commit without asking me please"): once a
+  change passes its gates, commit it and push it to main without asking "should I put it live?". Still show him
+  visual work (a screenshot or clip) when it lands, and still ask before anything lossy or a real choice of his.
 - Before a destructive Neon call, check the project ID. One Billion Beers is a separate Neon project and is never
   touched.
 - Before a wipe, take a cheap undo branch (`create_branch`, no compute) if anything is worth keeping.
