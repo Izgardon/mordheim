@@ -272,6 +272,15 @@
     "Pike (Tileans)"
   ],
   "mim_merges": {
+    "Cathayan Firesticks/Firepots": {
+      "item": "Cathayan Candles",
+      "tags": [
+        "cathayan firesticks",
+        "cathayan firepots",
+        "firesticks"
+      ],
+      "why": "The same weapon (William, 11 Dec 2026: \"cathayan firesticks are the exact same as cathayan candles\"): Marienburg's stub carried only its price, 25 + D6 gc, Rare 9, the same as Candles', so nothing is carried over; its names stay as tags."
+    },
     "Fish-hook Shot/Hunting Lasso": {
       "item": "Fish-Hook Shot",
       "tags": [
@@ -1279,7 +1288,6 @@
   "rules_unwritten": {
     "War Chain": "William, 27 Nov 2026 (the items audit, question 2: D): Town Cryer #14, which we don't hold",
     "Magic War Paint": "William, 27 Nov 2026 (the items audit, question 2: D): Athel Loren lists its price only",
-    "Cathayan Firesticks/Firepots": "William, 27 Nov 2026 (the items audit, question 2: D): Mutiny in Marienburg lists its price only",
     "Nipponese Skyrocket": "William, 27 Nov 2026 (the items audit, question 2: D): Mutiny in Marienburg lists its price only",
     "Dispel Scroll": "William, 27 Nov 2026 (the items audit, question 2: D): Mordheim Annual 2002 p31, which we don't hold"
   },

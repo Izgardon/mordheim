@@ -18,14 +18,15 @@ class NumbersSettingsRowsAndNamesTests(ReviewCase):
         # stubs that duplicate an item of ours are gone (William, 15 Nov 2026), two of them 1b's. Then each moves down
         # to its earliest adopter (William, 27 Nov 2026: "always move skills, lores, items down to the earliest
         # adopter"): the Witch Hunters' Blessed Hauberk and Flame Bullets, the Skaven's Poison Wind Globe, the Shadow
-        # Warriors' three and the Maneaters' Border Town Burning three (and Skull Cap, 2a's)
+        # Warriors' three and the Maneaters' Border Town Burning three (and Skull Cap, 2a's). Cathayan Firesticks/Firepots
+        # is our Cathayan Candles (William, 11 Dec 2026: "cathayan firesticks are the exact same as cathayan candles")
         mim = [row for row in load_json(OUT / "items.json") if row["origin"] == "mim"]
         by_setting: dict[str, list[str]] = {}
         for row in mim:
             by_setting.setdefault(row["setting"], []).append(row["name"])
         self.assertEqual(
             {setting: len(names) for setting, names in sorted(by_setting.items())},
-            {"border-town-burning": 4, "mordheim": 6, "mordheim-1b": 8, "mordheim-2a": 4, "mutiny-in-marienburg": 29},
+            {"border-town-burning": 4, "mordheim": 6, "mordheim-1b": 8, "mordheim-2a": 4, "mutiny-in-marienburg": 28},
         )
         self.assertEqual(
             sorted(by_setting["mordheim"]),

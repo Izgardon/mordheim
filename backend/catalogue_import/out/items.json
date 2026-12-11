@@ -14824,7 +14824,11 @@
     "link_url": "https://mordheimer.net/docs/weapons-armour/missile#cathayan-candles",
     "tags": [
       "cathayan candle",
-      "cathayan candles"
+      "cathayan candles",
+      "cathayan firesticks/firepots",
+      "cathayan firesticks",
+      "cathayan firepots",
+      "firesticks"
     ],
     "flavour": "Cathayan Candles are explosive pots or sticks, made with black powder and other foreign ingredients. These volatile Bombas as peddled by Arabyan dealers, ‘usually' detonate on impact, igniting objects and bodies with which they make contact.",
     "range": "6\"",
@@ -16326,49 +16330,6 @@
         "for_everyone": true,
         "warbands": [],
         "note": ""
-      }
-    ]
-  },
-  {
-    "slug": "cathayan-firesticks-firepots",
-    "name": "Cathayan Firesticks/Firepots",
-    "variant": "",
-    "origin": "mim",
-    "type": "Weapon",
-    "subtype": "Blackpowder",
-    "setting": "mutiny-in-marienburg",
-    "source": "Mutiny in Marienburg",
-    "link_url": "",
-    "tags": [
-      "cathayan firesticks",
-      "firepots"
-    ],
-    "flavour": "",
-    "range": "Varies",
-    "strength": "Varies",
-    "save": "",
-    "statblock": [],
-    "notes": "",
-    "needs_rules": true,
-    "rules": [
-      {
-        "name": "",
-        "summary": "Explosive/firework-style weapons from Cathay; details in rules.",
-        "text": "",
-        "tables": []
-      }
-    ],
-    "availabilities": [
-      {
-        "label": "",
-        "cost": 25,
-        "dice": 1,
-        "dice_multiplier": null,
-        "cost_note": "",
-        "rarity": 9,
-        "for_everyone": true,
-        "warbands": [],
-        "note": "Rules not written yet: check the book."
       }
     ]
   },

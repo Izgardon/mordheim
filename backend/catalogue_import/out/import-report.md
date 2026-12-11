@@ -24,9 +24,9 @@ Answers go into `overrides.json`; the next build applies them.
 | warband groups | 20 |
 | shared item rules | 54 |
 | items (mordheimer) | 244 |
-| items (MiM) | 51 |
+| items (MiM) | 50 |
 | items (warband templates) | 44 |
-| price rows | 613 |
+| price rows | 612 |
 | skills | 531 |
 | skill groups | 113 |
 | skill group links | 681 |
@@ -914,7 +914,7 @@ Our skills the new groups hold, whose learners change (a skill is learnable by w
 
 ## MiM items that need rules (PDF pass)
 
-All 51 keep their one-line text as the summary of an unnamed rule: Caber, Celestial Iron Fan, Blade of Leaping Gold, Greedy Fist, Kraken-tooth Sword, Stiletto Blade, Veteran's Hand, Cathayan Firesticks/Firepots, Magnin Throwing Knife, Hunter's Throwing Axe, Nipponese Skyrocket, Poison Wind Globe, Harpoon Gun/Crossbow, Eagle-eye Bolt Thrower, Armour of the Wildwood, Beast Hide/Wyvern Hide Cloak, Blessed Hauberk, The Oaken Armour, Skull Cap, Steel Cloth, Black Dust, Daemon Dust, Slaaneshi's Dream, Albion Cloth, Alcoholic Spirits, Burnished Circlet, Dispel Scroll, Falconry Glove, Firefly Scarab, Flame Bullets, Fortune Ring, Gas Mask, Hellheart, Ice Gem, Iron Strongbox, Jewel Necklace, Lyre, Magic Acorn, Medicine Chest, Quiver of Shattering, Skinkskin Boots, Staff of Light, Thief's Cloak, Worn Circlet, Stromfels Heart, Scrimshaw Bauble, Shark-tooth Necklace, Treasure Cart, Ship-of-the-Line, Grunweld's Last Resort, Steam Engine.
+All 50 keep their one-line text as the summary of an unnamed rule: Caber, Celestial Iron Fan, Blade of Leaping Gold, Greedy Fist, Kraken-tooth Sword, Stiletto Blade, Veteran's Hand, Magnin Throwing Knife, Hunter's Throwing Axe, Nipponese Skyrocket, Poison Wind Globe, Harpoon Gun/Crossbow, Eagle-eye Bolt Thrower, Armour of the Wildwood, Beast Hide/Wyvern Hide Cloak, Blessed Hauberk, The Oaken Armour, Skull Cap, Steel Cloth, Black Dust, Daemon Dust, Slaaneshi's Dream, Albion Cloth, Alcoholic Spirits, Burnished Circlet, Dispel Scroll, Falconry Glove, Firefly Scarab, Flame Bullets, Fortune Ring, Gas Mask, Hellheart, Ice Gem, Iron Strongbox, Jewel Necklace, Lyre, Magic Acorn, Medicine Chest, Quiver of Shattering, Skinkskin Boots, Staff of Light, Thief's Cloak, Worn Circlet, Stromfels Heart, Scrimshaw Bauble, Shark-tooth Necklace, Treasure Cart, Ship-of-the-Line, Grunweld's Last Resort, Steam Engine.
 
 Stubs that duplicate a complete item of ours, left out with their price carried onto it as a row labelled "Mutiny in Marienburg" (William, 15 Nov 2026), which counts only where Mutiny in Marienburg is in play (William, 27 Nov 2026):
 
@@ -929,6 +929,7 @@ Their prices our item already showed, at the same cost, dice and rarity and open
 
 | Stub | Joined | The price it had |
 | --- | --- | --- |
+| Cathayan Firesticks/Firepots | Cathayan Candles | 25 + D6 gc, Rare 9 |
 | Monkey's Paw | Monkey's Paw | 50 + D6 gc, Rare 10 |
 | Trade Wagon/Stage Coach | Wagon, Stagecoach | 100 gc, Rare 7 |
 | Opulent Coach | Opulent Coach | 250 gc, Rare 10 |
