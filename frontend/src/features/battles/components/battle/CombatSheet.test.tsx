@@ -10,6 +10,7 @@ import { setupUser } from "@/test/user-event";
 
 import CombatSheet from "./CombatSheet";
 import { CRIT_TABLES_OPEN_KEY } from "./CriticalTables";
+import type { RangedWeapon } from "./ranged-weapons";
 
 const BLUDGEONING = "Critical hits · Bludgeoning Weapons";
 const HAMMERED = /Hammered\. The target is knocked off balance/;
@@ -163,5 +164,87 @@ describe('the pickers\' first pick (William, 25 Nov 2026: "just default to the t
       "Captain Wolf",
       "Sergeant",
     ]);
+  });
+});
+
+describe('Ranged\'s Strength from the weapon (William, 10 Dec 2026: "ranged attacks dont use the models strength")', () => {
+  const bow = { id: 1, name: "Short Bow", shot: { strength: "3", fixed: 3, userPlus: null } };
+  const axe = {
+    id: 2,
+    name: "Throwing Axe",
+    shot: { strength: "As user +1", fixed: null, userPlus: 1 },
+  };
+  const bolas = {
+    id: 3,
+    name: "Bolas",
+    shot: { strength: "Special", fixed: null, userPlus: null },
+  };
+  const shooter = (key: string, name: string, weapons: RangedWeapon[]) => ({
+    key,
+    name,
+    stats: { ballistic_skill: 4, strength: 4 },
+    section: "Heroes",
+    weapons,
+  });
+  const strength = () => within(screen.getByRole("group", { name: "Yours" })).getByLabelText("S");
+
+  it("fills S from his first weapon, offers his others as chips, and follows the pick", async () => {
+    const user = setupUser();
+    render(
+      <CombatSheet
+        kind="ranged"
+        yours={[shooter("hero:1", "Captain Wolf", [bow, axe])]}
+        theirs={[]}
+        onOpenChange={vi.fn()}
+      />
+    );
+
+    expect(strength()).toHaveValue(3);
+    const chips = within(screen.getByRole("group", { name: "Weapon" }));
+    expect(chips.getByRole("button", { name: "Short Bow" })).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    );
+
+    await user.click(chips.getByRole("button", { name: "Throwing Axe" }));
+    expect(strength()).toHaveValue(5);
+
+    await user.clear(strength());
+    await user.type(strength(), "6");
+    expect(strength()).toHaveValue(6);
+  });
+
+  it("shows no chips for one weapon, and leaves S blank when it can't be read", () => {
+    render(
+      <CombatSheet
+        kind="ranged"
+        yours={[shooter("hero:1", "Captain Wolf", [bolas])]}
+        theirs={[]}
+        onOpenChange={vi.fn()}
+      />
+    );
+
+    expect(screen.queryByRole("group", { name: "Weapon" })).toBeNull();
+    expect(strength()).toHaveValue(null);
+  });
+
+  it("says so when none of your models carry a ranged weapon", () => {
+    render(<CombatSheet kind="ranged" yours={[]} theirs={[]} onOpenChange={vi.fn()} />);
+
+    expect(screen.getByText("None of your models carry a ranged weapon.")).toBeInTheDocument();
+  });
+
+  it("keeps Melee on the model's own S", () => {
+    render(
+      <CombatSheet
+        kind="melee"
+        yours={[shooter("hero:1", "Captain Wolf", [bow])]}
+        theirs={[]}
+        onOpenChange={vi.fn()}
+      />
+    );
+
+    expect(strength()).toHaveValue(4);
+    expect(screen.queryByText("None of your models carry a ranged weapon.")).toBeNull();
   });
 });

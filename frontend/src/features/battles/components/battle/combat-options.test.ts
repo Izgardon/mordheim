@@ -17,7 +17,16 @@ import {
 import { battleSections, battleSides } from "./battle-units";
 import { combatOptions } from "./combat-options";
 
-function setUp({ downed = [] as string[] } = {}) {
+const BOW = { strength: "3", fixed: 3, userPlus: null };
+const item = (id: number, name: string, ranged?: typeof BOW) => ({
+  id,
+  name,
+  count: 1,
+  singleUse: false,
+  ...(ranged ? { ranged } : {}),
+});
+
+function setUp({ downed = [] as string[], armed = false } = {}) {
   const raw = battleRosters();
   const mine = raw[String(ME.id)];
   const [first] = mine.henchmenGroups[0].members;
@@ -27,7 +36,13 @@ function setUp({ downed = [] as string[] } = {}) {
     id: 5,
     displayName: "Youngblood B",
     stats: { ...first.stats, weapon_skill: 2 },
+    // Youngblood A has a gap on the group's bow row; B carries it
+    items: armed ? [item(31, "Short Bow", BOW)] : [],
   });
+  if (armed) {
+    mine.heroes[0].items = [item(30, "Sword"), item(31, "Short Bow", BOW)];
+    mine.hirelings[0].items = [item(30, "Sword")];
+  }
   const rosters = toParticipantRosters(raw);
   const information = Object.fromEntries(downed.map((key) => [key, { out_of_action: true }]));
   const me = myParticipant({
@@ -91,5 +106,34 @@ describe("combatOptions", () => {
     // read from the first still standing
     expect(theirs[1].stats).toEqual({ weapon_skill: 2, toughness: 3 });
     expect(theirs[2].stats).toEqual({ strength: 5 });
+  });
+});
+
+describe('the Ranged helper\'s shooters (William, 10 Dec 2026: "only allow you to choose your models that have a ranged weapon")', () => {
+  it("lists only your models carrying a ranged weapon, each with its weapons", () => {
+    const { shooters, yours } = setUp({ armed: true });
+
+    expect(shooters.map((option) => option.name)).toEqual(["Captain Wolf", "Youngbloods"]);
+    expect(shooters[0].weapons).toEqual([{ id: 31, name: "Short Bow", shot: BOW }]);
+    // Melee still lists every model, with no weapons
+    expect(yours.map((option) => option.name)).toEqual([
+      "Captain Wolf",
+      "Rolf",
+      "Youngbloods",
+      "Ogre Bodyguard",
+    ]);
+    expect(yours[0].weapons).toBeUndefined();
+  });
+
+  it("reads a group from its first standing member who carries one, so a gap counts", () => {
+    const group = setUp({ armed: true }).shooters.find((option) => option.name === "Youngbloods");
+    expect(group?.stats.weapon_skill).toBe(2);
+
+    const gone = setUp({ armed: true, downed: ["henchman:5"] }).shooters;
+    expect(gone.map((option) => option.name)).toEqual(["Captain Wolf"]);
+  });
+
+  it("lists nobody when none of them carry one", () => {
+    expect(setUp().shooters).toEqual([]);
   });
 });

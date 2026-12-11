@@ -1,7 +1,5 @@
-import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
-import { cn } from "@/lib/utils";
+import { useEffect, useState } from "react";
 
-import { NumberInput } from "@/components/ui/number-input";
 import { Chip } from "@/components/ui/chip";
 import { ModalSheet } from "@/components/ui/modal-sheet";
 import type { UnitStats } from "@/features/battles/components/prebattle/prebattle-types";
@@ -21,11 +19,14 @@ import {
   saveModifier,
   toWound,
 } from "./combat-helpers";
-import CombatPicker, { type CombatOption } from "./CombatPicker";
+import { Field, Result, Side, WeaponChips } from "./CombatFields";
+import type { CombatOption } from "./CombatPicker";
 import CriticalTables from "./CriticalTables";
+import { shotStrength, type RangedWeapon } from "./ranged-weapons";
 
 type CombatSheetProps = {
   kind: "melee" | "ranged" | null;
+  /** Ranged: only your models with a ranged weapon, each with its weapons. */
   yours: CombatOption[];
   theirs: CombatOption[];
   onOpenChange: (open: boolean) => void;
@@ -36,68 +37,13 @@ type Numbers = { skill: string; strength: string; toughness: string; save: strin
 const num = (value: string) => Number.parseInt(value, 10) || 0;
 const text = (value: number | null | undefined) => (typeof value === "number" ? String(value) : "");
 
-/** One number, its name beside a box that fills the rest of its column; Theirs' name on the right. */
-function Field({
-  label,
-  value,
-  onChange,
-  end = false,
-}: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  end?: boolean;
-}) {
-  const input = (
-    <NumberInput
-      inputSize="sm"
-      aria-label={label}
-      value={value}
-      onChange={(event) => onChange(event.target.value.replace(/[^\d]/g, "").slice(0, 2))}
-      className="min-w-0 px-1 text-center font-mono"
-    />
-  );
-  return (
-    <label
-      className={cn(
-        "grid items-center gap-2 text-xs font-bold text-faint",
-        end ? "grid-cols-[minmax(0,1fr)_1.75rem] text-right" : "grid-cols-[1.75rem_minmax(0,1fr)]"
-      )}
-    >
-      {end ? input : label}
-      {end ? label : input}
-    </label>
-  );
-}
-
-/** Yours or Theirs: the model picked, then its numbers stacked under it, the column's width. */
-function Side({
-  children,
-  ...picker
-}: ComponentProps<typeof CombatPicker> & { children: ReactNode }) {
-  return (
-    <div role="group" aria-label={picker.label} className="flex min-w-0 flex-col gap-2">
-      <CombatPicker {...picker} />
-      {children}
-    </div>
-  );
-}
-
-function Result({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex flex-col items-center gap-0.5 border border-accent-line bg-surface px-2 py-2.5">
-      <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-brass">{label}</span>
-      <span className="font-display text-[22px] font-semibold text-accent-hi">{value}</span>
-    </div>
-  );
-}
-
 /**
  * Melee and Ranged (design E): your model and theirs, the top of each list at first, and their
  * numbers, which stay typeable, give the roll to hit, to wound and the save left; the critical hit tables sit underneath, minimised. Yours and
  * Theirs are two columns, each picker over its numbers at the column's width, so nothing is cut
  * off on a phone (William, 24 Nov 2026: "2 columns of yours and theirs with all inputs taking up
- * full width").
+ * full width"). Ranged fills your S from the weapon picked, never the model's (William, 10 Dec 2026:
+ * "ranged attacks dont use the models strength").
  */
 export default function CombatSheet({ kind, yours, theirs, onOpenChange }: CombatSheetProps) {
   const [mineKey, setMineKey] = useState("");
@@ -115,6 +61,7 @@ export default function CombatSheet({ kind, yours, theirs, onOpenChange }: Comba
     save: "",
   });
   const [modifiers, setModifiers] = useState<string[]>([]);
+  const [weaponId, setWeaponId] = useState<number | null>(null);
 
   const fromStats = (
     stats: Partial<UnitStats>,
@@ -126,10 +73,22 @@ export default function CombatSheet({ kind, yours, theirs, onOpenChange }: Comba
     save: text(stats.armour_save),
   });
   const skillKey = kind === "ranged" ? "ballistic_skill" : "weapon_skill";
+  const mineOption = yours.find((entry) => entry.key === mineKey);
+  const shot = (option: CombatOption, weapon: RangedWeapon) =>
+    text(shotStrength(weapon.shot, option.stats.strength));
   const pickMine = (key: string) => {
     setMineKey(key);
     const option = yours.find((entry) => entry.key === key);
-    if (option) setMine(fromStats(option.stats, skillKey));
+    const weapon = kind === "ranged" ? option?.weapons?.[0] : undefined;
+    setWeaponId(weapon?.id ?? null);
+    if (!option) return;
+    const numbers = fromStats(option.stats, skillKey);
+    setMine(weapon ? { ...numbers, strength: shot(option, weapon) } : numbers);
+  };
+  const pickWeapon = (id: number) => {
+    setWeaponId(id);
+    const weapon = mineOption?.weapons?.find((entry) => entry.id === id);
+    if (mineOption && weapon) setMine({ ...mine, strength: shot(mineOption, weapon) });
   };
   const pickTheirs = (key: string) => {
     setTheirKey(key);
@@ -172,6 +131,18 @@ export default function CombatSheet({ kind, yours, theirs, onOpenChange }: Comba
       {/* a thin rule between Yours and Theirs (William, 24 Nov 2026) */}
       <div className="grid grid-cols-[minmax(0,1fr)_1px_minmax(0,1fr)] items-stretch gap-3">
         <Side label="Yours" options={yours} value={mineKey} onChange={pickMine}>
+          {kind === "ranged" && yours.length === 0 ? (
+            <p className="m-0 text-xs text-muted-foreground">
+              None of your models carry a ranged weapon.
+            </p>
+          ) : null}
+          {kind === "ranged" ? (
+            <WeaponChips
+              weapons={mineOption?.weapons ?? []}
+              value={weaponId}
+              onChange={pickWeapon}
+            />
+          ) : null}
           <Field
             label={kind === "ranged" ? "BS" : "WS"}
             value={mine.skill}

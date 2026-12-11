@@ -2,6 +2,7 @@ import type {
   BattleRosterCompanion,
   BattleRosterCompanionFields,
   BattleRosterItemRoll,
+  BattleRosterRangedShot,
 } from "@/features/battles/types/battle-types";
 import type { BattleWarning } from "@/features/battles/utils/battle-warnings";
 import type { WrittenStats } from "@/features/catalogue/utils/statblock";
@@ -48,6 +49,8 @@ export type UnitItemEntry = UnitDetailEntry & {
   singleUse: boolean;
   /** Its rules with a pre-battle roll, shared or its own (left out when none has one). */
   prebattleRolls?: BattleRosterItemRoll[];
+  /** A Ranged or Blackpowder weapon's shot (left out for any other item). */
+  ranged?: BattleRosterRangedShot;
 };
 
 export type PrebattleUnit = BattleRosterCompanionFields & {

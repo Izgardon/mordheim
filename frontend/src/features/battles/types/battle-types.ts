@@ -670,6 +670,16 @@ export type BattleRosterItemRoll = {
   tables?: { columns: string[]; rows: string[][] }[];
 };
 
+/**
+ * A ranged weapon's shot (the server's `battles/services/ranged.py`): its strength as printed and
+ * as read, a fixed number or the user's Strength plus a step ("As user +1"), or neither.
+ */
+export type BattleRosterRangedShot = {
+  strength: string;
+  fixed: number | null;
+  userPlus: number | null;
+};
+
 export type BattleRosterItem = {
   id: number;
   name: string;
@@ -677,6 +687,8 @@ export type BattleRosterItem = {
   singleUse: boolean;
   /** Its rules with a pre-battle roll, shared or its own (left out when none has one). */
   prebattleRolls?: BattleRosterItemRoll[];
+  /** A Ranged or Blackpowder weapon's shot (left out for any other item). */
+  ranged?: BattleRosterRangedShot;
 };
 
 export type BattleRosterSingleUseItem = {

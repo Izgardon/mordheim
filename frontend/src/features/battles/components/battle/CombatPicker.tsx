@@ -2,12 +2,16 @@ import { SectionedSelect, type SelectSection } from "@/components/ui/sectioned-s
 import type { UnitStats } from "@/features/battles/components/prebattle/prebattle-types";
 import { cn } from "@/lib/utils";
 
+import type { RangedWeapon } from "./ranged-weapons";
+
 /** A model the helpers can read a profile from, under its picker heading ("Heroes"). */
 export type CombatOption = {
   key: string;
   name: string;
   stats: Partial<UnitStats>;
   section?: string;
+  /** Ranged: the ranged weapons it carries, in order. */
+  weapons?: RangedWeapon[];
 };
 
 /** The options under their headings, in the order they first come. */

@@ -350,7 +350,7 @@ export default function BattleScreen({ screen, isMobile }: { screen: Screen; isM
       />
       <CombatSheet
         kind={combat}
-        yours={pickable.yours}
+        yours={combat === "ranged" ? pickable.shooters : pickable.yours}
         theirs={pickable.theirs}
         onOpenChange={(open) => (open ? null : setCombat(null))}
       />

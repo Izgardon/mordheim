@@ -9,7 +9,8 @@ services/dismount.py), and a group recruited from a creature its beast and kind,
 A mounted group carries its mount warnings (`mountWarnings`, the warband page's), which prebattle shows as a note: never a block.
 A skill or special with a pre-battle roll carries its dice and text, and an item its rules' (`prebattleRolls`, a shared
 rule's with its name and one of the item's own with none, read with the copy), which prebattle shows under the unit
-(core/models.py: PrebattleRoll).
+(core/models.py: PrebattleRoll). A ranged weapon carries its shot's strength (`ranged`, services/ranged.py), which the
+Ranged helper fills in.
 """
 
 from collections import defaultdict
@@ -45,6 +46,7 @@ from apps.warbands.units.companions import (
 
 from ..models import BattleParticipant
 from .dismount import foot_stats
+from .ranged import ranged_shot
 
 
 def _item_entries(links: Iterable) -> list[dict]:
@@ -60,6 +62,9 @@ def _item_entries(links: Iterable) -> list[dict]:
             rolls = getattr(link, "item_rolls", None)
             if rolls:
                 counts[key]["prebattleRolls"] = rolls
+            shot = ranged_shot(item)
+            if shot:
+                counts[key]["ranged"] = shot
             continue
         existing["count"] += 1
         existing["singleUse"] = existing["singleUse"] or bool(item.single_use)
