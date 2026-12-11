@@ -19,7 +19,9 @@ concurrency:
 jobs:
   backend:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # the serial suite takes about 16 minutes, but GitHub's runners are sometimes twice as slow; 30 cut two
+    # healthy runs off on 11 Dec 2026
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: backend
