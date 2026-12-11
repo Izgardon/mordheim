@@ -112,10 +112,9 @@ export function WoundsControl({
 }) {
   const step = cn(
     "flex items-center justify-center border border-border bg-transparent text-text2 disabled:opacity-40",
-    // a tile's steps stay 28 px wide to fit three tiles across a phone, and take taps 4 px either side
-    compact
-      ? "relative h-10 w-7 after:absolute after:inset-y-0 after:-inset-x-1 after:content-['']"
-      : "h-10 w-9"
+    // a tile's steps stay 28 px wide to fit three tiles across a phone and 28 px tall to keep the
+    // tile short, taking taps 4 px beyond each side and edge
+    compact ? "relative h-7 w-7 after:absolute after:-inset-1 after:content-['']" : "h-10 w-9"
   );
   return (
     <div

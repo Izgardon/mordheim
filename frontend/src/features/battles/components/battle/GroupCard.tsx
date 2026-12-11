@@ -48,14 +48,20 @@ type GroupCardProps = {
   actions?: GroupCardActions;
 };
 
-/** A model's lines inside its tile: its name, status, kills and the loadout rows it lacks. */
+/**
+ * A model's lines inside its tile: its name, then his status and kills on one line (William, 11 Dec
+ * 2026: "can we condense/shorten the height of these boxes"), and the loadout rows it lacks.
+ */
 function MemberLines({ member, label }: { member: BattleUnitView; label: UnitStatus }) {
   return (
     <>
       <span className="truncate text-[13px] font-bold text-ink">{member.unit.displayName}</span>
-      <span className="text-[11px]">{STATUS_LABEL[label]}</span>
-      <span className="text-[11px] text-muted-foreground">
-        <TickCount value={member.kills} /> {member.kills === 1 ? "kill" : "kills"}
+      <span className="truncate text-[11px]">
+        {STATUS_LABEL[label]}
+        <span className="text-muted-foreground">
+          {" · "}
+          <TickCount value={member.kills} /> {member.kills === 1 ? "kill" : "kills"}
+        </span>
       </span>
       {member.unit.gaps?.length ? (
         <span className="truncate text-[11px] text-danger">
@@ -66,7 +72,7 @@ function MemberLines({ member, label }: { member: BattleUnitView; label: UnitSta
   );
 }
 
-const TILE = "flex min-h-14 flex-col gap-px px-2 py-1.5 text-left text-ink";
+const TILE = "flex flex-col gap-px px-2 pb-0.5 pt-1 text-left text-ink";
 
 /**
  * A henchmen group in the fight (design E): its name and count, one kill button (the sheet asks
@@ -180,7 +186,7 @@ export default function GroupCard({
                   />
                 </div>
               ) : null}
-              <div className="px-1 pb-1">
+              <div className="px-1 pb-1 pt-0.5">
                 {actions ? (
                   <WoundsControl
                     compact
