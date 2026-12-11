@@ -68,7 +68,8 @@ export default function UnitLines({
 }) {
   const lines = unitLines(entry, itemName);
   const xp = <span className={XP_TEXT}>{xpText}</span>;
-  const own = corner && lines.length < 2 ? <div className="flex justify-end">{corner}</div> : null;
+  const own =
+    corner && lines.length < 2 ? <div className="-mt-1 flex justify-end">{corner}</div> : null;
   if (!lines.length) {
     return (
       <div className="flex flex-col gap-1">
@@ -94,7 +95,8 @@ export default function UnitLines({
           </p>
           {index === 0 ? xp : null}
           {index > 0 && index === last && corner ? (
-            <span className="ml-auto shrink-0 self-end">{corner}</span>
+            // a touch taller than a line: drawn into the row's margins, so the card grows nothing
+            <span className="-my-1 ml-auto shrink-0 self-center">{corner}</span>
           ) : null}
         </div>
       ))}
