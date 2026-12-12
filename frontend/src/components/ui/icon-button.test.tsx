@@ -30,6 +30,10 @@ describe("IconButton", () => {
     const stud = screen.getByRole("button", { name: "More" });
     expect(stud).toHaveAttribute("data-variant", "stud");
     expect(stud).toHaveClass("bg-fill-key", "shadow-forged", "active:translate-y-plate-sink");
-    expect(screen.getByRole("button", { name: "Fold" })).toHaveAttribute("data-variant", "ghost");
+    // the plain look is the icon alone: no box on hover (William, 12 Dec 2026: "highlight just the
+    // x, no additional background")
+    const plain = screen.getByRole("button", { name: "Fold" });
+    expect(plain).toHaveAttribute("data-variant", "bare");
+    expect(plain.className).not.toMatch(/hover:bg-|hover:shadow/);
   });
 });

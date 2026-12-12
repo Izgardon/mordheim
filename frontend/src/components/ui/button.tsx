@@ -75,6 +75,9 @@ const buttonVariants = cva(
         ),
         // IconButton's iron stud
         stud: cn(IRON, "text-text2 hover:text-head", COLD),
+        // IconButton's plain look: the icon alone, brighter on hover with no box behind it (William,
+        // 12 Dec 2026, of a round mark's close: "highlight just the x, no additional background")
+        bare: cn("border-transparent bg-transparent text-text2 hover:text-head", PRESS),
       },
       size: {
         // a phone's button is a 44 px tap target, never less
