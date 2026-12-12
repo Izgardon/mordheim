@@ -220,6 +220,11 @@ svg.lucide-chevron-left {
   animation: plate-out-drop var(--dur-plate-exit) var(--ease-plate-exit) forwards;
 }
 
+/* a round's mark on a battle card fading by itself after its ten seconds (RoundMarkChip) */
+[data-round-mark][data-fading] {
+  animation: plate-fade-out var(--dur-plate-exit) var(--ease-plate-exit) forwards;
+}
+
 /* a view pushed over another slides in over it, its frame clipping it on the way */
 [data-surface-pane][data-pushing] {
   animation: plate-in-right var(--dur-plate-slide) var(--ease-plate-slide);
@@ -1091,6 +1096,7 @@ svg.lucide-chevron-left {
   .motion-fold[data-fold] > .motion-fold-clip,
   [data-surface-scrim][data-state],
   [data-surface][data-state],
+  [data-round-mark][data-fading],
   [data-surface][data-state][data-sheet-refused],
   [data-surface-ask][data-state],
   [data-surface-pane][data-pushing],
