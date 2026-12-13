@@ -164,6 +164,8 @@ export default function UnitCard(props: UnitCardProps) {
       <IconButton
         aria-label={open ? `Close ${name}` : `Open ${name}`}
         aria-expanded={open}
+        // the chevron alone, no plate behind it (William, 13 Dec 2026)
+        look="plain"
         className="h-9 w-9"
         onClick={props.onToggle}
       >

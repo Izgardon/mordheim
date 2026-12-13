@@ -119,7 +119,12 @@ function PhoneHead({
         <TitleAndMeta title={title} meta={meta} sigil={sigil} />
         <div className="flex shrink-0 items-center gap-1">
           {add ? (
-            <IconButton aria-label={addName ?? add} onClick={onAdd} className="text-accent-text">
+            <IconButton
+              aria-label={addName ?? add}
+              onClick={onAdd}
+              // a resource's − and +'s size (William, 13 Dec 2026: "reduce the plus button size")
+              className="h-8 w-8 text-accent-text"
+            >
               <Plus aria-hidden="true" />
             </IconButton>
           ) : null}
