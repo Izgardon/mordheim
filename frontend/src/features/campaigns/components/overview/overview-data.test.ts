@@ -49,6 +49,12 @@ describe("momentParts", () => {
 });
 
 describe("buildStandings", () => {
+  it("records won and lost, with no draws", () => {
+    const [row] = buildStandings([player(1, { wins: 2, losses: 3 })]);
+
+    expect(row.record).toBe("2–3");
+  });
+
   const player = (id: number, warband: Partial<NonNullable<CampaignPlayer["warband"]>>) => ({
     id,
     name: `Player ${id}`,
@@ -56,19 +62,16 @@ describe("buildStandings", () => {
   });
 
   it("carries a raised banner with its field's colour, and none for a warband without", () => {
-    const [raised, bare] = buildStandings(
-      [
-        player(1, {
-          rating: 90,
-          banner: "swallowtail",
-          sigil: "wolf",
-          sigil_color: "#d4a73c",
-          dice_color: "#1f3a93",
-        }),
-        player(2, { rating: 80, banner: "", sigil: "", sigil_color: "", dice_color: "#2e8555" }),
-      ],
-      []
-    );
+    const [raised, bare] = buildStandings([
+      player(1, {
+        rating: 90,
+        banner: "swallowtail",
+        sigil: "wolf",
+        sigil_color: "#d4a73c",
+        dice_color: "#1f3a93",
+      }),
+      player(2, { rating: 80, banner: "", sigil: "", sigil_color: "", dice_color: "#2e8555" }),
+    ]);
 
     expect(raised.banner).toEqual({
       shape: "swallowtail",

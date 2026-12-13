@@ -148,8 +148,8 @@ export default function StandingsTable({
             <th scope="col" className={cn(TH, "pr-4 text-right")}>
               <span className={HEAD_WITH_ICON}>
                 <GameIcon name="record" className={ICON} />
-                <abbr title="Won, drawn, lost" className="no-underline">
-                  W/D/L
+                <abbr title="Won, lost" className="no-underline">
+                  W/L
                 </abbr>
               </span>
             </th>

@@ -87,7 +87,7 @@ export default function Overview() {
     return <p className="text-sm text-muted-foreground">No record of this campaign.</p>;
   if (playersQuery.isLoading || historyQuery.isLoading) return <OverviewSkeleton />;
 
-  const standings = buildStandings(players, history);
+  const standings = buildStandings(players);
   const capabilities = campaignCapabilities(campaign);
   const battlesHref = `/campaigns/${campaignId}/battles`;
   const standingsTable = (

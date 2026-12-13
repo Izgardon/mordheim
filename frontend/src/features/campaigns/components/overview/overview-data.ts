@@ -32,7 +32,7 @@ export function readinessOf(player: CampaignPlayer): Readiness {
 export const withWarbands = (players: CampaignPlayer[]) =>
   players.filter((player) => player.warband?.id);
 
-/** A standings row: each warband by rating, with its won, drawn and lost battles. */
+/** A standings row: each warband by rating, with its won and lost battles. */
 export type Standing = {
   rank: number;
   playerId: number;
@@ -55,20 +55,10 @@ function bannerOf(warband: NonNullable<CampaignPlayer["warband"]>): Standing["ba
 }
 
 /**
- * The standings (design E): every warband by rating. Wins and losses are the warband's own;
- * draws are its ended battles that had no winner (the history has every one of them).
+ * The standings (design E): every warband by rating, its record won and lost (William, 13 Dec
+ * 2026: "We dont have draws in this game").
  */
-export function buildStandings(
-  players: CampaignPlayer[],
-  history: CampaignBattleHistoryEntry[]
-): Standing[] {
-  const draws = new Map<number, number>();
-  for (const battle of history) {
-    if (battle.winners.length) continue;
-    for (const row of battle.participants) {
-      draws.set(row.warband_id, (draws.get(row.warband_id) ?? 0) + 1);
-    }
-  }
+export function buildStandings(players: CampaignPlayer[]): Standing[] {
   return withWarbands(players)
     .map((player) => {
       const warband = player.warband!;
@@ -82,20 +72,20 @@ export function buildStandings(
         rating: warband.rating ?? 0,
         campaignPoints: warband.campaign_points ?? 0,
         banner: bannerOf(warband),
-        record: `${warband.wins ?? 0}–${draws.get(warband.id) ?? 0}–${warband.losses ?? 0}`,
+        record: `${warband.wins ?? 0}–${warband.losses ?? 0}`,
       };
     })
     .sort((a, b) => b.rating - a.rating || a.warband.localeCompare(b.warband))
     .map((row, index) => ({ ...row, rank: index + 1 }));
 }
 
-/** "The Grey Lanterns beat The Crimson Hand", "Iron Oath drew with Ashen Crows". */
+/** "The Grey Lanterns beat The Crimson Hand", "Iron Oath fought Ashen Crows" (no winner). */
 export function battleLine(battle: CampaignBattleHistoryEntry) {
   const names = battle.participants.map((row) => row.warband_name);
   if (!battle.winners.length) {
     return {
       first: names.slice(0, 1).join(""),
-      verb: "drew with",
+      verb: "fought",
       second: names.slice(1).join(", "),
     };
   }

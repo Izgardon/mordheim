@@ -22,7 +22,7 @@ const rows = [
     warbandType: "Reiklanders",
     rating: 152,
     campaignPoints: 12,
-    record: "3–1–0",
+    record: "3–0",
     banner: null,
   },
 ];
