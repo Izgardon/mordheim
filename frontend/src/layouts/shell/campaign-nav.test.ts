@@ -24,6 +24,7 @@ describe("isBattlePath", () => {
   it("titles the Battles page Battles and a battle Battle", () => {
     expect(campaignSectionTitle("/campaigns/1/battles")).toBe("Battles");
     expect(campaignSectionTitle("/campaigns/1/battles/7/prebattle")).toBe("Battle");
+    expect(campaignSectionTitle("/campaigns/1/warbands/4/fallen")).toBe("Fallen");
   });
 });
 

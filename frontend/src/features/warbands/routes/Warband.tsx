@@ -148,6 +148,7 @@ export default function Warband() {
               settings: Boolean(workshop && canEdit),
               copy: mine && !workshop,
               copying: copying.isCopying,
+              fallen: !workshop,
             },
             {
               onTrade: () => setTradeInviteOpen(true),
@@ -157,6 +158,7 @@ export default function Warband() {
                   `/${workshop ? "workshop" : "campaigns"}/${campaignId}/warbands/${warbandId}/print?print=1`
                 ),
               onCopy: () => copying.copyWarband(warbandId),
+              onFallen: () => navigate(`/campaigns/${campaignId}/warbands/${warbandId}/fallen`),
             }
           )}
         />

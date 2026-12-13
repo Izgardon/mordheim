@@ -133,6 +133,7 @@ export const isAftermathPath = (pathname: string) => /\/battles\/\d+\/postbattle
 /** The phone's top-bar title for a campaign path (`/campaigns/:id/<section>/...`). */
 export function campaignSectionTitle(pathname: string) {
   if (isBattlesPage(pathname)) return "Battles";
+  if (section(pathname) === "warbands" && parts(pathname)[4] === "fallen") return "Fallen";
   return SECTION_TITLES[section(pathname)] ?? "Campaign";
 }
 

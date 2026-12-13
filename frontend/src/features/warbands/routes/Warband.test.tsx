@@ -128,7 +128,7 @@ describe("the warband page and the workshop", () => {
         within(menu)
           .getAllByRole("menuitem")
           .map((item) => item.textContent)
-      ).toEqual(["Print", "Copy to my workshop"]);
+      ).toEqual(["Hall of the Fallen", "Print", "Copy to my workshop"]);
       await user.keyboard("{Escape}");
       await user.click(screen.getByRole("button", { name: /^Rating 0/ }));
       expect(await screen.findByRole("dialog", { name: "Warband rating" })).toBeInTheDocument();
@@ -158,6 +158,31 @@ describe("the warband page and the workshop", () => {
       vi.unstubAllGlobals();
     }
   );
+
+  // William, 13 Dec 2026: the Hall of the Fallen is a page from the menu, not a tab
+  it("opens the Hall of the Fallen from its menu, the dead as their cards", async () => {
+    fakeApi.on("GET /warbands/9/fallen/", {
+      warband: { id: 9, name: "Iron Vultures" },
+      fallen: [],
+    });
+    const user = setupUser();
+    const app = renderApp(`/campaigns/${CAMPAIGN_ID}/warbands/9`);
+
+    await openMenu(user);
+    await user.click(await screen.findByRole("menuitem", { name: "Hall of the Fallen" }));
+
+    await waitFor(() =>
+      expect(app.location().pathname).toBe(`/campaigns/${CAMPAIGN_ID}/warbands/9/fallen`)
+    );
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Hall of the Fallen" })
+    ).toBeInTheDocument();
+    expect(await screen.findByText("None have fallen.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Iron Vultures" })).toHaveAttribute(
+      "href",
+      `/campaigns/${CAMPAIGN_ID}/warbands/9`
+    );
+  });
 
   it("shows a workshop warband with its code and its running cost alone, and offers no copy", async () => {
     const user = setupUser();

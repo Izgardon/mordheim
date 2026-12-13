@@ -123,7 +123,6 @@ describe("the warband page's sections", () => {
       "Treasury",
       "Battles",
       "Backstory",
-      "Fallen",
       "Log",
     ]);
     await user.click(screen.getByRole("tab", { name: "Battles" }));
@@ -170,18 +169,6 @@ describe("the warband page's sections", () => {
     expect(screen.getByRole("tablist").compareDocumentPosition(after)).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING
     );
-  });
-
-  // William, 2 Dec 2026: the Hall of the Fallen; "Fallen tab should be before log"
-  it("has a Fallen tab before Log, listing its dead", async () => {
-    fakeApi.on("GET /warbands/9/fallen/", { fallen: [] });
-    const user = setupUser();
-    show();
-
-    await user.click(screen.getByRole("tab", { name: "Fallen" }));
-
-    expect(await screen.findByText("None have fallen.")).toBeInTheDocument();
-    expect(screen.queryByRole("region", { name: "Resources" })).toBeNull();
   });
 
   it("shows a workshop's warband as its roster and backstory, with its cost and no gold, record, resources, plot or encampments", () => {

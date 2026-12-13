@@ -48,8 +48,8 @@ export const warbandBattlesQuery = (campaignId: number, warbandId: number) =>
   });
 
 /**
- * The Hall of the Fallen (the Fallen tab): its dead, newest death first. Read afresh each time the
- * tab opens (what is kept shows first), as a death comes from a post battle or a card's Edit.
+ * The Hall of the Fallen (its page, from the warband's ⋯ menu): its dead, newest death first. Read
+ * afresh each time it opens (what is kept shows first), as a death comes from a post battle or Edit.
  */
 export const warbandFallenQuery = (campaignId: number, warbandId: number) =>
   queryOptions({

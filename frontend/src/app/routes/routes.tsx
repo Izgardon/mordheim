@@ -19,6 +19,7 @@ const CampaignLayout = lazy(() => import("../../features/campaigns/routes/Campai
 const Campaigns = lazy(() => import("../../features/campaigns/routes/Campaigns"));
 const Warband = lazy(() => import("../../features/warbands/routes/Warband"));
 const WarbandPrint = lazy(() => import("../../features/warbands/routes/WarbandPrint"));
+const WarbandFallen = lazy(() => import("../../features/warbands/routes/WarbandFallen"));
 const Aftermath = lazy(() => import("../../features/battles/routes/Aftermath"));
 const Overview = lazy(() => import("../../features/campaigns/routes/Overview"));
 const Battles = lazy(() => import("../../features/campaigns/routes/Battles"));
@@ -153,6 +154,8 @@ export const routes: RouteObject[] = [
                   { path: "battles", element: <Battles /> },
                   { path: "warband", element: <Warband /> },
                   { path: "warbands/:warbandId", element: <Warband /> },
+                  // The Hall of the Fallen, from the warband's ⋯ menu.
+                  { path: "warbands/:warbandId/fallen", element: <WarbandFallen /> },
                   // The Aftermath.
                   { path: "battles/:battleId/postbattle", element: <Aftermath /> },
                   // The invitation, the pre-battle and the battle: the layout sends

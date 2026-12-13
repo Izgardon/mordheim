@@ -74,9 +74,10 @@ class WarbandStillToDoView(WarbandScopedView):
 
 
 class WarbandFallenView(WarbandScopedView):
-    """GET warbands/<id>/fallen/: the Hall of the Fallen, `{fallen}`, the warband's dead heroes, hired swords and
-    henchmen, newest death first, each with his deeds and how he died (services/fallen.py: at most six queries after
-    the view's, however many). Any member, as the Battles tab's list; read only."""
+    """GET warbands/<id>/fallen/: the Hall of the Fallen, `{warband, fallen}`, the warband's name and its dead heroes,
+    hired swords and dramatis personae, newest death first, each his card as it stood and how he died
+    (services/fallen.py: eight queries after the view's, however many). Any member; read only."""
 
     def get(self, request: Request, warband_id: int) -> Response:
-        return Response({"fallen": warband_fallen(self.warband)})
+        warband = {"id": self.warband.id, "name": self.warband.name}
+        return Response({"warband": warband, "fallen": warband_fallen(self.warband)})

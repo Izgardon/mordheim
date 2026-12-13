@@ -8,8 +8,9 @@ from typing import Any
 from django.utils import timezone
 
 from apps.battles.models import Battle, BattleParticipant
+from apps.items.models import Item
 from apps.special.models import Special
-from apps.warbands.models import Hero, HeroSpecial, Hireling
+from apps.warbands.models import Hero, HeroItem, HeroSpecial, Hireling
 from apps.warbands.units.death import settle_death
 
 from .roster_support import HENCHMEN, HERO, HIRELING, RosterTestCase, make_unit, record_kill, unit_url
@@ -66,6 +67,9 @@ class DeathIsRecordedTests(RosterTestCase):
         self.assertIsNotNone(hans.died_at)
 
 
+QUERIES = 10  # the view's 2, each kind's units and items, the items' rules and prices, the deaths, the battles
+
+
 class FallenTests(RosterTestCase):
     url: str
 
@@ -116,18 +120,30 @@ class FallenTests(RosterTestCase):
         response = self.client.get(self.url)
 
         self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data["warband"], {"id": self.warband.id, "name": self.warband.name})
         fallen = response.data["fallen"]
-        self.assertEqual([row["name"] for row in fallen], ["Aldric", "Otto", "Bruno"])
+        self.assertEqual([row["unit"]["name"] for row in fallen], ["Aldric", "Otto", "Bruno"])
         first_row = fallen[0]
         self.assertEqual(first_row["death"], "Slain by Grukk (Ogre) of Rats at Battle 7.")  # no scenario
         self.assertEqual(first_row["battle"], {"id": seventh.id, "number": 7})
-        self.assertEqual((first_row["battles_fought"], first_row["taken_out"]), (2, 2))
-        self.assertEqual(first_row["killed"], ["Rat One"])
-        self.assertEqual(first_row["advances"], ["+1 Strength", "New skill: Step Aside"])
-        self.assertEqual((first_row["type"], first_row["injuries"]), ("Captain", ["Smashed Leg"]))
+        self.assertEqual(first_row["battles_fought"], 2)
+        card = first_row["unit"]  # his card as it stood: the roster's detail payload
+        self.assertEqual((card["id"], card["unit_type"], card["dead"]), (aldric.id, "Captain", True))
+        self.assertEqual(card["taken_out"], 2)
+        self.assertEqual(card["advances"], ["+1 Strength", "New skill: Step Aside"])
+        self.assertIn("Smashed Leg", [special["name"] for special in card["specials"]])
         self.assertEqual(fallen[1]["death"], f"Died on {(by_hand.died_at).strftime('%d/%m/%y')}.")
         self.assertIsNone(fallen[1]["battle"])
         self.assertEqual((fallen[2]["key"], fallen[2]["death"]), (f"hireling:{sword.id}", "Died after Battle 6."))
+
+    def test_a_dead_hero_keeps_the_kit_he_died_with(self):
+        aldric = self.dead(HERO, "Aldric", 1)
+        sword = Item.objects.create(name="Fallen Blade", type="Weapon")
+        HeroItem.objects.create(hero=aldric, item=sword)
+
+        card = self.client.get(self.url).data["fallen"][0]["unit"]
+
+        self.assertEqual([entry["name"] for entry in card["items"]], ["Fallen Blade"])
 
     def test_a_dead_henchman_has_no_memorial(self):
         group = make_unit(HENCHMEN, self.warband, name="Black Knives", members=("Hans", "Fritz"))
@@ -146,20 +162,23 @@ class FallenTests(RosterTestCase):
 
     def test_reads_in_a_fixed_number_of_queries_however_many_have_fallen(self):
         battle = self.battle(1)
-        self.dead(HERO, "One", 1, battle=battle)
-        with self.assertNumQueries(7):
+        blade = Item.objects.create(name="Fallen Blade", type="Weapon")
+        HeroItem.objects.create(hero=self.dead(HERO, "One", 1, battle=battle), item=blade)
+        self.dead(HIRELING, "Bruno", 1).hireling_items.create(item=blade)
+        with self.assertNumQueries(QUERIES):
             self.client.get(self.url)
         for number in range(3):
             killer = self.dead(HIRELING, f"Sword {number}", number + 2, battle=battle)
+            killer.hireling_items.create(item=blade)
             record_kill(battle, killer, "Rat", self.rival, killed=True)
             group = make_unit(HENCHMEN, self.warband, members=("Hans",))
             group.henchmen.update(dead=True, died_at=self.now)
-        self.dead(HERO, "Two", 9)
+        HeroItem.objects.create(hero=self.dead(HERO, "Two", 9), item=blade)
 
-        with self.assertNumQueries(7):
+        with self.assertNumQueries(QUERIES):
             response = self.client.get(self.url)
-        self.assertEqual(len(response.data["fallen"]), 5)  # the dead henchmen have none
-        self.assertEqual(Hireling.objects.filter(dead=True).count() + Hero.objects.filter(dead=True).count(), 5)
+        self.assertEqual(len(response.data["fallen"]), 6)  # the dead henchmen have none
+        self.assertEqual(Hireling.objects.filter(dead=True).count() + Hero.objects.filter(dead=True).count(), 6)
 
 
 class SettleDeathTests(RosterTestCase):

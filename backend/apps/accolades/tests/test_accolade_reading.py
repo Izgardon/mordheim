@@ -96,4 +96,6 @@ class AccoladeReadingTests(AccoladeTestCase):
         type(self.abbess).objects.filter(id=self.abbess.id).update(dead=True)
         self.client.force_authenticate(user=self.player)
         [fallen] = self.client.get(f"/api/warbands/{self.warband.id}/fallen/").json()["fallen"]
-        self.assertEqual([(entry["code"], entry["count"]) for entry in fallen["accolades"]], [("kingslayer", 1)])
+        self.assertEqual(
+            [(entry["code"], entry["count"]) for entry in fallen["unit"]["accolades"]], [("kingslayer", 1)]
+        )

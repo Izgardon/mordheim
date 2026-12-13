@@ -94,7 +94,8 @@ export function UnitBadgeRow({
   onTradingAction?: (on: boolean) => void;
   start?: ReactNode;
 }) {
-  const trading = open && entry.kind === "hero";
+  // a dead hero trades no more (the Hall of the Fallen's cards)
+  const trading = open && entry.kind === "hero" && !entry.unit.dead;
   if (!trading && !start) return null;
   return (
     <div className="flex items-center justify-between gap-2">

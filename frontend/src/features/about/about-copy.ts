@@ -164,7 +164,7 @@ export const EXTRAS: [string, string][] = [
   ["Medals", "Units earn accolades like First Blood and Giant Slayer from what they do in battle."],
   [
     "Hall of the Fallen",
-    "Dead heroes keep a memorial: their battles, their kills and how they died.",
+    "Dead heroes keep their cards as they stood when they fell, with how they died.",
   ],
   ["Banners", "Each warband raises its own banner, with a sigil and colours of its choosing."],
   ["Print", "A clean black and white roster for anyone who still wants paper."],
