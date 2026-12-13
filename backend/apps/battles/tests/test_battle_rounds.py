@@ -171,6 +171,15 @@ class NeutralGroupTests(FightCase):
         self.assertEqual([entry["key"] for entry in more][-1], "n1-5")
         self.assertEqual(more[-1]["name"], "Zombie 4")
 
+    def test_anyone_in_the_fight_changes_or_removes_a_group_whoever_made_it(self):
+        self.add_zombies(2)
+        url = self.url(self.battle_id, "neutral-creatures/n1-1")
+
+        changed = self.ok(self.post_as(self.player, url, {"status": "stunned", "wounds": 0})).data
+        self.assertEqual(changed["battle"]["neutral_groups"][0]["creatures"][0]["status"], "stunned")
+        self.ok(self.post_as(self.player, self.url(self.battle_id, "neutral-groups/n1"), {"remove": True}))
+        self.assertEqual(self.battle(self.battle_id).neutral_groups_json, [])
+
     def test_a_lone_creature_is_numbered_once_another_of_its_type_joins(self):
         self.add_group()
         self.ok(self.add("Ghoul", 1), 201)

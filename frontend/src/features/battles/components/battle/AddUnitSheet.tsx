@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Plus } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
@@ -21,7 +22,9 @@ const MAX_CREATURES = 30;
  * fills the temporary unit's form (name, profile), or the form is typed in whole (William, 25 Nov
  * 2026: "add Bestiary creatures to my warband in the battle and fall back to the full type
  * menu"). To a neutral group: a creature from the bestiary (its profile comes with it) or a typed
- * type, and how many; a group holds as many kinds as are added to it.
+ * type, and how many; a group holds as many kinds as are added to it. The + after the chips opens
+ * Add a creature group (William, 13 Dec 2026: "a plus button next to my warband here for
+ * creating a new group"), which comes back here with the new group picked.
  */
 export default function AddUnitSheet({
   open,
@@ -33,6 +36,7 @@ export default function AddUnitSheet({
   initialGroup,
   onAddToWarband,
   onAddCreatures,
+  onNewGroup,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -44,6 +48,7 @@ export default function AddUnitSheet({
   initialGroup?: string;
   onAddToWarband: () => Promise<boolean>;
   onAddCreatures: (groupKey: string, creatures: NeutralCreaturesInput) => Promise<void>;
+  onNewGroup: () => void;
 }) {
   const bestiary = useCatalogue("bestiary", campaignId, { enabled: open }).data;
   const [target, setTarget] = useState("warband");
@@ -126,6 +131,9 @@ export default function AddUnitSheet({
             {entry.name}
           </Chip>
         ))}
+        <Chip aria-label="New creature group" className="border-dashed px-2.5" onClick={onNewGroup}>
+          <Plus className="h-4 w-4" aria-hidden />
+        </Chip>
       </div>
       {group ? (
         <div className="flex flex-col gap-3">

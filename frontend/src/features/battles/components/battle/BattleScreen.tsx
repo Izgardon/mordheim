@@ -379,6 +379,7 @@ export default function BattleScreen({ screen, isMobile }: { screen: Screen; isM
         initialGroup={addGroupKey}
         onAddToWarband={config.addCustomUnit}
         onAddCreatures={screen.addCreatures}
+        onNewGroup={() => setPanel("neutral")}
       />
       <AddNeutralGroupSheet
         {...panelProps("neutral")}

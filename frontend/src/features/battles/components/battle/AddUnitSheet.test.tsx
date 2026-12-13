@@ -23,6 +23,7 @@ function Sheet(props: {
   initialGroup?: string;
   onAddCreatures: () => Promise<void>;
   onAddToWarband: () => Promise<boolean>;
+  onNewGroup?: () => void;
 }) {
   const draft = useCustomUnitDraft();
   return (
@@ -33,12 +34,14 @@ function Sheet(props: {
       draft={draft}
       groups={[VERMIN]}
       canAddToWarband
+      onNewGroup={vi.fn()}
       {...props}
     />
   );
 }
 
 function show(initialGroup?: string) {
+  const onNewGroup = vi.fn();
   const onAddCreatures = vi.fn().mockResolvedValue(undefined);
   const onAddToWarband = vi.fn().mockResolvedValue(true);
   const queryClient = createTestQueryClient();
@@ -50,11 +53,23 @@ function show(initialGroup?: string) {
       initialGroup={initialGroup}
       onAddCreatures={onAddCreatures}
       onAddToWarband={onAddToWarband}
+      onNewGroup={onNewGroup}
     />,
     { queryClient }
   );
-  return { onAddCreatures, onAddToWarband };
+  return { onAddCreatures, onAddToWarband, onNewGroup };
 }
+
+describe("A new creature group from Add a unit", () => {
+  it("opens Add a creature group from the + after the chips", async () => {
+    const user = setupUser();
+    const { onNewGroup } = show();
+
+    await user.click(screen.getByRole("button", { name: "New creature group" }));
+
+    expect(onNewGroup).toHaveBeenCalledTimes(1);
+  });
+});
 
 describe("Add a unit to a creature group", () => {
   it("adds a bestiary creature, profile and all, in whatever amount", async () => {
