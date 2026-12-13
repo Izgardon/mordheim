@@ -115,7 +115,14 @@ function PhoneHead({
 }: RosterSectionProps & { expanded: boolean; listId: string; onToggle: (open: boolean) => void }) {
   return (
     <div className="flex flex-col gap-1">
-      <div className="flex items-center justify-between gap-2">
+      {/* the whole heading folds the section, as its chevron does (William, 13 Dec 2026: "clicking
+          the section headers should also close them"); + keeps its own click */}
+      <div
+        className="flex cursor-pointer items-center justify-between gap-2"
+        onClick={(event) => {
+          if (!(event.target as Element).closest("button")) onToggle(!expanded);
+        }}
+      >
         <TitleAndMeta title={title} meta={meta} sigil={sigil} />
         <div className="flex shrink-0 items-center gap-1">
           {add ? (

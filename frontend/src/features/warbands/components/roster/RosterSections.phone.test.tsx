@@ -134,6 +134,23 @@ describe("The roster's sections on a phone", () => {
     expect(within(heroes).getAllByRole("article")).toHaveLength(1);
   });
 
+  // William, 13 Dec 2026: "clicking the section headers should also close them"
+  it("folds a section from a tap on its heading, its + still adding", async () => {
+    renderRoster();
+    const user = setupUser();
+    const heroes = section("Heroes");
+    const toggle = within(heroes).getByRole("button", { name: "Heroes" });
+
+    await user.click(within(heroes).getByText("Heroes"));
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await user.click(within(heroes).getByText("Heroes"));
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+
+    await user.click(within(heroes).getByRole("button", { name: "Add hero" }));
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(await screen.findByRole("dialog", { name: "Add a hero" })).toBeInTheDocument();
+  });
+
   it("still adds from a folded section", async () => {
     renderRoster();
     const user = setupUser();
