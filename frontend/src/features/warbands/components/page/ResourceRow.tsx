@@ -13,7 +13,8 @@ const MENU_ITEM =
 /**
  * One column of the resources section (William, 20 Nov 2026: "the resource name on the left side
  * and number with buttons on right side of each column spaced apart, and unable for a line to wrap
- * so name ellipsied if need be"): a hairline between columns, a stacked row on a phone.
+ * so name ellipsied if need be"): a hairline between columns, a stacked row on a phone. The name
+ * is the serif, not a title, and the − / + are campaign points' 32 px (William, 13 Dec 2026).
  */
 export default function ResourceRow({
   resource,
@@ -42,7 +43,7 @@ export default function ResourceRow({
         "min-[720px]:pt-1 min-[720px]:first:border-l-0 min-[720px]:first:pl-0",
       ].join(" ")}
     >
-      <span className="flex min-w-0 items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-brass">
+      <span className="flex min-w-0 items-center gap-1.5 text-[15px] font-semibold text-ink">
         {isDefault ? (
           // the primary resource wears Forge's brass lozenge, nothing more
           <span title="Primary resource" className="flex shrink-0 items-center">
@@ -56,7 +57,7 @@ export default function ResourceRow({
         {canEdit ? (
           <IconButton
             aria-label={`One ${name} less`}
-            className="h-8 w-8 max-[960px]:h-10 max-[960px]:w-10"
+            className="h-8 w-8"
             onClick={() => onChange(-1)}
           >
             <Minus aria-hidden="true" />
@@ -69,18 +70,14 @@ export default function ResourceRow({
           <>
             <IconButton
               aria-label={`One ${name} more`}
-              className="h-8 w-8 max-[960px]:h-10 max-[960px]:w-10"
+              className="h-8 w-8"
               onClick={() => onChange(1)}
             >
               <Plus aria-hidden="true" />
             </IconButton>
             <DropdownMenu.Root>
               <DropdownMenu.Trigger asChild>
-                <IconButton
-                  aria-label={`${name} actions`}
-                  look="plain"
-                  className="h-8 w-8 max-[960px]:h-10 max-[960px]:w-10"
-                >
+                <IconButton aria-label={`${name} actions`} look="plain" className="h-8 w-8">
                   <EllipsisVertical aria-hidden="true" />
                 </IconButton>
               </DropdownMenu.Trigger>
