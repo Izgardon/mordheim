@@ -35,7 +35,7 @@ function Pairs({ title, pairs }: { title: string; pairs: [string, string][] }) {
 
 /**
  * The public "What it does" page (`/about`): what Mordheim Chronicler is for and its main
- * screens, written out at build time as plain HTML (scripts/prerender-about.mjs) so search engines
+ * screens, written out at build time as plain HTML (scripts/prerender-pages.mjs) so search engines
  * and link previews read it without running the app. It uses no hooks and no router: it is never
  * mounted in the app, and its links are plain anchors.
  */
@@ -100,6 +100,12 @@ export default function AboutPage() {
         </section>
 
         <footer className="flex flex-col gap-1.5 border-t border-line pt-6">
+          <a
+            href="/privacy"
+            className="w-fit text-sm font-semibold text-accent-text underline-offset-2 hover:text-head hover:underline"
+          >
+            Privacy
+          </a>
           <GameIconsCredit />
           <DataCredit />
           <Disclaimer />

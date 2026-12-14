@@ -22,8 +22,11 @@ const directive = (name: string) =>
 describe("vercel.json", () => {
   it("keeps the routes valid: headers continue, then the filesystem, the public pages, then the SPA fallback", () => {
     expect(routes[0]).toMatchObject({ src: "/(.*)", continue: true });
-    expect(routes.findIndex((route) => route.handle === "filesystem")).toBe(routes.length - 5);
-    expect(routes[routes.length - 4]).toEqual({ src: "/about/?", dest: "/about/index.html" });
+    expect(routes.findIndex((route) => route.handle === "filesystem")).toBe(routes.length - 6);
+    expect(routes.slice(-5, -3)).toEqual([
+      { src: "/about/?", dest: "/about/index.html" },
+      { src: "/privacy/?", dest: "/privacy/index.html" },
+    ]);
     expect(routes[routes.length - 1]).toEqual({ src: "/.*", dest: "/index.html" });
   });
 

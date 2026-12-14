@@ -18,6 +18,7 @@ describe("the What it does page", () => {
     for (const link of screen.getAllByRole("link", { name: "Sign in or create an account" })) {
       expect(link).toHaveAttribute("href", "/");
     }
+    expect(screen.getByRole("link", { name: "Privacy" })).toHaveAttribute("href", "/privacy");
   });
 
   it("gives every screenshot words and its size, so the page doesn't jump as they load", () => {

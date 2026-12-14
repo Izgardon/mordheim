@@ -101,10 +101,11 @@ describe("Landing on desktop", () => {
     expect(cardCalls()).toEqual([]);
   });
 
-  it("links the public What it does page as a plain link, a full load Vercel serves", () => {
+  it("links the public What it does and Privacy pages as plain links, full loads Vercel serves", () => {
     renderLanding();
 
     expect(screen.getByRole("link", { name: "What it does" })).toHaveAttribute("href", "/about");
+    expect(screen.getByRole("link", { name: "Privacy" })).toHaveAttribute("href", "/privacy");
   });
 });
 

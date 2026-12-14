@@ -92,7 +92,11 @@ backend, so no token ever rides in a URL):
 `openid`, `email`, `profile`), then Credentials → Create credentials → OAuth client ID → Web application, with the
 four redirect URIs above under "Authorised redirect URIs" and `https://thechronicler.co.uk` plus
 `http://localhost:5173` under "Authorised JavaScript origins". While the consent screen is in Testing, only the
-accounts listed under Test users can sign in.
+accounts listed under Test users can sign in. Publishing it (Audience → Publish app) needs Branding's home page and
+privacy policy link: the live set-up (14 Dec 2026) is project `mordheim-chronicler`, client "Mordheim Chronicler
+web", home page `https://thechronicler.co.uk`, privacy policy `https://thechronicler.co.uk/privacy`
+(`features/privacy/PrivacyPage`), authorised domain `thechronicler.co.uk`, support and contact email William's Gmail.
+The three basic scopes need no Google review. The Discord app is "Mordheim Chronicler" (client ID 1582136955443879938).
 
 **Discord developer portal**: New Application → OAuth2. Add the same redirects under Redirects, and reset the client
 secret to read it once. Scopes `identify` and `email` are requested by the app; nothing to tick.
