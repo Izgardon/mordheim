@@ -1,12 +1,16 @@
-import { Card } from "@/components/ui/card";
 import HappeningCard from "@/features/battles/components/battle/HappeningCard";
+import HappeningsBar, {
+  latestRoll,
+  rollLanded,
+} from "@/features/battles/components/battle/HappeningsBar";
 import type { GameStartCharts } from "@/features/battles/hooks/useGameStartCharts";
 
 /**
  * The game's own charts in the pre-battle (William, 10 Dec 2026: "can we move start of the game
- * rolls like weather into the pre battle"): each rolled or typed as the Random happenings sheet
- * does, and the latest roll on it by anyone in the battle with the result it lands on. Nothing
- * when the campaign has none.
+ * rolls like weather into the pre battle"): a bar as Random happenings is in battle (William,
+ * 14 Dec 2026: "they should be in a tab just like random happenings are"), in the ember's trim
+ * until one is rolled, opening a sheet where each is rolled or typed, with the latest roll by
+ * anyone in the battle and the result it lands on. Nothing when the campaign has none.
  */
 export default function PrebattleGameStart({
   charts,
@@ -17,11 +21,17 @@ export default function PrebattleGameStart({
 }) {
   const { list, rolling, roll } = charts;
   if (list.length === 0) return null;
+  const due = list.some((entry) => entry.due);
+  const latest = latestRoll(list);
+  const toRoll = list.length === 1 ? `Roll ${list[0].chart.title}` : "Roll before starting";
   return (
-    <Card as="section" aria-labelledby="game-start-h" className="flex flex-col gap-3 p-4">
-      <h2 id="game-start-h" className="m-0 font-display text-lg font-semibold text-head">
-        Start of the game
-      </h2>
+    <HappeningsBar
+      label="Start of the game"
+      note={due ? (canAct ? toRoll : "Not rolled yet") : latest ? rollLanded(latest) : null}
+      attention={due && canAct}
+      kicker="Before the battle"
+      title="Start of the game"
+    >
       {list.map((entry) => (
         <HappeningCard
           key={entry.chart.id}
@@ -31,6 +41,6 @@ export default function PrebattleGameStart({
           onRoll={(faces) => void roll(entry.chart.id, faces)}
         />
       ))}
-    </Card>
+    </HappeningsBar>
   );
 }
