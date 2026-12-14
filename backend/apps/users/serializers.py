@@ -89,10 +89,12 @@ class NameSerializer(serializers.Serializer):
 
 class UserSerializer(serializers.ModelSerializer):
     name = serializers.CharField(source="first_name", allow_blank=True)
+    # false for an account made through Google or Discord, or joined to one: the Account page offers no password change
+    has_password = serializers.BooleanField(source="has_usable_password", read_only=True)
 
     class Meta:
         model = get_user_model()
-        fields = ("id", "email", "name")
+        fields = ("id", "email", "name", "has_password")
 
 
 class LoginSerializer(serializers.Serializer):

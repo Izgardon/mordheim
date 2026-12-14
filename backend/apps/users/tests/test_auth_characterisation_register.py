@@ -34,7 +34,7 @@ class RegisterTests(AuthTestCase):
         body = response.json()
         self.assertEqual(sorted(body), ["access", "refresh", "user"])
         user = get_user_model().objects.get(username="rex@example.com")
-        self.assertEqual(body["user"], {"id": user.id, "email": "rex@example.com", "name": "Rex"})
+        self.assertEqual(body["user"], {"id": user.id, "email": "rex@example.com", "name": "Rex", "has_password": True})
         self.assertEqual((user.email, user.first_name, user.is_active), ("rex@example.com", "Rex", True))
         self.assertTrue(user.check_password(PASSWORD))
         self.assertEqual(self.me(body["access"]).json(), body["user"])

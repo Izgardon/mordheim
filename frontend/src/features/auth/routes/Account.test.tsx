@@ -118,6 +118,18 @@ describe("the display name (AUTH-NEW-02)", () => {
 });
 
 describe("the password (AUTH-NEW-03)", () => {
+  it("isn't offered to an account with no password (Google or Discord)", async () => {
+    const sso = { ...RAIDER, has_password: false };
+    storeSession(sso);
+    fakeApi.on("GET /auth/me/", sso);
+    renderApp("/account");
+    await accountPage();
+
+    expect(screen.queryByRole("region", { name: "Password" })).toBeNull();
+    expect(screen.queryByLabelText("Current password")).toBeNull();
+    expect(section("Delete account")).toBeInTheDocument();
+  });
+
   async function changePassword(current: string, next: string) {
     const user = setupUser();
     renderApp("/account");

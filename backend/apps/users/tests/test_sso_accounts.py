@@ -22,7 +22,9 @@ class NewAccountTests(SsoTestCase):
 
         self.assertEqual(response.status_code, 201)
         body = response.json()
-        self.assertEqual(body["user"], {"id": body["user"]["id"], "email": "nell@example.com", "name": "Nell"})
+        self.assertEqual(
+            body["user"], {"id": body["user"]["id"], "email": "nell@example.com", "name": "Nell", "has_password": False}
+        )
         user = get_user_model().objects.get(pk=body["user"]["id"])
         self.assertFalse(user.has_usable_password())
         self.assertTrue(user.is_active)

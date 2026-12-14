@@ -78,12 +78,14 @@ class RefreshTests(AuthTestCase):
 
 
 class MeTests(AuthTestCase):
-    def test_me_with_a_real_access_token_answers_id_email_and_name(self):
+    def test_me_with_a_real_access_token_answers_id_email_name_and_whether_it_has_a_password(self):
         # AUTH-TEST-08
         response = self.me(self.sign_in()["access"])
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json(), {"id": self.pia.id, "email": "pia@example.com", "name": "Pia"})
+        self.assertEqual(
+            response.json(), {"id": self.pia.id, "email": "pia@example.com", "name": "Pia", "has_password": True}
+        )
 
     def test_me_refuses_a_missing_expired_garbage_or_refresh_token(self):
         # AUTH-TEST-08

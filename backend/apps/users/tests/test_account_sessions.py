@@ -17,7 +17,7 @@ from .auth_support import LOGIN, ME, NEW_PASSWORD, PASSWORD, AuthTestCase, acces
 PASSWORD_CHANGE = "/api/auth/password/"
 SIGN_OUT_OTHERS = "/api/auth/sign-out-others/"
 SESSION_ENDED = {"detail": "Your session has ended. Please sign in again.", "code": "session_ended"}
-PIA = {"id": None, "email": "pia@example.com", "name": "Pia"}
+PIA = {"id": None, "email": "pia@example.com", "name": "Pia", "has_password": True}
 
 
 class AccountSessionTestCase(AuthTestCase):

@@ -50,7 +50,8 @@ export default function Account({ inCampaign = false }: AccountProps) {
         {user ? <DisplayNameSection key={user.id} user={user} /> : null}
         <AppearanceSection />
         <NotificationsSection />
-        <PasswordSection />
+        {/* an account with no password (Google or Discord) has none to change */}
+        {user?.has_password === false ? null : <PasswordSection />}
         <SignOutOthersSection />
         <DeleteAccountSection />
       </div>

@@ -28,7 +28,9 @@ class LoginTests(AuthTestCase):
         self.assertEqual(response.status_code, 200)
         body = response.json()
         self.assertEqual(sorted(body), ["access", "refresh", "user"])
-        self.assertEqual(body["user"], {"id": self.pia.id, "email": "pia@example.com", "name": "Pia"})
+        self.assertEqual(
+            body["user"], {"id": self.pia.id, "email": "pia@example.com", "name": "Pia", "has_password": True}
+        )
         self.assertEqual(self.me(body["access"]).json(), body["user"])
 
     def test_the_tokens_carry_the_session_key_and_simplejwts_claims_and_lifetimes(self):

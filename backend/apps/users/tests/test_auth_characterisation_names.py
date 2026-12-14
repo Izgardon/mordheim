@@ -29,7 +29,9 @@ class NamesTests(AuthTestCase):
         # No prompt for existing users (decision 2, 2026-10-19), so this stays after PR A
         response = self.rex_client.get("/api/auth/me/")
 
-        self.assertEqual(response.json(), {"id": self.rex.id, "email": "rex@example.com", "name": ""})
+        self.assertEqual(
+            response.json(), {"id": self.rex.id, "email": "rex@example.com", "name": "", "has_password": True}
+        )
 
     def test_a_nameless_authors_hand_entered_ledger_row_shows_player_n(self):
         # SEC-13 leftover, AUTH-TWEAK-02 (was pinned: a blank name, since LedgerAuthorSerializer read first_name;

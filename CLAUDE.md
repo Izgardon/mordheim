@@ -119,7 +119,7 @@ The full rules and the definition of done are in **`docs/ENGINEERING_RULES.md`**
   that keep no address — deleted, and an unverified-email SSO one — collide with nothing). **Forgot password is for
   password accounts only** (William, 19 Nov 2026): a reset looks up `username=email`, which an SSO account's opaque
   username never matches, so a request for its address sends nothing and gives the same generic answer as an unknown
-  one; a password account that later linked a provider keeps its reset. There is no "add a password" flow. **No refusal is ever a
+  one; a password account that later linked a provider keeps its reset. There is no "add a password" flow. The user payload's `has_password` (`has_usable_password`) is false for an account with none, and the Account page then shows no Password section; such an account deletes itself by typing DELETE (`TypedDeleteSerializer`). **No refusal is ever a
   401** (400, 403 or 503 with a code: `sso_invalid_state`, `sso_not_configured`, ...), because the frontend signs out
   on a 401. A provider with either credential unset is left out of `GET auth/sso/providers/`, which is what the
   sign-in card's buttons read. The CSP needs nothing: the trip to the provider is a top-level navigation, the marks

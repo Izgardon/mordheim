@@ -26,7 +26,10 @@ class RenameTests(AuthTestCase):
         response = self.rename({"name": "  Pia the Bold  "})
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json(), {"id": self.pia.id, "email": "pia@example.com", "name": "Pia the Bold"})
+        self.assertEqual(
+            response.json(),
+            {"id": self.pia.id, "email": "pia@example.com", "name": "Pia the Bold", "has_password": True},
+        )
         self.assertEqual(get_user_model().objects.get(id=self.pia.id).first_name, "Pia the Bold")
         self.assertEqual(self.pia_client.get(ME).json()["name"], "Pia the Bold")
 
@@ -38,7 +41,7 @@ class RenameTests(AuthTestCase):
         CampaignMessage.objects.filter(id=removed.id).update(removed_at="2026-10-01T12:00:00Z")
         rex_message = CampaignMessage.objects.create(campaign=shards, user=rex, username="Rex", body="Yo")
 
-        self.assertEqual(self.rename({"name": "Pia the Bold"}).status_code, 200)
+        self.assertEqual(self.rename({"name": "Pia the Bold", "has_password": True}).status_code, 200)
 
         for message in pia_messages:
             message.refresh_from_db()
@@ -66,7 +69,9 @@ class RenameTests(AuthTestCase):
         # Changing the email is parked (it needs verification)
         response = self.rename({"name": "Pia", "email": "someone@example.com", "id": 999})
 
-        self.assertEqual(response.json(), {"id": self.pia.id, "email": "pia@example.com", "name": "Pia"})
+        self.assertEqual(
+            response.json(), {"id": self.pia.id, "email": "pia@example.com", "name": "Pia", "has_password": True}
+        )
 
     def test_it_needs_a_signed_in_user(self):
         self.assertEqual(self.client.patch(ME, {"name": "Anyone"}, format="json").status_code, 401)
@@ -75,6 +80,6 @@ class RenameTests(AuthTestCase):
         # The user and account, then in one transaction the name and the messages (6 queries while the bulletin's
         # notes were rewritten too; the bulletin is gone)
         with self.assertNumQueries(5):
-            response = self.rename({"name": "Pia the Bold"})
+            response = self.rename({"name": "Pia the Bold", "has_password": True})
 
         self.assertEqual(response.status_code, 200)

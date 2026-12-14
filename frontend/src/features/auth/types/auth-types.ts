@@ -2,6 +2,8 @@ export type AuthUser = {
   id: number;
   email: string;
   name?: string;
+  /** False for an account made through Google or Discord, or joined to one: no password to change. */
+  has_password?: boolean;
 };
 
 export type AuthTokens = {
