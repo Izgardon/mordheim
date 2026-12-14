@@ -85,6 +85,8 @@ def preview(user: Any) -> dict[str, Any]:
         "battles": _open_battle_count(user),
         "trades": _open_trade_count(user),
         "can_delete": all(row["outcome"] != HAND_OVER_FIRST for row in campaigns),
+        # no password (Google or Discord): the page asks for DELETE typed instead of it
+        "has_password": user.has_usable_password(),
     }
 
 

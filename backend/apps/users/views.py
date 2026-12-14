@@ -31,6 +31,7 @@ from .serializers import (
     PasswordResetConfirmSerializer,
     PasswordResetRequestSerializer,
     RegisterSerializer,
+    TypedDeleteSerializer,
     UserSerializer,
     password_problems,
 )
@@ -162,9 +163,11 @@ class SignOutOthersView(APIView):
 
 
 class AccountDeletionView(MethodScopedThrottleMixin, APIView):
-    """`GET auth/me/deletion/`: what deleting the account does to each campaign; `POST` with the current password
-    deletes it, answering 204, or 400 `hand_over_first` with the campaigns to hand to an admin first (AUTH-NEW-05,
-    decision 1). Only the POST counts against the account throttle."""
+    """`GET auth/me/deletion/`: what deleting the account does to each campaign, and whether it has a password;
+    `POST` deletes it, answering 204, or 400 `hand_over_first` with the campaigns to hand to an admin first
+    (AUTH-NEW-05, decision 1). An account with a password confirms with `current_password`; one with none (made
+    through Google or Discord, or joined to one) types `confirm: "DELETE"`. Only the POST counts against the account
+    throttle."""
 
     permission_classes = [permissions.IsAuthenticated]
     throttle_classes = ACCOUNT_THROTTLE_CLASSES
@@ -173,7 +176,8 @@ class AccountDeletionView(MethodScopedThrottleMixin, APIView):
         return Response(deletion.preview(request.user))
 
     def post(self, request):
-        serializer = CurrentPasswordSerializer(data=request.data, context={"user": request.user})
+        confirming = CurrentPasswordSerializer if request.user.has_usable_password() else TypedDeleteSerializer
+        serializer = confirming(data=request.data, context={"user": request.user})
         serializer.is_valid(raise_exception=True)
         try:
             deletion.delete_account(request.user)

@@ -3,6 +3,7 @@ import { apiRequest } from "../../../lib/api-client";
 
 // types
 import type {
+  AccountDeletionConfirm,
   AccountDeletionPreview,
   AuthResponse,
   FeedbackReportPayload,
@@ -57,7 +58,7 @@ export function fetchDeletionPreview() {
 }
 
 /** Deletes the account for good; 400 `hand_over_first` while an owned campaign has members. */
-export function deleteAccount(payload: { current_password: string }) {
+export function deleteAccount(payload: AccountDeletionConfirm) {
   return apiRequest<void>("/auth/me/deletion/", { method: "POST", body: payload });
 }
 

@@ -1,7 +1,8 @@
 /**
  * Deleting your account from the account page (AUTH-NEW-05, decision 1), on the real routes over
  * the fake API server: the preview read as the dialog opens, campaigns to hand over first, the
- * password confirm, and the device signed out afterwards.
+ * password confirm (DELETE typed for an account with no password: Google or Discord), and the
+ * device signed out afterwards.
  */
 import { screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -43,7 +44,11 @@ const CAN_DELETE: AccountDeletionPreview = {
   battles: 1,
   trades: 2,
   can_delete: true,
+  has_password: true,
 };
+
+/** An account made through Google or Discord: no password to ask for. */
+const NO_PASSWORD: AccountDeletionPreview = { ...CAN_DELETE, has_password: false };
 
 const BLOCKED: AccountDeletionPreview = {
   campaigns: [
@@ -67,6 +72,7 @@ const BLOCKED: AccountDeletionPreview = {
   battles: 0,
   trades: 0,
   can_delete: false,
+  has_password: true,
 };
 
 async function openDeleteDialog() {
@@ -191,5 +197,49 @@ describe("deleting your account (AUTH-NEW-05)", () => {
     expect(await within(dialog).findByText(body.detail)).toBeInTheDocument();
     await within(dialog).findByRole("list", { name: "Hand over first" });
     expect(fakeApi.countOf("GET /auth/me/deletion/")).toBe(2);
+  });
+
+  describe("an account with no password (Google or Discord)", () => {
+    it("asks for DELETE typed, in capitals, before it can be confirmed", async () => {
+      fakeApi.on("GET /auth/me/deletion/", NO_PASSWORD);
+      const { user, dialog } = await openDeleteDialog();
+      const field = await within(dialog).findByLabelText("Type DELETE to confirm");
+      expect(within(dialog).queryByLabelText("Your password")).toBeNull();
+
+      await user.type(field, "delete");
+
+      expect(deleteButton(dialog)).toBeDisabled();
+    });
+
+    it("sends what was typed, then signs this device out and says so", async () => {
+      fakeApi.on("GET /auth/me/deletion/", NO_PASSWORD);
+      fakeApi.on("POST /auth/me/deletion/", null);
+      const { user, dialog } = await openDeleteDialog();
+
+      await user.type(await within(dialog).findByLabelText("Type DELETE to confirm"), "DELETE ");
+      await user.click(deleteButton(dialog));
+
+      await screen.findByRole("heading", { name: "Mordheim Chronicler" });
+      expect(fakeApi.bodyOf("POST /auth/me/deletion/")).toEqual({ confirm: "DELETE " });
+      expect(await screen.findByText("Your account is deleted.")).toBeInTheDocument();
+    });
+
+    it("shows the server's refusal under the field", async () => {
+      fakeApi.on("GET /auth/me/deletion/", NO_PASSWORD);
+      fakeApi.fail(
+        "POST /auth/me/deletion/",
+        new ApiError("Refused", 400, { confirm: ["Type DELETE to delete your account."] })
+      );
+      const { user, dialog } = await openDeleteDialog();
+      const field = await within(dialog).findByLabelText("Type DELETE to confirm");
+
+      await user.type(field, "DELETE");
+      await user.click(deleteButton(dialog));
+
+      await waitFor(() =>
+        expect(field).toHaveAccessibleDescription("Type DELETE to delete your account.")
+      );
+      expect(localStorage.getItem("mordheim_token")).not.toBeNull();
+    });
   });
 });

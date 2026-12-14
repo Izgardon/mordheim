@@ -23,7 +23,7 @@ from apps.notifications.models import Notification
 from apps.push.models import PushSubscription
 from apps.push.tests.push_support import add_device
 from apps.trades.models import TradeRequest
-from apps.users.models import UserAccount
+from apps.users.models import SocialIdentity, UserAccount
 from apps.warbands.models import Warband
 
 from .auth_support import LOGIN, ME, PASSWORD, REFRESH, REGISTER, AuthTestCase, make_user
@@ -82,6 +82,7 @@ class DeletionPreviewTests(DeletionTestCase):
                 "battles": 1,
                 "trades": 1,
                 "can_delete": True,
+                "has_password": True,
             },
         )
 
@@ -111,7 +112,15 @@ class DeletionPreviewTests(DeletionTestCase):
     def test_a_user_in_no_campaign_can_delete(self):
         loner = make_user("loner@example.com", "Lone")
 
-        self.assertEqual(self.preview(loner).json(), {"campaigns": [], "battles": 0, "trades": 0, "can_delete": True})
+        self.assertEqual(
+            self.preview(loner).json(),
+            {"campaigns": [], "battles": 0, "trades": 0, "can_delete": True, "has_password": True},
+        )
+
+    def test_an_account_with_no_password_says_so(self):
+        google_only = make_user("google-only@example.com", "Gina", password=None)
+
+        self.assertFalse(self.preview(google_only).json()["has_password"])
 
     def test_it_needs_a_signed_in_user(self):
         self.client.force_authenticate(user=None)
@@ -145,6 +154,14 @@ class AccountDeletionTests(DeletionTestCase):
                 self.assertEqual((response.status_code, response.json()), (400, {"current_password": errors}))
         self.assertTrue(self.user_row(self.player).is_active)
         self.assertTrue(self.is_member(self.player))
+
+    def test_an_account_with_a_password_still_needs_it_and_not_the_word(self):
+        response = self.post_as(self.player, DELETION, {"confirm": "DELETE"})
+
+        self.assertEqual(
+            (response.status_code, response.json()), (400, {"current_password": ["This field is required."]})
+        )
+        self.assertTrue(self.user_row(self.player).is_active)
 
     def test_an_owner_with_company_is_told_to_hand_over_first_and_nothing_changes(self):
         self.campaign_alone(self.owner, "Lonely Tower")
@@ -254,6 +271,41 @@ class AccountDeletionTests(DeletionTestCase):
         self.assertEqual(response.status_code, 204)
         self.assertFalse(self.is_member(self.player))
         self.assertTrue(Warband.objects.filter(id=self.warband.id).exists())
+
+
+@override_settings(RATE_LIMIT_ENABLED=False)
+class PasswordlessDeletionTests(AuthTestCase):
+    """An account with no password (one made through Google or Discord) confirms by typing DELETE."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.user = make_user("gina@example.com", "Gina", password=None)
+        SocialIdentity.objects.create(user=self.user, provider="google", subject="g-gina")
+        self.client.force_authenticate(user=self.user)
+
+    def test_typing_delete_deletes_it_and_unlinks_its_providers(self):
+        with self.captureOnCommitCallbacks(execute=True):
+            response = self.client.post(DELETION, {"confirm": " DELETE "}, format="json")
+
+        self.assertEqual(response.status_code, 204)
+        row = get_user_model().objects.get(id=self.user.id)
+        self.assertEqual((row.first_name, row.email, row.is_active), ("Former player", "", False))
+        self.assertFalse(SocialIdentity.objects.filter(user_id=self.user.id).exists())
+
+    def test_anything_but_delete_deletes_nothing(self):
+        typed = "Type DELETE to delete your account."
+        for label, body in {
+            "lower case": {"confirm": "delete"},
+            "blank": {"confirm": "  "},
+            "missing": {},
+            "a password": {"current_password": PASSWORD},
+        }.items():
+            with self.subTest(case=label):
+                response = self.client.post(DELETION, body, format="json")
+
+                self.assertEqual((response.status_code, response.json()), (400, {"confirm": [typed]}))
+        self.assertTrue(get_user_model().objects.get(id=self.user.id).is_active)
+        self.assertTrue(SocialIdentity.objects.filter(user_id=self.user.id).exists())
 
 
 class AccountDeletionThrottleTests(AuthTestCase):

@@ -136,6 +136,22 @@ class CurrentPasswordSerializer(serializers.Serializer):
         return value
 
 
+DELETE_WORD = "DELETE"
+TYPE_DELETE = "Type DELETE to delete your account."
+
+
+class TypedDeleteSerializer(serializers.Serializer):
+    """An account with no password (one made through Google or Discord, or one a provider joined) confirms deleting
+    itself by typing DELETE, as Delete for good asks for the campaign's name."""
+
+    confirm = serializers.CharField(write_only=True, allow_blank=True, error_messages={"required": TYPE_DELETE})
+
+    def validate_confirm(self, value):
+        if value != DELETE_WORD:  # trimmed by the field, the case kept
+            raise serializers.ValidationError(TYPE_DELETE)
+        return value
+
+
 class PasswordChangeSerializer(CurrentPasswordSerializer):
     """The current password and a new one, checked against the user's email and name (AUTH-CQ-04 b)."""
 

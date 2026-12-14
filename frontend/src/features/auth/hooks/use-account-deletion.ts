@@ -13,19 +13,23 @@ import { useFieldErrors } from "@/lib/field-errors";
 import { apiErrorCode } from "@/lib/get-error-message";
 import { queryKeys } from "@/lib/query-keys";
 
-const PASSWORD_FIELD = ["current_password"] as const;
+const CONFIRM_FIELDS = ["current_password", "confirm"] as const;
+
+/** What an account without a password types to delete itself (the server checks it, case and all). */
+export const DELETE_WORD = "DELETE";
 
 /**
  * Deleting your account (AUTH-NEW-05): the dialog reads what deleting does each time it opens,
- * then the current password confirms it. Done, this device signs out like Log out, with a toast.
+ * then the current password confirms it, or, for an account made through Google or Discord, which
+ * has none, DELETE typed. Done, this device signs out like Log out, with a toast.
  */
 export function useAccountDeletion() {
   const { signOut } = useAuth();
   const [open, setOpen] = useState(false);
-  const [password, setPassword] = useState("");
+  const [answer, setAnswer] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
   const [error, setError] = useState("");
-  const fieldErrors = useFieldErrors(PASSWORD_FIELD);
+  const fieldErrors = useFieldErrors(CONFIRM_FIELDS);
   const preview = useQuery({
     queryKey: queryKeys.account.deletionPreview(),
     queryFn: fetchDeletionPreview,
@@ -34,8 +38,10 @@ export function useAccountDeletion() {
     retry: false,
   });
 
+  const hasPassword = preview.data?.has_password ?? true;
+
   const reset = () => {
-    setPassword("");
+    setAnswer("");
     setError("");
     fieldErrors.clear();
   };
@@ -55,7 +61,7 @@ export function useAccountDeletion() {
     setError("");
     fieldErrors.clear();
     try {
-      await deleteAccount({ current_password: password });
+      await deleteAccount(hasPassword ? { current_password: answer } : { confirm: answer });
       setOpen(false);
       signOut();
       toast("Your account is deleted.", {
@@ -76,9 +82,12 @@ export function useAccountDeletion() {
     openDialog,
     closeDialog,
     preview,
-    password,
-    setPassword,
-    passwordError: fieldErrors.errors.current_password ?? "",
+    hasPassword,
+    answer,
+    setAnswer,
+    answered: hasPassword ? answer.length > 0 : answer.trim() === DELETE_WORD,
+    answerError:
+      (hasPassword ? fieldErrors.errors.current_password : fieldErrors.errors.confirm) ?? "",
     error,
     isDeleting,
     confirm,

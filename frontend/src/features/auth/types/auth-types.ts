@@ -63,7 +63,12 @@ export type AccountDeletionPreview = {
   battles: number;
   trades: number;
   can_delete: boolean;
+  /** False for an account made through Google or Discord: it confirms by typing DELETE. */
+  has_password: boolean;
 };
+
+/** What confirms deleting the account: the password, or DELETE typed by an account without one. */
+export type AccountDeletionConfirm = { current_password: string } | { confirm: string };
 
 export type FeedbackReportPayload = {
   report_type: "Bug" | "Feedback";

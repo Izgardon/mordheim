@@ -2,17 +2,23 @@
 import { Button } from "@components/button";
 import { ModalSheet } from "@components/modal-sheet";
 import { getErrorMessage } from "@/lib/get-error-message";
-import { AuthFormError } from "../AuthField";
+import { Input } from "@components/input";
+import { AUTH_INPUT, AuthField, AuthFormError } from "../AuthField";
 import { PasswordField } from "../PasswordInput";
 import { AccountSection } from "./AccountSection";
 import { DeletionPreview } from "./DeletionPreview";
 
 // hooks
-import { useAccountDeletion, type AccountDeletionState } from "../../hooks/use-account-deletion";
+import {
+  DELETE_WORD,
+  useAccountDeletion,
+  type AccountDeletionState,
+} from "../../hooks/use-account-deletion";
 
 /**
- * Delete your account (AUTH-NEW-05, decision 1): a preview, then the password; owned campaigns
- * with members are handed over first, and it can't be undone.
+ * Delete your account (AUTH-NEW-05, decision 1): a preview, then the password, or DELETE typed for
+ * an account with none (Google or Discord); owned campaigns with members are handed over first,
+ * and it can't be undone.
  */
 export function DeleteAccountSection() {
   const deletion = useAccountDeletion();
@@ -56,7 +62,7 @@ function DeleteAccountDialog({ deletion }: { deletion: AccountDeletionState }) {
           <Button
             variant="danger"
             className="min-h-12"
-            disabled={blocked || !deletion.password || deletion.isDeleting}
+            disabled={blocked || !deletion.answered || deletion.isDeleting}
             onClick={() => void deletion.confirm()}
           >
             {deletion.isDeleting ? "Deleting..." : "Delete my account"}
@@ -77,17 +83,40 @@ function DeleteAccountDialog({ deletion }: { deletion: AccountDeletionState }) {
         <p className="m-0 border-l-2 border-danger-line pl-3 font-bold text-danger">
           This can&apos;t be undone.
         </p>
-        {preview.data?.can_delete ? (
-          <PasswordField
-            label="Your password"
-            value={deletion.password}
-            onChange={deletion.setPassword}
-            autoComplete="current-password"
-            error={deletion.passwordError}
-          />
-        ) : null}
+        {preview.data?.can_delete ? <ConfirmField deletion={deletion} /> : null}
         <AuthFormError message={deletion.error} />
       </div>
     </ModalSheet>
+  );
+}
+
+/** The password, or, for an account without one, DELETE typed (as Delete for good asks for the name). */
+function ConfirmField({ deletion }: { deletion: AccountDeletionState }) {
+  if (deletion.hasPassword) {
+    return (
+      <PasswordField
+        label="Your password"
+        value={deletion.answer}
+        onChange={deletion.setAnswer}
+        autoComplete="current-password"
+        error={deletion.answerError}
+      />
+    );
+  }
+  return (
+    <AuthField label={`Type ${DELETE_WORD} to confirm`} error={deletion.answerError}>
+      {(describedBy) => (
+        <Input
+          value={deletion.answer}
+          onChange={(event) => deletion.setAnswer(event.target.value)}
+          autoComplete="off"
+          autoCapitalize="characters"
+          spellCheck={false}
+          aria-describedby={describedBy}
+          aria-invalid={deletion.answerError ? true : undefined}
+          className={AUTH_INPUT}
+        />
+      )}
+    </AuthField>
   );
 }
