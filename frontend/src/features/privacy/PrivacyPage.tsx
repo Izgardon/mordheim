@@ -61,77 +61,85 @@ export default function PrivacyPage() {
             Privacy
           </h1>
           <p className={TEXT}>
-            Mordheim Chronicler is a fan-made campaign manager run by one person, William Sessions.
-            This page says what it keeps about you, why, and how to have it removed. Last updated{" "}
-            {PRIVACY_UPDATED}.
+            Mordheim Chronicler is a hobby project. I&apos;m William Sessions, I built it for my own
+            Mordheim campaigns, and I run it myself. Here&apos;s what it stores about you and what
+            happens to it.
           </p>
+          <p className="m-0 text-sm text-muted-foreground">Last updated {PRIVACY_UPDATED}</p>
         </header>
 
-        <Section title="What it keeps">
+        <Section title="What I store">
           <List
             items={[
-              "Your account: your email address, your name, and your password, stored only as a one-way hash.",
-              "If you sign in with Google or Discord: the name and email address they give, and their ID for your account. Nothing else from them: no contacts, files, servers or messages.",
-              "What you put in: your campaigns, warbands, battles, chat messages, house rules and map pictures. The other members of a campaign see what you put in it.",
-              "If you turn on phone notifications: the address your browser gives for that device, and a label such as “Chrome on Android”.",
+              "Your email address, your display name and your password. The password is hashed, so nobody can read it, me included.",
+              "If you sign in with Google or Discord, they send me your name, your email address and an ID for your account. I don't ask them for anything else.",
+              "Whatever you add to the app: campaigns, warbands, battles, chat, house rules and map pictures. Everyone in a campaign can see what's in it.",
+              "If you switch on notifications, the address your browser uses to deliver them to that device, plus a label like “Chrome on Android” so you can tell your devices apart.",
             ]}
           />
         </Section>
 
-        <Section title="What it's used for">
+        <Section title="What I use it for">
           <p className={TEXT}>
-            Only to run the app: signing you in, showing your campaigns to you and the people in
-            them, and sending the emails and notifications you ask for. There are no adverts, no
-            analytics and no tracking, and your information is never sold or shared for marketing.
+            Running the app, and nothing else. It&apos;s how you sign in, how the rest of your
+            campaign sees your warband, and how password resets and notifications reach you. There
+            are no ads and no analytics, and I don&apos;t sell or pass on anyone&apos;s details.
           </p>
         </Section>
 
-        <Section title="Who else handles it">
-          <p className={TEXT}>These services run parts of the app and handle your data for it:</p>
+        <Section title="The services it runs on">
+          <p className={TEXT}>
+            The app is built on a few outside services, and your data passes through them so the app
+            can work:
+          </p>
           <List
             items={[
-              "Render runs the server and Neon the database, both in Frankfurt.",
-              "Vercel serves the website.",
-              "Pusher carries live updates between players’ screens.",
-              "Resend sends password-reset emails.",
-              "Google and Discord, only when you choose to sign in with them.",
-              "Your browser’s push service (from Google, Apple or Mozilla), only if you turn on notifications.",
-              "The sign-in page’s background video plays in YouTube’s privacy-enhanced player.",
+              "Render (the server) and Neon (the database), both in Frankfurt",
+              "Vercel, which serves the website",
+              "Pusher, for live updates during a game",
+              "Resend, for password-reset emails",
+              "Google or Discord, if you sign in with them",
+              "Google, Apple or Mozilla, who deliver notifications for their browsers, if you switch them on",
+              "YouTube, for the background video on the sign-in page, played in its privacy-enhanced mode",
             ]}
           />
           <p className={TEXT}>
-            A bug report or feedback you send from the app reaches me by email, with your name, your
-            email address and the campaign you sent it from, so I can reply.
+            If you send a bug report or feedback from the app, it comes to me by email with your
+            name, your email address and the campaign you sent it from, so I can get back to you.
           </p>
         </Section>
 
         <Section title="On your device">
           <p className={TEXT}>
-            The app keeps your sign-in and a copy of your recent campaign data in your browser’s
-            storage, so it opens quickly and works with a poor signal. It sets no cookies of its
-            own.
+            Your browser keeps you signed in and holds a copy of your recent campaign data, so the
+            app opens quickly and still works when the signal&apos;s bad. The app itself
+            doesn&apos;t set any cookies.
           </p>
         </Section>
 
         <Section title="Deleting your account">
           <p className={TEXT}>
-            Your data stays while your account exists. To delete it, use Delete account on your
-            Account page, or email <Mail /> and I’ll do it. Deleting removes your name and email
-            address, unlinks Google and Discord, signs out every device and deletes your
-            notifications, devices and Workshop creations. Your warbands stay in their campaigns as
-            retired records under the name “Former player”, so the other players’ history still adds
-            up.
+            You can delete your account whenever you like from the Account page. If your account has
+            a password you&apos;ll be asked for it. If you sign in with Google or Discord instead,
+            you type DELETE to confirm. Or email me at <Mail /> and I&apos;ll do it for you.
+          </p>
+          <p className={TEXT}>
+            Deleting removes your name and email address, unlinks Google and Discord, signs you out
+            everywhere, and clears your notifications, your devices and anything you made in the
+            Workshop. Your warbands stay in the campaigns they played in, under the name
+            &ldquo;Former player&rdquo;, so everyone else&apos;s campaign history still makes sense.
           </p>
         </Section>
 
         <Section title="Your rights">
           <p className={TEXT}>
-            You can ask for a copy of what the app holds about you, for it to be corrected, or for
-            it to be deleted: email <Mail />. If you’re in the UK you can also complain to the{" "}
+            You can ask me for a copy of everything the app holds about you, to fix anything
+            that&apos;s wrong, or to delete it. Just email <Mail />. If you&apos;re in the UK and
+            unhappy with how I&apos;ve handled something, you can complain to the{" "}
             <a href="https://ico.org.uk" className={LINK}>
-              Information Commissioner’s Office
+              Information Commissioner&apos;s Office
             </a>
-            , or in the EU to your country’s data protection authority.
+            . In the EU, it&apos;s your country&apos;s data protection authority.
           </p>
         </Section>
 

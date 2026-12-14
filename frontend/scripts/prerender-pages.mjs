@@ -30,7 +30,7 @@ const PAGES = [
     entry: "src/features/privacy/render.tsx",
     title: "Privacy · Mordheim Chronicler",
     description:
-      "What Mordheim Chronicler keeps about you, who else handles it, and how to have it removed.",
+      "What Mordheim Chronicler stores about you, what it's used for, and how to delete your account.",
   },
 ];
 

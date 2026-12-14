@@ -12,9 +12,9 @@ describe("the privacy page", () => {
       "Privacy",
     ]);
     expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual([
-      "What it keeps",
-      "What it's used for",
-      "Who else handles it",
+      "What I store",
+      "What I use it for",
+      "The services it runs on",
       "On your device",
       "Deleting your account",
       "Your rights",
@@ -31,11 +31,19 @@ describe("the privacy page", () => {
     expect(screen.getByRole("link", { name: "What it does" })).toHaveAttribute("href", "/about");
   });
 
+  it("tells an account without a password that it types DELETE to delete itself", () => {
+    render(<PrivacyPage />);
+
+    expect(screen.getByRole("region", { name: "Deleting your account" })).toHaveTextContent(
+      "If you sign in with Google or Discord instead, you type DELETE to confirm."
+    );
+  });
+
   it("renders to plain HTML a crawler reads without running the app", () => {
     const html = renderHtml();
 
     expect(html).toContain("<h1");
-    expect(html).toContain("Who else handles it");
+    expect(html).toContain("The services it runs on");
     expect(html).not.toContain("<script");
   });
 });
