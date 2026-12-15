@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 const RESULTS: { id: DeclaredResult; label: string; detail?: string }[] = [
   { id: "won", label: "I won" },
   { id: "lost", label: "I lost" },
-  { id: "undecided", label: "Decide when it ends", detail: "A draw, or not sure yet" },
+  { id: "undecided", label: "Decide when it ends", detail: "Not sure yet" },
 ];
 
 const choice = (on: boolean) =>
