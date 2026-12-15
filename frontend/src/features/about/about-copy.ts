@@ -25,9 +25,9 @@ export const STORY = {
   kicker: "How it started",
   title: "Paper, then spreadsheets, then this",
   paragraphs: [
-    "[A few of us] have been playing Mordheim campaigns together for [how long]. We started the way most groups do, with paper rosters and a pencil. When those got messy we moved to spreadsheets, and as we tried more homebrew and more of the advanced rules, the spreadsheets grew tabs for extra items, house rules and whatever else we’d agreed that month.",
-    "It never quite kept up. Sheets needed reprinting after every game. Someone always remembered the weather roll, or a step of the post battle, halfway through the next game. And anyone joining mid-campaign had a lot to catch up on: which book, which list, which of our house rules? [One real moment from your campaigns.]",
-    "So I built the Chronicler to keep everything a campaign needs in one place, and we’ve been playing our own campaigns on it [since when].",
+    "A group of us have been playing Mordheim campaigns together for three years. We started the way most groups do, with paper rosters and a pencil. When those got messy we moved to spreadsheets, and as we tried more homebrew and more of the advanced rules, the spreadsheets grew tabs for extra items, house rules and whatever else we’d agreed that month.",
+    "It never quite kept up. Sheets needed reprinting after every game, and someone always remembered the weather roll, or a step of the post battle, halfway through the next game. Rules were awkward to find, so people misread their own warband’s rules and nobody checked. A few stopped playing altogether, because there was too much to remember and too much googling in the middle of a battle.",
+    "So I built the Chronicler to keep everything a campaign needs in one place.",
   ],
 };
 
