@@ -101,7 +101,10 @@ export const FEATURES: Feature[] = [
     ],
     shots: [
       web("roster", "A Reikland warband's roster, with its rating, gold and heroes", 1104),
-      clip("levelup", "Konrad Adler gains experience, rolls his advance and takes +1 Weapon Skill"),
+      clip(
+        "levelup",
+        "Konrad Adler gains experience, rolls an 8 for his advance, then a D6 to pick between Initiative and Leadership, and takes +1 Leadership"
+      ),
     ],
   },
   {
@@ -119,7 +122,10 @@ export const FEATURES: Feature[] = [
     ],
     shots: [
       web("battle", "A battle in progress, each side's models with their wounds and kills", 1104),
-      clip("kill", "Count Mara takes Qesh Blackfur out of action and earns two medals"),
+      clip(
+        "kill",
+        "Nedd shoots Qesh Blackfur out of action, then the same arrow lands on Qesh's card on the other player's phone"
+      ),
     ],
   },
   {
@@ -134,7 +140,10 @@ export const FEATURES: Feature[] = [
     ],
     shots: [
       web("lists", "The warband lists, each with its setting", 1104),
-      clip("rare", "Felix Hartmann searches for a rare pistol, finds it and buys it"),
+      clip(
+        "rare",
+        "From Felix Hartmann's loadout, the store searches for a rare duelling pistol, finds it and buys it for him"
+      ),
     ],
   },
 ];
