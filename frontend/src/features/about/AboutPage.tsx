@@ -87,7 +87,7 @@ export default function AboutPage() {
     >
       <div className="mx-auto flex max-w-[1080px] flex-col gap-12 px-6 pb-16 pt-16 max-[960px]:px-4 max-[960px]:pt-10">
         <header className="flex flex-col gap-5">
-          <span className={KICKER}>A campaign guide and tracker for Mordheim</span>
+          <span className={KICKER}>Free and fan-made</span>
           <h1 className="m-0 font-display text-5xl font-semibold text-head max-[960px]:text-4xl">
             Mordheim Chronicler
           </h1>
