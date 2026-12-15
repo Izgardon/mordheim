@@ -21,9 +21,8 @@ const PAGES = [
     entry: "src/features/about/render.tsx",
     title: "What Mordheim Chronicler does · Mordheim campaign and warband manager",
     description:
-      "Mordheim Chronicler runs your Mordheim campaign in one place: warband rosters, the store, " +
-      "battles, post-battle injuries and experience, the campaign map, and the rules for every " +
-      "setting from Mutiny in Marienburg to Lustria.",
+      "A free guide and tracker for Mordheim campaigns: warbands, battles, the post battle and " +
+      "the rules for every setting, used as a simple hub or for every step of the game.",
   },
   {
     name: "privacy",

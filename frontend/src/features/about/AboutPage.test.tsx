@@ -35,7 +35,7 @@ describe("the What it does page", () => {
     const html = renderHtml();
 
     expect(html).toContain("<h1");
-    expect(html).toContain("Your warband on one page");
+    expect(html).toContain("Use as much or as little of it as you like");
     expect(html).not.toContain("<script");
   });
 });

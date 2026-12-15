@@ -1,6 +1,9 @@
 /**
- * The words of the public "What it does" page (`/about`), William's deck of 8 Dec 2026 made a page
- * search engines can read. The counts are rounded down, so they stay true as the catalogue grows.
+ * The words of the public "What it does" page (`/about`), rewritten from William's brief of 15 Dec
+ * 2026 (docs/plans/about-page.md): the group's story told as "we", the building of the app as "I",
+ * a guide and tracker used as much or as little as a group likes, something for everyone in the
+ * campaign, the three things he's proudest of, and still played at the table. Somewhat
+ * enthusiastic, polite, and not themed.
  */
 
 export type Shot = { src: string; alt: string; width: number; height: number; phone?: boolean };
@@ -15,9 +18,46 @@ export type Feature = {
 
 export const SITE_URL = "https://thechronicler.co.uk";
 
-export const WHY = [
-  "Every Mordheim campaign I’ve run hit the same walls. New players had a mountain to climb before their first game: which book, which list, what am I allowed to buy? Playing anything past the rulebook meant digging through old PDFs and Town Cryers for another campaign’s rules.",
-  "And keeping a warband straight was only half of it. Everything that belonged to our campaign, the house rules, the map, who held what, lived in someone’s notes or someone’s head. So I built one place for all of it.",
+export const LEAD =
+  "A guide and tracker for your Mordheim campaign. Use it as a simple hub for your warbands and rules, or let it follow every battle, injury and advance. Your group decides how much.";
+
+export const STORY = {
+  kicker: "How it started",
+  title: "Paper, then spreadsheets, then this",
+  paragraphs: [
+    "[A few of us] have been playing Mordheim campaigns together for [how long]. We started the way most groups do, with paper rosters and a pencil. When those got messy we moved to spreadsheets, and as we tried more homebrew and more of the advanced rules, the spreadsheets grew tabs for extra items, house rules and whatever else we’d agreed that month.",
+    "It never quite kept up. Sheets needed reprinting after every game. Someone always remembered the weather roll, or a step of the post battle, halfway through the next game. And anyone joining mid-campaign had a lot to catch up on: which book, which list, which of our house rules? [One real moment from your campaigns.]",
+    "So I built the Chronicler to keep everything a campaign needs in one place, and we’ve been playing our own campaigns on it [since when].",
+  ],
+};
+
+export const AS_YOU_LIKE = {
+  kicker: "A guide, not a gatekeeper",
+  title: "Use as much or as little of it as you like",
+  paragraphs: [
+    "At its simplest it’s a hub: everyone’s warband, the rules in play and the standings, kept up to date and on everyone’s phone.",
+    "Use more of it and it follows the whole game: every battle model by model, the post battle step by step, and the map and who holds what. That’s where the stories come from, like a hero’s first kill, a rout test that somehow kept passing, or a rivalry that lasts the whole campaign.",
+    "Whatever you use, it’s a guide. Over the hero cap, off your list, short on gold? It tells you, then lets you carry on. Your group’s rules always win.",
+  ],
+};
+
+export const ROLES: [string, string][] = [
+  [
+    "For the organiser",
+    "Change items and prices, add house rules and campaign rules, choose which settings and grade of material are allowed, and switch on a campaign map if you want one.",
+  ],
+  [
+    "For the homebrewer",
+    "Write your own warband lists, items, skills and spells, or adjust the book’s. Build warbands in your own workshop and share them with a code.",
+  ],
+  [
+    "For the new player",
+    "See every warband, which rules are in play and what each item or skill does, with one search. A more experienced player can help sort out your sheet with you.",
+  ],
+  [
+    "For the storyteller",
+    "Units earn medals for what they do in battle, the fallen are remembered, and every warband can write its backstory and fly its own banner.",
+  ],
 ];
 
 const web = (name: string, alt: string, height: number): Shot => ({
@@ -34,40 +74,33 @@ const phone = (name: string, alt: string, height: number): Shot => ({
   phone: true,
 });
 
+/** The three things William is proudest of, each with its own section. */
 export const FEATURES: Feature[] = [
   {
     id: "warband",
     kicker: "The warband page",
-    title: "Your warband on one page",
+    title: "Every warband, kept up to date for you",
     points: [
-      "Heroes, henchmen and hired swords with their profiles, kit, skills and experience.",
-      "Gold, rating and resources move with every purchase, sale and battle.",
-      "Needs attention lists anything that looks off, like a henchman without his group’s shield.",
-      "After a battle, what’s left to do sits beside the roster as a checklist.",
+      "Heroes, henchmen and hired swords with their profiles, kit, skills, spells and experience.",
+      "Buy, sell and move items between units and the stash, and the gold and rating follow.",
+      "When a unit levels up, the advance is rolled and applied for you, or typed in from the dice on the table.",
+      "Your warband’s own equipment list comes first in the store, and rare items take their search roll.",
     ],
-    shots: [web("roster", "A Reikland warband's roster, with its rating, gold and heroes", 1104)],
-  },
-  {
-    id: "store",
-    kicker: "The store",
-    title: "It knows what your warband can buy",
-    points: [
-      "Your warband’s own equipment lists come first, at their prices.",
-      "Every item shows its price, rarity and who can buy it.",
-      "Rare items take a search roll, rolled in the app or typed in from the table.",
-      "Something off your list or over budget is a warning, never a block.",
+    shots: [
+      web("roster", "A Reikland warband's roster, with its rating, gold and heroes", 1104),
+      phone("store", "The store, listing weapons with their prices and rarity", 1000),
     ],
-    shots: [phone("store", "The store, listing weapons with their prices and rarity", 1000)],
   },
   {
     id: "battle",
-    kicker: "Battle mode",
-    title: "A card for every model on the table",
+    kicker: "The battle tracker",
+    title: "Never forget a step again",
     points: [
-      "Profile, wounds and standing, knocked down or stunned, at a tap.",
-      "Kills record who took whom out of action, and the feed keeps the story.",
-      "It prompts the rout test and any random happenings your campaign uses.",
-      "Everyone in the battle follows it live on their own phone.",
+      "The weather, and any other start-of-game rolls your campaign uses, come up before the battle starts.",
+      "Each model’s wounds and status are a tap away, and a new round stands back up whoever was knocked down.",
+      "Random happenings and the rout test are prompted when they’re due, with the charts right there.",
+      "Every kill goes into a feed the whole table can follow on their own phones, and the best moments are kept.",
+      "Afterwards, the post battle walks you through injuries, experience and exploration, only for the units that need it.",
     ],
     shots: [
       web("battle", "A battle in progress, each side's models with their wounds and kills", 1104),
@@ -75,98 +108,37 @@ export const FEATURES: Feature[] = [
     ],
   },
   {
-    id: "post-battle",
-    kicker: "Post battle",
-    title: "Injuries, experience, then exploration",
-    points: [
-      "Only the units taken out of action roll for injuries.",
-      "Type in the dice you rolled and it looks up the result.",
-      "Experience is suggested, and advances are rolled and applied for you.",
-      "Upkeep and missed games are counted when you finish, and nobody waits on anyone else.",
-    ],
-    shots: [web("post", "The post battle's injuries step with a rolled serious injury", 643)],
-  },
-  {
-    id: "campaign",
-    kicker: "The campaign page",
-    title: "Everything that’s yours as a group",
-    points: [
-      "Standings, every battle fought and a chronicle of deaths, level-ups and trades.",
-      "Your house rules, campaign rules and charts, all in one place.",
-      "A weighted list of your scenarios, with a random draw.",
-      "Who plays whom suggests fair games and brings along players who are behind.",
-    ],
-    shots: [web("overview", "A campaign's standings, battles and chronicle", 1104)],
-  },
-  {
-    id: "map",
-    kicker: "The campaign map",
-    title: "Districts to fight over",
-    points: [
-      "Warbands take and hold districts, each with its own rules.",
-      "The map is drawn in the app, or upload your own and place the districts yourself.",
-      "Encampments work the same way for places a warband holds.",
-      "Optional, switched on for each campaign.",
-    ],
-    shots: [web("map", "The campaign map of the city with its districts and roads", 882)],
-  },
-  {
     id: "settings",
-    kicker: "Every setting in one place",
-    title: "Play another campaign without the digging",
+    kicker: "Every warband and setting",
+    title: "All the books in one place, and you choose what’s allowed",
     points: [
-      "Mordheim, Mutiny in Marienburg, Lustria, Khemri, Border Town Burning, Empire in Flames, The Nemesis Crown, Sartosa, Mousillon, Karak Azgal, Athel Loren and more.",
-      "A campaign ticks the settings it plays and only sees those.",
-      "Pick a published campaign and its rules and charts come with it.",
+      "Over 140 warband lists, from the rulebook to Lustria, Khemri, Mutiny in Marienburg, Border Town Burning, Sartosa and more.",
+      "Items, skills, spells and hired swords from Broheim, Mordheimer and the campaign supplements, searchable from your phone.",
+      "Pick the grade of material your group allows, and everything else stays out of the way.",
+      "Choose a published campaign and its rules, charts and scenarios come with it.",
     ],
     shots: [web("lists", "The warband lists, each with its setting", 1104)],
   },
-  {
-    id: "phone",
-    kicker: "On your phone",
-    title: "Built for the table",
-    points: [
-      "Install it to your home screen on Android or iPhone.",
-      "Your warbands and the rules still open with no signal.",
-      "Dice roll on screen in your warband’s colour, and the other players see your rolls.",
+];
+
+export const AT_THE_TABLE = {
+  kicker: "On your phone",
+  title: "Still played at the table",
+  pairs: [
+    [
+      "Your dice, your table",
+      "Every roll the app can make also takes the number you rolled with real dice.",
     ],
-    shots: [phone("m-warband", "A warband page on a phone", 1022)],
-  },
-];
+    [
+      "Or skip the roll",
+      "Nothing waits on a roll. Mark a model out of action, add experience or buy an item straight away, and the app keeps up.",
+    ],
+    ["No signal, no problem", "Your warbands and the rules still open when the signal drops."],
+    ["Paper if you want it", "Print a clean roster for anyone who prefers one."],
+  ] as [string, string][],
+};
 
-export const COUNTS: [string, string][] = [
-  ["140+", "warband lists"],
-  ["21", "settings"],
-  ["190+", "scenarios"],
-  ["570+", "items"],
-  ["600+", "skills"],
-  ["530+", "spells and prayers"],
-  ["210+", "hired swords and dramatis personae"],
-];
-
-export const PRINCIPLES: [string, string][] = [
-  [
-    "It warns, it never blocks",
-    "Over the hero cap, off your list, short on gold? It tells you and lets you carry on. House rules happen.",
-  ],
-  ["Your dice count", "Every roll the app can make also takes the number you rolled at the table."],
-  [
-    "Make it your own",
-    "Write your own rules, items, skills, scenarios and warband lists for your campaign.",
-  ],
-];
-
-export const EXTRAS: [string, string][] = [
-  [
-    "Workshop",
-    "Build warbands and lists outside any campaign, share them with a code and bring them into a campaign.",
-  ],
-  ["Medals", "Units earn accolades like First Blood and Giant Slayer from what they do in battle."],
-  [
-    "Hall of the Fallen",
-    "Dead heroes keep their cards as they stood when they fell, with how they died.",
-  ],
-  ["Banners", "Each warband raises its own banner, with a sigil and colours of its choosing."],
-  ["Print", "A clean black and white roster for anyone who still wants paper."],
-  ["Search everything", "One box finds any item, skill, spell or rule your campaign has in play."],
-];
+export const THANKS = {
+  title: "Built on the community’s work",
+  text: "The Chronicler wouldn’t exist without the people who’ve kept Mordheim going all these years: Broheim, Mordheimer, and everyone who wrote the campaign supplements and Town Cryer articles. It’s a free, fan-made project with no ads.",
+};
