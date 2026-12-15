@@ -21,6 +21,9 @@ export const SITE_URL = "https://thechronicler.co.uk";
 export const LEAD =
   "A guide and tracker for Mordheim campaigns. Use it as a simple hub for your warbands and rules, or let it keep track of your battles and post battle steps as well.";
 
+export const PLATFORMS =
+  "It works in a browser on your computer and on your phone. We tend to use the computer for the post battle and for looking after our warbands and the campaign, and our phones at the table during battles, but you can do everything on either.";
+
 export const STORY = {
   kicker: "Our story",
   title: "We started on paper",
@@ -44,7 +47,7 @@ export const AS_YOU_LIKE = {
 export const ROLES: [string, string][] = [
   [
     "For the organiser",
-    "You can change items and prices, add house rules and campaign rules, and choose which settings and grades of material are allowed. There’s a campaign map too, if you want one.",
+    "You can change items and prices, add house rules and campaign rules, and choose which settings and grades of material are allowed. Both ways of deciding a campaign are fully built in, campaign points with plots and a campaign map with districts to fight over.",
   ],
   [
     "For the homebrewer",
@@ -98,7 +101,9 @@ export const FEATURES: Feature[] = [
     points: [
       "Weather and any other start-of-game rolls your campaign uses come up before the battle starts.",
       "Each model’s wounds and status are a tap away. When a new round starts, knocked down models stand back up.",
-      "It reminds you when random happenings or a rout test are due, with the charts right there.",
+      "It reminds you when random happenings or a rout test are due.",
+      "Melee and ranged helpers work out what you need to hit, wound and save, with the critical hit charts underneath.",
+      "Your campaign’s charts and battle rules, every warband’s rules and the rulebook are a tap away too.",
       "Kills go into a feed everyone can follow on their own phone, and the big moments are saved for the campaign.",
       "Afterwards it walks you through injuries, experience and exploration, and only asks about the units that need it.",
     ],

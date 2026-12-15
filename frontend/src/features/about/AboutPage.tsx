@@ -3,7 +3,16 @@ import { GameIconsCredit } from "@/components/ui/game-icons";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-import { AS_YOU_LIKE, AT_THE_TABLE, FEATURES, LEAD, ROLES, STORY, THANKS } from "./about-copy";
+import {
+  AS_YOU_LIKE,
+  AT_THE_TABLE,
+  FEATURES,
+  LEAD,
+  PLATFORMS,
+  ROLES,
+  STORY,
+  THANKS,
+} from "./about-copy";
 import { FeatureSection } from "./FeatureSection";
 
 const KICKER = "font-mono text-xs uppercase tracking-[0.16em] text-accent-text";
@@ -94,6 +103,7 @@ export default function AboutPage() {
           <p className="m-0 max-w-[720px] text-xl leading-relaxed text-prose max-[960px]:text-lg">
             {LEAD}
           </p>
+          <p className={TEXT}>{PLATFORMS}</p>
           <SignIn label="Sign in or create an account" />
         </header>
 
