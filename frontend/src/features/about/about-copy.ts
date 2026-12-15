@@ -6,7 +6,15 @@
  * enthusiastic, polite, and not themed.
  */
 
-export type Shot = { src: string; alt: string; width: number; height: number; phone?: boolean };
+export type Shot = {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  phone?: boolean;
+  /** A short looping clip of the real app, `src` its still frame shown before it plays. */
+  video?: string;
+};
 
 export type Feature = {
   id: string;
@@ -69,11 +77,13 @@ const web = (name: string, alt: string, height: number): Shot => ({
   width: 1600,
   height,
 });
-const phone = (name: string, alt: string, height: number): Shot => ({
-  src: `/about/${name}.webp`,
+/** A phone clip recorded on the real app, with its last frame as its poster. */
+const clip = (name: string, alt: string): Shot => ({
+  src: `/about/clip-${name}.webp`,
+  video: `/about/clip-${name}.mp4`,
   alt,
   width: 600,
-  height,
+  height: 1022,
   phone: true,
 });
 
@@ -91,7 +101,7 @@ export const FEATURES: Feature[] = [
     ],
     shots: [
       web("roster", "A Reikland warband's roster, with its rating, gold and heroes", 1104),
-      phone("store", "The store, listing weapons with their prices and rarity", 1000),
+      clip("levelup", "Konrad Adler gains experience, rolls his advance and takes +1 Weapon Skill"),
     ],
   },
   {
@@ -109,7 +119,7 @@ export const FEATURES: Feature[] = [
     ],
     shots: [
       web("battle", "A battle in progress, each side's models with their wounds and kills", 1104),
-      phone("m-battle", "The same battle on a phone", 1022),
+      clip("kill", "Count Mara takes Qesh Blackfur out of action and earns two medals"),
     ],
   },
   {
@@ -122,7 +132,10 @@ export const FEATURES: Feature[] = [
       "Pick the grade of material your group allows, and the reference pages only show what’s in play.",
       "If you play a published campaign, picking it brings its rules, charts and scenarios with it.",
     ],
-    shots: [web("lists", "The warband lists, each with its setting", 1104)],
+    shots: [
+      web("lists", "The warband lists, each with its setting", 1104),
+      clip("rare", "Felix Hartmann searches for a rare pistol, finds it and buys it"),
+    ],
   },
 ];
 

@@ -31,6 +31,24 @@ describe("the What it does page", () => {
     }
   });
 
+  it("plays each clip muted, looping and inline, with its words and a still frame", () => {
+    const { container } = render(<AboutPage />);
+
+    const clips = [...container.querySelectorAll("video")];
+    expect(clips.map((clip) => clip.getAttribute("src"))).toEqual([
+      "/about/clip-levelup.mp4",
+      "/about/clip-kill.mp4",
+      "/about/clip-rare.mp4",
+    ]);
+    for (const clip of clips) {
+      expect(clip.muted).toBe(true);
+      expect(clip).toHaveAttribute("loop");
+      expect(clip).toHaveAttribute("playsinline");
+      expect(clip.getAttribute("aria-label")).toBeTruthy();
+      expect(clip.getAttribute("poster")).toMatch(/^\/about\/clip-.+\.webp$/);
+    }
+  });
+
   it("renders to plain HTML a crawler reads without running the app", () => {
     const html = renderHtml();
 

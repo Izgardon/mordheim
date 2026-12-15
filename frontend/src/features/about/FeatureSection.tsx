@@ -3,6 +3,28 @@ import { cn } from "@/lib/utils";
 import type { Feature, Shot } from "./about-copy";
 
 function Screenshot({ shot }: { shot: Shot }) {
+  const look = cn(
+    "block h-auto border border-line shadow-raised",
+    shot.phone ? "w-full max-w-[300px]" : "w-full"
+  );
+  if (shot.video) {
+    // muted and inline, so phones play it without a tap; its still frame shows until it does
+    return (
+      <video
+        src={shot.video}
+        poster={shot.src}
+        aria-label={shot.alt}
+        width={shot.width}
+        height={shot.height}
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="metadata"
+        className={look}
+      />
+    );
+  }
   return (
     <img
       src={shot.src}
@@ -11,17 +33,14 @@ function Screenshot({ shot }: { shot: Shot }) {
       height={shot.height}
       loading="lazy"
       decoding="async"
-      className={cn(
-        "block h-auto border border-line shadow-raised",
-        shot.phone ? "w-full max-w-[300px]" : "w-full"
-      )}
+      className={look}
     />
   );
 }
 
 /**
  * One feature of the "What it does" page: its kicker, title and points beside its screenshots.
- * A phone's screenshot stands narrow; a web one takes the row under the words.
+ * A phone's screenshot or clip stands narrow; a web one takes the row under the words.
  */
 export function FeatureSection({ feature }: { feature: Feature }) {
   const wide = feature.shots.find((shot) => !shot.phone);
