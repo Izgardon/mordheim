@@ -167,6 +167,17 @@ device its push service drops (404/410) is deleted at its next push; deleting th
   `https://claude.ai/artifact/WvDapUgBZgqpU5f59KcXuD`; the design canvas (design E)
   `https://claude.ai/artifact/LM1uYExwkVe7QUKgGnCmbD`. They're built; read them for the reasons behind a decision.
 
+## PostHog and the help address (16 Dec 2026)
+
+**PostHog** (error reports and page visits, `lib/telemetry/`, `config/telemetry.py`): make a project on PostHog's EU
+cloud (eu.posthog.com), switch on **cookieless mode** in its project settings (without it the browser's events are
+dropped), and copy its project API key (`phc_...`, public by design). Set it as `VITE_POSTHOG_KEY` on Vercel
+(Production) and redeploy, and as `POSTHOG_API_KEY` on Render. The hosts default to `https://eu.i.posthog.com`.
+
+**hello@thechronicler.co.uk** is the privacy page's address and the help address. The domain's DNS is on Cloudflare:
+Email Routing forwards it to William's Gmail. Resend (password resets) needs the domain verified there, then
+`RESEND_API_KEY` and `DEFAULT_FROM_EMAIL` on Render.
+
 ## Open items (8 Nov 2026)
 
 - **PDF warbands:** 73 left, next Sartosa (`tools/pdf-warbands/remaining.md`). Broheim's extra hired swords (54)
