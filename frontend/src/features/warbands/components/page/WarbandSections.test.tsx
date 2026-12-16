@@ -114,7 +114,11 @@ describe("the warband page's sections", () => {
 
   // William, 29 Nov 2026: "a new Battles tab in warband page"
   it("has a Battles tab after Treasury, listing its battles", async () => {
-    fakeApi.on("GET /warbands/9/battles/", { battles: [], can_read_notes: true });
+    fakeApi.on("GET /warbands/9/battles/", {
+      battles: [],
+      can_read_notes: true,
+      rivals: { arch_enemy: null, butcher: null, victims: null },
+    });
     const user = setupUser();
     show();
 

@@ -11,6 +11,7 @@ from apps.warbands.access import can_edit_warband
 from apps.warbands.services.battle_notes import warband_battle
 from apps.warbands.services.battle_record import warband_battles, warband_record
 from apps.warbands.services.fallen import warband_fallen
+from apps.warbands.services.rivals import warband_rivals
 
 from .base import WarbandScopedView
 
@@ -24,12 +25,14 @@ class WarbandRecordView(WarbandScopedView):
 
 
 class WarbandBattlesView(WarbandScopedView):
-    """GET warbands/<id>/battles/: every ended battle of its record, newest first, as the Record window lists them, and
-    `can_read_notes`: whether the reader may open one for its notes (whoever may edit the warband). Any member."""
+    """GET warbands/<id>/battles/: every ended battle of its record, newest first, as the Record window lists them,
+    `can_read_notes`: whether the reader may open one for its notes (whoever may edit the warband), and its `rivals`
+    over the campaign (services/rivals.py). Any member."""
 
     def get(self, request: Request, warband_id: int) -> Response:
         can_read_notes = can_edit_warband(request.user, self.warband, self.membership)
-        return Response({"battles": warband_battles(self.warband), "can_read_notes": can_read_notes})
+        battles = warband_battles(self.warband)
+        return Response({"battles": battles, "can_read_notes": can_read_notes, "rivals": warband_rivals(self.warband)})
 
 
 class WarbandBattleView(WarbandScopedView):

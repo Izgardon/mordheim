@@ -150,8 +150,35 @@ export type WarbandRecordBattle = {
   opponents: { id: number; name: string; won: boolean }[];
 };
 
-/** `GET warbands/<id>/battles/`: every ended battle, newest first, and whether the reader may open one's notes. */
-export type WarbandBattles = { battles: WarbandRecordBattle[]; can_read_notes: boolean };
+/** A rival warband and how many of the other side's models it took out of action over the campaign. */
+export type RivalWarband = { warband_id: number; name: string; taken_out: number; dead: number };
+
+/** The enemy unit that took out the most of the warband's models, named as he is now. */
+export type RivalUnit = {
+  name: string;
+  type: string;
+  warband_id: number;
+  warband_name: string;
+  taken_out: number;
+  dead: number;
+};
+
+/** The warband's rivals over the campaign (`services/rivals.py`), each null until there is one. */
+export type WarbandRivals = {
+  arch_enemy: RivalWarband | null;
+  butcher: RivalUnit | null;
+  victims: RivalWarband | null;
+};
+
+/**
+ * `GET warbands/<id>/battles/`: every ended battle, newest first, whether the reader may open one's
+ * notes, and the warband's rivals.
+ */
+export type WarbandBattles = {
+  battles: WarbandRecordBattle[];
+  can_read_notes: boolean;
+  rivals: WarbandRivals;
+};
 
 /**
  * `GET warbands/<id>/battles/<battle>/`: one of them with the notes written on its units (each named as the battle

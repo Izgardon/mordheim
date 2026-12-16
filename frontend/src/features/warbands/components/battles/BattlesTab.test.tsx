@@ -12,7 +12,11 @@ import { fakeApi } from "@/test/fake-api";
 import { renderWithQueryClient } from "@/test/query-test-utils";
 import { setupUser } from "@/test/user-event";
 
-import type { WarbandBattleNotes, WarbandRecordBattle } from "../../types/warband-types";
+import type {
+  WarbandBattleNotes,
+  WarbandRecordBattle,
+  WarbandRivals,
+} from "../../types/warband-types";
 import BattlesTab from "./BattlesTab";
 
 vi.mock("@/lib/api-client", async (importOriginal) => ({
@@ -48,6 +52,20 @@ const NOTES: WarbandBattleNotes = {
   ],
 };
 
+const NO_RIVALS: WarbandRivals = { arch_enemy: null, butcher: null, victims: null };
+const RIVALS: WarbandRivals = {
+  arch_enemy: { warband_id: 2, name: "Rats", taken_out: 12, dead: 3 },
+  butcher: {
+    name: "Grukk",
+    type: "Ogre",
+    warband_id: 2,
+    warband_name: "Rats",
+    taken_out: 5,
+    dead: 0,
+  },
+  victims: { warband_id: 3, name: "Beasts", taken_out: 9, dead: 2 },
+};
+
 const show = () =>
   renderWithQueryClient(
     <MemoryRouter>
@@ -58,7 +76,11 @@ const show = () =>
 describe("the warband's Battles tab", () => {
   beforeEach(() => {
     fakeApi.reset();
-    fakeApi.on("GET /warbands/9/battles/", { battles: [BRIDGE, OLDER], can_read_notes: true });
+    fakeApi.on("GET /warbands/9/battles/", {
+      battles: [BRIDGE, OLDER],
+      can_read_notes: true,
+      rivals: NO_RIVALS,
+    });
     fakeApi.on("GET /warbands/9/battles/31/", NOTES);
   });
 
@@ -111,7 +133,11 @@ describe("the warband's Battles tab", () => {
   });
 
   it("sends a reader who may not read its notes to the battle's record, asking for none", async () => {
-    fakeApi.on("GET /warbands/9/battles/", { battles: [BRIDGE], can_read_notes: false });
+    fakeApi.on("GET /warbands/9/battles/", {
+      battles: [BRIDGE],
+      can_read_notes: false,
+      rivals: NO_RIVALS,
+    });
     show();
 
     const row = await screen.findByRole("link", { name: /Battle 6/ });
@@ -120,8 +146,56 @@ describe("the warband's Battles tab", () => {
     expect(fakeApi.countOf("GET /warbands/9/battles/31/")).toBe(0);
   });
 
+  it("heads the list with its arch-enemy, butcher and favourite victims", async () => {
+    fakeApi.on("GET /warbands/9/battles/", {
+      battles: [BRIDGE],
+      can_read_notes: true,
+      rivals: RIVALS,
+    });
+    show();
+
+    const rivals = await screen.findByRole("region", { name: "Rivals" });
+    expect(rivals).toHaveTextContent("Arch-enemyRatsTook out 12 of ours · 3 dead");
+    expect(rivals).toHaveTextContent("ButcherGrukk (Ogre)Rats · Took out 5 of ours");
+    expect(rivals).not.toHaveTextContent("0 dead");
+    expect(rivals).toHaveTextContent("Favourite victimsBeastsWe took out 9 of theirs · 2 dead");
+    expect(within(rivals).getByRole("link", { name: "Rats" })).toHaveAttribute(
+      "href",
+      "/campaigns/7/warbands/2"
+    );
+    expect(within(rivals).getByRole("link", { name: "Grukk (Ogre)" })).toHaveAttribute(
+      "href",
+      "/campaigns/7/warbands/2"
+    );
+  });
+
+  it("shows only the rivals it has, and none at all before anyone is taken out", async () => {
+    fakeApi.on("GET /warbands/9/battles/", {
+      battles: [BRIDGE],
+      can_read_notes: true,
+      rivals: { ...NO_RIVALS, victims: RIVALS.victims },
+    });
+    show();
+
+    const rivals = await screen.findByRole("region", { name: "Rivals" });
+    expect(rivals).toHaveTextContent("Favourite victims");
+    expect(rivals).not.toHaveTextContent("Arch-enemy");
+    expect(rivals).not.toHaveTextContent("Butcher");
+  });
+
+  it("shows no rivals while nobody has been taken out", async () => {
+    show();
+
+    await screen.findByRole("list", { name: "Battles" });
+    expect(screen.queryByRole("region", { name: "Rivals" })).toBeNull();
+  });
+
   it("says when it has fought none", async () => {
-    fakeApi.on("GET /warbands/9/battles/", { battles: [], can_read_notes: true });
+    fakeApi.on("GET /warbands/9/battles/", {
+      battles: [],
+      can_read_notes: true,
+      rivals: NO_RIVALS,
+    });
     show();
 
     expect(await screen.findByText("No battles fought yet.")).toBeInTheDocument();
