@@ -15,11 +15,14 @@ const line = (id: number, text: string): FeedLine => ({
 });
 
 describe("BattleFeed", () => {
-  it("keeps its own overscroll, so scrolling it can't pull the page to refresh", () => {
+  // William, 16 Dec 2026: "The page should scroll when I've reached the bottom of this container
+  // though right?" The feed scrolls on its own and hands a scroll at its end on to the page; the
+  // page's column keeps it from there, so it still can't pull the page to refresh.
+  it("scrolls on its own and passes a scroll at its end on to the page", () => {
     render(<BattleFeed lines={[line(1, "Battle started")]} onUndo={vi.fn()} />);
     const list = screen.getByRole("list");
     expect(list.className).toMatch(/overflow-y-auto/);
-    expect(list.className).toMatch(/overscroll-contain/);
+    expect(list.className).not.toMatch(/overscroll/);
   });
 
   it("shows each line under its round", () => {

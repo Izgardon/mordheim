@@ -68,7 +68,7 @@ export default function BattleFeed({ lines, onUndo, className }: BattleFeedProps
         ref={listRef}
         aria-live="polite"
         className={cn(
-          "m-0 flex list-none flex-col overflow-y-auto overscroll-contain px-3 pb-2",
+          "m-0 flex list-none flex-col overflow-y-auto px-3 pb-2",
           className
         )}
       >
