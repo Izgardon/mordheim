@@ -2,10 +2,10 @@ import type { ReactNode } from "react";
 
 import { Disclaimer } from "@/components/ui/disclaimer";
 
-/** Where privacy requests go: the support address on the Google sign-in consent screen too. */
-export const PRIVACY_CONTACT = "williamsessions23@gmail.com";
+/** Where privacy requests and help go: the address on the Google sign-in consent screen too. */
+export const PRIVACY_CONTACT = "hello@thechronicler.co.uk";
 /** The date the text below last changed in substance. */
-export const PRIVACY_UPDATED = "14 December 2026";
+export const PRIVACY_UPDATED = "16 December 2026";
 
 const KICKER = "font-mono text-xs uppercase tracking-[0.16em] text-accent-text";
 const H2 = "m-0 font-display text-2xl font-semibold text-head";
@@ -83,7 +83,7 @@ export default function PrivacyPage() {
           <p className={TEXT}>
             Running the app, and nothing else. It&apos;s how you sign in, how the rest of your
             campaign sees your warband, and how password resets and notifications reach you. There
-            are no ads and no analytics, and I don&apos;t sell or pass on anyone&apos;s details.
+            are no ads, and I don&apos;t sell or pass on anyone&apos;s details.
           </p>
         </Section>
 
@@ -101,8 +101,15 @@ export default function PrivacyPage() {
               "Google or Discord, if you sign in with them",
               "Google, Apple or Mozilla, who deliver notifications for their browsers, if you switch them on",
               "YouTube, for the background video on the sign-in page, played in its privacy-enhanced mode",
+              "PostHog, in the EU, for error reports and counting page visits",
             ]}
           />
+          <p className={TEXT}>
+            PostHog tells me when something in the app breaks and which pages get used. It
+            doesn&apos;t know who you are: it gets no name, email address or account, the app gives
+            it no cookie or ID to remember you by, and web addresses reach it without anything after
+            the question mark.
+          </p>
           <p className={TEXT}>
             If you send a bug report or feedback from the app, it comes to me by email with your
             name, your email address and the campaign you sent it from, so I can get back to you.

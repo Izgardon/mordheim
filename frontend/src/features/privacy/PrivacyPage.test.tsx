@@ -24,6 +24,7 @@ describe("the privacy page", () => {
   it("gives a way to write in, and links home and the What it does page as plain links", () => {
     render(<PrivacyPage />);
 
+    expect(PRIVACY_CONTACT).toBe("hello@thechronicler.co.uk");
     for (const link of screen.getAllByRole("link", { name: PRIVACY_CONTACT })) {
       expect(link).toHaveAttribute("href", `mailto:${PRIVACY_CONTACT}`);
     }
@@ -34,6 +35,9 @@ describe("the privacy page", () => {
   it("tells an account without a password that it types DELETE to delete itself", () => {
     render(<PrivacyPage />);
 
+    expect(screen.getByRole("region", { name: "The services it runs on" })).toHaveTextContent(
+      "PostHog, in the EU, for error reports and counting page visits"
+    );
     expect(screen.getByRole("region", { name: "Deleting your account" })).toHaveTextContent(
       "If you sign in with Google or Discord instead, you type DELETE to confirm."
     );

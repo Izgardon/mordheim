@@ -3,6 +3,7 @@ import type { ErrorInfo, ReactNode } from "react";
 
 import { ErrorState } from "@/components/ui/error-state";
 import { reloadApp } from "@/lib/reload-app";
+import { reportError } from "@/lib/telemetry/telemetry";
 
 type AppErrorBoundaryProps = {
   children: ReactNode;
@@ -22,6 +23,7 @@ export class AppErrorBoundary extends Component<AppErrorBoundaryProps, AppErrorB
 
   componentDidCatch(error: Error, info: ErrorInfo) {
     console.error("Unhandled app error", error, info.componentStack);
+    reportError(error, "app");
   }
 
   render() {

@@ -34,6 +34,7 @@ EXTERNAL_SERVICE_SETTINGS = {
     "VAPID_PUBLIC_KEY": "",
     "VAPID_PRIVATE_KEY": "",
     "VAPID_SUBJECT": "",
+    "POSTHOG_API_KEY": "",
 }
 
 # DRF's test client logs out through a session (`force_authenticate(user=None)` calls `logout()`), and the sessions

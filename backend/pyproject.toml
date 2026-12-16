@@ -16,6 +16,7 @@ dependencies = [
     "requests==2.32.3",
     "pusher==3.3.3",
     "pywebpush==2.0.3",
+    "posthog==8.6.0",
 ]
 
 [project.optional-dependencies]

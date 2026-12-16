@@ -9,3 +9,8 @@ export const PUSHER_AUTH_ENDPOINT =
 export const PUSHER_HOST = (import.meta.env.VITE_PUSHER_HOST as string | undefined) || "";
 export const PUSHER_PORT = Number(import.meta.env.VITE_PUSHER_PORT || 6001);
 export const PUSHER_FORCE_TLS = import.meta.env.VITE_PUSHER_FORCE_TLS !== "0";
+
+// Error reporting and page analytics (PostHog's EU cloud): off unless the key is set (lib/telemetry/).
+export const POSTHOG_KEY = (import.meta.env.VITE_POSTHOG_KEY as string | undefined) || "";
+export const POSTHOG_HOST =
+  (import.meta.env.VITE_POSTHOG_HOST as string | undefined) || "https://eu.i.posthog.com";

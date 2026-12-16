@@ -3,6 +3,7 @@ import { createMemoryRouter, Outlet, RouterProvider } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { reloadApp } from "@/lib/reload-app";
+import { reportError } from "@/lib/telemetry/telemetry";
 import { AppErrorBoundary } from "./AppErrorBoundary";
 import RouteError from "./RouteError";
 
@@ -10,6 +11,8 @@ vi.mock("@/lib/reload-app", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/reload-app")>()),
   reloadApp: vi.fn(),
 }));
+
+vi.mock("@/lib/telemetry/telemetry", () => ({ reportError: vi.fn() }));
 
 let shouldThrow = true;
 
@@ -52,6 +55,7 @@ describe("RouteError", () => {
   beforeEach(() => {
     shouldThrow = true;
     vi.mocked(reloadApp).mockClear();
+    vi.mocked(reportError).mockClear();
     // React and the router log caught render errors; they are expected here.
     vi.spyOn(console, "error").mockImplementation(() => undefined);
   });
@@ -66,6 +70,10 @@ describe("RouteError", () => {
 
     expect(screen.getByRole("alert")).toHaveTextContent("Cannot render this battle");
     expect(screen.getByText("Campaign shell")).toBeInTheDocument();
+    expect(reportError).toHaveBeenCalledWith(
+      expect.objectContaining({ message: "Cannot render this battle" }),
+      "route"
+    );
 
     shouldThrow = false;
     fireEvent.click(screen.getByRole("button", { name: "Retry" }));
@@ -84,6 +92,7 @@ describe("RouteError", () => {
     expect(await screen.findByText("The app was updated")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Reload" }));
     expect(reloadApp).toHaveBeenCalledTimes(1);
+    expect(reportError).not.toHaveBeenCalled(); // a deploy, not a crash
   });
 
   // docs/plans/offline.md: a page's code that didn't download for want of signal isn't a deploy
@@ -118,6 +127,10 @@ describe("AppErrorBoundary", () => {
     );
 
     expect(screen.getByRole("alert")).toHaveTextContent("The app hit an unexpected error.");
+    expect(reportError).toHaveBeenCalledWith(
+      expect.objectContaining({ message: "Cannot render this battle" }),
+      "app"
+    );
     fireEvent.click(screen.getByRole("button", { name: "Reload" }));
     expect(reloadApp).toHaveBeenCalled();
     vi.restoreAllMocks();

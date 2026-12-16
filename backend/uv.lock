@@ -399,6 +399,15 @@ wheels = [
 ]
 
 [[package]]
+name = "distro"
+version = "1.9.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/fc/f8/98eea607f65de6527f8a2e8885fc8015d3e6f5775df186e443e0964a11c3/distro-1.9.0.tar.gz", hash = "sha256:2fa77c6fd8940f116ee1d6b94a2f90b13b5ea8d019b98bc8bafdcabcdd9bdbed", size = 60722, upload-time = "2023-12-24T09:54:32.31Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/12/b3/231ffd4ab1fc9d679809f356cebee130ac7daa00d6d6f3206dd4fd137e9e/distro-1.9.0-py3-none-any.whl", hash = "sha256:7bffd925d65168f85027d8da9af6bddab658135b840670a223589bc0c8ef02b2", size = 20277, upload-time = "2023-12-24T09:54:30.421Z" },
+]
+
+[[package]]
 name = "dj-database-url"
 version = "2.1.0"
 source = { registry = "https://pypi.org/simple" }
@@ -708,6 +717,7 @@ dependencies = [
     { name = "djangorestframework-simplejwt" },
     { name = "gunicorn" },
     { name = "pdfplumber" },
+    { name = "posthog" },
     { name = "psycopg", extra = ["binary"] },
     { name = "pusher" },
     { name = "python-dotenv" },
@@ -739,6 +749,7 @@ requires-dist = [
     { name = "gunicorn", specifier = "==25.0.1" },
     { name = "mypy", marker = "extra == 'dev'" },
     { name = "pdfplumber", specifier = "==0.11.4" },
+    { name = "posthog", specifier = "==8.6.0" },
     { name = "psycopg", extras = ["binary"], specifier = "==3.3.2" },
     { name = "pusher", specifier = "==3.3.3" },
     { name = "python-dotenv", specifier = "==1.2.1" },
@@ -1055,6 +1066,20 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/01/4a/9202e8d11714c1fc5951f2e1ef362f2d7fbc595e1f6717971d5dd750e969/pillow-12.1.1-cp314-cp314t-win32.whl", hash = "sha256:d2912fd8114fc5545aa3a4b5576512f64c55a03f3ebcca4c10194d593d43ea36", size = 6438736, upload-time = "2026-02-11T04:22:46.347Z" },
     { url = "https://files.pythonhosted.org/packages/f3/ca/cbce2327eb9885476b3957b2e82eb12c866a8b16ad77392864ad601022ce/pillow-12.1.1-cp314-cp314t-win_amd64.whl", hash = "sha256:4ceb838d4bd9dab43e06c363cab2eebf63846d6a4aeaea283bbdfd8f1a8ed58b", size = 7182894, upload-time = "2026-02-11T04:22:48.114Z" },
     { url = "https://files.pythonhosted.org/packages/ec/d2/de599c95ba0a973b94410477f8bf0b6f0b5e67360eb89bcb1ad365258beb/pillow-12.1.1-cp314-cp314t-win_arm64.whl", hash = "sha256:7b03048319bfc6170e93bd60728a1af51d3dd7704935feb228c4d4faab35d334", size = 2546446, upload-time = "2026-02-11T04:22:50.342Z" },
+]
+
+[[package]]
+name = "posthog"
+version = "8.6.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "distro" },
+    { name = "requests" },
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/76/c0/6c63a7bed48993e7e6bbd4207770408d2f911dacf3564f85c71baaa9642e/posthog-8.6.0.tar.gz", hash = "sha256:38562d4546b78fbbf5e22a75a60c52a2ed426bc4f4da9f5342973538cf78eaba", size = 540246, upload-time = "2026-11-30T20:42:06.881Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/3a/4f/8f19ec5d47d317955d223ac27594a901f1773d4e599e2c40fbd13f4a555d/posthog-8.6.0-py3-none-any.whl", hash = "sha256:5df77c0dcc3ced36aa9aab9b6c829e1f175d123ce1e1fc34825bd3a9441cb5eb", size = 620152, upload-time = "2026-11-30T20:42:04.687Z" },
 ]
 
 [[package]]

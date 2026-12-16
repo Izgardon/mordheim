@@ -332,6 +332,18 @@ if not DEBUG and (VAPID_PUBLIC_KEY or VAPID_PRIVATE_KEY or VAPID_SUBJECT):
             "VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY and VAPID_SUBJECT (a mailto: address) must be set together."
         )
 
+# Error reporting (config/telemetry.py): off unless POSTHOG_API_KEY is set; then crashes go to PostHog's EU servers.
+POSTHOG_API_KEY = os.environ.get("POSTHOG_API_KEY", "").strip()
+POSTHOG_HOST = os.environ.get("POSTHOG_HOST", "https://eu.i.posthog.com").strip()
+if POSTHOG_API_KEY:
+    from config.telemetry import posthog_client, strip_personal
+
+    POSTHOG_MW_CLIENT = posthog_client(POSTHOG_API_KEY, POSTHOG_HOST)
+    POSTHOG_MW_PROPERTIES_MAP = strip_personal
+    POSTHOG_MW_CAPTURE_TRACING_HEADERS = False
+    MIDDLEWARE.append("posthog.integrations.django.PosthogContextMiddleware")
+    REST_FRAMEWORK["EXCEPTION_HANDLER"] = "posthog.integrations.drf.exception_handler"
+
 # Pusher/Resend calls run on a background thread after commit (apps.core.dispatch).
 # The test runner turns this on so dispatched calls run inline and deterministically.
 EXTERNAL_DISPATCH_SYNC = False
