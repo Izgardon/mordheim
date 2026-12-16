@@ -32,6 +32,7 @@ from apps.campaigns.models import (
 from apps.campaigns.services.locations import listed_locations
 
 from ..models import CampaignPreset, CampaignPresetChart, CampaignPresetLocationGroup, CampaignPresetRule
+from ..selectors import preset_to_copy
 from .charts import copy_charts
 from .encampments import copy_encampments, encampment_removable, missing_encampments
 from .locations import copy_locations, preset_locations
@@ -170,6 +171,7 @@ def swap_rules(campaign: Campaign, preset: CampaignPreset | None) -> dict[str, i
         CampaignRule.objects.filter(pk__in=out_rules).delete()
     if out_charts:
         CampaignChart.objects.filter(pk__in=out_charts).delete()
+    preset = preset_to_copy(preset)
     copied = copy_rules(campaign, preset) + copy_charts(campaign, preset) + copy_locations(campaign, preset)
     copied += copy_encampments(campaign, preset)
     gone = len(out_rules) + len(out_charts) + len(out_places) + len(out_camps)

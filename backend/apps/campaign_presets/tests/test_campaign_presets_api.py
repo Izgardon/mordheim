@@ -93,6 +93,15 @@ class CampaignPresetTests(CampaignTestCase):
 
     # the list
 
+    def test_its_counts_join_neither_the_rules_nor_the_charts_into_the_preset(self) -> None:
+        # The simulation (16 Dec 2026): counting both by joins read every rule against every chart, 240 ms for
+        # sixteen presets. Each count is a subquery of its own, so no row of the list multiplies.
+        from apps.campaign_presets.selectors import preset_rows
+
+        sql = str(preset_rows().query)
+        self.assertNotIn('JOIN "campaign_preset_rule"', sql)
+        self.assertNotIn('JOIN "campaign_preset_chart"', sql)
+
     def test_the_preset_list_holds_each_published_campaign_with_what_it_dictates(self) -> None:
         self.client.force_authenticate(user=self.player)
         # the presets with their counts, their settings, and the settings that name each dictated chart
@@ -156,6 +165,33 @@ class CampaignPresetTests(CampaignTestCase):
         row = table.row
         assert row is not None  # row__isnull=False, but mypy reads the field as nullable
         self.assertEqual((table.title, row.chart.title, row.result), ("Sewer hazards", "Seaside Situations", "11"))
+
+    def test_creating_with_a_preset_reads_its_tables_in_a_fixed_number_of_queries(self) -> None:
+        # The simulation (16 Dec 2026): each rule's table and each result's table was a query of its own, 290
+        # queries to create a Marienburg campaign. More of them now costs no more queries.
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+
+        def queries() -> int:
+            with CaptureQueriesContext(connection) as captured:
+                self.create(preset_id=self.marienburg.pk)
+            return len(captured)
+
+        def add(place: int) -> None:
+            rule = CampaignPresetRule.objects.create(preset=self.marienburg, order=50 + place, title=f"Extra {place}")
+            table = CampaignPresetChart.objects.create(preset=self.marienburg, rule=rule, title=f"Table {place}")
+            CampaignPresetChartRow.objects.create(chart=table, order=0, result="1", name="One", text="")
+            chart = CampaignPresetChart.objects.create(preset=self.marienburg, order=50 + place, title=f"Chart {place}")
+            row = CampaignPresetChartRow.objects.create(chart=chart, order=0, result="1", name="One", text="")
+            sub = CampaignPresetChart.objects.create(preset=self.marienburg, row=row, title=f"Sub {place}")
+            CampaignPresetChartRow.objects.create(chart=sub, order=0, result="1", name="One", text="")
+
+        add(0)  # one of each kind first, so the first of each costs its INSERTs before counting
+        few = queries()
+        add(1)
+        add(2)
+
+        self.assertEqual(queries(), few)
 
     def test_creating_without_a_preset_copies_no_charts(self) -> None:
         created = self.create()

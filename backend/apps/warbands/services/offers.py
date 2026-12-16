@@ -14,10 +14,11 @@ from collections.abc import Sequence
 from dataclasses import replace
 from typing import Any
 
-from django.db.models import Model, Prefetch, QuerySet
+from django.db.models import Model, QuerySet
 
 from apps.campaigns.in_play import with_in_play
 from apps.core.catalogue.merge import campaign_list
+from apps.core.prefetch import prefetch_children
 from apps.items.materials import COUNTS_AS_ITEMS
 from apps.items.models import ItemAvailability
 from apps.warbands.models import Warband
@@ -42,8 +43,12 @@ def current_items(campaign_id: int) -> list[Any]:
     in play: `who_can.offer`) and the rows' who-can lines (three queries)."""
     from apps.core.catalogue.kinds import ITEMS  # the registry imports the warbands app
 
-    rows = with_in_play(ItemAvailability.objects.order_by("id"), campaign_id).prefetch_related("warband_links")
-    return list(_current(ITEMS, campaign_id).prefetch_related(Prefetch("availabilities", queryset=rows)))
+    items = list(_current(ITEMS, campaign_id))
+    rows = prefetch_children(
+        items, "availabilities", with_in_play(ItemAvailability.objects.order_by("id"), campaign_id)
+    )
+    prefetch_children(rows, "warband_links")
+    return items
 
 
 def item_offers(campaign_id: int, buyer: Buyer, items: Sequence[Any] | None = None) -> list[dict[str, Any]]:
@@ -77,7 +82,8 @@ def counts_as_sold(items: Sequence[Any], sells: frozenset[int]) -> frozenset[int
 
 
 def _hirelings(kind: Any, campaign_id: int, buyer: Buyer) -> list[dict[str, Any]]:
-    entries = _current(kind, campaign_id).prefetch_related("warband_links")
+    entries = list(_current(kind, campaign_id))
+    prefetch_children(entries, "warband_links")
     return [access(entry, buyer, entry.in_play, _setting(entry)) for entry in entries]
 
 
@@ -89,7 +95,10 @@ def _skill_groups(campaign_id: int, buyer: Buyer) -> tuple[list[int], list[int]]
     from apps.skills.selectors import current_skill_id, group_skills, in_group_order
 
     rows = campaign_list(SKILL_GROUPS, SkillGroup.objects.all(), campaign_id)
-    groups = in_group_order(rows).prefetch_related("warband_links", group_skills(campaign_id))
+    groups = list(in_group_order(rows))
+    prefetch_children(groups, "warband_links")
+    links = group_skills(campaign_id)
+    prefetch_children(groups, links.prefetch_to, links.queryset)
     open_ids: list[int] = []
     special: set[int] = set()
     for group in groups:

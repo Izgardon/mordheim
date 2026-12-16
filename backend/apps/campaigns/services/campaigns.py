@@ -7,6 +7,7 @@ from typing import Any
 
 from django.db import transaction
 
+from apps.campaign_presets.selectors import preset_to_copy
 from apps.campaign_presets.services import apply as presets_apply
 from apps.campaign_presets.services import charts as preset_charts
 from apps.campaign_presets.services import encampments as preset_encampments
@@ -78,7 +79,7 @@ def create_campaign(owner: Any, validated: dict[str, Any]) -> Campaign:
     setting_ids = (
         [row.pk for row in picked] if picked is not None else preset_ids(validated.get("preset", DEFAULT_PRESET))
     )
-    preset = validated.get("preset_id")  # the published campaign it plays (apps/campaign_presets)
+    preset = preset_to_copy(validated.get("preset_id"))  # the published campaign it plays (apps/campaign_presets)
     values = settings_at_creation(validated, preset)
     with transaction.atomic():
         campaign = Campaign.objects.create(name=validated["name"], join_code=unique_join_code(), preset=preset)
