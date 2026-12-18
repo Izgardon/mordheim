@@ -43,16 +43,23 @@ export function unitLines(entry: RosterUnit, itemName: (item: Item) => string): 
  * the left, so a long line's next row lines up with its first name and not under the icon.
  */
 const CAPTION = "inline-block w-[22px] indent-0 align-[-2px]";
-const LINE = cn("m-0 min-w-0 break-words pl-[22px] -indent-[22px] text-text2", CARD_LINE);
+const LINE = cn("m-0 min-w-0 flex-1 break-words pl-[22px] -indent-[22px] text-text2", CARD_LINE);
+/** The medal's box, pinned to the card's bottom right corner (the card is its positioned box). */
+const CORNER = "absolute bottom-1.5 right-1.5 empty:hidden";
+/** The room the medal takes from the last line, there only while it holds one. */
+const ROOM =
+  "hidden w-[25px] shrink-0 self-stretch group-has-[[data-medal]:not(:empty)]/lines:block";
 const XP_TEXT = cn("ml-auto shrink-0 whitespace-nowrap font-mono text-muted-foreground", CARD_LINE);
 
 /**
  * A closed card's lists, one line per kind captioned by its icon (William, 8 Nov 2026: "instead
  * of saying items, skills etc for their row titles, lets just use the icons we have for them"),
- * wrapping when long, with his XP on the first line's right and `corner` (his medal count) under
- * it in the bottom right: beside the last line, or on a row of its own when the first is the last
- * (William, 11 Dec 2026: "put it under the xp line, bottom right corner"). A group's loadout cost is
- * on the open card (William, 8 Nov 2026: "can remove the loadout line on henchmen cards").
+ * wrapping when long, with his XP on the first line's right and `corner` (his medal count) in the
+ * card's bottom right corner, beside the last line and drawn into the card's padding so the card
+ * never grows for it, after his XP when that line is the only one (William, 11 Dec 2026: "put it
+ * under the xp line, bottom right corner"; 18 Dec 2026: "it should always be bottom right of box
+ * just not increase box size"). A group's loadout cost is on the open card (William, 8 Nov 2026:
+ * "can remove the loadout line on henchmen cards").
  */
 export default function UnitLines({
   entry,
@@ -68,19 +75,26 @@ export default function UnitLines({
 }) {
   const lines = unitLines(entry, itemName);
   const xp = <span className={XP_TEXT}>{xpText}</span>;
-  const own =
-    corner && lines.length < 2 ? <div className="-mt-1 flex justify-end">{corner}</div> : null;
+  // Pinned to the card's corner however tall the card stands (a grid row can stretch it), and the
+  // last line leaves it room, so it never overlaps a word or his XP and the card grows nothing.
+  const medal = corner ? (
+    <span data-medal="" className={CORNER}>
+      {corner}
+    </span>
+  ) : null;
+  const room = <span aria-hidden="true" className={ROOM} />;
   if (!lines.length) {
     return (
-      <div className="flex flex-col gap-1">
-        <div className="flex">{xp}</div>
-        {own}
+      <div className="group/lines flex items-baseline gap-4">
+        {xp}
+        {room}
+        {medal}
       </div>
     );
   }
   const last = lines.length - 1;
   return (
-    <div className="flex flex-col gap-0.5">
+    <div className="group/lines flex flex-col gap-0.5">
       {lines.map((line, index) => (
         <div key={line.label} className="flex items-baseline gap-4">
           <p className={LINE}>
@@ -94,13 +108,10 @@ export default function UnitLines({
             {line.names.join(", ")}
           </p>
           {index === 0 ? xp : null}
-          {index > 0 && index === last && corner ? (
-            // a touch taller than a line: drawn into the row's margins, so the card grows nothing
-            <span className="-my-1 ml-auto shrink-0 self-center">{corner}</span>
-          ) : null}
+          {index === last ? room : null}
         </div>
       ))}
-      {own}
+      {medal}
     </div>
   );
 }

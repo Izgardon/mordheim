@@ -151,28 +151,33 @@ describe("A closed card's lines", () => {
   });
 });
 
-// William, 11 Dec 2026: "put it under the xp line, bottom right corner in more of a button box"
+// William, 11 Dec 2026: "put it under the xp line, bottom right corner in more of a button box";
+// 18 Dec 2026: "it should always be bottom right of box just not increase box size"
 describe("A closed card's corner", () => {
   const corner = <button type="button">Accolades: Massacre</button>;
   const drawn = (entry: RosterUnit) =>
     renderWithQueryClient(
       <UnitLines entry={entry} itemName={(item) => item.name} xpText="XP 26" corner={corner} />
     );
+  const pinned = () =>
+    screen.getByRole("button", { name: "Accolades: Massacre" }).closest("[data-medal]");
 
-  it("sits beside the last line, under his XP", () => {
+  it("is pinned to the card's bottom right, out of every line, and the last line leaves it room", () => {
     drawn({
       kind: "hero",
       unit: makeHero({ items: [sword], skills: [makeSkill({ name: "Step Aside" })] }),
     });
-    const medal = screen.getByRole("button", { name: "Accolades: Massacre" });
-    expect(medal.closest("div")).toHaveTextContent("Step Aside");
-    expect(medal.closest("div")).not.toHaveTextContent("XP 26");
+    expect(pinned()).toHaveClass("absolute", "bottom-1.5", "right-1.5");
+    expect(pinned()).not.toHaveTextContent("Step Aside");
+    const rows = screen.getByText("Step Aside").closest("div")!;
+    expect(rows.querySelector('[aria-hidden="true"].w-\\[25px\\]')).not.toBeNull();
+    expect(screen.getByText("XP 26").closest("div")!.querySelector(".w-\\[25px\\]")).toBeNull();
   });
 
-  it("takes a row of its own when his XP's line is the only one", () => {
+  it("leaves room after his XP when that line is the only one", () => {
     drawn({ kind: "hero", unit: makeHero({ items: [sword], skills: [] }) });
-    const medal = screen.getByRole("button", { name: "Accolades: Massacre" });
-    expect(medal.parentElement).toHaveClass("justify-end");
-    expect(medal.parentElement).not.toHaveTextContent("Sword");
+    expect(pinned()).toHaveClass("absolute");
+    const row = screen.getByText("XP 26").parentElement!;
+    expect(row.lastElementChild).toHaveClass("w-[25px]");
   });
 });
