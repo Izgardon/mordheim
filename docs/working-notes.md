@@ -184,12 +184,10 @@ Email Routing forwards it to William's Gmail. Resend (password resets) needs the
   and dramatis personae (35) come after, also from PDFs; hired swords can be their own branch, and a setting PDF's
   go with that setting.
 - **The mobile sweep:** William does it. New UI should already work on web and phone.
-- **Email:** Resend is wired but unconfigured in prod, and needs a verified domain to mail other people. Either a
-  domain (a cheap one at Cloudflare; then Resend needs no code change, only Render env vars) or Gmail SMTP with an
-  app password (`emails.py` moved to `django.core.mail`). The domain shortlist was damned.city or mordheim.gg.
-  William hasn't chosen.
+- **Email:** live since 18 Dec 2026. Resend sends from `no-reply@thechronicler.co.uk` (the domain verified, a real reset
+  email delivered), and Cloudflare Email Routing forwards `hello@thechronicler.co.uk` to William's Gmail (tested).
 - **Unit pictures:** players uploading pictures of their units, proposed as Cloudflare R2 with presigned uploads.
-  Not planned; it waits on the domain.
+  Not planned.
 - **Mutiny in Marienburg "strategies":** remind William; he'll explain what he wants. Don't design it before then.
 - **The live demo on prod** needs re-running after each wipe (above).
 - **Later:** short how-to videos once the flow settles; more of the rules in, mordheimer's post-game rules among
