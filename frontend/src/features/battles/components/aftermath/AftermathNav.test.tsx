@@ -60,6 +60,18 @@ describe("AftermathNav", () => {
     expect(screen.getByText(/Upkeep is paid now: 35 gc\./)).toBeVisible();
   });
 
+  // locking in with dice still to roll said nothing of them
+  it("says first what hasn't been rolled, and still locks in", async () => {
+    const user = setupUser();
+    const { onApply } = show({ unrolled: "Not rolled yet: Felix." });
+    await user.click(screen.getByRole("button", { name: /Next: Experience/ }));
+    expect(
+      screen.getByText("Not rolled yet: Felix. You can't change them here after.")
+    ).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Lock in" }));
+    expect(onApply).toHaveBeenCalledTimes(1);
+  });
+
   it("only moves on from a step already locked in", async () => {
     const user = setupUser();
     const { onGo, onApply } = show({ tab: "explore", locked: true });

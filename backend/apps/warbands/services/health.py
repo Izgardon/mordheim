@@ -144,7 +144,7 @@ def _upkeep(warband: Warband, hirelings: list[Any]) -> list[Line]:
     due = sum(gold_due(unit.upkeep_fee or {}) for unit in owed)
     if due <= warband.gold:
         return []
-    message = f"The hired swords' upkeep is {due} gc after a battle; the warband holds {warband.gold} gc."
+    message = f"The hired swords' next upkeep is {due} gc; the warband holds {warband.gold} gc."
     return [_line("upkeep_short", message, {"section": "hired_swords"})]
 
 

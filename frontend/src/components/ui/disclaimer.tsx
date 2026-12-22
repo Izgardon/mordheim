@@ -22,12 +22,7 @@ export function DataCredit({ className }: { className?: string }) {
   return (
     <p className={cn("m-0 text-xs text-faint", className)}>
       Warband, item and rules data from{" "}
-      <a
-        href="https://www.mordheimer.net"
-        target="_blank"
-        rel="noopener noreferrer"
-        className={LINK}
-      >
+      <a href="https://mordheimer.net" target="_blank" rel="noopener noreferrer" className={LINK}>
         mordheimer.net
       </a>{" "}
       and{" "}

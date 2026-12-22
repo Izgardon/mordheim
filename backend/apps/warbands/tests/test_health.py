@@ -98,7 +98,8 @@ class HealthTests(RosterTestCase):
 
         lines = [(line["code"], line["message"], line["target"]) for line in self.health()]
 
-        upkeep = "The hired swords' upkeep is 40 gc after a battle; the warband holds 30 gc."
+        # "next": the warning stands right after a battle's upkeep is paid, when it read as still owed
+        upkeep = "The hired swords' next upkeep is 40 gc; the warband holds 30 gc."
         self.assertEqual(
             lines,
             [

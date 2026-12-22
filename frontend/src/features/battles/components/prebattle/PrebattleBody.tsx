@@ -1,23 +1,22 @@
 import { NumberInput } from "@/components/ui/number-input";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { ChipLabel } from "@/components/ui/chip";
 import CustomUnitFields from "@/features/battles/components/shared/CustomUnitFields";
 import type { PrebattlePage } from "@/features/battles/hooks/usePrebattlePage";
 import { usePrebattleRolls } from "@/features/battles/hooks/usePrebattleRolls";
 import { numberedOr } from "@/features/battles/utils/battle-number";
-import { participantProgress } from "@/features/battles/utils/participant-progress";
 import { cn } from "@/lib/utils";
 
+import PrebattleEveryone from "./PrebattleEveryone";
 import PrebattleGameStart from "./PrebattleGameStart";
 import PrebattleUnits from "./PrebattleUnits";
-
-const TONE = { waiting: "accent", done: "good", left: "danger" } as const;
 
 type PrebattleBodyProps = {
   page: PrebattlePage;
   isMobile: boolean;
   onOpenNotes: () => void;
+  /** The scenario and the rules, on the web; a phone's are in its battle bar. */
+  onOpenRules: () => void;
 };
 
 /**
@@ -25,68 +24,23 @@ type PrebattleBodyProps = {
  * battle stat changes and temporary units, your rating, everyone's state, then Ready (and Start
  * and Cancel for the creator). Leaving the page takes your Ready back, as today.
  */
-export default function PrebattleBody({ page, isMobile, onOpenNotes }: PrebattleBodyProps) {
+export default function PrebattleBody({
+  page,
+  isMobile,
+  onOpenNotes,
+  onOpenRules,
+}: PrebattleBodyProps) {
   const { battle, selection, isOwnSelected, config, ratings, ready, visible, flags } = page;
   const { start, creatorCancel } = page;
   const { battleState, rosters, rosterErrors } = battle;
   const rolls = usePrebattleRolls();
-  const { participants } = battleState;
   const me = selection.currentParticipant;
   const shown = selection.selectedParticipant;
   const shownRoster = shown ? rosters[shown.user.id] : undefined;
-  const readyCount = participants.filter((entry) => entry.status === "ready").length;
-  const counted = participants.filter(
-    (entry) => entry.status !== "declined" && entry.status !== "canceled_prebattle"
-  ).length;
   const myRating = me ? (ratings.ratingInputsByUserId[me.user.id] ?? "") : "";
   const editable = flags.canEditOwnConfig ? config : undefined;
   const draft = config.customUnitDraft;
   const picked = config.ownUnitKeys.filter((key) => config.selectedUnitKeys.includes(key)).length;
-
-  const everyone = (
-    <Card as="section" aria-labelledby="everyone-h" className="flex flex-col p-4">
-      <div className="flex items-baseline justify-between pb-1">
-        <h2 id="everyone-h" className="m-0 font-display text-lg font-semibold text-head">
-          Everyone
-        </h2>
-        <span className="text-xs text-muted-foreground">
-          {readyCount} of {counted} ready
-        </span>
-      </div>
-      <ul className="m-0 list-none p-0">
-        {participants.map((entry) => {
-          const progress = participantProgress(entry, battleState.battle.status);
-          const rating = ratings.statusRatingByUserId[entry.user.id];
-          const selected = shown?.id === entry.id;
-          return (
-            <li key={entry.id} className="border-t border-line">
-              <button
-                type="button"
-                aria-pressed={selected}
-                onClick={() => selection.setSelectedParticipantUserId(entry.user.id)}
-                className={cn(
-                  "flex w-full items-center justify-between gap-3 px-1 py-2.5 text-left",
-                  selected && "bg-accent-soft"
-                )}
-              >
-                <span className="flex min-w-0 flex-col">
-                  <span className="truncate font-display text-[15px] font-semibold text-head">
-                    {entry.warband.name}
-                  </span>
-                  <span className="text-xs text-muted-foreground">
-                    {entry.user.id === me?.user.id ? "You" : entry.user.label}
-                    {rating !== null && rating !== undefined ? ` · rating ${rating}` : ""}
-                    {` · ${entry.selected_unit_keys_json.length} units`}
-                  </span>
-                </span>
-                <ChipLabel tone={TONE[progress.tone]}>{progress.label}</ChipLabel>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-    </Card>
-  );
 
   const actions = (
     <div className={cn("flex gap-2", isMobile ? "" : "flex-wrap")}>
@@ -151,6 +105,9 @@ export default function PrebattleBody({ page, isMobile, onOpenNotes }: Prebattle
         </div>
         {isMobile ? null : (
           <div className="flex gap-2">
+            <Button variant="secondary" aria-haspopup="dialog" onClick={onOpenRules}>
+              Rules
+            </Button>
             {me ? (
               <Button variant="secondary" onClick={onOpenNotes}>
                 Battle notes
@@ -210,7 +167,7 @@ export default function PrebattleBody({ page, isMobile, onOpenNotes }: Prebattle
         </div>
 
         <aside className="flex min-w-0 flex-[1_1_300px] flex-col gap-4">
-          {everyone}
+          <PrebattleEveryone page={page} picked={editable ? picked : undefined} />
           {me ? (
             <Card as="section" aria-labelledby="rating-h" className="flex flex-col gap-2 p-4">
               <h2 id="rating-h" className="m-0 font-display text-lg font-semibold text-head">

@@ -1,3 +1,5 @@
+import { CRITICAL_HITS, TO_HIT_CHART, WOUND_CHART } from "./rules-charts";
+
 export type RulesTabId =
   | "characteristics"
   | "the-turn"
@@ -121,7 +123,7 @@ Leadership test he must roll 7 or less on 2D6</em></p>
 your opponent is in charge of another.</p><p>The warriors and scenery in the game are set up on
 the tabletop in a way that is appropriate for the
 encounter you are fighting. Do not worry about this
-for now as these things will be explained in full in the <a href="https://www.mordheimer.net/docs/campaigns/scenarios">Scenarios section</a>.</p><p>To play, one side takes a turn, then the other side,
+for now as these things will be explained in full in the <a href="https://mordheimer.net/docs/campaigns/scenarios">Scenarios section</a>.</p><p>To play, one side takes a turn, then the other side,
 then the original side and so on, much like in a game
 of draughts or chess. When it is your turn, you may
 move all your models, shoot with any warriors able
@@ -132,7 +134,7 @@ to rally individuals who have lost their nerve
 and recover models that are knocked down
 or stunned.</p><h3 id="2-movement">2. Movement</h3><p>During the movement phase you may move
 the warriors of your warband according to
-the rules given in the <a href="https://www.mordheimer.net/docs/rules/movement">Movement section</a>.</p><h3 id="3-shooting">3. Shooting</h3><p>In the shooting phase you may shoot with
+the rules given in the <a href="https://mordheimer.net/docs/rules/movement">Movement section</a>.</p><h3 id="3-shooting">3. Shooting</h3><p>In the shooting phase you may shoot with
 any appropriate weapons as described in the
 rules for shooting.</p><h3 id="4-hand-to-hand-combat">4. Hand-to-hand combat</h3><p>During the hand-to-hand combat phase all
 models in hand-to-hand combat may fight.
@@ -159,7 +161,7 @@ consideration for this).</p><p>During the recovery phase, warriors in your
 warband who have been <em>stunned</em> become
 <em>knocked down</em> instead and warriors who
 have been <em>knocked down</em> may stand up
-(see the <a href="https://www.mordheimer.net/docs/rules/wounds-and-injuries">Injuries section</a>).</p>
+(see the <a href="https://mordheimer.net/docs/rules/wounds-and-injuries">Injuries section</a>).</p>
     `,
   },
   {
@@ -236,13 +238,12 @@ they are engaged in hand-to-hand combat. Models are
 also considered to be in hand-to-hand combat even
 when separated by a low wall or obstacle, where it is
 impossible for the bases to touch physically because
-the obstacle is in the way.</p><p><img decoding="async" loading="lazy" alt=" " src="https://www.mordheimer.net/assets/images/charge-879c3346865cd419bc1c1aa9fa07c4a8.jpg" width="516" height="610"></p><p>If an unengaged (ie, not in hand-to-hand combat)
+the obstacle is in the way.</p><p>If an unengaged (ie, not in hand-to-hand combat)
 enemy model lies within 2&quot; of the charge route, that
 model may choose to intercept the charger if he
-wishes. This ‘interception area’ is shown in the
-diagram above. Only one enemy model may attempt
+wishes. Only one enemy model may attempt
 to intercept each charger.</p><p>If the intercepting warrior
-would normally require a  test to engage the
+would normally require a fear test to engage the
 charger then he must pass one in order to be allowed
 to intercept. Failure means he will not move. If the
 intercepting warrior causes fear then move the
@@ -310,7 +311,7 @@ climb up to his total Movement in a single movement
 phase (but cannot run while he is climbing). Any
 remaining movement can be used as normal. If the
 height is more than the model’s normal
-move, he cannot climb the wall.</p><p>To climb, a model must take an Initiative test. If he fails it whilst climbing up, he cannot move that turn. If he fails it while climbing down, he falls from where he started his descent (see the <a href="#falling">Falling section</a>).</p><h2 id="jumping-down">jumping down</h2><p><img decoding="async" loading="lazy" alt=" " src="https://www.mordheimer.net/assets/images/jumping-down-4d84a16837ae5117bdcca8f06db4de91.jpg" width="501" height="294"><br><em>The Skaven runs/charges from the top of a building, jumping
+move, he cannot climb the wall.</p><p>To climb, a model must take an Initiative test. If he fails it whilst climbing up, he cannot move that turn. If he fails it while climbing down, he falls from where he started his descent (see Falling).</p><h2 id="jumping-down">jumping down</h2><p><em><strong>Example:</strong> A Skaven runs/charges from the top of a building, jumping
 down during the move. It moves 3&quot; to reach the edge, then
 jumps down and has to see whether it can safely make it to the
 ground. As it has to jump down 5&quot;, it must pass two Initiative
@@ -347,7 +348,7 @@ distance, he automatically falls. If your model is able
 to cover the distance, he must pass an Initiative test or
 fall. A model may jump over a gap and still fire a
 missile weapon if it is not running. It may also jump
-as part of its charge or running move.</p><h2 id="warriors-knocked-down-or-stunned">warriors knocked down or stunned</h2><p>If a warrior is <a href="https://www.mordheimer.net/docs/rules/wounds-and-injuries">knocked down or stunned</a> within 1&quot; of the edge of
+as part of its charge or running move.</p><h2 id="warriors-knocked-down-or-stunned">warriors knocked down or stunned</h2><p>If a warrior is <a href="https://mordheimer.net/docs/rules/wounds-and-injuries">knocked down or stunned</a> within 1&quot; of the edge of
 a roof or building, there is a chance that it will slip
 and fall off. Take an Initiative test. If the test is failed,
 the model falls over the edge to the ground and takes
@@ -392,8 +393,7 @@ turning on the spot does not count as moving.</p><h3 id="closest-target">closest
 the most immediate threat and therefore the most
 obvious target. However, you may shoot at a more
 distant target if it is easier to hit or if closer models are
-stunned or knocked down (see diagram on next
-page). For example, a closer target may be hard to hit
+stunned or knocked down. For example, a closer target may be hard to hit
 because it is in cover, whilst a more distant target
 might be in the open and therefore an easier shot.</p><p>You may always choose to shoot at a Large Target if
 you can see it, whether it is in cover or not and even
@@ -407,7 +407,7 @@ your comrades is too great.</p><h3 id="cover">cover</h3><p>The many walls, ruine
 in Mordheim offer plenty of cover. If any portion of
 the target is hidden by a piece of scenery or another
 model, the shooting model will suffer a penalty as
-explained below.</p><p><img decoding="async" loading="lazy" src="https://www.mordheimer.net/assets/images/targets-in-cover-27133f14b0d8064ca4b6510a5aad972a.jpg" width="717" height="1084"></p><p>Sometimes it will be obvious whether a target can be
+explained below.</p><p>Sometimes it will be obvious whether a target can be
 seen; at other times it will be more difficult, as
 buildings and other scenery are in the way. If the
 shooter can see only part of the target’s body, the
@@ -417,10 +417,7 @@ the -1 modifier for cover, then the shot strikes the
 cover instead. Normally this doesn’t matter, but in the
 case where a model is concealed behind another
 warrior, or when the cover is a powder keg, it might
-be extremely important!</p><p><img decoding="async" loading="lazy" src="https://www.mordheimer.net/assets/images/shooting-5d9134a510af2e94ed2d6d9d9f94ab7c.jpg" width="519" height="687"></p><p><em>Here, the closest target (A) is behind cover and so is harder to
-hit than the more distant targets B, C and D. In this situation
-the firer may shoot at target B even though he is further away
-than A</em></p><h3 id="shooting-from-an-elevated-position">shooting from an elevated position</h3><p>A model situated in an elevated position (ie, anything
+be extremely important!</p><p><em><strong>Example:</strong> The closest target is behind cover, so he is harder to hit than one further away in the open. The firer may shoot at the more distant target instead.</em></p><h3 id="shooting-from-an-elevated-position">shooting from an elevated position</h3><p>A model situated in an elevated position (ie, anything
 that is more than 2&quot; above the table surface, such as
 an upper floor of a building), may freely pick any
 target he can see and shoot at it. The exception to this
@@ -429,13 +426,13 @@ and in line of sight of the shooter, he must shoot at
 these, as they present a more immediate threat.</p><h2 id="range">range</h2><p>Once you have decided to shoot and have chosen a
 target you must measure to see whether the shot is
 within range. Each type of missile weapon has a
-maximum range, as described in the <a href="https://www.mordheimer.net/docs/weapons-armour">Weapons &amp; Armour section</a> of the book.</p><p>Assuming that your target is within range your warrior
+maximum range, as described in the <a href="https://mordheimer.net/docs/weapons-armour">Weapons &amp; Armour section</a> of the book.</p><p>Assuming that your target is within range your warrior
 can proceed with the shot. If the target is out of range
 then he has automatically missed this turn.</p><h2 id="hitting-the-target">hitting the target</h2><p>To determine whether a shot hits its target, roll a D6.
 The dice score needed will depend upon how good a
 shot the firer is (as indicated by his Ballistic Skill). The
 chart below shows the minimum D6 roll needed to
-score a hit.</p><table class="rules-table"><thead><tr><th><strong>BS of shooter</strong></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th></tr></thead><tbody><tr><td>D6 roll needed</td><td>6</td><td>5</td><td>4</td><td>3</td><td>2</td><td>1</td><td>0</td><td>-1</td><td>-2</td><td>-3</td></tr></tbody></table><h3 id="hit-modifiers">hit modifiers</h3><p>It is easier to hit a target that is in the open compared to a target behind cover. Usually it is also easier to hit a target if it is close compared to one further away. These situations are represented by the following modifiers:</p><table class="rules-table"><thead><tr><th>Modifier</th><th>Reason</th><th>Description</th></tr></thead><tbody><tr><td>-1</td><td>Cover</td><td>If any part of the model is obscured by scenery or other models then it counts as being in cover.</td></tr><tr><td>-1</td><td>Long range</td><td>If you are shooting at a target that is more than half of your weapon’s maximum range away.</td></tr><tr><td>-1</td><td>Moving &amp; shooting</td><td>If your model has moved at all (other than standing up, or turning to face your target) during this turn.</td></tr><tr><td>+1</td><td>Large target</td><td>If either the target model has the Large Target special rule (such as an Ogre), or whose main ‘body’ is over 2&quot; tall or wide (such as most buildings).</td></tr></tbody></table><h2 id="wound-chart">wound chart</h2><p><img decoding="async" loading="lazy" src="https://www.mordheimer.net/assets/images/wound-chart-a92e853211e30e1a862a83aff0d1dd94.jpg" width="1151" height="649"></p><p>target&#x27;s toughness (horizontal) vs weapon strength (vertical)</p><table class="rules-table"><thead><tr><th></th><th><strong>1</strong></th><th><strong>2</strong></th><th><strong>3</strong></th><th><strong>4</strong></th><th><strong>5</strong></th><th><strong>6</strong></th><th><strong>7</strong></th><th><strong>8</strong></th><th><strong>9</strong></th><th><strong>10</strong></th></tr></thead><tbody><tr><td><strong>1</strong></td><td>4</td><td>5</td><td>6</td><td>6</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td></tr><tr><td><strong>2</strong></td><td>3</td><td>4</td><td>5</td><td>6</td><td>6</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td></tr><tr><td><strong>3</strong></td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>6</td><td>–</td><td>–</td><td>–</td><td>–</td></tr><tr><td><strong>4</strong></td><td>2</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>6</td><td>–</td><td>–</td><td>–</td></tr><tr><td><strong>5</strong></td><td>2</td><td>2</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>6</td><td>–</td><td>–</td></tr><tr><td><strong>6</strong></td><td>2</td><td>2</td><td>2</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>6</td><td>–</td></tr><tr><td><strong>7</strong></td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>6</td></tr><tr><td><strong>8</strong></td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td></tr><tr><td><strong>9</strong></td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>3</td><td>4</td><td>5</td></tr><tr><td><strong>10</strong></td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>3</td><td>4</td></tr></tbody></table><h3 id="critical-hits">critical hits</h3><h2 id="armour">armour</h2><p>Steel breastplates, chainmail, leather tunics, shields…
+score a hit.</p><table class="rules-table"><thead><tr><th><strong>BS of shooter</strong></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th></tr></thead><tbody><tr><td>D6 roll needed</td><td>6</td><td>5</td><td>4</td><td>3</td><td>2</td><td>1</td><td>0</td><td>-1</td><td>-2</td><td>-3</td></tr></tbody></table><h3 id="hit-modifiers">hit modifiers</h3><p>It is easier to hit a target that is in the open compared to a target behind cover. Usually it is also easier to hit a target if it is close compared to one further away. These situations are represented by the following modifiers:</p><table class="rules-table"><thead><tr><th>Modifier</th><th>Reason</th><th>Description</th></tr></thead><tbody><tr><td>-1</td><td>Cover</td><td>If any part of the model is obscured by scenery or other models then it counts as being in cover.</td></tr><tr><td>-1</td><td>Long range</td><td>If you are shooting at a target that is more than half of your weapon’s maximum range away.</td></tr><tr><td>-1</td><td>Moving &amp; shooting</td><td>If your model has moved at all (other than standing up, or turning to face your target) during this turn.</td></tr><tr><td>+1</td><td>Large target</td><td>If either the target model has the Large Target special rule (such as an Ogre), or whose main ‘body’ is over 2&quot; tall or wide (such as most buildings).</td></tr></tbody></table><h2 id="wound-chart">wound chart</h2>${WOUND_CHART}<h2 id="critical-hits">critical hits</h2>${CRITICAL_HITS}<h2 id="armour">armour</h2><p>Steel breastplates, chainmail, leather tunics, shields…
 all these and more are readily available in the forges
 of the villages surrounding Mordheim. That is if you
 are prepared to pay the price, since armour is very
@@ -458,7 +455,7 @@ Strength weapons.</p><table class="rules-table"><thead><tr><th>Strength</th><th>
 armour than their Strength value suggests
 (Elven bows, for example). This is covered in
 the entry for each particular weapon (see the
-<a href="https://www.mordheimer.net/docs/weapons-armour">Weapons &amp; Armour section</a>).</p><p><em><strong>Example:</strong> Dieter wears heavy armour and
+<a href="https://mordheimer.net/docs/weapons-armour">Weapons &amp; Armour section</a>).</p><p><em><strong>Example:</strong> Dieter wears heavy armour and
 carries a shield. His armour save is 4+. He is
 hit by a crossbow (Strength 4) and therefore he
 will save on a D6 roll of 5+ (ie, 4+–1=5+).</em></p><h3 id="ward-saves">WARD SAVES</h3><p>Some troops types and creatures are protected by more than mere physical armour. They may be shielded by magical charms or blessings, given protection by the gods of the Warhammer world, or perhaps they are just astoundingly lucky.</p><p>Models with this sort of protection are referred to as having a Ward save or Ward. This type of save is quite different from an armour save and it is very important to understand the difference from the beginning.</p><p>Wards represent magical or divine protection which can save a warrior when armour would be of no use at all. Unlike an armour save, a Ward is never modified by Strength modifiers, etc. Even if a hit ignores all armour saves, a model with a Ward may still try to take its Ward save as normal. A model may only ever take one Ward save against each wound it has suffered.</p><p>Sometimes a model has both an armour save and a Ward save. In this case, the model must take the armour save first and, if it is failed, the model is allowed to try to make a Ward save. No model can ever try to make more than one Ward save against a wound it has suffered. If a model has two Ward saves for any reason, use the better Ward save.</p><div class="rules-callout"><div class="rules-callout__title">ward</div><div class="rules-callout__body"><p>The above is copied from the 6th edition Warhammer Fantasy rulebook. Mordheim was released during 5th edition and did not include ward saves. Later warbands however, were released during 6th edition and referred to special saves as Ward saves.</p></div></div><h2 id="injuries">injuries</h2><p>Most warriors have a Wounds characteristic of 1, but
@@ -486,7 +483,7 @@ enemy is engaged in hand-to-hand combat
 with another opponent, otherwise he has to
 stay where he is. In combat he cannot strike
 back and the enemy will have a good chance
-of putting him out of action (see the <a href="https://www.mordheimer.net/docs/rules/close-combat#warriors-knocked-down">Warriors Knocked Down section</a> of the Close Combat rules).</p><p>A warrior who has been knocked down may
+of putting him out of action (see the <a href="https://mordheimer.net/docs/rules/close-combat#warriors-knocked-down">Warriors Knocked Down section</a> of the Close Combat rules).</p><p>A warrior who has been knocked down may
 stand up at the start of his next turn. In that
 turn he may move at half rate, shoot and cast spells, he cannot charge or run. If he is engaged in
 hand-to-hand combat, he may not move away and will
@@ -507,7 +504,7 @@ dead, but for game purposes it makes no difference at
 this stage. After the battle you can test to see whether
 he survives and if he sustains
 any serious lasting injuries as a
-result of his wounds (see <a href="https://www.mordheimer.net/docs/rules/close-combat#warriors-knocked-down">Serious Injuries</a> for details).</p>
+result of his wounds (see <a href="https://mordheimer.net/docs/campaigns#serious-injuries">Serious Injuries</a> for details).</p>
     `,
   },
   {
@@ -525,7 +522,7 @@ and weaving as they struggle to kill their adversaries.</p><p>Models fighting in
 in the shooting phase. They are far too busy fighting
 for their lives. Any very close range shots they are able
 to make using pistols are treated like close combat
-weapon attacks (see the <a href="https://www.mordheimer.net/docs/weapons-armour">Weapons &amp; Armour section</a>).</p><h2 id="who-strikes-first">who strikes first</h2><p>Normally, models fight in order of descending Initiative with the highest striking first. If their Initiatives are equal, roll a dice to see who strikes first.</p><p>If a model stood up in the Recovery phase of that turn, then he will strike last irrespective of any other circumstances.</p><p>Sometimes a model will be allowed to ‘strike first’ for
+weapon attacks (see the <a href="https://mordheimer.net/docs/weapons-armour">Weapons &amp; Armour section</a>).</p><h2 id="who-strikes-first">who strikes first</h2><p>Normally, models fight in order of descending Initiative with the highest striking first. If their Initiatives are equal, roll a dice to see who strikes first.</p><p>If a model stood up in the Recovery phase of that turn, then he will strike last irrespective of any other circumstances.</p><p>Sometimes a model will be allowed to ‘strike first’ for
 some reason. Most commonly this is because they
 charged in that turn, but some equipment, skills and
 spells produce the same effect. If only one model
@@ -546,12 +543,12 @@ more than 1 Attack roll a D6 for each attack.</p><p>The dice roll needed to scor
 depends upon the Weapon Skills of the attacker and
 the foe. Compare the Weapon Skill of the attacker
 with that of his opponent and consult the To Hit chart
-below to find the minimum D6 score needed to hit.</p><p><img decoding="async" loading="lazy" src="https://www.mordheimer.net/assets/images/hit-chart-7d44c24d55829a71831e2e14bf766518.jpg" width="1116" height="745"></p><h2 id="fighting-with-two-weapons">fighting with two weapons</h2><p>Some maniac warriors carry two weapons, one in
+below to find the minimum D6 score needed to hit.</p>${TO_HIT_CHART}<h2 id="fighting-with-two-weapons">fighting with two weapons</h2><p>Some maniac warriors carry two weapons, one in
 each hand, so they can rain a flurry of blows on their
 enemies. A warrior armed with two one-handed
 weapons may make 1 extra Attack with the additional
 weapon. Note that this is added to the total of the
-warrior’s attacks after other modifiers, such as ,
+warrior’s attacks after other modifiers, such as frenzy,
 have been applied. If he is armed with two different
 weapons (sword and dagger, for example), he will
 make a single attack with whichever weapon he
@@ -559,7 +556,7 @@ chooses, and all others with the remaining weapon.
 Roll to hit and wound for each weapon separately.</p><h2 id="weapon-modifiers">weapon modifiers</h2><p>Unlike hits from shooting, the Strength of the attacker
 is used to determine wounds, rather than that of the
 weapon itself. However, some weapons confer a
-bonus on the attacker’s Strength (see the <a href="https://www.mordheimer.net/docs/weapons-armour/close-combat">Weapons &amp; Armour section</a> for full details).</p><h2 id="roll-to-wound">roll to wound</h2><p>Once your model
+bonus on the attacker’s Strength (see the <a href="https://mordheimer.net/docs/weapons-armour">Weapons &amp; Armour section</a> for full details).</p><h2 id="roll-to-wound">roll to wound</h2><p>Once your model
 has hit a target you
 must test to see
 whether a wound is
@@ -574,9 +571,9 @@ Strength of the weapon with the
 Toughness of the target. You will find a
 complete description of the various
 weapons together with their Strength
-values and special rules in the <a href="https://www.mordheimer.net/docs/weapons-armour/close-combat">Weapons &amp; Armour section</a>.</p><p>Follow the <a href="https://www.mordheimer.net/docs/rules/wounds-and-injuries">same procedure</a> for wounding as in the Shooting section. Note that a
+values and special rules in the <a href="https://mordheimer.net/docs/weapons-armour">Weapons &amp; Armour section</a>.</p><p>Follow the <a href="https://mordheimer.net/docs/rules/shooting">same procedure</a> for wounding as in the Shooting section. Note that a
 dash (–) means that there is no chance of wounding
-the target.</p><p><img decoding="async" loading="lazy" src="https://www.mordheimer.net/assets/images/wound-chart-cc-c27d2faead1a331884236ca22271562f.jpg" width="1116" height="645"></p><h2 id="armour">armour</h2><p>Combatants that are wounded have the chance to
+the target.</p>${WOUND_CHART}<h2 id="armour">armour</h2><p>Combatants that are wounded have the chance to
 avoid damage if they are wearing armour or carrying
 shields. This is exactly the same as described for
 shooting, and the same rules apply.</p><p>For each wound suffered the player rolls a D6. If he
@@ -589,7 +586,7 @@ reduction in the enemy’s armour saving throw caused
 by the attacker’s Strength.</p><table class="rules-table"><thead><tr><th>Strength</th><th>Save modifier</th></tr></thead><tbody><tr><td>1-3</td><td>None</td></tr><tr><td>4</td><td>-1</td></tr><tr><td>5</td><td>-2</td></tr><tr><td>6</td><td>-3</td></tr><tr><td>7</td><td>-4</td></tr><tr><td>8</td><td>-5</td></tr><tr><td>9+</td><td>-6</td></tr></tbody></table><p>Some weapons also confer a bonus to the user’s
 Strength, making it more likely that any hits will
 pierce the opponent’s armour. These bonuses are
-given in the <a href="https://www.mordheimer.net/docs/weapons-armour/close-combat">Weapons &amp; Armour section</a>.</p><h2 id="parry">parry</h2><p>Bucklers are small shields which offer no increase to
+given in the <a href="https://mordheimer.net/docs/weapons-armour">Weapons &amp; Armour section</a>.</p><h2 id="parry">parry</h2><p>Bucklers are small shields which offer no increase to
 the armour saving throw, but allow you to parry
 attacks. Swords are also used to parry enemy attacks.</p><p>When an opponent scores a hit, warriors equipped
 with bucklers or swords may try to parry the blow.</p><p>Roll a D6. If the score is higher than the number your
@@ -660,9 +657,9 @@ cause a wound, the target is unharmed.</p><p>To determine whether your shot has 
 compare the Strength of the weapon with the
 Toughness of the target. You will find a complete
 description of the various weapons together with
-their Strength values and special rules in the <a href="https://www.mordheimer.net/docs/weapons-armour">Weapons &amp; Armour section</a>.</p><p>The chart below shows the D6 score required to turn
+their Strength values and special rules in the <a href="https://mordheimer.net/docs/weapons-armour">Weapons &amp; Armour section</a>.</p><p>The chart below shows the D6 score required to turn
 a hit into a wound Note that a dash (–) means that
-there is no chance of wounding the target.</p><p><img decoding="async" loading="lazy" src="https://www.mordheimer.net/assets/images/wound-chart-a92e853211e30e1a862a83aff0d1dd94.jpg" width="1151" height="649"></p><h2 id="critical-hits">critical hits</h2><h2 id="armour">armour</h2><p>Steel breastplates, chainmail, leather tunics, shields…
+there is no chance of wounding the target.</p>${WOUND_CHART}<h2 id="critical-hits">critical hits</h2>${CRITICAL_HITS}<h2 id="armour">armour</h2><p>Steel breastplates, chainmail, leather tunics, shields…
 all these and more are readily available in the forges
 of the villages surrounding Mordheim. That is if you
 are prepared to pay the price, since armour is very
@@ -684,7 +681,7 @@ to the enemy’s armour saving throw for different
 Strength weapons.</p><table class="rules-table"><thead><tr><th>Strength</th><th>Save modifier</th></tr></thead><tbody><tr><td>1-3</td><td>None</td></tr><tr><td>4</td><td>-1</td></tr><tr><td>5</td><td>-2</td></tr><tr><td>6</td><td>-3</td></tr><tr><td>7</td><td>-4</td></tr><tr><td>8</td><td>-5</td></tr><tr><td>9+</td><td>-6</td></tr></tbody></table><p>Some weapons are better at penetrating
 armour than their Strength value suggests
 (Elven bows, for example). This is covered in
-the entry for each particular weapon (see the <a href="https://www.mordheimer.net/docs/weapons-armour">Weapons &amp; Armour section</a>).</p><p><em><strong>Example:</strong> Dieter wears heavy armour and
+the entry for each particular weapon (see the <a href="https://mordheimer.net/docs/weapons-armour">Weapons &amp; Armour section</a>).</p><p><em><strong>Example:</strong> Dieter wears heavy armour and
 carries a shield. His armour save is 4+. He is
 hit by a crossbow (Strength 4) and therefore he
 will save on a D6 roll of 5+ (ie, 4+–1=5+).</em></p><h2 id="injuries">injuries</h2><p>Most warriors have a Wounds characteristic of 1, but
@@ -712,7 +709,7 @@ enemy is engaged in hand-to-hand combat
 with another opponent, otherwise he has to
 stay where he is. In combat he cannot strike
 back and the enemy will have a good chance
-of putting him out of action (see the <a href="https://www.mordheimer.net/docs/rules/close-combat#warriors-knocked-down">Warriors Knocked Down section</a> of the Close Combat rules).</p><p>A warrior who has been knocked down may
+of putting him out of action (see the <a href="https://mordheimer.net/docs/rules/close-combat#warriors-knocked-down">Warriors Knocked Down section</a> of the Close Combat rules).</p><p>A warrior who has been knocked down may
 stand up at the start of his next turn. In that
 turn he may move at half rate, shoot and cast spells, he cannot charge or run. If he is engaged in
 hand-to-hand combat, he may not move away and will
@@ -733,7 +730,7 @@ dead, but for game purposes it makes no difference at
 this stage. After the battle you can test to see whether
 he survives and if he sustains
 any serious lasting injuries as a
-result of his wounds (see <a href="https://www.mordheimer.net/docs/campaigns#serious-injuries">Serious Injuries</a> for details).</p>
+result of his wounds (see <a href="https://mordheimer.net/docs/campaigns#serious-injuries">Serious Injuries</a> for details).</p>
     `,
   },
   {
@@ -787,7 +784,7 @@ charger is moved into base contact as normal, but
 the fleeing warrior will then run a further 2D6&quot;
 towards the table edge, before any blows can be
 struck.</p><h2 id="fear">fear</h2><p>Fear is a natural reaction to huge or unnerving
-creatures. A model must take a <a href="https://www.mordheimer.net/docs/rules/leadership-psychology#fear">fear</a> test (ie, test
+creatures. A model must take a <a href="https://mordheimer.net/docs/rules/leadership-psychology#fear">fear</a> test (ie, test
 against his Leadership) in the following situations.
 Note that creatures that cause fear can ignore these
 tests.</p><p><strong>a) If the model is charged by a warrior or a creature which causes <em>fear</em>.</strong></p><p>If a warrior is charged by an enemy that he fears
@@ -814,7 +811,7 @@ characteristic in hand-to-hand combat. Warriors with
 Attacks have 4, etc. If a warrior is carrying a weapon in
 each hand, he receives +1 Attack for this as normal.
 This extra Attack is not doubled.</p><p>Once they are within charge range, frenzied warriors
-are immune to all other psychology, such as <a href="https://www.mordheimer.net/docs/rules/leadership-psychology#fear">fear</a> and
+are immune to all other psychology, such as <a href="https://mordheimer.net/docs/rules/leadership-psychology#fear">fear</a> and
 don’t have to take these tests as long as they remain
 within charge range.</p><p>If a frenzied model is knocked down or stunned, he is
 no longer frenzied. He continues to fight as normal

@@ -2,7 +2,9 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { TAP_AREA } from "@/components/ui/tap-area";
 import { getErrorMessage } from "@/lib/get-error-message";
+import { cn } from "@/lib/utils";
 
 import {
   useResourceChange,
@@ -80,7 +82,7 @@ export default function WarbandResources({
               setText("");
               setEditing({ kind: "add" });
             }}
-            className="min-h-8 px-2.5 text-xs"
+            className={cn("min-h-8 px-2.5 text-xs", TAP_AREA)}
           >
             Add resource
           </Button>

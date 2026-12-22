@@ -1,6 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router-dom";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CAMPAIGN_ID, campaignSummary } from "@/test/campaign-fixtures";
 
@@ -66,6 +66,31 @@ describe("the rail's References and Rules", () => {
     renderRail(`${BASE}/house-rules`);
 
     expect(screen.queryByRole("search")).not.toBeInTheDocument();
+  });
+});
+
+// on a short window House rules sat under the fold, and nothing on the rail read as current
+describe("the rail's current page", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  const scrolledTo = (rowTop: number) => {
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (
+      this: Element
+    ) {
+      return this.matches("[aria-current]")
+        ? new DOMRect(0, rowTop, 200, 36)
+        : new DOMRect(0, 0, 232, 900);
+    });
+    renderRail(`${BASE}/house-rules`);
+    return screen.getByRole("navigation", { name: "Campaign" }).parentElement?.scrollTop;
+  };
+
+  it("is brought into sight from under the fold", () => {
+    expect(scrolledTo(964)).toBe(124);
+  });
+
+  it("leaves the rail alone when it is already in sight", () => {
+    expect(scrolledTo(400)).toBe(0);
   });
 });
 

@@ -4,6 +4,7 @@ import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { IconButton } from "@/components/ui/icon-button";
+import { TAP_AREA } from "@/components/ui/tap-area";
 import { cn } from "@/lib/utils";
 
 import type { WarbandRule } from "../../types/warband-types";
@@ -59,7 +60,7 @@ export default function WarbandRules({
             variant="dashed"
             size="fit"
             onClick={() => setAdding(true)}
-            className="min-h-8 px-2.5 text-xs"
+            className={cn("min-h-8 px-2.5 text-xs", TAP_AREA)}
           >
             Add rule
           </Button>

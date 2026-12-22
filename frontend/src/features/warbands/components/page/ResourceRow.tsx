@@ -4,6 +4,8 @@ import { EllipsisVertical, Minus, Plus } from "lucide-react";
 import { Lozenge } from "@/components/ui/gem";
 import { IconButton } from "@/components/ui/icon-button";
 import { Odometer } from "@/components/ui/odometer";
+import { TAP_AREA } from "@/components/ui/tap-area";
+import { cn } from "@/lib/utils";
 
 import type { WarbandResource } from "../../types/warband-types";
 
@@ -57,7 +59,7 @@ export default function ResourceRow({
         {canEdit ? (
           <IconButton
             aria-label={`One ${name} less`}
-            className="h-8 w-8"
+            className={cn("h-8 w-8", TAP_AREA)}
             onClick={() => onChange(-1)}
           >
             <Minus aria-hidden="true" />
@@ -70,14 +72,18 @@ export default function ResourceRow({
           <>
             <IconButton
               aria-label={`One ${name} more`}
-              className="h-8 w-8"
+              className={cn("h-8 w-8", TAP_AREA)}
               onClick={() => onChange(1)}
             >
               <Plus aria-hidden="true" />
             </IconButton>
             <DropdownMenu.Root>
               <DropdownMenu.Trigger asChild>
-                <IconButton aria-label={`${name} actions`} look="plain" className="h-8 w-8">
+                <IconButton
+                  aria-label={`${name} actions`}
+                  look="plain"
+                  className={cn("h-8 w-8", TAP_AREA)}
+                >
                   <EllipsisVertical aria-hidden="true" />
                 </IconButton>
               </DropdownMenu.Trigger>

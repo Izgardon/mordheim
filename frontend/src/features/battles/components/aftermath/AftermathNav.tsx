@@ -23,6 +23,7 @@ export default function AftermathNav({
   applying,
   upkeepGold,
   robbed,
+  unrolled,
   isMobile,
   warbandPath,
   onBack,
@@ -38,6 +39,8 @@ export default function AftermathNav({
   upkeepGold: number;
   /** What Robbed takes at the Injuries step's Next, for its confirm. */
   robbed?: RobbedLoss[];
+  /** The dice the step still waits on, for its confirm (`aftermath-unrolled.ts`). */
+  unrolled?: string;
   isMobile: boolean;
   warbandPath: string;
   onBack: () => void;
@@ -49,7 +52,7 @@ export default function AftermathNav({
   const [asking, setAsking] = useState(false);
   const index = AFTERMATH_TABS.findIndex((entry) => entry.id === tab);
   const next = AFTERMATH_TABS[index + 1];
-  const prompt = lockPrompt(tab, upkeepGold, robbed);
+  const prompt = lockPrompt(tab, upkeepGold, robbed, unrolled);
   const label = applying
     ? "Applying…"
     : next

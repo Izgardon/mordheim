@@ -197,7 +197,7 @@ export default function CommonRulesSheet({
         <p className="text-xs text-muted-foreground">
           More house rule ideas can be found at{" "}
           <a
-            href="https://www.mordheimer.net/docs/optional-rules/house-rules/hull"
+            href="https://mordheimer.net/docs/optional-rules/house-rules/hull"
             target="_blank"
             rel="noopener noreferrer"
             className="underline hover:text-head"

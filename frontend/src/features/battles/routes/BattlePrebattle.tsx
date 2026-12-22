@@ -1,7 +1,8 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import BattleRulesSheet from "@/features/battles/components/battle/BattleRulesSheet";
 import BattleInvitation from "@/features/battles/components/prebattle/BattleInvitation";
 import PrebattleBody from "@/features/battles/components/prebattle/PrebattleBody";
 import PrebattleStartConfirm from "@/features/battles/components/prebattle/PrebattleStartConfirm";
@@ -58,7 +59,9 @@ export default function BattlePrebattle() {
     return () => setBattleMenuActions([]);
   }, [canCancel, confirmLeave, hasMe, openCancel, openNotes, setBattleMenuActions]);
 
-  // the phone bar's Rules sheet, as the active battle's: its scenario and its warbands' rules
+  // the Rules sheet (the phone bar's, the web's here), as the active battle's: its scenario and its
+  // warbands' rules
+  const [rulesOpen, setRulesOpen] = useState(false);
   const { battle: info, participants } = page.battle.battleState;
   const rules = useMemo(
     () => ({
@@ -77,7 +80,20 @@ export default function BattlePrebattle() {
       {flags.invitePending ? (
         <BattleInvitation page={page} />
       ) : (
-        <PrebattleBody page={page} isMobile={isMobile} onOpenNotes={() => openNotes(true)} />
+        <PrebattleBody
+          page={page}
+          isMobile={isMobile}
+          onOpenNotes={() => openNotes(true)}
+          onOpenRules={() => setRulesOpen(true)}
+        />
+      )}
+      {isMobile ? null : (
+        <BattleRulesSheet
+          open={rulesOpen}
+          onOpenChange={setRulesOpen}
+          campaignId={info.campaign_id}
+          {...rules}
+        />
       )}
       <PrebattleStartConfirm start={start} flags={flags} />
       <ConfirmDialog

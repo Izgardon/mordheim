@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { IconButton } from "@/components/ui/icon-button";
+import { TAP_AREA } from "@/components/ui/tap-area";
 import { getErrorMessage } from "@/lib/get-error-message";
 import { cn } from "@/lib/utils";
 
@@ -69,7 +70,7 @@ export default function JoinCode({
           <Button
             size="sm"
             variant="secondary"
-            className="ml-auto"
+            className={cn("ml-auto", TAP_AREA)}
             onClick={() => setConfirming(true)}
           >
             New code

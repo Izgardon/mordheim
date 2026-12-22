@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Settings, UserRound } from "lucide-react";
 
@@ -14,6 +14,8 @@ import {
   type NavLink,
 } from "./campaign-nav";
 
+/** The room left past the current page's row when the rail scrolls to it. */
+const RAIL_GAP = 24;
 const ROW = "flex min-h-9 items-center gap-2.5 px-2.5 py-2 text-[15px] transition-colors";
 const IDLE = "text-text2 hover:bg-raised hover:text-head";
 // the current page: brass-lit, an ember bar on its edge, with its ember
@@ -80,8 +82,25 @@ export default function NavRail({ campaign, userName, tools }: NavRailProps) {
   // The Aftermath belongs to your warband (its post-game), not to the battle.
   const onAftermath = isAftermathPath(pathname);
 
+  // a short window scrolls the rail: the current page's row is brought into sight, and one already
+  // in sight stays where it is
+  const rail = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const scroller = rail.current?.parentElement;
+    const link = rail.current?.querySelector('[aria-current="page"]');
+    if (!scroller || !link) return;
+    const box = scroller.getBoundingClientRect();
+    const row = link.getBoundingClientRect();
+    if (row.bottom > box.bottom) scroller.scrollTop += row.bottom - box.bottom + RAIL_GAP;
+    else if (row.top < box.top) scroller.scrollTop -= box.top - row.top + RAIL_GAP;
+  }, [pathname]);
+
   return (
-    <nav aria-label="Campaign" className="flex min-h-full flex-col gap-[22px] px-3.5 py-[22px]">
+    <nav
+      ref={rail}
+      aria-label="Campaign"
+      className="flex min-h-full flex-col gap-[22px] px-3.5 py-[22px]"
+    >
       <div className="flex flex-col gap-1 px-2.5">
         <span className="text-[11px] uppercase tracking-[0.3em] text-brass">Mordheim</span>
         {/* plain: the web bar's Campaigns leads back to the list */}

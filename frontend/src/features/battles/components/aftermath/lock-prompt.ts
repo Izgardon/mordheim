@@ -4,9 +4,16 @@ import { listed, type RobbedLoss } from "./aftermath-robbed";
 
 /**
  * What Next asks before it locks a step in (William, 29 Nov 2026: "uneditable after clicking next,
- * maybe with confirmations"); the last one also says the upkeep it pays, as it charges it then.
+ * maybe with confirmations"); the last one also says the upkeep it pays, as it charges it then. What
+ * the step still waits on (`unrolled`, `aftermath-unrolled.ts`) is said first.
  */
-export function lockPrompt(step: AftermathStep, upkeepGold: number, robbed: RobbedLoss[] = []) {
+export function lockPrompt(
+  step: AftermathStep,
+  upkeepGold: number,
+  robbed: RobbedLoss[] = [],
+  unrolled = ""
+) {
+  const warning = unrolled ? `${unrolled} ` : "";
   if (step === "injuries") {
     // Robbed is lossy: what goes, and how to keep it (William, 1 Dec 2026)
     const losses = robbed
@@ -16,16 +23,19 @@ export function lockPrompt(step: AftermathStep, upkeepGold: number, robbed: Robb
     const tip = losses ? " Move what he should keep to the stash first." : "";
     return {
       title: "Lock in your injuries?",
-      body: `You can't change them here after.${losses}${tip}`,
+      body: `${warning}You can't change them here after.${losses}${tip}`,
     };
   }
   if (step === "xp") {
-    return { title: "Lock in your experience?", body: "You can't change it here after." };
+    return {
+      title: "Lock in your experience?",
+      body: `${warning}You can't change it here after.`,
+    };
   }
   const upkeep = upkeepGold > 0 ? ` Upkeep is paid now: ${upkeepGold} gc.` : "";
   return {
     title: "Lock in your exploration?",
-    body: `This finishes your post battle; you can't change it here after.${upkeep}`,
+    body: `${warning}This finishes your post battle; you can't change it here after.${upkeep}`,
   };
 }
 

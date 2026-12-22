@@ -93,7 +93,7 @@ export default function Rules() {
       <p className="m-0 text-xs text-muted-foreground">
         The rules are curated with help from{" "}
         <a
-          href="https://www.mordheimer.net"
+          href="https://mordheimer.net"
           target="_blank"
           rel="noreferrer"
           className="font-semibold text-accent-text underline decoration-dotted underline-offset-2"

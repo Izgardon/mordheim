@@ -18,6 +18,8 @@ import AftermathMenu from "./AftermathMenu";
 import AftermathNav from "./AftermathNav";
 import { AftermathReadOnly } from "./aftermath-read-only";
 import { robbedLosses } from "./aftermath-robbed";
+import { unrolledAdvances, unrolledExploration, unrolledInjuries } from "./aftermath-unrolled";
+import { injuryRows } from "./aftermath-injuries";
 import { upkeepGold } from "./lock-prompt";
 import { talentContext } from "./talent-context";
 import AftermathSkeleton from "./AftermathSkeleton";
@@ -118,13 +120,28 @@ export default function AftermathBody({
 
   const note = settled(tab, postgame.locks);
   const robbed = robbedLosses(draft, postgame.sheet);
+  const suggestion = battleState.suggested_postbattle;
+  const xpRows = buildXpRows(
+    draft,
+    postgame.sheet,
+    campaign,
+    suggestion,
+    postgame.locks.xp,
+    postgame.races
+  );
+  const unrolled =
+    tab === "injuries"
+      ? unrolledInjuries(injuryRows(draft, battle.roster), draft, suggestion)
+      : tab === "xp"
+        ? unrolledAdvances(xpRows)
+        : unrolledExploration(explore.exploration.diceCount, explore.rolled);
   const content =
     tab === "injuries" ? (
       <InjuriesTab
         draft={draft}
         roster={battle.roster}
         rules={battleState.rules}
-        suggestion={battleState.suggested_postbattle}
+        suggestion={suggestion}
         isMobile={isMobile}
         robbed={robbed}
         onChange={save}
@@ -137,14 +154,7 @@ export default function AftermathBody({
         />
         <ExperienceTab
           draft={draft}
-          rows={buildXpRows(
-            draft,
-            postgame.sheet,
-            campaign,
-            battleState.suggested_postbattle,
-            postgame.locks.xp,
-            postgame.races
-          )}
+          rows={xpRows}
           isMobile={isMobile}
           talent={talentContext(campaignId, me.warband.id, postgame.sheet, campaign, draft)}
           onChange={save}
@@ -183,6 +193,7 @@ export default function AftermathBody({
       applying={postgame.applyingStep !== null}
       upkeepGold={upkeepGold(draft, hirelingIds)}
       robbed={robbed}
+      unrolled={unrolled}
       isMobile={isMobile}
       warbandPath={warbandPath}
       onBack={back}

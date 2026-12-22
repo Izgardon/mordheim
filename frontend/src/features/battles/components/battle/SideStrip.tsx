@@ -59,7 +59,7 @@ export default function SideStrip({
             // with its ember
             data-metal="plate"
             className={cn(
-              "relative m-1 flex min-h-[52px] w-[150px] shrink-0 flex-col gap-[3px] border bg-fill-iron px-2.5 py-1.5 text-left shadow-[var(--shadow-bevel),0_2px_0_#000,0_4px_10px_rgba(0,0,0,0.35)] [--plate-size:14px]",
+              "relative m-1 flex min-h-[52px] w-[150px] shrink-0 min-[961px]:w-auto min-[961px]:min-w-[150px] min-[961px]:max-w-[280px] flex-col gap-[3px] border bg-fill-iron px-2.5 py-1.5 text-left shadow-[var(--shadow-bevel),0_2px_0_#000,0_4px_10px_rgba(0,0,0,0.35)] [--plate-size:14px]",
               on ? "border-brass bg-fill-tab-on" : "border-iron-hi"
             )}
           >

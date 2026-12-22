@@ -124,7 +124,12 @@ export default function PrebattleUnitRow({
         {missing ? <ChipLabel tone="danger">{missing}</ChipLabel> : null}
         {changed.length ? <ChipLabel tone="accent">Stats changed</ChipLabel> : null}
         {config && picked && !editing ? (
-          <Button variant="ghost" size="sm" onClick={() => config.toggleEditingUnit(unit.key)}>
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-label={`Edit stats: ${unit.displayName}`}
+            onClick={() => config.toggleEditingUnit(unit.key)}
+          >
             Edit stats
           </Button>
         ) : null}
