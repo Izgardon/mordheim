@@ -3,7 +3,7 @@ import { ChevronRight, type LucideIcon } from "lucide-react";
 
 /**
  * One of the overview's rows to another page (the campaign rules, the scenarios, the encampments,
- * the map, all battles): its name on one line and nothing under it (William, 25 Nov 2026).
+ * the map): its name on one line and nothing under it (William, 25 Nov 2026).
  */
 export default function OverviewLink({
   to,
@@ -21,7 +21,7 @@ export default function OverviewLink({
     <section aria-label={region}>
       <Link
         to={to}
-        className="flex min-h-[52px] items-center gap-2.5 border-y border-line px-1 text-left no-underline max-[960px]:min-h-11 max-[960px]:gap-2"
+        className="flex min-h-[52px] items-center gap-2.5 px-4 text-left no-underline max-[960px]:min-h-11 max-[960px]:gap-2 max-[960px]:border-y max-[960px]:border-line max-[960px]:px-1"
       >
         <Icon aria-hidden="true" className="h-4 w-4 shrink-0 text-accent-text" />
         <span className="flex min-w-0 flex-1 flex-col">

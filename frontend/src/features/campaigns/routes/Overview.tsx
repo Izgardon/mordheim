@@ -1,6 +1,5 @@
 import { useState, type ReactNode } from "react";
 import { Link, useOutletContext, useParams } from "react-router-dom";
-import { BookOpenText, MapPinned, Tent } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { SectionHead } from "@/components/ui/section-title";
@@ -8,7 +7,6 @@ import { Tab, TabList } from "@/components/ui/tabs";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { useYourOpenBattles } from "@/features/battles/hooks/useOpenCampaignBattles";
 import OpenBounties from "@/features/bounties/components/OpenBounties";
-import CampaignRulesLink from "@/features/rules/components/CampaignRulesLink";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { useTabScroll } from "@/lib/use-tab-scroll";
 import { cn } from "@/lib/utils";
@@ -19,7 +17,8 @@ import BattleRows from "../components/overview/BattleRows";
 import Chronicle from "../components/overview/Chronicle";
 import { buildStandings } from "../components/overview/overview-data";
 import OverviewHeader from "../components/overview/OverviewHeader";
-import OverviewLink from "../components/overview/OverviewLink";
+import OverviewLinks from "../components/overview/OverviewLinks";
+import OverviewMasthead from "../components/overview/OverviewMasthead";
 import OverviewNotices from "../components/overview/OverviewNotices";
 import OverviewSkeleton from "../components/overview/OverviewSkeleton";
 import {
@@ -61,13 +60,12 @@ function Section({
 }
 
 /**
- * The campaign overview (design E): the battle turn and who is ready (in the web bar), Start
- * battle and Report a result, the links to the campaign rules, the scenarios, and the encampments
- * and the map while their pages are on (William, 2 Dec 2026: "The encampments and map could be
- * similar buttons to rules and scenarios"), the standings, the latest battles with their moments,
- * the chronicle and the open bounties; what waits on you (stuck battles, results to answer) above
- * the links. While you have a battle, Start battle takes you there. On a phone the sections are
- * tabs, Standings first.
+ * The campaign overview (design E): over the city's skyline, the battle turn and who is ready (in
+ * the web bar), Start battle and Report a result; the links to the campaign's other pages
+ * (`OverviewLinks`), the standings, the latest battles with their moments, the chronicle and the
+ * open bounties. What waits on you (stuck battles, results to answer) is under the links on the
+ * web, above them on a phone. While you have a battle, Start battle takes you there. On a phone the
+ * sections are tabs, Standings first.
  */
 export default function Overview() {
   const { id } = useParams();
@@ -99,6 +97,13 @@ export default function Overview() {
       showCampaignPoints={Boolean(campaign.enable_campaign_points)}
     />
   );
+  const links = (
+    <OverviewLinks
+      campaign={campaign}
+      canManageRules={capabilities.manage_campaign_rules}
+      isMobile={isMobile}
+    />
+  );
   const recent = (
     <BattleRows
       battles={history.slice(0, RECENT)}
@@ -117,50 +122,31 @@ export default function Overview() {
   );
   return (
     <div className={cn("flex flex-col", isMobile ? "gap-3 pb-6" : "gap-[26px] pb-14")}>
-      {/* the web's is in the bar (CampaignLayout) */}
-      {isMobile ? (
-        <ReadinessBar
-          players={players}
-          battleTurn={campaign.battle_turn}
-          userId={user?.id}
-          isMobile
-        />
-      ) : null}
-      <OverviewHeader
-        campaign={campaign}
+      <OverviewMasthead
         isMobile={isMobile}
-        battle={yourBattle}
-        canStartBattle={capabilities.start_battle}
-        onStartBattle={() => openBattleDialog("start_battle")}
-        onReportResult={() => openBattleDialog("report_result")}
-      />
-      <OverviewNotices campaignId={campaignId} managesBattles={capabilities.manage_battles} />
-      {/* two to a row on a phone (William, 25 Nov 2026), one left over taking the row; one row on the web */}
-      <div
-        data-testid="overview-links"
-        className={cn(
-          isMobile
-            ? "grid grid-cols-2 gap-x-3 [&>*:last-child:nth-child(odd)]:col-span-2 [&>*]:min-w-0"
-            : "grid gap-x-4 [grid-template-columns:repeat(auto-fit,minmax(180px,1fr))]"
-        )}
+        burning={players.some((player) => player.battle_fighting)}
       >
-        <CampaignRulesLink campaignId={campaignId} canManage={capabilities.manage_campaign_rules} />
-        <OverviewLink
-          to={`/campaigns/${campaignId}/scenarios`}
-          label="Scenarios"
-          icon={BookOpenText}
-        />
-        {campaign.enable_encampments ? (
-          <OverviewLink
-            to={`/campaigns/${campaignId}/encampments`}
-            label="Encampments"
-            icon={Tent}
+        {/* the web's is in the bar (CampaignLayout) */}
+        {isMobile ? (
+          <ReadinessBar
+            players={players}
+            battleTurn={campaign.battle_turn}
+            userId={user?.id}
+            isMobile
           />
         ) : null}
-        {campaign.enable_map ? (
-          <OverviewLink to={`/campaigns/${campaignId}/map`} label="Campaign map" icon={MapPinned} />
-        ) : null}
-      </div>
+        <OverviewHeader
+          campaign={campaign}
+          isMobile={isMobile}
+          battle={yourBattle}
+          canStartBattle={capabilities.start_battle}
+          onStartBattle={() => openBattleDialog("start_battle")}
+          onReportResult={() => openBattleDialog("report_result")}
+        />
+        {isMobile ? null : links}
+      </OverviewMasthead>
+      <OverviewNotices campaignId={campaignId} managesBattles={capabilities.manage_battles} />
+      {isMobile ? links : null}
       {isMobile ? (
         <>
           {/* each tab as wide as its name and a share of what is left, so Chronicle with its gem

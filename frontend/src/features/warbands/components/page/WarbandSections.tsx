@@ -63,7 +63,7 @@ export default function WarbandSections(props: WarbandSectionsProps) {
             {props.rosterTop}
             {canEdit ? (
               <HealthCheck
-                warbandId={warbandId}
+                key={warbandId}
                 lines={sheet.health}
                 settingsPath={
                   workshop ? undefined : `/campaigns/${campaignId}/settings?section=warband`

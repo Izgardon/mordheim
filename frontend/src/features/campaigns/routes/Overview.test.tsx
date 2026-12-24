@@ -417,6 +417,34 @@ describe("the overview's Encampments and Campaign map links", () => {
   });
 });
 
+// William, 24 Dec 2026, picking the skyline's mock-up: "1. lets go"
+describe("the city behind the overview's header", () => {
+  const skyline = async () => {
+    await screen.findByRole("button", { name: "Report a result" });
+    return document.querySelector("[data-skyline]")?.getAttribute("data-skyline");
+  };
+
+  it("burns while a player fights a battle", async () => {
+    fakeApi.on(`GET ${BASE}/players/`, [
+      PLAYERS[0],
+      { ...PLAYERS[1], battle_busy: true, battle_fighting: true },
+    ]);
+    renderApp(BASE);
+
+    expect(await skyline()).toBe("burning");
+  });
+
+  it("stands at dusk while a battle is only being set up or in its post battle", async () => {
+    fakeApi.on(`GET ${BASE}/players/`, [
+      { ...PLAYERS[0], battle_busy: true, battle_busy_participant_status: "invited" },
+      { ...PLAYERS[1], battle_busy: true, battle_busy_participant_status: "finished_battle" },
+    ]);
+    renderApp(BASE);
+
+    expect(await skyline()).toBe("dusk");
+  });
+});
+
 describe("the overview's ⋯ menu", () => {
   it('offers no export (William, 2 Dec 2026: "Lets also remove export campaign option for now")', async () => {
     const user = setupUser();

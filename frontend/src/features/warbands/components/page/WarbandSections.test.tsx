@@ -136,7 +136,8 @@ describe("the warband page's sections", () => {
   });
 
   // William, 2 Dec 2026, feature idea 9: what's off, first on the Roster tab
-  it("heads the Roster tab with the health check's lines from the sheet", () => {
+  it("heads the Roster tab with the health check's lines from the sheet", async () => {
+    const user = setupUser();
     show({
       ...sheet,
       health: [
@@ -149,6 +150,7 @@ describe("the warband page's sections", () => {
     } as typeof sheet);
 
     const card = screen.getByRole("region", { name: "Needs attention" });
+    await user.click(within(card).getByRole("button", { name: /Needs attention/ }));
     expect(card).toHaveTextContent("Konrad Adler: 1 skill to choose.");
     expect(card.compareDocumentPosition(screen.getByRole("region", { name: "Resources" }))).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING

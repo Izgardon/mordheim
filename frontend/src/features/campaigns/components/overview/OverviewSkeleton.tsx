@@ -9,7 +9,14 @@ import {
 import { useMediaQuery } from "@/lib/use-media-query";
 import { cn } from "@/lib/utils";
 
-import { OVERVIEW_ASIDE, OVERVIEW_BODY, OVERVIEW_DIVIDED, OVERVIEW_MAIN } from "./overview-layout";
+import {
+  OVERVIEW_ASIDE,
+  OVERVIEW_BODY,
+  OVERVIEW_DIVIDED,
+  OVERVIEW_MAIN,
+  overviewLinks,
+} from "./overview-layout";
+import OverviewMasthead from "./OverviewMasthead";
 
 /** Chronicle entries while they load: the kind's bar, then three lines, under hairlines. */
 export function ChronicleBones({ isMobile, rows = 5 }: { isMobile: boolean; rows?: number }) {
@@ -59,17 +66,14 @@ export function ReadinessBones() {
 /** The links row: the campaign rules and the scenarios, two to a row on a phone, one on the web. */
 function LinkBones({ isMobile }: { isMobile: boolean }) {
   return (
-    <div
-      className={
-        isMobile
-          ? "grid grid-cols-2 gap-x-3"
-          : "grid gap-x-4 [grid-template-columns:repeat(auto-fit,minmax(180px,1fr))]"
-      }
-    >
+    <div className={overviewLinks(isMobile)}>
       {[0, 1].map((index) => (
         <div
           key={index}
-          className="flex min-h-[52px] items-center gap-2.5 border-y border-line px-1"
+          className={cn(
+            "flex items-center gap-2.5",
+            isMobile ? "min-h-11 border-y border-line px-1" : "min-h-[52px] px-4"
+          )}
         >
           <Bone className="h-4 w-4 shrink-0" />
           <Bone className="h-2.5 w-24" />
@@ -83,18 +87,20 @@ function LinkBones({ isMobile }: { isMobile: boolean }) {
 function PhoneOverview() {
   return (
     <SkeletonPage label="Loading the overview" className="flex flex-col gap-3 pb-6">
-      <div className="flex flex-col gap-2">
-        <div className="flex items-center justify-between">
-          <Bone className="h-2.5 w-28" />
-          <Bone className="h-4 w-24" />
+      <OverviewMasthead isMobile>
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center justify-between">
+            <Bone className="h-2.5 w-28" />
+            <Bone className="h-4 w-24" />
+          </div>
+          <Chips count={3} className="h-[34px] w-28" />
         </div>
-        <Chips count={3} className="h-[34px] w-28" />
-      </div>
-      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_44px] gap-2">
-        <Bone className="h-12" />
-        <Bone className="h-12" />
-        <Bone className="h-12" />
-      </div>
+        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_44px] gap-2">
+          <Bone className="h-12" />
+          <Bone className="h-12" />
+          <Bone className="h-12" />
+        </div>
+      </OverviewMasthead>
       <LinkBones isMobile />
       <div className="grid grid-cols-4 border-b border-line">
         {[0, 1, 2, 3].map((index) => (
@@ -118,8 +124,10 @@ export default function OverviewSkeleton() {
   if (isMobile) return <PhoneOverview />;
   return (
     <SkeletonPage label="Loading the overview" className="flex flex-col gap-[26px] pb-14">
-      <SkeletonHeader buttons={2} />
-      <LinkBones isMobile={false} />
+      <OverviewMasthead isMobile={false}>
+        <SkeletonHeader buttons={2} />
+        <LinkBones isMobile={false} />
+      </OverviewMasthead>
       <div className={OVERVIEW_BODY}>
         <div className={OVERVIEW_MAIN}>
           <section className="flex flex-col gap-3">

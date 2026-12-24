@@ -1,6 +1,6 @@
 /**
  * The warband's health check (William, 2 Dec 2026, feature idea 9): the server's warnings in one
- * card, each leading where it is fixed, folded or not as this browser remembers per warband.
+ * card, each leading where it is fixed, folded until it is opened.
  */
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
@@ -44,7 +44,6 @@ const show = (props: Partial<Parameters<typeof HealthCheck>[0]> = {}) =>
           element={
             <>
               <HealthCheck
-                warbandId={9}
                 lines={LINES}
                 settingsPath="/campaigns/7/settings?section=warband"
                 {...props}
@@ -59,10 +58,11 @@ const show = (props: Partial<Parameters<typeof HealthCheck>[0]> = {}) =>
     </MemoryRouter>
   );
 
+const card = () => screen.getByRole("button", { name: /Needs attention/ });
+
 describe("the warband's health check", () => {
   const scrolled = vi.fn();
   beforeEach(() => {
-    localStorage.clear();
     Element.prototype.scrollIntoView = scrolled;
     vi.stubGlobal("requestAnimationFrame", (run: FrameRequestCallback) => {
       run(0);
@@ -74,13 +74,28 @@ describe("the warband's health check", () => {
     scrolled.mockReset();
   });
 
-  it("lists the server's lines and how many", () => {
+  // William, 24 Dec 2026: "lets just make the 8 issues minimised on entry"
+  it("says how many there are, folded, and lists the server's lines once opened", async () => {
+    const user = setupUser();
     show();
 
-    expect(screen.getByRole("button", { name: /Needs attention/ })).toHaveTextContent(
-      "4 things to look at"
-    );
+    expect(card()).toHaveTextContent("4 things to look at");
+    expect(card()).toHaveAttribute("aria-expanded", "false");
+    for (const line of LINES) expect(screen.queryByText(line.message)).toBeNull();
+
+    await user.click(card());
+    expect(card()).toHaveAttribute("aria-expanded", "true");
     for (const line of LINES) expect(screen.getByText(line.message)).toBeInTheDocument();
+  });
+
+  it("is folded again on the next visit, however it was left", async () => {
+    const user = setupUser();
+    const first = show();
+    await user.click(card());
+    first.unmount();
+
+    show();
+    expect(card()).toHaveAttribute("aria-expanded", "false");
   });
 
   it("shows nothing with nothing to say", () => {
@@ -92,6 +107,7 @@ describe("the warband's health check", () => {
   it("opens a unit's card, in its Edit form where the fix is, and scrolls to it", async () => {
     const user = setupUser();
     show();
+    await user.click(card());
 
     await user.click(screen.getByRole("button", { name: "Magnus: 1 spell to choose." }));
     expect(screen.getByTestId("where")).toHaveTextContent("/campaigns/7/warband?unit=hero-12");
@@ -104,6 +120,7 @@ describe("the warband's health check", () => {
   it("scrolls to a roster section, and leads to the most warriors setting", async () => {
     const user = setupUser();
     show();
+    await user.click(card());
 
     await user.click(screen.getByRole("button", { name: /7 heroes/ }));
     expect(scrolled).toHaveBeenCalledTimes(1);
@@ -116,43 +133,9 @@ describe("the warband's health check", () => {
     const onSettings = vi.fn();
     const user = setupUser();
     show({ settingsPath: undefined, onSettings });
+    await user.click(card());
 
     await user.click(screen.getByRole("button", { name: /warband size is 15/ }));
     expect(onSettings).toHaveBeenCalledTimes(1);
-  });
-
-  it("remembers it folded for this warband", async () => {
-    const user = setupUser();
-    const first = show();
-
-    await user.click(screen.getByRole("button", { name: /Needs attention/ }));
-    expect(screen.queryByText("Magnus: 1 spell to choose.")).toBeNull();
-    first.unmount();
-
-    show();
-    expect(screen.getByRole("button", { name: /Needs attention/ })).toHaveAttribute(
-      "aria-expanded",
-      "false"
-    );
-    show({ warbandId: 10 });
-    expect(screen.getAllByRole("button", { name: /Needs attention/ })[1]).toHaveAttribute(
-      "aria-expanded",
-      "true"
-    );
-  });
-
-  it("still works where the browser keeps nothing", async () => {
-    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
-      throw new Error("blocked");
-    });
-    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
-      throw new Error("blocked");
-    });
-    const user = setupUser();
-    show();
-
-    await user.click(screen.getByRole("button", { name: /Needs attention/ }));
-    expect(screen.queryByText("Magnus: 1 spell to choose.")).toBeNull();
-    vi.restoreAllMocks();
   });
 });
