@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
-import { SearchCombobox } from "@/components/ui/search-select";
+import { SearchCombobox, SearchSelect } from "@/components/ui/search-select";
 import { useSettingsById } from "@/features/campaigns/api/settings-queries";
 import { spellOption, warnedLast } from "@/features/catalogue/search-options";
 import type { Spell } from "@/features/spells/types/spell-types";
@@ -28,8 +28,9 @@ const fold = (text?: string | null) => (text ?? "").trim().toLowerCase();
  * still pickable. A spell with no roll ("–") is never rolled, only clicked. A roll with no spell on
  * it is rolled again (William, 27 Nov 2026, of the three-spell lores on a D6: "a 4 to 6 is rolled
  * again"): the Roll button rolls until it lands on one, and a typed one says to roll again. With
- * no lore of his yet any lore will do, with a warning. "Pick instead" chooses any spell by hand,
- * with a warning.
+ * no lore of his yet any lore will do, with a warning, from a searchable dropdown (William,
+ * 24 Dec 2026: "its just a massive list of all the lores"). "Pick instead" chooses any spell by
+ * hand, with a warning.
  */
 export default function SpellPicker({
   campaignId,
@@ -70,6 +71,11 @@ export default function SpellPicker({
     const result = lore && next !== null ? spellRollResult(table, known, next) : null;
     setMissed(next !== null && !result ? next : null);
     onChange(result && lore ? { mode: "roll", lore, roll: next!, ...result } : null);
+  };
+  const pickLore = (name: string | null) => {
+    setLore(name);
+    setMissed(null);
+    onChange(null);
   };
   /** A D6 rolled until it lands on a spell of the table. */
   const rollSpell = () => {
@@ -117,31 +123,39 @@ export default function SpellPicker({
 
   return (
     <div className="flex flex-col gap-2">
-      {own.length ? null : (
-        <span className="text-xs font-semibold text-danger">They know no lore yet: any lore</span>
+      {own.length ? (
+        <div role="group" aria-label="Lores" className="flex flex-wrap gap-1.5">
+          {[...lores, ...(all ? others : [])].map((name) => (
+            <Chip
+              key={name}
+              pressed={lore === name}
+              className={lores.includes(name) ? undefined : "opacity-60"}
+              title={lores.includes(name) ? undefined : "Not one of their lores"}
+              onClick={() => pickLore(name)}
+            >
+              {name}
+            </Chip>
+          ))}
+          {others.length ? (
+            <Chip pressed={all} onClick={() => setAll(!all)}>
+              Show all
+            </Chip>
+          ) : null}
+        </div>
+      ) : (
+        <>
+          <span className="text-xs font-semibold text-danger">They know no lore yet: any lore</span>
+          <SearchSelect
+            label="Lore"
+            placeholder="Search lores"
+            emptyText="No lore matches."
+            options={lores.map((name) => ({ id: name, title: name }))}
+            limit={lores.length}
+            value={lore ? { id: lore, title: lore } : null}
+            onChange={(option) => pickLore(option?.title ?? null)}
+          />
+        </>
       )}
-      <div role="group" aria-label="Lores" className="flex flex-wrap gap-1.5">
-        {[...lores, ...(own.length && all ? others : [])].map((name) => (
-          <Chip
-            key={name}
-            pressed={lore === name}
-            className={lores.includes(name) ? undefined : "opacity-60"}
-            title={lores.includes(name) ? undefined : "Not one of their lores"}
-            onClick={() => {
-              setLore(name);
-              setMissed(null);
-              onChange(null);
-            }}
-          >
-            {name}
-          </Chip>
-        ))}
-        {own.length && others.length ? (
-          <Chip pressed={all} onClick={() => setAll(!all)}>
-            Show all
-          </Chip>
-        ) : null}
-      </div>
       {lore && !lores.includes(lore) ? (
         <span className="text-xs font-semibold text-danger">Not one of their lores</span>
       ) : null}

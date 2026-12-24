@@ -118,6 +118,57 @@ describe("Their lores first", () => {
   });
 });
 
+// William, 24 Dec 2026: "its just a massive list of all the lores, it should be a searchable
+// dropdown instead"
+describe("No lore of his yet", () => {
+  const bolt: Spell = { id: 71, name: "Fireball", type: "Lesser Magic", dc: "7", roll: 1 };
+
+  it("offers any lore from a searchable dropdown, and another in its place", async () => {
+    fakeApi.reset();
+    fakeApi.on("GET /spells/?campaign_id=1", [visage, awakening, bolt]);
+    const onChange = vi.fn();
+    renderWithQueryClient(
+      <SpellPicker campaignId={1} known={[]} value={null} onChange={onChange} />
+    );
+    const user = setupUser();
+    expect(screen.getByText("They know no lore yet: any lore")).toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Lores" })).toBeNull();
+    expect(screen.queryByRole("listbox")).toBeNull();
+
+    await user.click(screen.getByRole("combobox", { name: "Lore" }));
+    expect(await screen.findByRole("option", { name: LORE })).toBeInTheDocument();
+    await user.type(screen.getByRole("combobox", { name: "Lore" }), "lesser");
+    expect(screen.getAllByRole("option").map((row) => row.textContent)).toEqual(["Lesser Magic"]);
+    await user.click(screen.getByRole("option", { name: "Lesser Magic" }));
+
+    expect(screen.queryByRole("listbox")).toBeNull();
+    const table = screen.getByRole("table", { name: "Lesser Magic spells" });
+    await user.click(within(table).getByRole("button", { name: "Fireball" }));
+    expect(onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ mode: "roll", lore: "Lesser Magic", roll: 1, spell: bolt })
+    );
+
+    await user.click(screen.getByRole("button", { name: "Lore: Lesser Magic" }));
+    await user.click(screen.getByRole("option", { name: LORE }));
+    expect(screen.getByRole("table", { name: `${LORE} spells` })).toBeInTheDocument();
+    expect(onChange).toHaveBeenLastCalledWith(null);
+  });
+
+  it("lists every lore, however many there are", async () => {
+    fakeApi.reset();
+    fakeApi.on(
+      "GET /spells/?campaign_id=1",
+      Array.from({ length: 90 }, (_, n) => ({ ...bolt, id: 100 + n, type: `Lore ${n}` }))
+    );
+    renderWithQueryClient(
+      <SpellPicker campaignId={1} known={[]} value={null} onChange={vi.fn()} />
+    );
+    await setupUser().click(screen.getByRole("combobox", { name: "Lore" }));
+    await screen.findByRole("option", { name: "Lore 89" });
+    expect(screen.getAllByRole("option")).toHaveLength(90);
+  });
+});
+
 describe("A lore shorter than its die", () => {
   const THESPIAN = "Thespian Magic";
   const lines: Spell[] = [1, 2, 3].map((roll) => ({

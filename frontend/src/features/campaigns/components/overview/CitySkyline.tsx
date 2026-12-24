@@ -34,6 +34,9 @@ const BURNING: typeof DUSK = {
   light: "#f0a35e",
 };
 
+/** The comet's wyrdstone green (William, 24 Dec 2026), the theme's one: its tails, then its star. */
+const COMET = { tail: "#62c46f", star: "#d9f7d6" };
+
 /** Mordheim's skyline under the twin-tailed comet, filling its box; alight while `burning`. */
 export default function CitySkyline({ burning }: { burning: boolean }) {
   const id = useId().replace(/:/g, "");
@@ -58,15 +61,15 @@ export default function CitySkyline({ burning }: { burning: boolean }) {
           <stop offset="1" stopColor={ink.haze} stopOpacity=".34" />
         </linearGradient>
         <linearGradient id={`${id}-tail`} x1="0" y1="1" x2="1" y2="0">
-          <stop offset="0" stopColor="#e9c58e" />
-          <stop offset="1" stopColor="#e9c58e" stopOpacity="0" />
+          <stop offset="0" stopColor={COMET.tail} />
+          <stop offset="1" stopColor={COMET.tail} stopOpacity="0" />
         </linearGradient>
       </defs>
       <rect width={SKYLINE_WIDTH} height={SKYLINE_HEIGHT} fill={`url(#${id}-sky)`} />
       <g transform={`translate(${LANDMARKS_AT} 0)`}>
         <path d={TAILS[0]} fill={`url(#${id}-tail)`} opacity=".8" />
         <path d={TAILS[1]} fill={`url(#${id}-tail)`} opacity=".5" />
-        <path d={STAR} fill="#f3ead8" />
+        <path d={STAR} fill={COMET.star} />
       </g>
       <path d={FAR.outline} fill={ink.far} />
       <rect y="120" width={SKYLINE_WIDTH} height="140" fill={`url(#${id}-haze)`} />
