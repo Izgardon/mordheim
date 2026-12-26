@@ -1,7 +1,7 @@
 /**
  * The Campaign rules page (William, 7 Nov 2026: "campaign wide rules that are not house rules ...
- * admin only"; 19 Nov 2026: three lists, each row its own modal, related rules under umbrellas),
- * on the real routes over the fake API server: every member reads the campaign's rules, its battle
+ * admin only"; 19 Nov 2026: three lists, related rules under umbrellas; 24 Dec 2026: a row opens in
+ * place on the web, in its own modal on a phone), on the real routes over the fake API server: every member reads the campaign's rules, its battle
  * rules and its charts; the owner and admins add, edit, move and delete all three.
  */
 import { screen, waitFor, within } from "@testing-library/react";
@@ -26,7 +26,8 @@ vi.mock("@/lib/api-client", async (importOriginal) => ({
   apiRequest: (await import("@/test/fake-api")).fakeApi.apiRequest,
 }));
 vi.mock("@/lib/realtime/client", async () => (await import("@/test/fake-realtime")).fakeClient);
-vi.mock("@/lib/use-media-query", () => ({ useMediaQuery: () => false }));
+const screenIs = vi.hoisted(() => ({ phone: false }));
+vi.mock("@/lib/use-media-query", () => ({ useMediaQuery: () => screenIs.phone }));
 
 const PAGE = `/campaigns/${CAMPAIGN_ID}/campaign-rules`;
 const RULES = `/campaigns/${CAMPAIGN_ID}/campaign-rules/`;
@@ -43,6 +44,9 @@ const rule = (
   chart: null,
   ...overrides,
 });
+
+/** The row a rule or chart is read in: its button's list item. */
+const rowOf = (button: HTMLElement) => button.closest("li") as HTMLElement;
 
 const comet = rule({ id: 3, title: "The Comet's Fall", body: "Each night a shard falls." });
 const curfew = rule({
@@ -97,6 +101,7 @@ const monsters: CampaignChart = {
 };
 
 beforeEach(() => {
+  screenIs.phone = false;
   localStorage.clear();
   fakeApi.reset();
   fakeRealtime.reset();
@@ -129,7 +134,32 @@ describe("The Campaign rules page", () => {
     );
   });
 
-  it("opens a lone rule in its own modal, and an umbrella's rules together in one", async () => {
+  // William, 24 Dec 2026: "on web can campaign rules open as an expand within the table"
+  it("opens a rule in its row on the web, an umbrella's rules together, one row at a time", async () => {
+    fakeApi.on(`GET /campaigns/${CAMPAIGN_ID}/`, campaignFor("player"));
+    const user = setupUser();
+    renderApp(PAGE);
+
+    const lone = await screen.findByRole("button", { name: /^Curfew/ });
+    expect(lone).toHaveAttribute("aria-expanded", "false");
+    await user.click(lone);
+    expect(within(rowOf(lone)).getByText(curfew.body)).toBeInTheDocument();
+    expect(within(rowOf(lone)).queryByRole("button", { name: /^Edit/ })).toBeNull();
+    expect(screen.queryByRole("dialog")).toBeNull();
+
+    const weather = screen.getByRole("button", { name: /^Weather/ });
+    await user.click(weather);
+    expect(within(rowOf(weather)).getByText(fog.body)).toBeInTheDocument();
+    expect(within(rowOf(weather)).getByText(hail.body)).toBeInTheDocument();
+    expect(screen.queryByText(curfew.body)).toBeNull();
+
+    await user.click(weather);
+    expect(weather).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByText(fog.body)).toBeNull();
+  });
+
+  it("opens each in its own modal on a phone, an umbrella's rules together in one", async () => {
+    screenIs.phone = true;
     fakeApi.on(`GET /campaigns/${CAMPAIGN_ID}/`, campaignFor("player"));
     const user = setupUser();
     renderApp(PAGE);
@@ -148,19 +178,19 @@ describe("The Campaign rules page", () => {
     expect(within(both).getByText(hail.body)).toBeInTheDocument();
   });
 
-  it("shows a rule's own table inside its modal, and not in the Charts list", async () => {
+  it("shows a rule's own table in its row, and not in the Charts list", async () => {
     fakeApi.on(`GET /campaigns/${CAMPAIGN_ID}/`, campaignFor("player"));
     const user = setupUser();
     renderApp(PAGE);
 
-    await user.click(await screen.findByRole("button", { name: /^Northern wind/ }));
+    const wind = await screen.findByRole("button", { name: /^Northern wind/ });
+    await user.click(wind);
 
-    const modal = await screen.findByRole("dialog", { name: "Northern wind" });
-    expect(within(modal).getByText("A storm rolls in.")).toBeInTheDocument();
-    expect(within(modal).getByRole("cell", { name: "Squall" })).toBeInTheDocument();
-    expect(within(modal).getByText("The powder stays wet.")).toBeInTheDocument();
+    const open = within(rowOf(wind));
+    expect(open.getByText("A storm rolls in.")).toBeInTheDocument();
+    expect(open.getByRole("cell", { name: "Squall" })).toBeInTheDocument();
+    expect(open.getByText("The powder stays wet.")).toBeInTheDocument();
     // the Charts list holds the reference charts only
-    await user.click(within(modal).getByRole("button", { name: "Close" }));
     expect(screen.queryByRole("button", { name: /^Northern wind.*results/ })).toBeNull();
   });
 
@@ -180,18 +210,19 @@ describe("The Campaign rules page", () => {
     expect(screen.queryByRole("button", { name: /^Weather/ })).toBeNull();
   });
 
-  it("shows a chart's results, its dice and its note in its modal", async () => {
+  it("shows a chart's results, its dice and its note in its row", async () => {
     fakeApi.on(`GET /campaigns/${CAMPAIGN_ID}/`, campaignFor("player"));
     const user = setupUser();
     renderApp(PAGE);
 
-    await user.click(await screen.findByRole("button", { name: /^Monster encounters/ }));
+    const chart = await screen.findByRole("button", { name: /^Monster encounters/ });
+    await user.click(chart);
 
-    const modal = await screen.findByRole("dialog", { name: "Monster encounters" });
-    expect(within(modal).getByText(monsters.description)).toBeInTheDocument();
-    expect(within(modal).getByRole("columnheader", { name: "2D6" })).toBeInTheDocument();
-    expect(within(modal).getByRole("cell", { name: "Colossal Squig" })).toBeInTheDocument();
-    expect(within(modal).getByText("Add 1 at night.")).toBeInTheDocument();
+    const open = within(rowOf(chart));
+    expect(open.getByText(monsters.description)).toBeInTheDocument();
+    expect(open.getByRole("columnheader", { name: "2D6" })).toBeInTheDocument();
+    expect(open.getByRole("cell", { name: "Colossal Squig" })).toBeInTheDocument();
+    expect(open.getByText("Add 1 at night.")).toBeInTheDocument();
   });
 
   it("finds a chart by one of its results, and a battle rule by its umbrella", async () => {
@@ -232,11 +263,11 @@ describe("The Campaign rules page", () => {
       umbrella: "Weather",
       kind: "battle",
     });
-    const modal = await screen.findByRole("dialog", { name: "Weather" });
-    expect(within(modal).getByText("Nobody may run.")).toBeInTheDocument();
+    const row = rowOf(await screen.findByRole("button", { name: /^Weather/, expanded: true }));
+    expect(within(row).getByText("Nobody may run.")).toBeInTheDocument();
   });
 
-  it("lets an admin edit a rule and move it from inside its modal", async () => {
+  it("lets an admin edit a rule and move it from its open row", async () => {
     fakeApi.on(`GET /campaigns/${CAMPAIGN_ID}/`, campaignFor("admin"));
     fakeApi.on(`PUT ${RULES}order/`, () => [
       { ...curfew, order: 0 },
@@ -250,26 +281,27 @@ describe("The Campaign rules page", () => {
     renderApp(PAGE);
 
     await user.click(await screen.findByRole("button", { name: /^Curfew/ }));
-    const modal = await screen.findByRole("dialog", { name: "Curfew" });
-    await user.click(within(modal).getByRole("button", { name: "Move up" }));
+    const open = () =>
+      within(rowOf(screen.getByRole("button", { name: /^Curfew/, expanded: true })));
+    await user.click(open().getByRole("button", { name: "Move up" }));
 
     await waitFor(() =>
       expect(fakeApi.bodyOf(`PUT ${RULES}order/`)).toEqual({ ids: [4, 3, 5, 6, 8] })
     );
 
     // the moves' quiet key, not an iron one (William, 7 Dec 2026)
-    const edit = within(modal).getByRole("button", { name: "Edit Curfew" });
-    expect(edit.className).toBe(within(modal).getByRole("button", { name: "Move up" }).className);
+    const edit = open().getByRole("button", { name: "Edit Curfew" });
+    expect(edit.className).toBe(open().getByRole("button", { name: "Move up" }).className);
     await user.click(edit);
-    // the form takes over the rule's modal, with the way back to it (William, 7 Dec 2026)
     const dialog = await findView("Edit the rule");
-    expect(within(dialog).getByRole("button", { name: "Back to Curfew" })).toBeVisible();
     await user.clear(within(dialog).getByLabelText("Title"));
     await user.type(within(dialog).getByLabelText("Title"), "Curfew Bell");
     await user.click(within(dialog).getByRole("button", { name: "Save changes" }));
 
-    // the row it opened is its own, so the modal it is read in takes the new title with it
-    expect(await screen.findByRole("dialog", { name: "Curfew Bell" })).toBeInTheDocument();
+    // the row stays open under its new title
+    expect(
+      await screen.findByRole("button", { name: /^Curfew Bell/, expanded: true })
+    ).toBeInTheDocument();
     expect(fakeApi.bodyOf(`PATCH ${RULES}4/`)).toEqual({
       title: "Curfew Bell",
       body: curfew.body,

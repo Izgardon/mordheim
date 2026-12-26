@@ -56,6 +56,17 @@ afterEach(() => {
 });
 
 describe("The Encampments page", () => {
+  // William, 24 Dec 2026: "can we have that city background on all campaign section pages"
+  it("stands under the city's skyline, which burns while a battle is being fought", async () => {
+    fakeApi.on(`GET /campaigns/${CAMPAIGN_ID}/players/`, [{ id: 2, battle_fighting: true }]);
+    openAs("player");
+
+    await screen.findByRole("button", { name: /Marienburg city/ });
+    await waitFor(() =>
+      expect(document.querySelector("[data-skyline]")).toHaveAttribute("data-skyline", "burning")
+    );
+  });
+
   it("shows the holding rules, then each group's encampments and who holds them", async () => {
     const user = setupUser();
     openAs("player");

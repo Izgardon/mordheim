@@ -6,6 +6,7 @@ import { useMediaQuery } from "@/lib/use-media-query";
 import { cn } from "@/lib/utils";
 
 import { campaignCapabilities } from "../capabilities";
+import CampaignMasthead from "../components/masthead/CampaignMasthead";
 import type { CampaignLayoutContext } from "./CampaignLayout";
 
 /**
@@ -25,7 +26,10 @@ export default function Encampments() {
   const opened = Number(params.get("open"));
 
   return (
-    <div className={cn("flex flex-col", isMobile ? "gap-3 pb-6" : "gap-6 pb-14")}>
+    <CampaignMasthead
+      campaignId={campaign.id}
+      className={cn(isMobile ? "gap-3 pb-6" : "gap-6 pb-14")}
+    >
       {isMobile ? null : (
         <header className="flex flex-col gap-1.5">
           <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-brass">
@@ -50,6 +54,6 @@ export default function Encampments() {
           Encampments are switched off for this campaign.
         </p>
       )}
-    </div>
+    </CampaignMasthead>
   );
 }

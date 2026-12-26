@@ -2,6 +2,7 @@ import { useOutletContext } from "react-router-dom";
 
 import { TitleRule } from "@/components/ui/section-title";
 import { campaignCapabilities } from "@/features/campaigns/capabilities";
+import CampaignMasthead from "@/features/campaigns/components/masthead/CampaignMasthead";
 import type { CampaignLayoutContext } from "@/features/campaigns/routes/CampaignLayout";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { cn } from "@/lib/utils";
@@ -20,7 +21,10 @@ export default function CampaignMap() {
     return <p className="text-sm text-muted-foreground">No record of this campaign.</p>;
 
   return (
-    <div className={cn("flex flex-col", isMobile ? "gap-3 pb-4" : "gap-5 pb-8")}>
+    <CampaignMasthead
+      campaignId={campaign.id}
+      className={cn(isMobile ? "gap-3 pb-4" : "gap-5 pb-8")}
+    >
       {isMobile ? null : (
         <header className="flex flex-col gap-1.5">
           <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-brass">
@@ -44,6 +48,6 @@ export default function CampaignMap() {
           The map is switched off for this campaign.
         </p>
       )}
-    </div>
+    </CampaignMasthead>
   );
 }

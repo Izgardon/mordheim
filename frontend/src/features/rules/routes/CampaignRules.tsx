@@ -18,8 +18,8 @@ import { useCampaignRuleWrites } from "../hooks/useCampaignRuleWrites";
 /**
  * Campaign rules (William, 7 Nov 2026: "campaign wide rules that are not house rules ... admin
  * only"): three lists on one page (William, 19 Nov 2026) — the campaign's own rules, its battle
- * rules and its charts. Every row opens its own modal, and the rules or charts sharing an umbrella
- * are one row that opens them together. Its owner and admins (`manage_campaign_rules`) add, edit,
+ * rules and its charts. Every row opens in place on the web and in its own modal on a phone, and the
+ * rules or charts sharing an umbrella are one row that opens them together. Its owner and admins (`manage_campaign_rules`) add, edit,
  * move and delete all three.
  */
 export default function CampaignRules() {
@@ -42,6 +42,7 @@ export default function CampaignRules() {
     canManage,
     openKey: params.openId,
     onOpen: (key: string) => params.reveal(key),
+    onToggle: params.toggle,
     onClose: params.close,
     isMobile,
   };

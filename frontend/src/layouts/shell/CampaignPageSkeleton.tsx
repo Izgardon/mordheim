@@ -1,10 +1,14 @@
 import AftermathSkeleton from "@/features/battles/components/aftermath/AftermathSkeleton";
 import BattleSkeleton from "@/features/battles/components/battle/BattleSkeleton";
+import CityBackdrop from "@/features/campaigns/components/masthead/CityBackdrop";
 import BattlesSkeleton from "@/features/campaigns/components/overview/BattlesSkeleton";
 import OverviewSkeleton from "@/features/campaigns/components/overview/OverviewSkeleton";
 import SettingsSkeleton from "@/features/campaigns/components/settings/SettingsSkeleton";
 import ReferenceSkeleton from "@/features/reference/ReferenceSkeleton";
 import WarbandSkeleton from "@/features/warbands/components/page/WarbandSkeleton";
+
+/** The rail's Campaign section after the overview: under the city's skyline (`CampaignMasthead`). */
+const UNDER_THE_CITY = ["scenarios", "encampments", "map"];
 
 /**
  * The skeleton of the campaign page at `pathname` (`/campaigns/:id/...`): what the shell shows
@@ -21,5 +25,12 @@ export default function CampaignPageSkeleton({ pathname }: { pathname: string })
   }
   if (section === "warband" || section === "warbands") return <WarbandSkeleton />;
   if (section === "settings") return <SettingsSkeleton />;
+  if (UNDER_THE_CITY.includes(section)) {
+    return (
+      <CityBackdrop>
+        <ReferenceSkeleton />
+      </CityBackdrop>
+    );
+  }
   return <ReferenceSkeleton />;
 }

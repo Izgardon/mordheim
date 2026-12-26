@@ -116,12 +116,12 @@ export default function MapExplorer({
   if (query.isError && !page) {
     return <ErrorState message="Couldn't load the map." onRetry={() => void query.refetch()} />;
   }
-  // the map's rules take a line of pills above it, which the frame leaves room for
+  // the frame leaves room for the city's skyline at the page's head, and for the line of pills the
+  // map's rules take above it
   const pills = Boolean(page?.rules.length) || (canManageRules && editing);
-  const frameHeight = cn(
-    pills ? "h-[calc(100dvh-276px)]" : "h-[calc(100dvh-230px)]",
-    isMobile ? "min-h-[360px]" : "min-h-[480px]"
-  );
+  const frameHeight = isMobile
+    ? cn(pills ? "h-[calc(100dvh-348px)]" : "h-[calc(100dvh-302px)]", "min-h-[360px]")
+    : cn(pills ? "h-[calc(100dvh-378px)]" : "h-[calc(100dvh-332px)]", "min-h-[480px]");
 
   return (
     <div className="flex flex-col gap-3">

@@ -9,6 +9,7 @@ import {
 import { useMediaQuery } from "@/lib/use-media-query";
 import { cn } from "@/lib/utils";
 
+import CityBackdrop from "../masthead/CityBackdrop";
 import {
   OVERVIEW_ASIDE,
   OVERVIEW_BODY,
@@ -16,7 +17,6 @@ import {
   OVERVIEW_MAIN,
   overviewLinks,
 } from "./overview-layout";
-import OverviewMasthead from "./OverviewMasthead";
 
 /** Chronicle entries while they load: the kind's bar, then three lines, under hairlines. */
 export function ChronicleBones({ isMobile, rows = 5 }: { isMobile: boolean; rows?: number }) {
@@ -87,7 +87,7 @@ function LinkBones({ isMobile }: { isMobile: boolean }) {
 function PhoneOverview() {
   return (
     <SkeletonPage label="Loading the overview" className="flex flex-col gap-3 pb-6">
-      <OverviewMasthead isMobile>
+      <CityBackdrop className="gap-3">
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between">
             <Bone className="h-2.5 w-28" />
@@ -100,7 +100,7 @@ function PhoneOverview() {
           <Bone className="h-12" />
           <Bone className="h-12" />
         </div>
-      </OverviewMasthead>
+      </CityBackdrop>
       <LinkBones isMobile />
       <div className="grid grid-cols-4 border-b border-line">
         {[0, 1, 2, 3].map((index) => (
@@ -124,10 +124,10 @@ export default function OverviewSkeleton() {
   if (isMobile) return <PhoneOverview />;
   return (
     <SkeletonPage label="Loading the overview" className="flex flex-col gap-[26px] pb-14">
-      <OverviewMasthead isMobile={false}>
+      <CityBackdrop className="gap-5">
         <SkeletonHeader buttons={2} />
         <LinkBones isMobile={false} />
-      </OverviewMasthead>
+      </CityBackdrop>
       <div className={OVERVIEW_BODY}>
         <div className={OVERVIEW_MAIN}>
           <section className="flex flex-col gap-3">

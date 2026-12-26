@@ -13,12 +13,12 @@ import { cn } from "@/lib/utils";
 
 import { useCampaignBattleHistory, useCampaignPlayers } from "../api/campaign-queries";
 import { campaignCapabilities } from "../capabilities";
+import CampaignMasthead from "../components/masthead/CampaignMasthead";
 import BattleRows from "../components/overview/BattleRows";
 import Chronicle from "../components/overview/Chronicle";
 import { buildStandings } from "../components/overview/overview-data";
 import OverviewHeader from "../components/overview/OverviewHeader";
 import OverviewLinks from "../components/overview/OverviewLinks";
-import OverviewMasthead from "../components/overview/OverviewMasthead";
 import OverviewNotices from "../components/overview/OverviewNotices";
 import OverviewSkeleton from "../components/overview/OverviewSkeleton";
 import {
@@ -122,10 +122,7 @@ export default function Overview() {
   );
   return (
     <div className={cn("flex flex-col", isMobile ? "gap-3 pb-6" : "gap-[26px] pb-14")}>
-      <OverviewMasthead
-        isMobile={isMobile}
-        burning={players.some((player) => player.battle_fighting)}
-      >
+      <CampaignMasthead campaignId={campaignId} className={isMobile ? "gap-3" : "gap-5"}>
         {/* the web's is in the bar (CampaignLayout) */}
         {isMobile ? (
           <ReadinessBar
@@ -144,7 +141,7 @@ export default function Overview() {
           onReportResult={() => openBattleDialog("report_result")}
         />
         {isMobile ? null : links}
-      </OverviewMasthead>
+      </CampaignMasthead>
       <OverviewNotices campaignId={campaignId} managesBattles={capabilities.manage_battles} />
       {isMobile ? links : null}
       {isMobile ? (

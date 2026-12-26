@@ -12,6 +12,7 @@ import type { useCampaignRuleWrites } from "../hooks/useCampaignRuleWrites";
 import type { CampaignRule, CampaignRuleKind, CampaignRulePayload } from "../types/rule-types";
 import CampaignRuleFields from "./CampaignRuleFields";
 import CampaignRulesModal from "./CampaignRulesModal";
+import { RuleRowBody } from "./CampaignRowBodies";
 import RuleActions from "./RuleActions";
 import RuleOpenRow from "./RuleOpenRow";
 
@@ -19,8 +20,9 @@ const BLANK: CampaignRulePayload = { title: "", body: "", umbrella: "" };
 
 /**
  * One list of rules on the Campaign rules page: the campaign's own, or its battle rules (William,
- * 19 Nov 2026: "Battle rules should match design of campaign rules"). Each row opens a modal, and
- * the rules sharing an umbrella are one row that opens them together.
+ * 19 Nov 2026: "Battle rules should match design of campaign rules"). Each row opens in
+ * place on the web and in a modal on a phone, and the rules sharing an umbrella are one row that
+ * opens them together.
  */
 export default function RulesSection({
   title,
@@ -32,6 +34,7 @@ export default function RulesSection({
   writes,
   openKey,
   onOpen,
+  onToggle,
   onClose,
   isMobile,
 }: {
@@ -45,6 +48,8 @@ export default function RulesSection({
   /** The row the URL has open, on any of the page's lists. */
   openKey: string | null;
   onOpen: (key: string) => void;
+  /** The web's rows open in place; without it (the Encampments page) they open the modal. */
+  onToggle?: (key: string) => void;
   onClose: () => void;
   isMobile: boolean;
 }) {
@@ -73,6 +78,19 @@ export default function RulesSection({
       }
     );
   };
+  const inPlace = isMobile ? undefined : onToggle;
+  const actions = canManage
+    ? (ruleId: number) => (
+        <RuleActions
+          ruleId={ruleId}
+          rules={rules}
+          kind={kind}
+          writes={writes}
+          onDeleted={onClose}
+          onError={onError("Couldn't move the rule.")}
+        />
+      )
+    : undefined;
 
   return (
     <section className="flex flex-col gap-3">
@@ -119,32 +137,21 @@ export default function RulesSection({
           {shown.map((row) => (
             <RuleOpenRow
               key={row.key}
+              id={row.key}
               name={row.name}
               sub={ruleRowSub(row)}
+              open={row.key === openKey}
               onOpen={() => onOpen(row.key)}
-            />
+              onToggle={inPlace && (() => inPlace(row.key))}
+            >
+              <RuleRowBody row={row} actions={actions} />
+            </RuleOpenRow>
           ))}
         </ReferenceList>
       )}
-      <CampaignRulesModal
-        row={open}
-        kicker={title}
-        onClose={onClose}
-        actions={
-          canManage
-            ? (ruleId) => (
-                <RuleActions
-                  ruleId={ruleId}
-                  rules={rules}
-                  kind={kind}
-                  writes={writes}
-                  onDeleted={onClose}
-                  onError={onError("Couldn't move the rule.")}
-                />
-              )
-            : undefined
-        }
-      />
+      {inPlace ? null : (
+        <CampaignRulesModal row={open} kicker={title} onClose={onClose} actions={actions} />
+      )}
     </section>
   );
 }

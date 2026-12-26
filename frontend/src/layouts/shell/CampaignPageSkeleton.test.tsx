@@ -20,4 +20,18 @@ describe("CampaignPageSkeleton", () => {
 
     expect(screen.getByRole("status", { name: label })).toHaveAttribute("aria-busy", "true");
   });
+
+  // William, 24 Dec 2026: "can we have that city background on all campaign section pages"
+  it.each([
+    ["/campaigns/3", true],
+    ["/campaigns/3/scenarios", true],
+    ["/campaigns/3/encampments", true],
+    ["/campaigns/3/map", true],
+    ["/campaigns/3/skills", false],
+    ["/campaigns/3/warband", false],
+  ])("draws the city behind the Campaign section's pages alone: %s", (pathname, city) => {
+    const { container } = render(<CampaignPageSkeleton pathname={pathname} />);
+
+    expect(container.querySelector("[data-skyline]") !== null).toBe(city);
+  });
 });

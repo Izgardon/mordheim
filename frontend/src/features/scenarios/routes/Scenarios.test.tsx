@@ -49,6 +49,17 @@ afterEach(() => {
 });
 
 describe("The Scenarios page", () => {
+  // William, 24 Dec 2026: "can we have that city background on all campaign section pages"
+  it("stands under the city's skyline, which burns while a battle is being fought", async () => {
+    fakeApi.on(`GET /campaigns/${CAMPAIGN_ID}/players/`, [{ id: 2, battle_fighting: true }]);
+    openAs("player");
+
+    await screen.findByRole("button", { name: /Wyrdstone Hunt/ });
+    await waitFor(() =>
+      expect(document.querySelector("[data-skyline]")).toHaveAttribute("data-skyline", "burning")
+    );
+  });
+
   it("lists each with who it is for, its source and weight, and opens one to its sections", async () => {
     const user = setupUser();
     openAs("player");

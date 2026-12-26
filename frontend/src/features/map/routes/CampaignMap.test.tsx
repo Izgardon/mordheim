@@ -4,7 +4,7 @@
  * that one), Take it for your warband with the server's warning, Find a district, and Edit map
  * for those with `manage_map` only.
  */
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { RAIDER, storeSession } from "@/test/auth-fixtures";
@@ -64,6 +64,17 @@ afterEach(() => {
 });
 
 describe("The campaign map", () => {
+  // William, 24 Dec 2026: "can we have that city background on all campaign section pages"
+  it("stands under the city's skyline, which burns while a battle is being fought", async () => {
+    fakeApi.on(`GET /campaigns/${CAMPAIGN_ID}/players/`, [{ id: 2, battle_fighting: true }]);
+    openAs("player");
+
+    await screen.findByRole("button", { name: "Middle Bridge" });
+    await waitFor(() =>
+      expect(document.querySelector("[data-skyline]")).toHaveAttribute("data-skyline", "burning")
+    );
+  });
+
   it("opens a district to its holder, rules and connected districts, each opening that one", async () => {
     const user = setupUser();
     openAs("player");

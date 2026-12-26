@@ -4,6 +4,7 @@ import { Plus } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { useCampaignCapabilities } from "@/features/campaigns/capabilities";
+import CampaignMasthead from "@/features/campaigns/components/masthead/CampaignMasthead";
 import { FilterLine, FilterSelect } from "@/features/reference/FilterLine";
 import { FilterRow, ReferenceSearch } from "@/features/reference/ReferenceFilters";
 import { ReferenceList, type ColumnSort } from "@/features/reference/ReferenceList";
@@ -60,117 +61,119 @@ export default function Scenarios() {
     all.filter((row) => playersMatch(row.scenario.players, filter)).length;
 
   return (
-    <ReferencePage
-      title="Scenarios"
-      section="scenarios"
-      eyebrow="Campaign"
-      actions={
-        canManage && capabilities.edit_catalogue ? (
-          // writes a scenario of the campaign's own; Add scenario sits on the list it adds to
-          <Button
-            variant="secondary"
-            className="max-[960px]:min-h-10"
-            onClick={() => setAdding("new")}
-          >
-            Add new
-          </Button>
-        ) : null
-      }
-      filters={
-        <>
-          <FilterRow isMobile={isMobile}>
-            <ReferenceSearch
-              value={params.query}
-              onChange={params.setQuery}
-              placeholder="Search scenarios"
-              label="Search scenarios"
+    <CampaignMasthead campaignId={campaignId}>
+      <ReferencePage
+        title="Scenarios"
+        section="scenarios"
+        eyebrow="Campaign"
+        actions={
+          canManage && capabilities.edit_catalogue ? (
+            // writes a scenario of the campaign's own; Add scenario sits on the list it adds to
+            <Button
+              variant="secondary"
+              className="max-[960px]:min-h-10"
+              onClick={() => setAdding("new")}
+            >
+              Add new
+            </Button>
+          ) : null
+        }
+        filters={
+          <>
+            <FilterRow isMobile={isMobile}>
+              <ReferenceSearch
+                value={params.query}
+                onChange={params.setQuery}
+                placeholder="Search scenarios"
+                label="Search scenarios"
+                isMobile={isMobile}
+              />
+            </FilterRow>
+            <FilterLine
               isMobile={isMobile}
-            />
-          </FilterRow>
-          <FilterLine
-            isMobile={isMobile}
-            sort={{ options: SORT_OPTIONS, value: sort, onChange: sortBy }}
-          >
-            <FilterSelect
-              label="Players"
-              allLabel="1v1 and multiplayer"
-              options={[
-                { id: "all", label: "All", count: counts("all") },
-                { id: "1v1", label: "1v1", count: counts("1v1") },
-                { id: "multiplayer", label: "Multiplayer", count: counts("multiplayer") },
-              ]}
-              value={players}
-              onChange={(next) => params.set({ players: next === "all" ? null : next })}
-              isMobile={isMobile}
-            />
-          </FilterLine>
-        </>
-      }
-      summary={
-        isMobile ? undefined : `${rows.length} ${rows.length === 1 ? "scenario" : "scenarios"}`
-      }
-    >
-      {list.error && !list.data ? (
-        <p className="m-0 text-sm text-danger">
-          {getErrorMessage(list.error, "Couldn't load the scenarios.")}
-        </p>
-      ) : null}
-      {/* Add scenario sits on the campaign's list it adds to (William, 7 Dec 2026: "add scenario
+              sort={{ options: SORT_OPTIONS, value: sort, onChange: sortBy }}
+            >
+              <FilterSelect
+                label="Players"
+                allLabel="1v1 and multiplayer"
+                options={[
+                  { id: "all", label: "All", count: counts("all") },
+                  { id: "1v1", label: "1v1", count: counts("1v1") },
+                  { id: "multiplayer", label: "Multiplayer", count: counts("multiplayer") },
+                ]}
+                value={players}
+                onChange={(next) => params.set({ players: next === "all" ? null : next })}
+                isMobile={isMobile}
+              />
+            </FilterLine>
+          </>
+        }
+        summary={
+          isMobile ? undefined : `${rows.length} ${rows.length === 1 ? "scenario" : "scenarios"}`
+        }
+      >
+        {list.error && !list.data ? (
+          <p className="m-0 text-sm text-danger">
+            {getErrorMessage(list.error, "Couldn't load the scenarios.")}
+          </p>
+        ) : null}
+        {/* Add scenario sits on the campaign's list it adds to (William, 7 Dec 2026: "add scenario
           to the list should be closer to the table so its clear you are adding it into this
           campaign. creating a new should then stay at the top") */}
-      <section aria-label="The campaign's scenarios" className="flex flex-col gap-2">
-        {canManage ? (
-          <Button
-            variant="dashed"
-            size="fit"
-            className="min-h-10 w-full justify-start px-4"
-            onClick={() => setAdding("pick")}
+        <section aria-label="The campaign's scenarios" className="flex flex-col gap-2">
+          {canManage ? (
+            <Button
+              variant="dashed"
+              size="fit"
+              className="min-h-10 w-full justify-start px-4"
+              onClick={() => setAdding("pick")}
+            >
+              <Plus aria-hidden="true" />
+              Add scenario
+            </Button>
+          ) : null}
+          <ReferenceList
+            nameLabel="Scenario"
+            nameSort={isMobile ? undefined : columnSort("name")}
+            columns={
+              isMobile
+                ? undefined
+                : [
+                    { label: "Source", className: SOURCE, sort: columnSort("source") },
+                    { label: "Weight", className: WEIGHT, sort: columnSort("weight") },
+                  ]
+            }
+            isEmpty={!list.isLoading && rows.length === 0}
+            empty={all.length ? "No scenarios match." : "The campaign has no scenarios."}
           >
-            <Plus aria-hidden="true" />
-            Add scenario
-          </Button>
-        ) : null}
-        <ReferenceList
-          nameLabel="Scenario"
-          nameSort={isMobile ? undefined : columnSort("name")}
-          columns={
-            isMobile
-              ? undefined
-              : [
-                  { label: "Source", className: SOURCE, sort: columnSort("source") },
-                  { label: "Weight", className: WEIGHT, sort: columnSort("weight") },
-                ]
-          }
-          isEmpty={!list.isLoading && rows.length === 0}
-          empty={all.length ? "No scenarios match." : "The campaign has no scenarios."}
-        >
-          {list.isLoading ? <ReferenceRowBones cells={2} /> : null}
-          {rows.map((row) => (
-            <ScenarioRow
-              key={row.id}
-              campaignId={campaignId}
-              row={row}
-              open={params.isOpen(String(row.id))}
-              onToggle={() => params.toggle(String(row.id))}
-              canManage={canManage}
-              isMobile={isMobile}
-            />
-          ))}
-        </ReferenceList>
-      </section>
-      <AddScenarioDialog
-        campaignId={campaignId}
-        open={adding === "pick"}
-        onOpenChange={(open) => setAdding(open ? "pick" : null)}
-        listed={all}
-        onAdded={reveal}
-      />
-      <ScenarioFormDialog
-        campaignId={campaignId}
-        open={adding === "new"}
-        onOpenChange={(open) => setAdding(open ? "new" : null)}
-        onSaved={reveal}
-      />
-    </ReferencePage>
+            {list.isLoading ? <ReferenceRowBones cells={2} /> : null}
+            {rows.map((row) => (
+              <ScenarioRow
+                key={row.id}
+                campaignId={campaignId}
+                row={row}
+                open={params.isOpen(String(row.id))}
+                onToggle={() => params.toggle(String(row.id))}
+                canManage={canManage}
+                isMobile={isMobile}
+              />
+            ))}
+          </ReferenceList>
+        </section>
+        <AddScenarioDialog
+          campaignId={campaignId}
+          open={adding === "pick"}
+          onOpenChange={(open) => setAdding(open ? "pick" : null)}
+          listed={all}
+          onAdded={reveal}
+        />
+        <ScenarioFormDialog
+          campaignId={campaignId}
+          open={adding === "new"}
+          onOpenChange={(open) => setAdding(open ? "new" : null)}
+          onSaved={reveal}
+        />
+      </ReferencePage>
+    </CampaignMasthead>
   );
 }
