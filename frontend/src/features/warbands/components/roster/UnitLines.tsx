@@ -45,8 +45,10 @@ export function unitLines(entry: RosterUnit, itemName: (item: Item) => string): 
 const CAPTION = "inline-block w-[22px] indent-0 align-[-2px]";
 const LINE = cn("m-0 min-w-0 flex-1 break-words pl-[22px] -indent-[22px] text-text2", CARD_LINE);
 /** The medal's box, pinned to the card's bottom right corner (the card is its positioned box). */
-const CORNER = "absolute bottom-1.5 right-1.5 empty:hidden";
-/** The room the medal takes from the last line, there only while it holds one. */
+const CORNER = "absolute bottom-1.5 right-1.5 flex empty:hidden";
+/** While it holds one, the lines stand tall enough for his XP, a clear gap and the medal's box. */
+const LINES = "group/lines flex flex-col gap-0.5 has-[[data-medal]:not(:empty)]:min-h-[58px]";
+/** The room the medal takes from a last line under the XP's, there only while it holds one. */
 const ROOM =
   "hidden w-[25px] shrink-0 self-stretch group-has-[[data-medal]:not(:empty)]/lines:block";
 const XP_TEXT = cn("ml-auto shrink-0 whitespace-nowrap font-mono text-muted-foreground", CARD_LINE);
@@ -54,12 +56,11 @@ const XP_TEXT = cn("ml-auto shrink-0 whitespace-nowrap font-mono text-muted-fore
 /**
  * A closed card's lists, one line per kind captioned by its icon (William, 8 Nov 2026: "instead
  * of saying items, skills etc for their row titles, lets just use the icons we have for them"),
- * wrapping when long, with his XP on the first line's right and `corner` (his medal count) in the
- * card's bottom right corner, beside the last line and drawn into the card's padding so the card
- * never grows for it, after his XP when that line is the only one (William, 11 Dec 2026: "put it
- * under the xp line, bottom right corner"; 18 Dec 2026: "it should always be bottom right of box
- * just not increase box size"). A group's loadout cost is on the open card (William, 8 Nov 2026:
- * "can remove the loadout line on henchmen cards").
+ * wrapping when long, with his XP at the first line's right edge on every card and `corner` (his
+ * medal count) in the card's bottom right corner under it, never beside it, a clear gap between the
+ * two (William, 11 Dec 2026: "put it under the xp line, bottom right corner"; 26 Dec 2026: "each
+ * one is different ... should have more space between the medals and xp"). A group's loadout cost is
+ * on the open card (William, 8 Nov 2026: "can remove the loadout line on henchmen cards").
  */
 export default function UnitLines({
   entry,
@@ -75,8 +76,8 @@ export default function UnitLines({
 }) {
   const lines = unitLines(entry, itemName);
   const xp = <span className={XP_TEXT}>{xpText}</span>;
-  // Pinned to the card's corner however tall the card stands (a grid row can stretch it), and the
-  // last line leaves it room, so it never overlaps a word or his XP and the card grows nothing.
+  // Pinned to the card's corner however tall the card stands (a grid row can stretch it); a last
+  // line under the XP's leaves it room, so it never overlaps a word.
   const medal = corner ? (
     <span data-medal="" className={CORNER}>
       {corner}
@@ -85,16 +86,15 @@ export default function UnitLines({
   const room = <span aria-hidden="true" className={ROOM} />;
   if (!lines.length) {
     return (
-      <div className="group/lines flex items-baseline gap-4">
+      <div className={LINES}>
         {xp}
-        {room}
         {medal}
       </div>
     );
   }
   const last = lines.length - 1;
   return (
-    <div className="group/lines flex flex-col gap-0.5">
+    <div className={LINES}>
       {lines.map((line, index) => (
         <div key={line.label} className="flex items-baseline gap-4">
           <p className={LINE}>
@@ -108,7 +108,7 @@ export default function UnitLines({
             {line.names.join(", ")}
           </p>
           {index === 0 ? xp : null}
-          {index === last ? room : null}
+          {index > 0 && index === last ? room : null}
         </div>
       ))}
       {medal}

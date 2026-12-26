@@ -152,7 +152,7 @@ describe("A closed card's lines", () => {
 });
 
 // William, 11 Dec 2026: "put it under the xp line, bottom right corner in more of a button box";
-// 18 Dec 2026: "it should always be bottom right of box just not increase box size"
+// 26 Dec 2026: "each one is different ... should have more space between the medals and xp"
 describe("A closed card's corner", () => {
   const corner = <button type="button">Accolades: Massacre</button>;
   const drawn = (entry: RosterUnit) =>
@@ -174,10 +174,16 @@ describe("A closed card's corner", () => {
     expect(screen.getByText("XP 26").closest("div")!.querySelector(".w-\\[25px\\]")).toBeNull();
   });
 
-  it("leaves room after his XP when that line is the only one", () => {
-    drawn({ kind: "hero", unit: makeHero({ items: [sword], skills: [] }) });
-    expect(pinned()).toHaveClass("absolute");
-    const row = screen.getByText("XP 26").parentElement!;
-    expect(row.lastElementChild).toHaveClass("w-[25px]");
+  it.each([
+    ["one line", makeHero({ items: [sword], skills: [] })],
+    ["two lines", makeHero({ items: [sword], skills: [makeSkill({ name: "Step Aside" })] })],
+    ["nothing to list", makeHero({ items: [], skills: [] })],
+  ])("keeps his XP at the right edge, the medal under it, with %s", (_, unit) => {
+    drawn({ kind: "hero", unit });
+    const xp = screen.getByText("XP 26");
+    expect(xp).toHaveClass("ml-auto");
+    expect(xp.parentElement!.querySelector(".w-\\[25px\\]")).toBeNull();
+    // tall enough for the XP, a gap and the medal's box, only while he has a medal
+    expect(pinned()!.parentElement).toHaveClass("has-[[data-medal]:not(:empty)]:min-h-[58px]");
   });
 });
