@@ -81,6 +81,10 @@ class SeedAllTests(TestCase):
     def setUpTestData(cls) -> None:
         cls.output = seed_all()
         cls.seeded = counts()
+        # Fresh tables have no statistics, and once Postgres planned a test's join over the seeded bestiary as a
+        # loop that ran for half an hour (29 Dec 2026, a parallel run and CI alike): read them before any test does
+        with connection.cursor() as cursor:
+            cursor.execute("ANALYZE")
 
     def unresolved(self, output: str) -> list[str]:
         return sorted(line.strip() for line in output.splitlines() if "not found for" in line)
