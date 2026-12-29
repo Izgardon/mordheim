@@ -99,11 +99,36 @@ export function mergeBattleState(previous: BattleState | null, next: BattleState
   if (older) {
     return { battle: previous.battle, participants: previous.participants, events, ...extras };
   }
-  return { battle: next.battle, participants: next.participants, events, ...extras };
+  const participants = keepUnitNotes(previous.participants, next.participants);
+  return { battle: next.battle, participants, events, ...extras };
+}
+
+/**
+ * A unit's note reaches only its own player's reads (the server leaves every note out of a
+ * broadcast and of another player's read), so an answer without a unit's `notes` keeps the one
+ * read last: your own notes never vanish when another player's write arrives.
+ */
+export function keepUnitNotes(previous: BattleParticipant[], next: BattleParticipant[]) {
+  const before = new Map(previous.map((participant) => [participant.id, participant]));
+  return next.map((participant) => {
+    const old = before.get(participant.id)?.unit_information_json;
+    if (!old) return participant;
+    let changed = false;
+    const information = { ...participant.unit_information_json };
+    for (const [key, entry] of Object.entries(information)) {
+      const kept = old[key]?.notes;
+      if (kept !== undefined && entry && !("notes" in entry)) {
+        information[key] = { ...entry, notes: kept };
+        changed = true;
+      }
+    }
+    return changed ? { ...participant, unit_information_json: information } : participant;
+  });
 }
 
 /** The cached participants with the changed ones replaced (by id) and new ones added. */
-export function patchParticipants(current: BattleParticipant[], changed: BattleParticipant[]) {
+export function patchParticipants(current: BattleParticipant[], answered: BattleParticipant[]) {
+  const changed = keepUnitNotes(current, answered);
   const changedById = new Map(changed.map((participant) => [participant.id, participant]));
   const patched = current.map((participant) => changedById.get(participant.id) ?? participant);
   const known = new Set(current.map((participant) => participant.id));

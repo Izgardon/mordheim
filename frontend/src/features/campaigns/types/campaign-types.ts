@@ -282,6 +282,8 @@ export type CampaignMember = {
   permissions: string[];
   warband_id?: number | null;
   warband_name?: string | null;
+  /** Whether the reader may remove this member: the server's rule (`check_may_remove`). */
+  can_remove?: boolean;
 };
 
 /**

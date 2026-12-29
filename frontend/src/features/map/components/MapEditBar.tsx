@@ -24,11 +24,14 @@ export default function MapEditBar({
   writes,
   picture,
   onAdd,
+  resetsRules,
 }: {
   editor: MapEditor;
   writes: ReturnType<typeof useMapWrites>;
   picture: MapPicture;
   onAdd: () => void;
+  /** Whether a reset replaces the map's rules too: the server's, for whoever may write them. */
+  resetsRules: boolean;
 }) {
   const file = useRef<HTMLInputElement>(null);
   const [resetting, setResetting] = useState(false);
@@ -127,8 +130,9 @@ export default function MapEditBar({
         title="Reset the map"
         description={
           <p className="m-0 text-ink">
-            The map&apos;s rules, and every district with its rules and roads, are replaced by the
-            default map of Mordheim, and nobody holds any district. The picture stays as it is.
+            {resetsRules
+              ? "The map's rules, and every district with its rules and roads, are replaced by the default map of Mordheim, and nobody holds any district. The picture stays as it is."
+              : "Every district with its rules and roads is replaced by the default map of Mordheim, and nobody holds any district. The map's rules and the picture stay as they are."}
           </p>
         }
         confirmText="Reset"

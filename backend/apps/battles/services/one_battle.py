@@ -35,7 +35,7 @@ from .invites import decline_invitation
 from .lifecycle import cancel_battle
 from .locks import locked
 from .prebattle import leave
-from .unfinished import FIGHTING, OPEN, page_for
+from .unfinished import FIGHTING, OPEN, UNFINISHED, page_for
 
 PREBATTLE_STATUSES = (Battle.STATUS_INVITING, Battle.STATUS_PREBATTLE)
 PLAYER_IN_BATTLE = "player_in_battle"
@@ -85,6 +85,20 @@ BATTLE_OPEN = "battle_open"
 def _open_places(campaign_id: int, user_id: int) -> QuerySet[BattleParticipant]:
     rows = BattleParticipant.objects.filter(OPEN, user_id=user_id, battle__campaign_id=campaign_id)
     return rows.order_by("-battle__created_at", "-battle_id")
+
+
+def in_open_battle(warband: Any) -> str | None:
+    """Why the warband can't be deleted yet, in the server's words, while it is in a battle not over, or in a post
+    battle its player hasn't finished; None when it is in none (one query)."""
+    place = (
+        BattleParticipant.objects.filter(UNFINISHED, warband_id=warband.pk)
+        .select_related("battle")
+        .order_by("-battle__created_at")
+        .first()
+    )
+    if place is None:
+        return None
+    return f"{warband.name} is in {_where(place.battle)}. Delete it once that battle and its post battle are over."
 
 
 def has_open_battle(campaign: Any, user_id: int) -> Exists:

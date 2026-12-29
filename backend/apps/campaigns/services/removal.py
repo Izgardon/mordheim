@@ -2,7 +2,8 @@
 
 Who: the owner removes any member but himself (an admin directly, without demoting him first); admins remove
 players; nobody removes the owner. What: in one transaction, under the membership's row lock, his pending and
-accepted trades close (`lifecycle.close`, as if he cancelled or declined them), his open battles close
+accepted trades close (`lifecycle.close`, as if he cancelled or declined them), his bounties are withdrawn and his
+waiting claims taken back (`bounties/services/leaving.py`), his open battles close
 (`removal_battles`), his notifications for the campaign are resolved, then the membership (role and grants) is
 deleted. His warband, battles, ledger and encampments stay, so rejoining brings everything back but his grants.
 After commit the battles' players get the battle events and he gets `membership_removed` on his own channel.
@@ -23,6 +24,7 @@ from apps.battles.models import Battle
 from apps.battles.serializers import battle_snapshot
 from apps.battles.services.broadcast import ALL, bump_state_version, publish
 from apps.battles.services.locks import locked
+from apps.bounties.services.leaving import close_for_leaver
 from apps.notifications.models import Notification
 from apps.realtime.services import send_user_notification
 from apps.trades.models import TradeRequest
@@ -138,6 +140,7 @@ def take_out(
         if check is not None:
             check(target)
         close_trades(campaign_id, target.user)
+        close_for_leaver(campaign_id, user_id)
         _close_battles(campaign_id, user_id, actor_user, closed, mode)
         Notification.objects.filter(user_id=user_id, campaign_id=campaign_id, is_resolved=False).update(
             is_resolved=True, resolved_at=timezone.now()

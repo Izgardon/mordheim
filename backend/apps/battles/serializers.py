@@ -78,7 +78,17 @@ def last_activity(participant: BattleParticipant):
     return max(seen) if seen else None
 
 
-def serialize_participant(participant: BattleParticipant, participant_view: str = "full") -> dict:
+def _without_notes(information: dict) -> dict:
+    """The unit information with each unit's note left out: a note is its player's alone ("Only you see this")."""
+    return {
+        key: {field: value for field, value in entry.items() if field != "notes"} if isinstance(entry, dict) else entry
+        for key, entry in information.items()
+    }
+
+
+def serialize_participant(participant: BattleParticipant, participant_view: str = "full", notes: bool = False) -> dict:
+    """A participant as the battle's pages read it; his units' notes only with `notes` (read for him alone)."""
+    information = unit_information_with_kills(participant)  # each unit's live kill_count
     payload = {
         "id": participant.id,
         "battle_id": participant.battle_id,
@@ -86,7 +96,7 @@ def serialize_participant(participant: BattleParticipant, participant_view: str 
         "last_seen_at": _iso(participant.last_seen_at),
         "last_activity_at": _iso(last_activity(participant)),
         "selected_unit_keys_json": participant.selected_unit_keys_json or [],
-        "unit_information_json": unit_information_with_kills(participant),  # each unit's live kill_count
+        "unit_information_json": information if notes else _without_notes(information),
         "custom_units_json": participant.custom_units_json or [],
         "declared_result": participant.declared_result or None,
         "user": {"id": participant.user_id, "label": display_name(participant.user)},
@@ -135,12 +145,20 @@ def your_notes(participants, user_id: int) -> str:
 
 
 def snapshot(battle: Battle, participants, participant_view: str = "full", viewer_user_id: int | None = None) -> dict:
-    """The battle and its participants. With `viewer_user_id`, his own notes as `your_notes`; without one (every
-    broadcast) the key is left out, so a snapshot built for nobody carries nobody's notes."""
+    """The battle and its participants. With `viewer_user_id`, his own notes as `your_notes` and his own units'
+    notes on his own participant; without one (every broadcast) neither, so a snapshot built for nobody carries
+    nobody's notes, and no reader ever gets another player's."""
     rows = list(participants)
     payload = {
         "battle": serialize_battle(battle),
-        "participants": [serialize_participant(participant, participant_view) for participant in rows],
+        "participants": [
+            serialize_participant(
+                participant,
+                participant_view,
+                notes=viewer_user_id is not None and participant.user_id == viewer_user_id,
+            )
+            for participant in rows
+        ],
     }
     if viewer_user_id is not None:
         payload["your_notes"] = your_notes(rows, viewer_user_id)

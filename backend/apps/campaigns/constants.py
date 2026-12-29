@@ -61,7 +61,7 @@ PERMISSIONS: tuple[PermissionCode, ...] = (
     PermissionCode(
         "manage_battles",
         "Manage battles",
-        "See Settings > Active Battles, end, close or cancel stuck battles and edit past battle records.",
+        "See Settings > Battles, confirm results, and end, close or cancel stuck battles.",
     ),
 )
 

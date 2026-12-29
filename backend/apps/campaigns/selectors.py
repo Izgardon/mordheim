@@ -3,6 +3,7 @@
 Each read costs a fixed number of queries, whatever the number of rows (CAMP-TEST-01, -03).
 """
 
+from collections.abc import Callable
 from datetime import datetime
 from typing import Any
 
@@ -177,8 +178,9 @@ def players_payload(campaign_id: int, memberships: list[CampaignMembership]) -> 
     ]
 
 
-def members_payload(campaign_id: int) -> list[dict[str, Any]]:
-    """The members list for owners and admins: role, grants, email and warband."""
+def members_payload(campaign_id: int, may_remove: Callable[[Any], bool] = lambda member: False) -> list[dict[str, Any]]:
+    """The members list for owners and admins: role, grants, email and warband, and whether the reader may remove
+    each (`may_remove`, given the membership with its role read)."""
     memberships = (
         CampaignMembership.objects.filter(campaign_id=campaign_id)
         .select_related("user", "role")
@@ -197,6 +199,7 @@ def members_payload(campaign_id: int) -> list[dict[str, Any]]:
             "permissions": [entry.permission.code for entry in member.permissions.all()],
             "warband_id": warband_map[member.user_id].id if member.user_id in warband_map else None,
             "warband_name": warband_map[member.user_id].name if member.user_id in warband_map else None,
+            "can_remove": may_remove(member),
         }
         for member in memberships
     ]

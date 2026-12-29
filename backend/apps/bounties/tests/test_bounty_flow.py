@@ -285,3 +285,31 @@ class TargetGoneTests(BountyTestCase):
             (row["target"]["hero_id"], row["target"]["name"], row["target"]["gone"]), (None, "Grey Seer", "removed")
         )
         self.claimed(self.admin, bounty)  # still claimable
+
+
+class LeavingTests(BountyTestCase):
+    """The permissions audit (29 Dec 2026): a removed or departed member's bounties stayed open for good, since only
+    their poster may withdraw one or accept a claim on it."""
+
+    def test_removing_the_poster_withdraws_his_bounties_and_closes_their_claims(self):
+        bounty = self.posted()
+        claim = self.claimed(self.admin, bounty)
+
+        self.assertEqual(self.delete_as(self.owner, self.url(f"members/{self.player.id}/")).status_code, 204)
+
+        bounty.refresh_from_db()
+        claim.refresh_from_db()
+        self.assertEqual((bounty.status, claim.status), (WITHDRAWN, CLOSED))
+        self.assertIsNotNone(bounty.closed_at)
+        self.assertEqual(self.get_as(self.admin, self.bounties_url()).json()["bounties"], [])
+
+    def test_a_claimant_who_leaves_takes_his_claim_back_and_the_bounty_opens_again(self):
+        bounty = self.posted()
+        claim = self.claimed(self.admin, bounty)
+
+        self.assertEqual(self.post_as(self.admin, self.url("leave/"), {}).status_code, 200)
+
+        bounty.refresh_from_db()
+        claim.refresh_from_db()
+        self.assertEqual((bounty.status, claim.status), (OPEN, WITHDRAWN))
+        self.assertEqual(self.listed_notifications(self.player), [])

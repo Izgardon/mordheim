@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { useCampaignQuery } from "./hooks/useCampaignQuery";
 
 // types
-import type { CampaignMember, CampaignSummary } from "./types/campaign-types";
+import type { CampaignSummary } from "./types/campaign-types";
 
 /**
  * What the viewer may do in a campaign, as the campaign detail reports it (design 0.29,
@@ -90,21 +90,6 @@ export function canEditEntry(
   entry: { campaign_id?: number | null }
 ) {
   return entry.campaign_id != null ? capabilities.edit_catalogue : capabilities.edit_book_catalogue;
-}
-
-/**
- * Whether the viewer may remove this member (decision 1, as `services/removal.check_may_remove`
- * rules): nobody removes the owner, the owner removes anyone else (admins included), and admins
- * remove players. `remove_members` says the viewer may remove anyone at all.
- */
-export function canRemoveMember(
-  campaign: Pick<CampaignSummary, "role" | "capabilities">,
-  member: Pick<CampaignMember, "role">
-) {
-  if (!campaignCapabilities(campaign).remove_members || member.role === "owner") {
-    return false;
-  }
-  return member.role === "player" || campaign.role === "owner";
 }
 
 /**

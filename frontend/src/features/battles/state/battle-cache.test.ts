@@ -149,3 +149,31 @@ describe("battle-cache", () => {
     ]);
   });
 });
+
+// The permissions audit of 29 Dec 2026: a unit's note now reaches only its own player's reads, so a
+// broadcast arrives without it and must not wipe the note on his screen.
+describe("unit notes across answers that leave them out", () => {
+  const noted = myParticipant({
+    unit_information_json: { "hero:1": { notes: "Hold the tower", kill_count: 0 } },
+  });
+  const broadcast = myParticipant({ unit_information_json: { "hero:1": { kill_count: 1 } } });
+
+  it("keeps your note when a broadcast replaces the participants", () => {
+    const previous = battleState({ me: { unit_information_json: noted.unit_information_json } });
+    const next = { ...previous, participants: [broadcast, opponentParticipant()] };
+    const merged = mergeBattleState(previous, next);
+    const mine = merged.participants.find((entry) => entry.id === noted.id)!;
+    expect(mine.unit_information_json["hero:1"]).toMatchObject({
+      notes: "Hold the tower",
+      kill_count: 1,
+    });
+  });
+
+  it("keeps it when a write's answer patches the participants, and takes a new one sent", () => {
+    expect(patchParticipants([noted], [broadcast])[0].unit_information_json["hero:1"].notes).toBe(
+      "Hold the tower"
+    );
+    const cleared = myParticipant({ unit_information_json: { "hero:1": { notes: "" } } });
+    expect(patchParticipants([noted], [cleared])[0].unit_information_json["hero:1"].notes).toBe("");
+  });
+});

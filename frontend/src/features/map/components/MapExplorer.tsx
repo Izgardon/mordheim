@@ -151,7 +151,13 @@ export default function MapExplorer({
           </Button>
         ) : null}
         {editing && page ? (
-          <MapEditBar editor={editor} writes={writes} picture={page.map} onAdd={add} />
+          <MapEditBar
+            editor={editor}
+            writes={writes}
+            picture={page.map}
+            onAdd={add}
+            resetsRules={canManageRules}
+          />
         ) : null}
       </div>
       {page ? (

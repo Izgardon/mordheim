@@ -42,6 +42,7 @@ class CampaignMemberSerializer(serializers.Serializer):
     permissions = serializers.ListField(child=serializers.CharField())
     warband_id = serializers.IntegerField(allow_null=True, required=False)
     warband_name = serializers.CharField(allow_null=True, required=False)
+    can_remove = serializers.BooleanField()
 
 
 class MembershipPermissionsUpdateSerializer(serializers.Serializer):

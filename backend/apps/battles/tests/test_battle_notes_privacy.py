@@ -18,7 +18,7 @@ MINE = "Hold the bridge, then fall back to the well."
 THEIRS = "Rush the flank while he holds the bridge."
 
 
-class BattleNotesPrivacyTests(BattleTestCase):
+class NotesTestCase(BattleTestCase):
     def setUp(self) -> None:
         super().setUp()
         self.abbess = self.warband.heroes.create(name="Abbess", unit_type="Matriarch")
@@ -37,6 +37,8 @@ class BattleNotesPrivacyTests(BattleTestCase):
             [(call.args[1], call.args[2], call.kwargs) for call in self.battle_events.call_args_list], default=str
         )
 
+
+class BattleNotesPrivacyTests(NotesTestCase):
     def test_nothing_of_a_players_notes_reaches_anyone_else(self):
         battle_id = self.to_active({self.player: [self.a], self.viewer: [self.r]})
         self.write_notes(self.player, battle_id, MINE)
@@ -84,3 +86,33 @@ class BattleNotesPrivacyTests(BattleTestCase):
 
         self.assertEqual(response.data["your_notes"], MINE)
         self.assertLessEqual(len(captured), 4, f"state ran {len(captured)} queries (budget 4).")
+
+
+UNIT_SECRET = "Holds the tower; flank him from the river."
+
+
+class UnitNotesPrivacyTests(NotesTestCase):
+    """A unit's battle note is its player's alone too (the note sheet says "Only you see this"): the permissions
+    audit of 29 Dec 2026 found every opponent read it in the snapshot and in the broadcasts."""
+
+    def write_unit_note(self, user: Any, battle_id: int, key: str, notes: str) -> Any:
+        return self.ok(
+            self.post_as(user, self.url(battle_id, "config"), {"unit_information_patch": {key: {"notes": notes}}})
+        )
+
+    def test_a_units_note_reaches_nobody_but_its_player(self):
+        battle_id = self.to_active({self.player: [self.a], self.viewer: [self.r]})
+        mine = self.write_unit_note(self.player, battle_id, self.a, UNIT_SECRET)
+        self.battle_events.reset_mock()
+
+        # a write of the other player's broadcasts every participant to the whole channel
+        his_answer = self.ok(self.post_as(self.viewer, self.url(battle_id, "finish-mine"), {"result": "lost"}))
+
+        for payload in (self.state(self.viewer, battle_id), his_answer.data):
+            self.assertNotIn(UNIT_SECRET, json.dumps(payload, default=str))
+        self.assertNotIn(UNIT_SECRET, self.broadcast())
+        own = next(entry for entry in mine.data["participants"] if entry["user"]["id"] == self.player.id)
+        self.assertEqual(own["unit_information_json"][self.a]["notes"], UNIT_SECRET)
+        read = self.state(self.player, battle_id)
+        own = next(entry for entry in read["participants"] if entry["user"]["id"] == self.player.id)
+        self.assertEqual(own["unit_information_json"][self.a]["notes"], UNIT_SECRET)

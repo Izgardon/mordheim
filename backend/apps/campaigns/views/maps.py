@@ -99,15 +99,15 @@ class CampaignMapView(MapView):
 
 
 class MapResetView(MapView):
-    """POST: back to the default layout: the map's rules and every district come off (nobody holds them now) and the
-    layout's come in."""
+    """POST: back to the default layout: every district comes off (nobody holds them now) and the layout's come in,
+    with its map rules for whoever may write the campaign's rules (staff); a `manage_map` holder keeps the rules."""
 
     rules = {"POST": WRITE}
 
     def post(self, request, campaign_id):
         held = list(maps.listed_districts(campaign_id).exclude(holder=None).values_list("holder_id", flat=True))
         maps.map_of(self.access.campaign)
-        reset_map(campaign_id, request.user)
+        reset_map(campaign_id, request.user, rules=self.access.is_staff)
         self.announce(sorted(set(held)))
         return Response(status=status.HTTP_204_NO_CONTENT)
 

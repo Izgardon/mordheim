@@ -4,6 +4,8 @@ to an admin and leaving (decision 4)."""
 from rest_framework import status
 from rest_framework.response import Response
 
+from ..access import campaign_capabilities
+from ..errors import Refused
 from ..selectors import members_payload
 from ..serializers.members import (
     CampaignMemberSerializer,
@@ -21,7 +23,16 @@ class CampaignMembersView(CampaignScopedView):
     rules = {"GET": "view_members"}
 
     def get(self, request, campaign_id):
-        return Response(CampaignMemberSerializer(members_payload(campaign_id), many=True).data)
+        allowed = campaign_capabilities(self.access)["remove_members"]
+
+        def may_remove(member) -> bool:  # the server's rule, so the page never re-derives it (the permissions audit)
+            try:
+                removal.check_may_remove(self.access.membership, member)
+            except Refused:
+                return False
+            return allowed
+
+        return Response(CampaignMemberSerializer(members_payload(campaign_id, may_remove), many=True).data)
 
 
 class CampaignPermissionsView(CampaignScopedView):

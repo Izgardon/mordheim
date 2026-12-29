@@ -149,6 +149,10 @@ class MemberListTests(CampaignTestCase):
         self.assertEqual(
             warbands, [(None, None), (None, None), (self.warband.id, "Monks"), (self.rival_warband.id, "Rats")]
         )
+        # whom the reader may remove, the server's rule (the permissions audit, 29 Dec 2026): an admin, players
+        self.assertEqual([row["can_remove"] for row in members], [False, False, True, True])
+        by_owner = self.get_as(self.owner, self.url("members/")).json()
+        self.assertEqual([row["can_remove"] for row in by_owner], [True, False, True, True])
 
     def test_every_member_lists_the_players_by_first_name(self):
         players = self.get_as(self.rival, self.url("players/")).json()

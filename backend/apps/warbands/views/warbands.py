@@ -7,6 +7,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.battles.services.one_battle import in_open_battle
 from apps.campaigns.models import CAMPAIGN
 from apps.campaigns.permissions import get_writable_membership, parse_campaign_id
 from apps.warband_templates.services.raising import raise_warband, settle_variant
@@ -102,6 +103,9 @@ class WarbandDetailView(WarbandScopedView):
         return Response({**WarbandSerializer(self.warband).data, "rules_changed": rules_changed(swapped)})
 
     def delete(self, request: Request, warband_id: int) -> Response:
+        busy = in_open_battle(self.warband)
+        if busy is not None:  # its side would vanish from a battle still being played (the permissions audit)
+            return Response({"detail": busy, "code": "warband_in_battle"}, status=status.HTTP_400_BAD_REQUEST)
         if self.warband.in_workshop:  # soft deleted (apps/workshop): its code stops working, copies made stay
             Warband.objects.filter(pk=self.warband.pk).update(deleted_at=timezone.now())
         else:

@@ -85,6 +85,21 @@ class MapRulesTests(MapTestCase):
         self.assertNotEqual(rules[0]["id"], first["id"])
         self.assertTrue(CampaignRule.objects.filter(campaign=self.campaign, title="Curfew").exists())
 
+    def test_a_map_manager_who_may_not_write_rules_resets_the_districts_and_keeps_them(self):
+        # The permissions audit (29 Dec 2026): a granted manage_map could delete the map rules through a reset
+        # while he could not edit one.
+        first = self.page()["rules"][0]
+        self.patch_as(self.owner, self.url(f"campaign-rules/{first['id']}/"), {"title": "Our rules"})
+        self.grant(self.player, "manage_map")
+        self.assertEqual(
+            self.patch_as(self.player, self.url(f"campaign-rules/{first['id']}/"), {"title": "No"}).status_code, 403
+        )
+
+        self.assertEqual(self.post_as(self.player, self.url("map/reset/")).status_code, 204)
+
+        self.assertEqual(self.map_rules(), ["Our rules", *LEGEND[1:]])
+        self.assertEqual(self.page()["rules"][0]["id"], first["id"])
+
     def test_the_read_does_not_grow_with_rules(self):
         self.client.force_authenticate(user=self.player)
         with CaptureQueriesContext(connection) as few:

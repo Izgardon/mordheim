@@ -7,7 +7,7 @@ import { updateCachedList, useCampaignMembers } from "../../api/campaign-queries
 import { usePermissionCatalogue } from "../useCampaignQuery";
 
 // other
-import { campaignCapabilities, canRemoveMember } from "../../capabilities";
+import { campaignCapabilities } from "../../capabilities";
 import { apiErrorCode, getErrorMessage } from "@/lib/get-error-message";
 import { queryKeys } from "@/lib/query-keys";
 
@@ -115,7 +115,8 @@ export function useMembers(campaign: CampaignSummary) {
     formatPermissionsLabel,
     canManagePermissions: capabilities.grant_permissions,
     canManageRoles: capabilities.change_roles,
-    canRemoveMember: (member: CampaignMember) => canRemoveMember(campaign, member),
+    // the server's rule for each row (`can_remove`), never re-derived from roles here
+    canRemoveMember: (member: CampaignMember) => Boolean(member.can_remove),
     savingPermissions,
     savingRoles,
     memberErrors,

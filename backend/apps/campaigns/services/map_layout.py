@@ -105,13 +105,14 @@ def read_layout(name: str = DEFAULT_LAYOUT, folder: Path = LAYOUTS) -> dict[str,
     return check_layout(json.loads(path.read_text(encoding="utf-8")))
 
 
-def _copy_layout(campaign_id: int, layout: dict[str, Any]) -> None:
-    CampaignRule.objects.bulk_create(
-        [
-            CampaignRule(campaign_id=campaign_id, kind=MAP_RULE, order=place, **rule)
-            for place, rule in enumerate(layout["rules"])
-        ]
-    )
+def _copy_layout(campaign_id: int, layout: dict[str, Any], rules: bool = True) -> None:
+    if rules:
+        CampaignRule.objects.bulk_create(
+            [
+                CampaignRule(campaign_id=campaign_id, kind=MAP_RULE, order=place, **rule)
+                for place, rule in enumerate(layout["rules"])
+            ]
+        )
     made = CampaignMapDistrict.objects.bulk_create(
         [CampaignMapDistrict(campaign_id=campaign_id, **district) for district in layout["districts"]]
     )
@@ -135,13 +136,15 @@ def ensure_map(campaign: Campaign) -> CampaignMap:
     return found
 
 
-def reset_map(campaign_id: int, by: Any) -> None:
-    """Back to the default layout: the map's rules are deleted, every listed district is taken off (a soft delete:
-    nobody holds it now, and its roads go) and the layout is copied in afresh. The picture behind it is left as it
-    is."""
+def reset_map(campaign_id: int, by: Any, rules: bool = True) -> None:
+    """Back to the default layout: every listed district is taken off (a soft delete: nobody holds it now, and its
+    roads go) and the layout is copied in afresh, its map rules too unless `rules` is off: a `manage_map` holder who
+    may not write the campaign's rules (`manage_campaign_rules`, staff) resets the districts and keeps the rules (the
+    permissions audit, 29 Dec 2026). The picture behind it is left as it is."""
     with transaction.atomic():
-        CampaignRule.objects.filter(campaign_id=campaign_id, kind=MAP_RULE).delete()
+        if rules:
+            CampaignRule.objects.filter(campaign_id=campaign_id, kind=MAP_RULE).delete()
         CampaignMapDistrict.objects.filter(campaign_id=campaign_id, removed_at__isnull=True).update(
             removed_at=timezone.now(), removed_by=by
         )
-        _copy_layout(campaign_id, read_layout())
+        _copy_layout(campaign_id, read_layout(), rules=rules)

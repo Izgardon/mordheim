@@ -3,17 +3,9 @@ import { describe, expect, it } from "vitest";
 import {
   CAMPAIGN_CAPABILITIES,
   campaignCapabilities,
-  canRemoveMember,
   isArchived,
   readCapabilities,
 } from "./capabilities";
-
-import type { CampaignRole } from "./types/campaign-types";
-
-const viewer = (role: CampaignRole, capabilities: Record<string, boolean> = {}) => ({
-  role,
-  capabilities,
-});
 
 describe("readCapabilities", () => {
   it("reads only true as true, and every missing or unknown key as false (fails closed)", () => {
@@ -45,28 +37,6 @@ describe("campaignCapabilities", () => {
   it("is all false for no campaign, or a campaign read without its flags", () => {
     expect(Object.values(campaignCapabilities(null)).some(Boolean)).toBe(false);
     expect(Object.values(campaignCapabilities({})).some(Boolean)).toBe(false);
-  });
-});
-
-describe("canRemoveMember", () => {
-  const owner = viewer("owner", { remove_members: true });
-  const admin = viewer("admin", { remove_members: true });
-
-  it("lets the owner remove admins and players, never the owner", () => {
-    expect(canRemoveMember(owner, { role: "admin" })).toBe(true);
-    expect(canRemoveMember(owner, { role: "player" })).toBe(true);
-    expect(canRemoveMember(owner, { role: "owner" })).toBe(false);
-  });
-
-  it("lets an admin remove players only", () => {
-    expect(canRemoveMember(admin, { role: "player" })).toBe(true);
-    expect(canRemoveMember(admin, { role: "admin" })).toBe(false);
-    expect(canRemoveMember(admin, { role: "owner" })).toBe(false);
-  });
-
-  it("lets nobody remove anyone without remove_members", () => {
-    expect(canRemoveMember(viewer("player"), { role: "player" })).toBe(false);
-    expect(canRemoveMember(viewer("owner"), { role: "player" })).toBe(false);
   });
 });
 
