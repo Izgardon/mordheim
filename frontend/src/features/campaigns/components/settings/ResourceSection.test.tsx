@@ -3,7 +3,7 @@
  * the name. William, 23 Nov 2026: "If a setting is selected other than Mordheim then the default
  * resource name input setting shouldn't appear".
  */
-import { screen, waitFor } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { campaignSummary } from "@/test/campaign-fixtures";
@@ -36,7 +36,8 @@ describe("Main resource", () => {
     expect(screen.getByRole("button", { name: "Save prices" })).toBeInTheDocument();
   });
 
-  it("leaves the name out once the published campaign names the main resource", async () => {
+  // William, 29 Dec 2026: "resource name should still be changeable in that section"
+  it("keeps the name to change, greyed and noted, once the published campaign names it", async () => {
     fakeApi.on(`GET /campaigns/${campaign.id}/preset/`, {
       preset_id: 3,
       preset_name: "Mutiny in Marienburg",
@@ -53,8 +54,7 @@ describe("Main resource", () => {
     });
     await show();
 
-    await waitFor(() =>
-      expect(screen.queryByRole("textbox", { name: "Default resource" })).not.toBeInTheDocument()
-    );
+    expect(await screen.findByText("Set by Mutiny in Marienburg")).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Default resource" })).toHaveClass("opacity-60");
   });
 });

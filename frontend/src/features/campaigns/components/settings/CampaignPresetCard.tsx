@@ -108,7 +108,12 @@ export default function CampaignPresetCard({ campaign }: { campaign: CampaignSum
             onChange={(event) => pick(event.target.value)}
             className="min-h-10 w-[280px] border border-strong bg-page px-2.5 text-sm text-ink max-[960px]:w-auto max-[960px]:min-w-0 max-[960px]:flex-1"
           >
-            <option value="">None</option>
+            {/* a campaign made without one picks one; none is never offered, as it changes nothing */}
+            {current === null ? (
+              <option value="" disabled>
+                Pick a campaign
+              </option>
+            ) : null}
             {rows.map((preset) => (
               <option key={preset.id} value={preset.id}>
                 {preset.name}
@@ -124,7 +129,7 @@ export default function CampaignPresetCard({ campaign }: { campaign: CampaignSum
         onOpenChange={(open) => (open ? null : setChanging(null))}
         title="Change the campaign"
         description={changing ? <ChangeSummary preset={changing} /> : null}
-        confirmText={saving ? "Saving…" : "Change the campaign"}
+        confirmText={saving ? "Saving…" : "Change"}
         confirmVariant="primary"
         isConfirming={saving}
         error={error}

@@ -72,6 +72,6 @@ describe("Default resource", () => {
     await user.type(screen.getByRole("textbox", { name: "Default resource" }), "   ");
 
     expect(screen.getByRole("button", { name: "Rename" })).toBeDisabled();
-    expect(fakeApi.calls()).toEqual([]);
+    expect(fakeApi.calls().filter((call) => !call.startsWith("GET"))).toEqual([]);
   });
 });

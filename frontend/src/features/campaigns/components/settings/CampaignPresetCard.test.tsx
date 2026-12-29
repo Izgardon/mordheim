@@ -101,6 +101,9 @@ describe("the campaign preset", () => {
 
     const picker = await screen.findByRole("combobox", { name: "Published campaign" });
     expect(await screen.findByRole("option", { name: "Mordheim" })).toBeInTheDocument();
+    // William, 29 Dec 2026: "None shouldnt be an option on campaign setting and does nothing"
+    expect(screen.queryByRole("option", { name: "None" })).toBeNull();
+    expect(screen.getByRole("option", { name: "Pick a campaign" })).toBeDisabled();
     await user.selectOptions(picker, "2");
 
     expect(await screen.findByText("Play Mutiny in Marienburg?")).toBeInTheDocument();
@@ -113,7 +116,7 @@ describe("the campaign preset", () => {
     expect(screen.getByText(/Anything you wrote or edited stays/)).toBeInTheDocument();
     expect(fakeApi.bodyOf(PATCH)).toBeUndefined();
 
-    await user.click(screen.getByRole("button", { name: "Change the campaign" }));
+    await user.click(screen.getByRole("button", { name: "Change" }));
     await waitFor(() => expect(fakeApi.bodyOf(PATCH)).toEqual({ preset_id: 2 }));
   });
 
