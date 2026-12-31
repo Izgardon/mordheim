@@ -1,7 +1,8 @@
 """The campaign's chronicle (the overview, next step 5): what happened lately, newest first, in plain words.
 
 Five kinds, each from the record it already has, in a fixed number of queries whatever the campaign's size. Kills
-stay off it (William); they live in the battle rows' moments:
+stay off it (William); they live in the battle rows' moments. Each entry is a past-tense sentence with its full stop
+(William, 31 Dec 2026: "make sure they make sense with normal flowing english"):
 
 - `death`: the units the post-games of ended battles left dead;
 - `level`: heroes' level-ups and the lad's got talent (the warband log's "advance" entries; henchmen's and hired
@@ -9,7 +10,7 @@ stay off it (William); they live in the battle rows' moments:
 - `buy`: items bought (the log's "loadout" entries with a price; gifts are left out);
 - `trade`: completed trades (the log writes one entry per side; the chronicle shows one);
 - `bounty`: bounties posted (`bounty_posted`) and paid (`bounty_claimed`), from the bounty table;
-- `accolade`: every accolade a unit earned (apps/accolades; William, 3 Dec 2026), "Aldric earned Giant Slayer at
+- `accolade`: every accolade a unit earned (apps/accolades; William, 3 Dec 2026), "Aldric earned Giant Slayer during
   Battle 7.", from the accolade table (a Seasoned Veteran later took the place of is still told).
 """
 
@@ -64,12 +65,15 @@ def injured_results(postbattle_json: Any) -> dict[str, dict]:
     return unit_results(postbattle_json) if isinstance(applied, list) and "injuries" in applied else {}
 
 
-def death_text(name: str, result: dict[str, Any]) -> str:
-    """ "Ulla Vorn is dead (Dead)" reads badly: the injury's label only when it says more than "dead"."""
+def death_text(name: str, result: dict[str, Any], battle_number: int | None = None) -> str:
+    """ "Ulla Vorn died during Battle 3.", with the injury's label only when it says more than "dead" ("Ulla Vorn died
+    during Battle 3 (Sold to the Pits)."); "Ulla Vorn died (Dead)" would read badly."""
     rolls = result.get("serious_injury_rolls")
     last = rolls[-1] if isinstance(rolls, list) and rolls and isinstance(rolls[-1], dict) else {}
     label = str(last.get("result_label") or "").strip()
-    return f"{name} is dead ({label})" if label and label.lower() != "dead" else f"{name} is dead"
+    during = f" during Battle {battle_number}" if battle_number else ""
+    why = f" ({label})" if label and label.lower() != "dead" else ""
+    return f"{name} died{during}{why}."
 
 
 def _deaths(campaign_id: int) -> list[dict[str, Any]]:
@@ -77,7 +81,14 @@ def _deaths(campaign_id: int) -> list[dict[str, Any]]:
         BattleParticipant.objects.filter(battle__campaign_id=campaign_id, battle__status=Battle.STATUS_ENDED)
         .filter(removed_from_record=False)
         .select_related("battle", "warband")
-        .only("postbattle_json", "warband__name", "battle__scenario", "battle__ended_at", "battle__created_at")
+        .only(
+            "postbattle_json",
+            "warband__name",
+            "battle__scenario",
+            "battle__number",
+            "battle__ended_at",
+            "battle__created_at",
+        )
     )
     rows = []
     for participant in participants:
@@ -86,7 +97,8 @@ def _deaths(campaign_id: int) -> list[dict[str, Any]]:
             if result.get("dead"):
                 name = str(result.get("unit_name") or "").strip() or "A unit"
                 meta = f"{participant.warband.name} · {battle.scenario}"
-                rows.append(_entry("death", death_text(name, result), meta, battle.ended_at or battle.created_at))
+                text = death_text(name, result, battle.number)
+                rows.append(_entry("death", text, meta, battle.ended_at or battle.created_at))
     return rows
 
 
@@ -118,7 +130,9 @@ def _sent(offer: Any) -> str:
     ]
     if offer.get("gold"):
         parts.append(f"{offer['gold']} gc")
-    return ", ".join(parts) or "nothing"
+    if not parts:
+        return "nothing"
+    return parts[0] if len(parts) == 1 else f"{', '.join(parts[:-1])} and {parts[-1]}"
 
 
 def _log_text(log: WarbandLog) -> tuple[str, str] | None:
@@ -126,16 +140,17 @@ def _log_text(log: WarbandLog) -> tuple[str, str] | None:
     payload = log.payload if isinstance(log.payload, dict) else {}
     if log.feature == "advance" and payload.get("lads_got_talent"):
         name = payload.get("henchman_name") or "A henchman"
-        return "level", f"{name} of {payload.get('group') or 'the henchmen'} has got talent and joins the heroes"
+        return "level", f"{name} of {payload.get('group') or 'the henchmen'} has got talent and joins the heroes."
     if log.feature == "advance":
-        return "level", f"{payload.get('hero') or 'A hero'} gained {_gained(payload)}"
+        return "level", f"{payload.get('hero') or 'A hero'} gained {_gained(payload)}."
     if log.feature == "loadout":
         quantity = f" ×{payload['quantity']}" if (payload.get("quantity") or 1) > 1 else ""
         target = f"for {payload['hero']}" if payload.get("hero") else "for the stash"
-        return "buy", f"{payload.get('item') or 'An item'}{quantity} {target}, {payload.get('price', 0)} gc"
+        item = payload.get("item") or "an item"
+        return "buy", f"Bought {item}{quantity} {target} ({payload.get('price', 0)} gc)."
     partner = payload.get("partner") or "another warband"
     sent, received = _sent(payload.get("sent")), _sent(payload.get("received"))
-    return "trade", f"{log.warband.name} traded with {partner}: sent {sent}, received {received}"
+    return "trade", f"{log.warband.name} traded with {partner}, giving {sent} for {received}."
 
 
 def _logs(campaign_id: int, kinds: list[str]) -> list[dict[str, Any]]:
@@ -178,24 +193,24 @@ def _bounties(campaign_id: int) -> list[dict[str, Any]]:
     for bounty in bounties:
         poster = bounty.posted_by_warband.name
         on = f"{bounty.target_name} ({bounty.target_warband_name})"
-        posted = f"{poster} put a {bounty.amount} gc bounty on {on}"
+        posted = f"{poster} put a {bounty.amount} gc bounty on {on}."
         withdrawn = " · withdrawn" if bounty.status == WITHDRAWN else ""
         meta = f"Posted by {display_name(bounty.posted_by_user)}{withdrawn}"
         rows.append(_entry("bounty_posted", posted, meta, bounty.created_at))
         claim = bounty.paid_claim
         if bounty.status == PAID and claim is not None:
             claimant = claim.claimant_warband.name
-            text = f"{claim.unit_name} of {claimant} collected the {bounty.amount} gc bounty on {bounty.target_name}"
+            text = f"{claim.unit_name} of {claimant} collected the {bounty.amount} gc bounty on {bounty.target_name}."
             where = " · ".join(part for part in (claimant, claim.battle.scenario if claim.battle else "") if part)
             rows.append(_entry("bounty_claimed", text, where, bounty.closed_at))
     return rows
 
 
 def accolade_text(accolade: UnitAccolade) -> str:
-    """ "Aldric earned Giant Slayer at Battle 7.", "Aldric earned Gilded." when it names no battle."""
+    """ "Aldric earned Giant Slayer during Battle 7.", "Aldric earned Gilded." when it names no battle."""
     battle = accolade.battle
-    at = f" at Battle {battle.number}" if battle is not None and battle.number else ""
-    return f"{accolade.unit_name or 'A unit'} earned {name_of(accolade.code)}{at}."
+    during = f" during Battle {battle.number}" if battle is not None and battle.number else ""
+    return f"{accolade.unit_name or 'A unit'} earned {name_of(accolade.code)}{during}."
 
 
 def _accolades(campaign_id: int) -> list[dict[str, Any]]:

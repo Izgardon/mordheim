@@ -293,7 +293,7 @@ class MapHoldingTests(MapTestCase):
         holder = response.json()["district"]["holder"]
         self.assertEqual((holder["id"], holder["name"], holder["player"]), (self.warband.id, "Monks", "Pia"))
         self.assertEqual(holder["colour"], self.warband.dice_color)
-        self.assertEqual(self.logs(self.warband), [("taken", "Took Middle Bridge")])
+        self.assertEqual(self.logs(self.warband), [("taken", "Took Middle Bridge.")])
         self.warband_events.assert_called_once_with(self.campaign.id, self.warband.id, None)
 
     def test_taking_one_another_holds_warns_and_changes_hands(self):
@@ -304,8 +304,8 @@ class MapHoldingTests(MapTestCase):
         self.assertEqual(
             response.json()["warnings"], [{"code": "district_taken_from", "message": "Rats held Middle Bridge."}]
         )
-        self.assertEqual(self.logs(self.warband), [("taken", "Took Middle Bridge from Rats")])
-        self.assertEqual(self.logs(self.rival_warband)[-1], ("lost", "Lost Middle Bridge to Monks"))
+        self.assertEqual(self.logs(self.warband), [("taken", "Took Middle Bridge from Rats.")])
+        self.assertEqual(self.logs(self.rival_warband)[-1], ("lost", "Lost Middle Bridge to Monks."))
         self.assertEqual(
             self.named(self.page(self.rival), "Middle Bridge")["capabilities"], {"take": True, "give_up": False}
         )
@@ -324,7 +324,7 @@ class MapHoldingTests(MapTestCase):
         response = self.post_as(self.player, self.district_url(self.bridge, "give-up/"))
 
         self.assertEqual(response.json()["district"]["holder"], None)
-        self.assertEqual(self.logs(self.warband)[-1], ("given_up", "Gave up Middle Bridge"))
+        self.assertEqual(self.logs(self.warband)[-1], ("given_up", "Gave up Middle Bridge."))
         twice = self.post_as(self.owner, self.district_url(self.bridge, "give-up/"))
         self.assertEqual([warning["code"] for warning in twice.json()["warnings"]], ["district_not_held"])
 

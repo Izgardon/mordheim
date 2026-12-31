@@ -124,7 +124,7 @@ class FallenTests(RosterTestCase):
         fallen = response.data["fallen"]
         self.assertEqual([row["unit"]["name"] for row in fallen], ["Aldric", "Otto", "Bruno"])
         first_row = fallen[0]
-        self.assertEqual(first_row["death"], "Slain by Grukk (Ogre) of Rats at Battle 7.")  # no scenario
+        self.assertEqual(first_row["death"], "Slain by Grukk (Ogre) of Rats during Battle 7.")  # no scenario
         self.assertEqual(first_row["battle"], {"id": seventh.id, "number": 7})
         self.assertEqual(first_row["battles_fought"], 2)
         card = first_row["unit"]  # his card as it stood: the roster's detail payload

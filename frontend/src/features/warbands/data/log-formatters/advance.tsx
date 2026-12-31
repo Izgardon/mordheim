@@ -1,4 +1,4 @@
-import { payloadOf, renderDiceBadge, type LogFormatter } from "./badges";
+import { advanceWords, payloadOf, renderDiceBadge, stop, type LogFormatter } from "./badges";
 
 type LogRoll = { dice?: string; result?: { total?: number } };
 // `{ id, label }` from the current level-up flows; older entries stored the label string itself.
@@ -22,7 +22,9 @@ type HenchmenAdvancePayload = {
 // An object's label, else its id; a stored string itself; else "Advance". Never the object itself, which
 // React can't render (an entry saved with an empty label crashed the Log tab).
 const getAdvanceLabel = (advance: LogAdvance | undefined): string =>
-  (typeof advance === "object" ? advance?.label || advance?.id : advance) || "Advance";
+  advanceWords(
+    (typeof advance === "object" ? advance?.label || advance?.id : advance) || "an advance"
+  );
 
 /** A hero's or hired sword's level-up, with up to two rolls; `unknownName` names a missing unit. */
 const unitAdvance =
@@ -37,46 +39,46 @@ const unitAdvance =
     const roll2Dice = payload.roll2?.dice;
 
     if (roll1Total === null && roll2Total === null) {
-      return `${heroName} levelled up and gained ${advanceLabel}`;
+      return `${heroName} levelled up and gained ${advanceLabel}.`;
     }
     if (roll2Total === null) {
       return (
         <>
-          {heroName} levelled up with a roll of {roll1Total} ({renderDiceBadge(roll1Dice)}) and
-          gained {advanceLabel}
+          {heroName} levelled up, rolling {roll1Total} on {renderDiceBadge(roll1Dice)}, and gained{" "}
+          {advanceLabel}.
         </>
       );
     }
     return (
       <>
-        {heroName} levelled up with a roll of {roll1Total} ({renderDiceBadge(roll1Dice)}), followed
-        by a {roll2Total} ({renderDiceBadge(roll2Dice)}) and gained {advanceLabel}
+        {heroName} levelled up, rolling {roll1Total} on {renderDiceBadge(roll1Dice)} and then{" "}
+        {roll2Total} on {renderDiceBadge(roll2Dice)}, and gained {advanceLabel}.
       </>
     );
   };
 
 const henchmenAdvance: LogFormatter = (log) => {
   const payload = payloadOf<HenchmenAdvancePayload>(log);
-  if (payload.message) return payload.message;
-  const groupName = payload.group || "Unknown Group";
+  if (payload.message) return stop(payload.message);
+  const groupName = payload.group || "A henchmen group";
   const advanceLabel = getAdvanceLabel(payload.advance);
   const roll1Total = payload.roll1?.result?.total ?? null;
   const roll1Dice = payload.roll1?.dice;
 
   if (roll1Total === null) {
-    return `${groupName} levelled up and gained ${advanceLabel}`;
+    return `${groupName} levelled up and gained ${advanceLabel}.`;
   }
   return (
     <>
-      {groupName} levelled up with a roll of {roll1Total} ({renderDiceBadge(roll1Dice)}) and gained{" "}
-      {advanceLabel}
+      {groupName} levelled up, rolling {roll1Total} on {renderDiceBadge(roll1Dice)}, and gained{" "}
+      {advanceLabel}.
     </>
   );
 };
 
 /** Level-ups of each unit kind. */
 export const ADVANCE_FORMATTERS: Record<string, LogFormatter> = {
-  "advance:hero": unitAdvance("Unknown Hero"),
+  "advance:hero": unitAdvance("A hero"),
   "advance:henchmen": henchmenAdvance,
-  "advance:hireling": unitAdvance("Unknown Hired Sword"),
+  "advance:hireling": unitAdvance("A hired sword"),
 };

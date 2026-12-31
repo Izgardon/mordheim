@@ -171,7 +171,7 @@ class AccoladeMomentTests(AccoladeTestCase):
         chronicle = self.client.get(f"/api/campaigns/{self.campaign.id}/chronicle/?kind=accolade").json()
         self.assertEqual(
             [(entry["kind"], entry["text"], entry["meta"]) for entry in chronicle],
-            [("accolade", "Gorg earned Giant Slayer at Battle 1.", "Monks")],
+            [("accolade", "Gorg earned Giant Slayer during Battle 1.", "Monks")],
         )
 
     def test_with_accolades_off_the_moment_stays_and_nobody_earns_it(self):

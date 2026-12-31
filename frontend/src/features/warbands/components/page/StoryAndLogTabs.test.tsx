@@ -62,7 +62,7 @@ describe("LogTab", () => {
   // A roll's line is built of inline-flex parts, which a strike on the line alone never reaches.
   it("strikes every part of an undone roll's line, not only its wrapper", async () => {
     renderWithQueryClient(<LogTab campaignId={1} warbandId={9} />);
-    const part = await screen.findByText("= 12: Dead");
+    const part = await screen.findByText("D66"); // the dice badge, a part of its own
     const strike = part.closest("s");
     expect(strike).not.toBeNull();
     expect(strike?.className).toContain("[&_*]:line-through");

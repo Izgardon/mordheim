@@ -67,10 +67,10 @@ def take(encampment: CampaignEncampment, warband: Warband) -> Change:
                     f"{before.name} held {held.name}: the book has you play {scenario} for it first.",
                 )
             )
-            _log(before, "lost", held, f"Lost {held.name} to {warband.name}", to=warband.name)
+            _log(before, "lost", held, f"Lost {held.name} to {warband.name}.", to=warband.name)
         held.holder, held.razed = warband, False
         held.save(update_fields=["holder", "razed", "updated_at"])
-        taken = f"Took {held.name} from {before.name}" if before is not None else f"Took {held.name}"
+        taken = f"Took {held.name} from {before.name}." if before is not None else f"Took {held.name}."
         _log(warband, "taken", held, taken, **{"from": before.name if before is not None else None})
     return Change(warnings, _ids(before, warband))
 
@@ -83,7 +83,7 @@ def raze(encampment: CampaignEncampment) -> Change:
             return Change([_warning("encampment_razed_already", f"{held.name} is razed already.")])
         before = held.holder
         if before is not None:
-            _log(before, "razed", held, f"{held.name} was razed")
+            _log(before, "razed", held, f"{held.name} was razed.")
         held.holder, held.razed = None, True
         held.save(update_fields=["holder", "razed", "updated_at"])
     return Change([], _ids(before))
@@ -96,7 +96,7 @@ def give_up(encampment: CampaignEncampment) -> Change:
         before = held.holder
         if before is None:
             return Change([_warning("encampment_not_held", f"Nobody holds {held.name}.")])
-        _log(before, "given_up", held, f"Gave up {held.name}")
+        _log(before, "given_up", held, f"Gave up {held.name}.")
         held.holder = None
         held.save(update_fields=["holder", "updated_at"])
     return Change([], _ids(before))

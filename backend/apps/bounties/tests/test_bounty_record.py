@@ -132,9 +132,9 @@ class ChronicleTests(BountyTestCase):
         self.assertEqual(
             sorted((entry["kind"], entry["text"], entry["meta"]) for entry in entries),
             [
-                ("bounty_claimed", "Kreech of Crows collected the 40 gc bounty on Grey Seer", "Crows · Street Fight"),
-                ("bounty_posted", "Monks put a 10 gc bounty on Skrit (Rats)", "Posted by Pia · withdrawn"),
-                ("bounty_posted", "Monks put a 40 gc bounty on Grey Seer (Rats)", "Posted by Pia"),
+                ("bounty_claimed", "Kreech of Crows collected the 40 gc bounty on Grey Seer.", "Crows · Street Fight"),
+                ("bounty_posted", "Monks put a 10 gc bounty on Skrit (Rats).", "Posted by Pia · withdrawn"),
+                ("bounty_posted", "Monks put a 40 gc bounty on Grey Seer (Rats).", "Posted by Pia"),
             ],
         )
         everything = {entry["kind"] for entry in self.get_as(self.player, self.url("chronicle/")).json()}

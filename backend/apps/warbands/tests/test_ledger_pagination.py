@@ -153,6 +153,9 @@ class LogSearchAndOrderTests(RosterTestCase):
         self.assertEqual(self._found("q=injury"), [2])
         self.assertEqual(self._found("q=recruited"), [0])
         self.assertEqual(self._found("q=found"), [4])
+        # the lines' words of 31 Dec 2026: "Bought Sword for Ana (10 gc).", "Jorg rolled ... for a serious injury"
+        self.assertEqual(self._found("q=bought"), [1, 3])
+        self.assertEqual(self._found("q=rolled"), [2])
 
     def test_the_search_and_the_filter_together_and_the_count(self):
         first = self._get("?limit=1&feature=items&q=sword")

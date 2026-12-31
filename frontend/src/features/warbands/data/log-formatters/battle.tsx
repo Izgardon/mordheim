@@ -1,4 +1,4 @@
-import { payloadOf, renderGoldBadge, type LogFormatter } from "./badges";
+import { listed, payloadOf, renderGoldBadge, stop, type LogFormatter } from "./badges";
 
 type BattleCompletePayload = {
   result?: "won" | "lost" | "no_winner";
@@ -54,7 +54,7 @@ const battleComplete: LogFormatter = (log) => {
 
 /** An ended battle's result changed in Settings (William, 29 Nov 2026): the server's own line. */
 const resultChanged: LogFormatter = (log) =>
-  payloadOf<{ message?: string }>(log).message || "The battle's result was changed.";
+  stop(payloadOf<{ message?: string }>(log).message || "The battle's result was changed");
 
 const exploration: LogFormatter = (log) => {
   const payload = payloadOf<BattleExplorationPayload>(log);
@@ -72,8 +72,9 @@ const exploration: LogFormatter = (log) => {
   const rerolled =
     rerolls > 0 ? ` (rolled again ${rerolls === 1 ? "once" : `${rerolls} times`})` : "";
   const places = names(payload.places);
-  const visited = places.length > 0 ? ` Places: ${places.join(", ")}.` : "";
-  return `Exploration rolls: ${dice.length > 0 ? dice.join(", ") : "-"}${found}${rerolled}.${visited}`;
+  const visited = places.length > 0 ? ` Places found: ${listed(places)}.` : "";
+  const rolled = dice.length > 0 ? ` with ${listed(dice.map(String))}` : "";
+  return `Explored${rolled}${rerolled}${found}.${visited}`;
 };
 
 /** What dead units took with them (pass 2 decision 7). */
@@ -85,8 +86,8 @@ const itemsLost: LogFormatter = (log) => {
     })
     .filter((entry): entry is string => entry !== null);
   return units.length > 0
-    ? `Lost with the dead: ${units.join("; ")}.`
-    : "Items lost with the dead.";
+    ? `Lost with the dead: ${listed(units)}.`
+    : "Items were lost with the dead.";
 };
 
 type MountsLostPayload = {
@@ -103,8 +104,8 @@ const mountsLost: LogFormatter = (log) => {
     })
     .filter((entry): entry is string => entry !== null);
   return mounts.length > 0
-    ? `Mounts lost after the battle: ${mounts.join("; ")}.`
-    : "Mounts lost after the battle.";
+    ? `Mounts lost after the battle: ${listed(mounts)}.`
+    : "Mounts were lost after the battle.";
 };
 
 /** Unusual numbers finalise went ahead with (decision 9). */
@@ -113,8 +114,8 @@ const warnings: LogFormatter = (log) => {
     .map((warning) => (typeof warning?.message === "string" ? warning.message.trim() : ""))
     .filter(Boolean);
   return messages.length > 0
-    ? `Went ahead despite: ${messages.join(" ")}`
-    : "Went ahead despite warnings.";
+    ? `Went ahead anyway: ${messages.map(stop).join(" ")}`
+    : "Went ahead despite the warnings.";
 };
 
 const finds: LogFormatter = (log) => {
@@ -126,28 +127,22 @@ const finds: LogFormatter = (log) => {
         .filter((value): value is string => value.length > 0)
     : [];
   const hasGold = Number.isFinite(goldCrowns) && goldCrowns !== 0;
+  // a sum lost or spent is negative (William, 7 Dec 2026)
+  const verb = hasGold && goldCrowns < 0 ? "Lost" : "Found";
+  const itemsText = items.length > 0 ? listed(items) : "";
 
-  if (hasGold && items.length > 0) {
-    return (
-      <span className="inline-flex flex-wrap items-center gap-1">
-        <span>Finds:</span>
-        {renderGoldBadge(goldCrowns)}
-        <span>and {items.join(", ")}.</span>
-      </span>
-    );
-  }
   if (hasGold) {
     return (
-      <span className="inline-flex flex-wrap items-center gap-1">
-        <span>Finds:</span>
-        {renderGoldBadge(goldCrowns)}
+      <span>
+        {verb} {renderGoldBadge(Math.abs(goldCrowns))}{" "}
+        {itemsText ? `${goldCrowns < 0 ? "and found" : "and"} ${itemsText} ` : ""}after the battle.
       </span>
     );
   }
   if (items.length > 0) {
-    return `Finds: ${items.join(", ")}.`;
+    return `Found ${itemsText} after the battle.`;
   }
-  return "Finds recorded.";
+  return "Recorded the battle's finds.";
 };
 
 /** A battle's result, exploration and finds. */

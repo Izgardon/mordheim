@@ -6,7 +6,7 @@ describe("formatLogMessage", () => {
   it("names the hero who learned a skill, gained a special or a spell (the server's `hero`)", () => {
     const skill = { hero: "Dieter Brandt", skill: "Step Aside", skill_type: "Combat" };
     expect(formatLogMessage("loadout", "hero_skill", skill)).toBe(
-      "Dieter Brandt learned the Combat skill: Step Aside"
+      "Dieter Brandt learned Step Aside (Combat)."
     );
     expect(
       formatLogMessage("loadout", "hero_special", {
@@ -14,16 +14,16 @@ describe("formatLogMessage", () => {
         special: "Mark of Nurgle",
         special_type: "Mark",
       })
-    ).toBe("Otto gained Mark of Nurgle (Mark)");
+    ).toBe("Otto gained Mark of Nurgle (Mark).");
     expect(
       formatLogMessage("loadout", "hero_spell", { hero: "Mortis", spell: "Lifestealer" })
-    ).toBe("Mortis attuned to the spell: Lifestealer");
+    ).toBe("Mortis learned the spell Lifestealer.");
   });
 
   it("says the same of a hired sword's, which had no words at all", () => {
     const skill = { hero: "Grukk", skill: "Mighty Blow", skill_type: "Strength" };
     expect(formatLogMessage("loadout", "hireling_skill", skill)).toBe(
-      "Grukk learned the Strength skill: Mighty Blow"
+      "Grukk learned Mighty Blow (Strength)."
     );
     expect(
       formatLogMessage("loadout", "hireling_special", {
@@ -31,9 +31,9 @@ describe("formatLogMessage", () => {
         special: "Horrible Scars",
         special_type: "Injury",
       })
-    ).toBe("Grukk gained Horrible Scars (Injury)");
+    ).toBe("Grukk gained Horrible Scars (Injury).");
     expect(formatLogMessage("loadout", "hireling_spell", { hero: "Elf Mage", spell: "Fog" })).toBe(
-      "Elf Mage attuned to the spell: Fog"
+      "Elf Mage learned the spell Fog."
     );
   });
 });

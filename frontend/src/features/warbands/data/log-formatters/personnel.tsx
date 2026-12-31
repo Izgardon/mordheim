@@ -14,12 +14,12 @@ type SeriousInjuryPayload = {
   madness?: { rolls?: number[]; result_code?: string; special?: string };
 };
 
-/** "D66 34: Fangs", or "D66 44: Mace Tail (Spiked Tail)" where the result gives a special of another name. */
-const mutationLine = (mutation: NonNullable<SeriousInjuryPayload["mutation"]>) => {
+/** "Fangs", or "Mace Tail (Spiked Tail)" where the result gives a special of another name. */
+const mutationName = (mutation: NonNullable<SeriousInjuryPayload["mutation"]>) => {
   const name = mutation.name?.trim() || "";
   const special = mutation.special?.trim() || "";
   const gives = special && special !== name ? ` (${special})` : "";
-  return `${mutation.result_code ?? ""}: ${name || special}${gives}`;
+  return `${name || special}${gives}`;
 };
 
 type StatsKeptPayload = {
@@ -53,7 +53,7 @@ const statsKept: LogFormatter = (log) => {
         : null
     )
     .filter((entry): entry is string => entry !== null);
-  return `${payload.unit_name || "Unknown unit"} kept the battle's stat changes${
+  return `${payload.unit_name || "A unit"} kept the battle's stat changes${
     changes.length > 0 ? `: ${changes.join(", ")}` : ""
   }.`;
 };
@@ -62,7 +62,7 @@ type HirelingPersonnelPayload = { name?: string; type?: string };
 
 const seriousInjury: LogFormatter = (log) => {
   const payload = payloadOf<SeriousInjuryPayload>(log);
-  const unitName = payload.unit_name || "Unknown unit";
+  const unitName = payload.unit_name || "A unit";
   const rollTypeRaw =
     typeof payload.roll_type === "string" ? payload.roll_type.trim().toUpperCase() : "";
   const rolls = Array.isArray(payload.rolls)
@@ -74,31 +74,30 @@ const seriousInjury: LogFormatter = (log) => {
   const resultLabel = typeof payload.result_label === "string" ? payload.result_label.trim() : "";
 
   if (!rollTypeRaw && rolls.length === 0 && !resultCode && !resultLabel) {
-    return `${unitName} made a serious injury roll`;
+    return `${unitName} rolled for a serious injury.`;
   }
+  // a D66 reads as its result ("55"), never its two dice ("5, 5")
+  const rolled = resultCode || (rolls.length ? rolls.join(", ") : "");
+  const result = resultLabel || resultCode;
 
   return (
-    <span className="inline-flex flex-wrap items-center gap-1">
-      <span>
-        {unitName} made a serious injury roll of {rolls.length ? rolls.join(", ") : "-"}
-      </span>
-      {rollTypeRaw ? <span>({renderDiceBadge(rollTypeRaw)})</span> : null}
-      {resultCode || resultLabel ? (
-        <span>= {[resultCode, resultLabel].filter(Boolean).join(": ")}</span>
-      ) : null}
+    <span>
+      {unitName} rolled {rolled ? <>{rolled} </> : null}
+      {rollTypeRaw ? <>on {renderDiceBadge(rollTypeRaw)} </> : null}for a serious injury
+      {result ? `: ${result}` : ""}
       {payload.mutation ? (
-        <span>
-          then {renderDiceBadge("D66")} {mutationLine(payload.mutation)}
-        </span>
+        <>
+          , then {payload.mutation.result_code ?? ""} on {renderDiceBadge("D66")} for the mutation:{" "}
+          {mutationName(payload.mutation)}
+        </>
       ) : null}
       {payload.madness ? (
-        <span>
-          then {renderDiceBadge("D6")} {payload.madness.result_code ?? ""}:{" "}
+        <>
+          , then {payload.madness.result_code ?? ""} on {renderDiceBadge("D6")} for the madness:{" "}
           {payload.madness.special ?? ""}
-        </span>
+        </>
       ) : null}
-      {payload.applied ? <span>(applied)</span> : null}
-      {payload.apply_by_hand ? <span>(apply by hand)</span> : null}
+      .{payload.apply_by_hand ? " Apply this on his card." : ""}
     </span>
   );
 };
@@ -107,37 +106,62 @@ const seriousInjury: LogFormatter = (log) => {
  * "Hired Grukk the Ogre Bodyguard" / "Dismissed …" for a hired sword joining or leaving; one named
  * for his type (a hire keeping the default name) is named once: "Hired Old Prospector".
  */
-const hirelingMove =
-  (verb: string): LogFormatter =>
+const unitMove =
+  (verb: string, kind: string): LogFormatter =>
   (log) => {
     const payload = payloadOf<HirelingPersonnelPayload>(log);
-    const name = payload.name || "Unknown";
-    const type = payload.type || "Hired Sword";
-    return name === type ? `${verb} ${name}` : `${verb} ${name} the ${type}`;
+    const name = payload.name || `a ${kind}`;
+    const type = payload.type || "";
+    return !type || name === type ? `${verb} ${name}.` : `${verb} ${name} the ${type}.`;
   };
 
 type MissingPayload = { name?: string; games?: number; reason?: string };
 
-/** "Pieter Kalb misses 2 games: Deep wound", set in edit mode or by an injury at finalise. */
+/** "Pieter Kalb will miss 2 games (Deep wound).", set in edit mode or by an injury at finalise. */
 const unitMissing: LogFormatter = (log) => {
   const payload = payloadOf<MissingPayload>(log);
   const games = Number(payload.games) || 0;
   const reason = typeof payload.reason === "string" ? payload.reason.trim() : "";
-  return `${payload.name || "Unknown unit"} misses ${games} game${games === 1 ? "" : "s"}${
-    reason ? `: ${reason}` : ""
-  }`;
+  return `${payload.name || "A unit"} will miss ${games} game${games === 1 ? "" : "s"}${
+    reason ? ` (${reason})` : ""
+  }.`;
 };
 
-/** "Pieter Kalb returns": back from missing games (counted down, or cleared in edit mode). */
+/** "Pieter Kalb is back.": back from missing games (counted down, or cleared in edit mode). */
 const unitReturns: LogFormatter = (log) =>
-  `${payloadOf<MissingPayload>(log).name || "Unknown unit"} returns`;
+  `${payloadOf<MissingPayload>(log).name || "A unit"} is back.`;
 
-/** Injuries, missing games, and hired swords joining or leaving (recruits use the templates). */
+type RecruitPayload = { name?: string; type?: string };
+
+/** "Formed Verminkin Pack (Verminkin).", once when the group is named for its type: "Formed Giant Rats." */
+const groupFormed =
+  (verb: string): LogFormatter =>
+  (log) => {
+    const { name, type } = payloadOf<RecruitPayload>(log);
+    const called = name || type || "a henchmen group";
+    return type && type !== called ? `${verb} ${called} (${type}).` : `${verb} ${called}.`;
+  };
+
+type GroupBatchPayload = { name?: string; count?: number };
+
+/** The heading over several henchmen recruited into one group in one save. */
+const henchmenBatch: LogFormatter = (log) => {
+  const { name, count } = payloadOf<GroupBatchPayload>(log);
+  const many = Number(count) || 0;
+  return `Recruited ${many > 1 ? `${many} henchmen` : "henchmen"} into ${name || "a group"}.`;
+};
+
+/** Injuries, missing games, and units joining or leaving (a henchman's recruit uses its template). */
 export const PERSONNEL_FORMATTERS: Record<string, LogFormatter> = {
   "personnel:serious_injury": seriousInjury,
   "personnel:stats_kept": statsKept,
   "personnel:unit_missing": unitMissing,
   "personnel:unit_returns": unitReturns,
-  "personnel:new_hireling": hirelingMove("Hired"),
-  "personnel:remove_hireling": hirelingMove("Dismissed"),
+  "personnel:new_henchmen_group_batch": henchmenBatch,
+  "personnel:new_henchmen_group": groupFormed("Formed"),
+  "personnel:remove_henchmen_group": groupFormed("Disbanded"),
+  "personnel:new_hero": unitMove("Recruited", "hero"),
+  "personnel:remove_hero": unitMove("Dismissed", "hero"),
+  "personnel:new_hireling": unitMove("Hired", "hired sword"),
+  "personnel:remove_hireling": unitMove("Dismissed", "hired sword"),
 };

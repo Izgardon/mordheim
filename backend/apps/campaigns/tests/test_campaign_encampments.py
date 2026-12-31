@@ -159,7 +159,7 @@ class EncampmentHoldingTests(EncampmentTestCase):
         self.assertEqual(response.status_code, 200, response.content)
         self.assertEqual(response.json()["warnings"], [])
         self.assertEqual(response.json()["encampment"]["holder"]["id"], self.warband.id)
-        self.assertEqual(self.logs(self.warband), [("taken", "Took Tavern")])
+        self.assertEqual(self.logs(self.warband), [("taken", "Took Tavern.")])
         self.warband_events.assert_called_once_with(self.campaign.id, self.warband.id, None)
         sheet = self.get_as(self.player, f"/api/warbands/{self.warband.id}/sheet/").json()
         self.assertEqual(sheet["encampments"], [{"id": self.tavern.id, "name": "Tavern", "fortified": False}])
@@ -180,10 +180,10 @@ class EncampmentHoldingTests(EncampmentTestCase):
                 camp.refresh_from_db()
                 self.assertEqual(camp.holder_id, self.warband.id)
         self.assertEqual(
-            self.logs(self.warband), [("taken", "Took Tavern from Rats"), ("taken", "Took Old Fort from Rats")]
+            self.logs(self.warband), [("taken", "Took Tavern from Rats."), ("taken", "Took Old Fort from Rats.")]
         )
         self.assertEqual(
-            self.logs(self.rival_warband), [("lost", "Lost Tavern to Monks"), ("lost", "Lost Old Fort to Monks")]
+            self.logs(self.rival_warband), [("lost", "Lost Tavern to Monks."), ("lost", "Lost Old Fort to Monks.")]
         )
 
     def test_taking_a_razed_one_warns_and_marks_it_standing(self):
@@ -221,7 +221,7 @@ class EncampmentHoldingTests(EncampmentTestCase):
         self.assertEqual(
             (response.json()["encampment"]["holder"], response.json()["encampment"]["razed"]), (None, True)
         )
-        self.assertEqual(self.logs(self.rival_warband)[-1], ("razed", "Tavern was razed"))
+        self.assertEqual(self.logs(self.rival_warband)[-1], ("razed", "Tavern was razed."))
         self.assertEqual(
             [w["code"] for w in self.act(self.owner, "raze").json()["warnings"]], ["encampment_razed_already"]
         )
@@ -233,7 +233,7 @@ class EncampmentHoldingTests(EncampmentTestCase):
         response = self.act(self.player, "give-up")
 
         self.assertEqual(response.json()["encampment"]["holder"], None)
-        self.assertEqual(self.logs(self.warband)[-1], ("given_up", "Gave up Tavern"))
+        self.assertEqual(self.logs(self.warband)[-1], ("given_up", "Gave up Tavern."))
         self.assertEqual(
             [w["code"] for w in self.act(self.owner, "give-up").json()["warnings"]], ["encampment_not_held"]
         )

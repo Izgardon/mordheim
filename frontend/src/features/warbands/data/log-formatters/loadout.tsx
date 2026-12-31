@@ -11,50 +11,35 @@ type LoadoutItemPayload = {
   reason?: string;
 };
 
-type LoadoutItemFormatterOptions = {
-  reasonFallback?: string;
-  /** Replaces "{actor} received:" (a stash entry names no unit). */
-  lead?: string;
-};
-
-/** "<unit> received: <item> x <n>" with the price paid, or the gift's reason. */
-const formatLoadoutItem = (
-  log: WarbandLog,
-  { reasonFallback, lead }: LoadoutItemFormatterOptions = {}
-) => {
+/**
+ * "Bought Sword for Aldric (10 gc).", "Bought Lantern for the stash (10 gc)."; an item that cost
+ * nothing was given: "Gave Dagger to Aldric." with its reason, when it has one.
+ */
+const formatLoadoutItem = (log: WarbandLog, { stash = false }: { stash?: boolean } = {}) => {
   const payload = payloadOf<LoadoutItemPayload>(log);
-  const actor = payload.hero || payload.warband || "Warband";
-  const leadText = lead ?? `${actor} received:`;
+  const unit = payload.hero || payload.warband || "the warband";
   const quantity = Number(payload.quantity ?? 1);
-  const itemName = payload.item || "Unknown Item";
+  const itemName = payload.item || "an item";
   const itemLabel =
     Number.isFinite(quantity) && quantity > 1 ? `${itemName} ×${quantity}` : itemName;
   const itemPrice = Number(payload.price ?? 0);
-  const rawReason = typeof payload.reason === "string" ? payload.reason.trim() : "";
-  const reasonText = rawReason || reasonFallback || "";
+  const reason = typeof payload.reason === "string" ? payload.reason.trim() : "";
 
-  return (
-    <span className="inline-flex flex-wrap items-center gap-1">
+  if (Number.isFinite(itemPrice) && itemPrice > 0) {
+    return (
       <span>
-        {leadText} {itemLabel}
+        Bought {itemLabel} for {stash ? "the stash" : unit} ({renderGoldBadge(itemPrice)}).
       </span>
-      {Number.isFinite(itemPrice) && itemPrice > 0 ? (
-        <span className="inline-flex items-center gap-1">
-          <span>(</span>
-          {renderGoldBadge(itemPrice)}
-          <span>)</span>
-        </span>
-      ) : reasonText ? (
-        <span>({reasonText})</span>
-      ) : null}
-    </span>
-  );
+    );
+  }
+  const given = stash ? `Added ${itemLabel} to the stash` : `Gave ${itemLabel} to ${unit}`;
+  return `${given}${reason ? ` (${reason})` : ""}.`;
 };
 
 /** Items bought or given to a unit or the stash. */
 export const LOADOUT_FORMATTERS: Record<string, LogFormatter> = {
-  "loadout:hero_item": (log) => formatLoadoutItem(log, { reasonFallback: "No reason given" }),
+  "loadout:hero_item": (log) => formatLoadoutItem(log),
   "loadout:henchmen_item": (log) => formatLoadoutItem(log),
-  "loadout:stash_item": (log) => formatLoadoutItem(log, { lead: "Added to the stash:" }),
-  "loadout:hireling_item": (log) => formatLoadoutItem(log, { reasonFallback: "No reason given" }),
+  "loadout:stash_item": (log) => formatLoadoutItem(log, { stash: true }),
+  "loadout:hireling_item": (log) => formatLoadoutItem(log),
 };

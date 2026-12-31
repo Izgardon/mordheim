@@ -4,7 +4,10 @@ own place in his unfinished battle (the readiness bar)."""
 from datetime import UTC, datetime
 from typing import Any
 
+from django.test import SimpleTestCase
+
 from apps.battles.models import Battle, BattleEvent, BattleKill, BattleParticipant
+from apps.campaigns.chronicle import death_text
 from apps.campaigns.pivotal_moments import regenerate_pivotal_moments
 from apps.warbands.models import WarbandLog
 
@@ -133,18 +136,18 @@ class ChronicleTests(ChronicleTestCase):
         self.assertEqual(
             texts,
             [
-                ("buy", "Sword for Abbess, 10 gc"),
-                ("death", "Abbess is dead"),
-                ("level", "Abbess gained +1 WS"),
-                ("level", "Agathe of Novices has got talent and joins the heroes"),
+                ("buy", "Bought Sword for Abbess (10 gc)."),
+                ("death", "Abbess died."),
+                ("level", "Abbess gained +1 WS."),
+                ("level", "Agathe of Novices has got talent and joins the heroes."),
                 ("trade", texts[-1][1]),
             ],
         )
         self.assertIn(
             texts[-1][1],
             (
-                "Monks traded with Rats: sent 5 gc, received nothing",
-                "Rats traded with Monks: sent nothing, received 5 gc",
+                "Monks traded with Rats, giving 5 gc for nothing.",
+                "Rats traded with Monks, giving nothing for 5 gc.",
             ),
         )
         self.assertEqual(self.get("chronicle/?kind=kill"), self.get("chronicle/"))  # kills stay off it (William)
@@ -160,7 +163,7 @@ class ChronicleTests(ChronicleTestCase):
 
         texts = sorted(entry["text"] for entry in self.get("chronicle/?kind=level"))
 
-        self.assertEqual(texts, ["Dieter gained Step Aside", "Ott gained a new skill"])
+        self.assertEqual(texts, ["Dieter gained Step Aside.", "Ott gained a new skill."])
 
     def test_an_advance_labelled_new_skill_reads_as_a_sentence(self):
         # the Aftermath labels a pick advance "New skill": the line reads "gained a new skill", never "gained New skill"
@@ -169,7 +172,7 @@ class ChronicleTests(ChronicleTestCase):
 
         texts = [entry["text"] for entry in self.get("chronicle/?kind=level")]
 
-        self.assertEqual(texts, ["Skritt gained a new skill"])
+        self.assertEqual(texts, ["Skritt gained a new skill."])
 
 
 class ReadinessTests(ChronicleTestCase):
@@ -188,3 +191,14 @@ class ReadinessTests(ChronicleTestCase):
         self.assertEqual(players["Pia"]["battle_busy_participant_status"], "finished_battle")
         self.assertEqual(players["Rex"]["battle_busy_participant_status"], "in_battle")
         self.assertIsNone(players["Olga"]["battle_busy_participant_status"])
+
+
+class DeathTextTests(SimpleTestCase):
+    # William, 31 Dec 2026: the chronicle's lines read as plain past-tense sentences
+    def test_a_death_names_its_battle_and_says_more_than_dead_only_when_the_injury_does(self):
+        dead = {"serious_injury_rolls": [{"result_label": "Dead"}]}
+        pits = {"serious_injury_rolls": [{"result_label": "Sold to the Pits"}]}
+
+        self.assertEqual(death_text("Ulla", dead, 3), "Ulla died during Battle 3.")
+        self.assertEqual(death_text("Ulla", pits, 3), "Ulla died during Battle 3 (Sold to the Pits).")
+        self.assertEqual(death_text("Ulla", {}, None), "Ulla died.")

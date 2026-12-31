@@ -1,6 +1,4 @@
-import { Check, X } from "lucide-react";
-
-import { payloadOf, renderDiceBadge, type LogFormatter } from "./badges";
+import { listed, payloadOf, renderDiceBadge, type LogFormatter } from "./badges";
 
 type RarityRollPayload = {
   hero?: string;
@@ -23,8 +21,8 @@ type DiceRollPayload = {
 /** A hero's search for a rare item: the roll, its modifier and reason, and whether it found it. */
 const rarityRoll: LogFormatter = (log) => {
   const payload = payloadOf<RarityRollPayload>(log);
-  const heroName = payload.hero || "Unknown Hero";
-  const itemName = payload.item || "Unknown Item";
+  const heroName = payload.hero || "A hero";
+  const itemName = payload.item || "an item";
   const rarityLabel = payload.rarity === 2 ? "Common" : String(payload.rarity ?? "?");
   const rollValue = payload.roll ?? "-";
   const modifierRaw = payload.modifier ?? 0;
@@ -38,33 +36,26 @@ const rarityRoll: LogFormatter = (log) => {
   const rawReason = typeof payload.reason === "string" ? payload.reason.trim() : "";
   const cleanedReason = rawReason && rawReason !== "No modifier" ? rawReason : "";
   const reasonSuffix = cleanedReason ? ` (${cleanedReason})` : "";
-  const success = payload.success;
-  const resultIcon =
-    success === undefined ? null : success ? (
-      <Check className="h-4 w-4 text-good" />
-    ) : (
-      <X className="h-4 w-4 text-danger" />
-    );
+  const outcome =
+    payload.success === undefined
+      ? "."
+      : payload.success
+        ? ", and found it."
+        : ", but didn't find it.";
 
   return (
-    <span className="inline-flex flex-wrap items-center gap-1">
-      <span>
-        {heroName} searched for: {itemName} [{rarityLabel}] - Roll {rollValue} (
-        {renderDiceBadge("2D6")}){hasModifier ? modifierText : ""}
-        {reasonSuffix}
-      </span>
-      {resultIcon}
+    <span>
+      {heroName} searched for {itemName} (
+      {rarityLabel === "Common" ? "Common" : `Rare ${rarityLabel}`}
+      ), rolling {rollValue} on {renderDiceBadge("2D6")}
+      {hasModifier ? ` ${modifierText}` : ""}
+      {reasonSuffix}
+      {outcome}
     </span>
   );
 };
 
 type VisitPayload = { location?: string; heroes?: string[] };
-
-/** "Aldric and Bruno", "Aldric, Bruno and Carl". */
-const namesLine = (names: string[]) =>
-  names.length > 1
-    ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`
-    : names.join("");
 
 /** Heroes sent to one of the campaign's locations (their trading actions spent where it takes them). */
 const locationVisit: LogFormatter = (log) => {
@@ -72,7 +63,7 @@ const locationVisit: LogFormatter = (log) => {
   const heroes = Array.isArray(payload.heroes) ? payload.heroes : [];
   return (
     <span>
-      {namesLine(heroes) || "Nobody"} visited {payload.location || "a location"}
+      {listed(heroes) || "Nobody"} visited {payload.location || "a location"}.
     </span>
   );
 };
@@ -80,8 +71,8 @@ const locationVisit: LogFormatter = (log) => {
 /** A roll of the warband's dice roller (the campaign dice log and custom trading rolls). */
 export const diceRoll: LogFormatter = (log) => {
   const payload = payloadOf<DiceRollPayload>(log);
-  const warbandName = payload.warband || "Warband";
-  const diceLabel = String(payload.dice || "Dice").toUpperCase();
+  const warbandName = payload.warband || "The warband";
+  const stored = String(payload.dice || "Dice").toUpperCase();
   const rollsRaw = Array.isArray(payload.rolls) ? payload.rolls : [];
   const rolls = rollsRaw
     .map((value) => Number(value))
@@ -90,15 +81,17 @@ export const diceRoll: LogFormatter = (log) => {
   const payloadTotal = Number(payload.total);
   const total = Number.isFinite(payloadTotal) ? payloadTotal : computedTotal;
   const reason = typeof payload.reason === "string" ? payload.reason.trim() : "";
-  const reasonSuffix = reason ? ` (${reason})` : "";
+  const reasonSuffix = reason ? ` for ${reason}` : "";
+  const each = rolls.length > 1 ? ` (${rolls.join(" + ")})` : "";
+  // two D6 stored as "d6" read "2D6"
+  const diceLabel = /^D/.test(stored) && rolls.length > 1 ? `${rolls.length}${stored}` : stored;
 
   return (
-    <span className="inline-flex flex-wrap items-center gap-1">
-      <span>
-        {warbandName} rolled {rolls.length ? rolls.join(", ") : "-"} ({renderDiceBadge(diceLabel)})
-        = {total}
-        {reasonSuffix}
-      </span>
+    <span>
+      {warbandName} rolled {rolls.length || Number.isFinite(payloadTotal) ? total : "-"} on{" "}
+      {renderDiceBadge(diceLabel)}
+      {each}
+      {reasonSuffix}.
     </span>
   );
 };

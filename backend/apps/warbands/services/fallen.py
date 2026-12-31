@@ -49,7 +49,7 @@ def _killer(kill: BattleKill) -> str:
 def death_line(kill: BattleKill | None, battle: Battle | None, died_at: datetime | None) -> str:
     """How he died, in the server's words, from the best we hold: the kill, the battle, the day, or nothing."""
     if kill is not None:
-        return f"Slain by {_killer(kill)} at {_battle_label(kill.battle)}."
+        return f"Slain by {_killer(kill)} during {_battle_label(kill.battle)}."
     if battle is not None:
         return f"Died after {_battle_label(battle)}."
     return f"Died on {format_short_date(died_at)}." if died_at else "Died."

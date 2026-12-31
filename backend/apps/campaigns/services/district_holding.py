@@ -45,10 +45,10 @@ def take(district: CampaignMapDistrict, warband: Warband) -> Change:
         warnings = []
         if before is not None:
             warnings.append(_warning("district_taken_from", f"{before.name} held {held.name}."))
-            _log(before, "lost", held, f"Lost {held.name} to {warband.name}", to=warband.name)
+            _log(before, "lost", held, f"Lost {held.name} to {warband.name}.", to=warband.name)
         held.holder = warband
         held.save(update_fields=["holder", "updated_at"])
-        taken = f"Took {held.name} from {before.name}" if before is not None else f"Took {held.name}"
+        taken = f"Took {held.name} from {before.name}." if before is not None else f"Took {held.name}."
         _log(warband, "taken", held, taken, **{"from": before.name if before is not None else None})
     return Change(warnings, _ids(before, warband))
 
@@ -60,7 +60,7 @@ def give_up(district: CampaignMapDistrict) -> Change:
         before = held.holder
         if before is None:
             return Change([_warning("district_not_held", f"Nobody holds {held.name}.")])
-        _log(before, "given_up", held, f"Gave up {held.name}")
+        _log(before, "given_up", held, f"Gave up {held.name}.")
         held.holder = None
         held.save(update_fields=["holder", "updated_at"])
     return Change([], _ids(before))
