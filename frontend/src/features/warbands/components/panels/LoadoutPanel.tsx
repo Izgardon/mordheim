@@ -36,7 +36,7 @@ const SECTION = "pb-1.5 font-sans text-[11px] font-bold uppercase tracking-[0.12
 /**
  * One unit's loadout (design E), from its armour button or Add item: what it carries (To stash,
  * Give to), the stash to equip from, and the way to the store; a click on an item, carried or in
- * the stash, shows its details at the foot of the panel. A copy made of a material reads as the
+ * the stash, shows its details at the foot of the panel, over the store's button in the footer. A copy made of a material reads as the
  * server names it, "Gromril Sword", and a plain weapon offers the material the book lets a warband
  * add to a weapon it already owns (weapon materials).
  */
@@ -69,6 +69,14 @@ export default function LoadoutPanel(props: LoadoutPanelProps) {
       onOpenChange={props.onOpenChange}
       kicker="Loadout"
       title={entry ? entry.unit.name : ""}
+      // the way to the store stays at the foot however long the list (William, 31 Dec 2026)
+      footer={
+        entry && props.canEdit ? (
+          <Button variant="secondary" className="w-full" onClick={props.onOpenStore}>
+            Buy something in the store
+          </Button>
+        ) : null
+      }
       dock={
         details.shown ? (
           <ShownItemDock
@@ -155,11 +163,6 @@ export default function LoadoutPanel(props: LoadoutPanelProps) {
               onToggleShown={details.toggle}
             />
           </section>
-          {props.canEdit ? (
-            <Button variant="secondary" onClick={props.onOpenStore}>
-              Buy something in the store
-            </Button>
-          ) : null}
         </>
       ) : null}
     </SidePanel>

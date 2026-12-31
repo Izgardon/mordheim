@@ -77,6 +77,13 @@ function renderLoadout(onMove = vi.fn()) {
 beforeEach(() => fakeApi.reset());
 
 describe("LoadoutPanel", () => {
+  // William, 31 Dec 2026: "can the buy something from store button be fixed to the bottom here"
+  it("keeps the way to the store in the footer, outside the scrolling list", () => {
+    renderLoadout();
+    const store = screen.getByRole("button", { name: "Buy something in the store" });
+    expect(store.closest("footer")).not.toBeNull();
+  });
+
   it("shows a carried item's details, then a stash item's in their place", async () => {
     const user = setupUser();
     renderLoadout();
