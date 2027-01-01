@@ -47,7 +47,8 @@ class MapView(CampaignScopedView):
 
     def context(self) -> dict:
         """What each district's capabilities read: the reader's access, and the warbands he may take one for."""
-        mine = encampments.takers(self.access.campaign_id, self.access.user_id, self.access.has(WRITE))
+        manages = self.access.has(WRITE) or self.access.has("manage_warbands")
+        mine = encampments.takers(self.access.campaign_id, self.access.user_id, manages)
         return {"access": self.access, "takers": mine, "taker_ids": {warband.pk for warband in mine}}
 
     def announce(self, warband_ids: list[int] | None = None) -> None:

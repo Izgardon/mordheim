@@ -64,7 +64,8 @@ class EncampmentListTests(EncampmentTestCase):
         self.assertEqual(group["name"], "Marienburg city")
         tavern, fort = group["encampments"]
         self.assertEqual(
-            (tavern["holder"], tavern["capabilities"]), (None, {"take": True, "raze": False, "give_up": False})
+            (tavern["holder"], tavern["capabilities"]),
+            (None, {"take": True, "raze": False, "give_up": False, "edit": False}),
         )
         self.assertEqual(
             {key: fort[key] for key in ("name", "gained_by", "fortified", "holder", "razed")},
@@ -76,10 +77,28 @@ class EncampmentListTests(EncampmentTestCase):
                 "razed": False,
             },
         )
-        self.assertEqual(fort["capabilities"], {"take": True, "raze": False, "give_up": False})
+        self.assertEqual(fort["capabilities"], {"take": True, "raze": False, "give_up": False, "edit": False})
         # his only warband holds it already: nothing to take it for
         rival = self.listed(self.rival)["groups"][0]["encampments"][1]["capabilities"]
-        self.assertEqual(rival, {"take": False, "raze": True, "give_up": True})
+        self.assertEqual(rival, {"take": False, "raze": True, "give_up": True, "edit": False})
+
+    def test_a_deleted_warband_lets_go_of_what_it_held(self):
+        # William, 1 Jan 2027: a deleted warband is kept, hidden, for history; nobody holds its encampments now
+        self.take(self.player, self.warband)
+
+        self.assertEqual(self.delete_as(self.player, f"/api/warbands/{self.warband.id}/").status_code, 204)
+
+        self.tavern.refresh_from_db()
+        self.assertIsNone(self.tavern.holder_id)
+        self.assertEqual(self.logs(self.warband), [("taken", "Took Tavern.")])  # its log is kept
+        self.assertNotIn(self.warband.id, [taker["id"] for taker in self.listed(self.owner)["takers"]])
+
+    def test_a_warband_manager_takes_one_for_any_warband(self):
+        # William, 1 Jan 2027: manage_warbands takes an encampment or a district for any warband
+        self.grant(self.rival, "manage_warbands")
+
+        self.assertEqual(len(self.listed(self.rival)["takers"]), 2)
+        self.assertEqual(self.take(self.rival, self.warband).status_code, 200)
 
     def test_a_manager_may_take_one_for_every_warband_his_own_first(self):
         self.grant(self.rival, "manage_encampments")
@@ -132,13 +151,36 @@ class EncampmentWriteTests(EncampmentTestCase):
         self.assertEqual((made.json()["fortified"], made.json()["holder"]), (False, None))
         moved = self.patch_as(self.owner, self.url(f"encampments/{made.json()['id']}/"), {"group_id": self.group.id})
         self.assertEqual(moved.json()["group_id"], self.group.id)
-        self.assertEqual(self.post_as(self.player, self.url("encampment-groups/"), {"name": "Mine"}).status_code, 403)
 
         self.assertEqual(self.delete_as(self.owner, self.url(f"encampment-groups/{self.group.id}/")).status_code, 204)
 
         self.assertEqual([g["name"] for g in self.listed()["groups"]], ["Outside the city"])
         self.assertTrue(CampaignEncampment.objects.get(name="Windmill").removed_at)
         self.assertTrue(self.events.called)
+
+    def test_any_member_adds_one_and_only_its_creator_or_a_manager_edits_it(self):
+        # William, 1 Jan 2027: "anyone should be able to add an encampment at any time, only admins/owners/creators
+        # can edit"
+        group = self.post_as(self.player, self.url("encampment-groups/"), {"name": "Mine"})
+        self.assertEqual(group.status_code, 201, group.content)
+        self.assertEqual(group.json()["capabilities"], {"edit": True, "add": True})
+        made = self.post_as(self.player, self.url("encampments/"), {"group_id": group.json()["id"], "name": "Hut"})
+        self.assertEqual(made.status_code, 201, made.content)
+        self.assertTrue(made.json()["capabilities"]["edit"])
+        hut = made.json()["id"]
+
+        self.assertEqual(
+            self.patch_as(self.player, self.url(f"encampments/{hut}/"), {"name": "Shack"}).status_code, 200
+        )
+        self.assertEqual(self.patch_as(self.rival, self.url(f"encampments/{hut}/"), {"name": "No"}).status_code, 403)
+        self.assertEqual(
+            self.delete_as(self.rival, self.url(f"encampment-groups/{group.json()['id']}/")).status_code, 403
+        )
+        self.assertEqual(
+            self.patch_as(self.player, self.url(f"encampments/{self.tavern.id}/"), {"name": "No"}).status_code, 403
+        )
+        self.assertEqual(self.patch_as(self.owner, self.url(f"encampments/{hut}/"), {"name": "Lodge"}).status_code, 200)
+        self.assertTrue(self.listed()["can_add"])
 
     def test_an_unknown_group_is_refused(self):
         response = self.post_as(self.owner, self.url("encampments/"), {"group_id": 999999, "name": "Windmill"})

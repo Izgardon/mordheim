@@ -55,7 +55,7 @@ class CampaignEncampmentSerializer(serializers.ModelSerializer):
     def get_capabilities(self, encampment: CampaignEncampment) -> dict[str, bool]:
         access = self.context["access"]
         if access.archived:
-            return {"take": False, "raze": False, "give_up": False}
+            return {"take": False, "raze": False, "give_up": False, "edit": False}
         changes = CAMPAIGN_RULES["change_holding"](access, encampment)
         # taken for a warband of his that doesn't hold it already
         takers = self.context.get("taker_ids", set())
@@ -63,6 +63,7 @@ class CampaignEncampmentSerializer(serializers.ModelSerializer):
             "take": bool(takers - {encampment.holder_id}),
             "raze": changes and not encampment.razed,
             "give_up": changes and encampment.holder_id is not None,
+            "edit": CAMPAIGN_RULES["edit_encampment"](access, encampment),
         }
 
 
@@ -74,11 +75,19 @@ class CampaignEncampmentGroupSerializer(serializers.ModelSerializer):
     name = serializers.CharField(max_length=160, trim_whitespace=True)
     description = _text(4000)
     encampments = serializers.SerializerMethodField()
+    capabilities = serializers.SerializerMethodField()
 
     class Meta:
         model = CampaignEncampmentGroup
-        fields = ("id", "campaign_id", "name", "description", "order", "encampments")
+        fields = ("id", "campaign_id", "name", "description", "order", "encampments", "capabilities")
         read_only_fields = ("order",)
+
+    def get_capabilities(self, group: CampaignEncampmentGroup) -> dict[str, bool]:
+        """Edit or remove it (its creator or a manager); add an encampment to it (any member)."""
+        access = self.context["access"]
+        if access.archived:
+            return {"edit": False, "add": False}
+        return {"edit": CAMPAIGN_RULES["edit_encampment"](access, group), "add": True}
 
     def get_encampments(self, group: CampaignEncampmentGroup) -> list[dict[str, Any]]:
         rows = group.encampments.all()

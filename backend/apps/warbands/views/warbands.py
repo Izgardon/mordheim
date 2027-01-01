@@ -1,7 +1,6 @@
 from typing import Any
 
 from django.db import transaction
-from django.utils import timezone
 from rest_framework import permissions, status
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -21,6 +20,7 @@ from apps.warbands.serializers import (
     WarbandSummarySerializer,
     WarbandUpdateSerializer,
 )
+from apps.warbands.services.deletion import delete_warband
 from apps.warbands.services.plot_rules import check_plot, sync_plot_rules
 from apps.warbands.services.types import load_types, picked_types
 
@@ -106,10 +106,7 @@ class WarbandDetailView(WarbandScopedView):
         busy = in_open_battle(self.warband)
         if busy is not None:  # its side would vanish from a battle still being played (the permissions audit)
             return Response({"detail": busy, "code": "warband_in_battle"}, status=status.HTTP_400_BAD_REQUEST)
-        if self.warband.in_workshop:  # soft deleted (apps/workshop): its code stops working, copies made stay
-            Warband.objects.filter(pk=self.warband.pk).update(deleted_at=timezone.now())
-        else:
-            self.warband.delete()
+        delete_warband(self.warband)  # kept, hidden, for the history that names it (William, 1 Jan 2027)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 

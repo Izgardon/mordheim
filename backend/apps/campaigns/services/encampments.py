@@ -1,8 +1,8 @@
 """A campaign's encampment groups and their encampments (William, 24 Nov 2026), and the encampment rules read with
 them.
 
-Every member reads them while the Encampments page is switched on; `manage_encampments` (owners and admins hold it)
-adds, edits and removes them. A new group or encampment goes last. Removal is a soft delete (`removed_at`), as for
+Every member reads them while the Encampments page is switched on, and adds them (William, 1 Jan 2027); their
+creator, owners and admins and a `manage_encampments` holder edit and remove them (`access.edits_encampment`). A new group or encampment goes last. Removal is a soft delete (`removed_at`), as for
 locations: a removed group takes its encampments off the list with it, and a removed row is never listed again.
 Who holds one changes only through `encampment_holding.py`.
 """

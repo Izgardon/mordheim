@@ -26,7 +26,7 @@ import {
   updateEncampmentGroup,
 } from "./encampments-api";
 
-const EMPTY: EncampmentsPage = { rules: [], groups: [], takers: [] };
+const EMPTY: EncampmentsPage = { rules: [], groups: [], takers: [], can_add: false };
 
 /** The campaign's encampments page, read only while Encampments are switched on. */
 export function useEncampments(campaignId: number, { enabled = true } = {}) {

@@ -5,7 +5,7 @@ import type {
 } from "@/features/encampments/types";
 import type { CampaignRule } from "@/features/rules/types/rule-types";
 
-const NONE = { take: true, raze: false, give_up: false };
+const NONE = { take: true, raze: false, give_up: false, edit: false };
 
 export const makeEncampment = (
   overrides: Partial<CampaignEncampment> = {}
@@ -29,6 +29,7 @@ export const makeEncampmentGroup = (overrides: Partial<EncampmentGroup> = {}): E
   name: "Marienburg city",
   description: "Inside the walls.",
   order: 0,
+  capabilities: { edit: false, add: true },
   encampments: [
     makeEncampment(),
     makeEncampment({
@@ -57,5 +58,6 @@ export const makeEncampmentsPage = (overrides: Partial<EncampmentsPage> = {}): E
   rules: [holdingRule],
   groups: [makeEncampmentGroup()],
   takers: [{ id: 3, name: "Monks", mine: true }],
+  can_add: true,
   ...overrides,
 });

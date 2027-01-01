@@ -18,7 +18,8 @@ export type CampaignEncampment = {
   holder: EncampmentHolder | null;
   razed: boolean;
   order: number;
-  capabilities: { take: boolean; raze: boolean; give_up: boolean };
+  /** `edit`: edit or remove it (its creator, owners and admins, a manage_encampments holder). */
+  capabilities: { take: boolean; raze: boolean; give_up: boolean; edit: boolean };
 };
 
 /** A group of encampments (Marienburg city, Outside the city). */
@@ -29,6 +30,8 @@ export type EncampmentGroup = {
   description: string;
   order: number;
   encampments: CampaignEncampment[];
+  /** `edit`: edit or remove it (its creator or a manager); `add`: add an encampment to it (any member). */
+  capabilities: { edit: boolean; add: boolean };
 };
 
 /** A warband you may take an encampment for: yours, or any for one who manages encampments. */
@@ -39,6 +42,8 @@ export type EncampmentsPage = {
   rules: CampaignRule[];
   groups: EncampmentGroup[];
   takers: EncampmentTaker[];
+  /** Any member adds a group or an encampment while the campaign isn't archived (William, 1 Jan 2027). */
+  can_add: boolean;
 };
 
 export type EncampmentGroupPayload = Pick<EncampmentGroup, "name" | "description">;

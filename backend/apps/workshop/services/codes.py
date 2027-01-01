@@ -10,7 +10,7 @@ def unique_share_code() -> str:
     """A code no warband or list uses (two queries a try; each column's unique index has the last word)."""
     for _ in range(20):
         code = new_share_code()
-        if not Warband.objects.filter(share_code=code).exists() and not (
+        if not Warband.all_objects.filter(share_code=code).exists() and not (
             WarbandTemplate.objects.filter(share_code=code).exists()
         ):
             return code

@@ -16,6 +16,15 @@ HEX_COLOR_VALIDATOR = RegexValidator(
 )
 
 
+class LiveWarbands(models.Manager["Warband"]):
+    """Warbands not deleted: every list, count and lookup reads these (William, 1 Jan 2027: a deleted warband is
+    "kept but hidden for history"). A battle, kill, bounty or log row still reaches a deleted one through its
+    foreign key, which reads `all_objects`."""
+
+    def get_queryset(self) -> "models.QuerySet[Warband]":
+        return super().get_queryset().filter(deleted_at__isnull=True)
+
+
 class Warband(models.Model):
     campaign = models.ForeignKey("campaigns.Campaign", related_name="warbands", on_delete=models.CASCADE)
     user = models.ForeignKey(settings.AUTH_USER_MODEL, related_name="warbands", on_delete=models.CASCADE)
@@ -67,7 +76,8 @@ class Warband(models.Model):
     # a workshop warband made with no list (William, 26 Nov 2026): it reads no list at all, whatever its type, and
     # every unit is made by hand; set when it is made and never changed
     no_list = models.BooleanField(default=False)
-    # a workshop warband its player deleted: hidden and unreadable, its code no longer found; copies made stay
+    # deleted by its player: hidden and unreadable, kept for the history that names it (a campaign's battles, kills,
+    # bounties and log; William, 1 Jan 2027); a workshop one's code is no longer found, and copies made stay
     deleted_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -79,15 +89,23 @@ class Warband(models.Model):
         blank=True,
     )
 
+    all_objects = models.Manager()
+    objects = LiveWarbands()
+
     class Meta:
         db_table = "warband"
+        default_manager_name = "objects"  # lists, counts and lookups read live warbands
+        base_manager_name = "all_objects"  # a foreign key reaches a deleted warband: history keeps it
         constraints = [
+            # one live warband per player in a campaign; one he deleted leaves room for the next
             models.UniqueConstraint(
-                fields=["campaign", "user"], condition=models.Q(in_workshop=False), name="unique_campaign_warband"
+                fields=["campaign", "user"],
+                condition=models.Q(in_workshop=False, deleted_at__isnull=True),
+                name="unique_campaign_warband",
             ),
             models.CheckConstraint(
                 check=models.Q(in_workshop=True)
-                | models.Q(share_code__isnull=True, template__isnull=True, deleted_at__isnull=True, no_list=False),
+                | models.Q(share_code__isnull=True, template__isnull=True, no_list=False),
                 name="warband_workshop_fields",
             ),
             # a warband with no list names none

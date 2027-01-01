@@ -110,8 +110,8 @@ class KickTests(CampaignTestCase):
         self.assertTrue(Warband.objects.filter(id=self.warband.id).exists())
         self.assertTrue(self.is_member(self.player))
 
-    def test_a_player_deleting_their_own_warband_takes_its_battle_history_with_it(self):
-        # Characterises current behaviour (BUG-12): BattleParticipant.warband cascades, so the battle loses its row
+    def test_a_player_deleting_their_own_warband_keeps_its_battle_history(self):
+        # William, 1 Jan 2027: a deleted warband is "kept but hidden for history" (it took the battle's row before)
         battle = self.open_battle(Battle.STATUS_ENDED)
         Battle.objects.filter(id=battle.id).update(winner_warband_ids_json=[self.warband.id])
 
@@ -119,10 +119,13 @@ class KickTests(CampaignTestCase):
 
         self.assertEqual(response.status_code, 204)
         self.assertFalse(Warband.objects.filter(id=self.warband.id).exists())
+        self.assertTrue(Warband.all_objects.filter(id=self.warband.id, deleted_at__isnull=False).exists())
         history = self.get_as(self.owner, self.url("battle-history/")).data
-        self.assertEqual([[row["warband_name"] for row in entry["participants"]] for entry in history], [["Rats"]])
-        self.assertEqual(history[0]["winners"], [])
+        self.assertEqual(sorted(row["warband_name"] for row in history[0]["participants"]), ["Monks", "Rats"])
+        self.assertEqual(self.get_as(self.player, f"/api/warbands/{self.warband.id}/").status_code, 404)
         self.assertTrue(self.is_member(self.player))
+        # he may raise another
+        self.assertNotIn(self.warband.id, [row["id"] for row in self.get_as(self.owner, self.url("players/")).data])
 
 
 class MemberListTests(CampaignTestCase):

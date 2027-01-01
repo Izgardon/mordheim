@@ -2,8 +2,8 @@
  * The campaign's Encampments page (William, 24 Nov 2026), on the real routes over the fake API: the
  * holding rules first, each opening its own modal; then a row per group, opening to its
  * encampments, each saying who holds it, opening to how it is gained and what it gives, with Take
- * it, Raze it and Give it up as the server allows. Those with `manage_encampments` add, edit and
- * remove groups and encampments.
+ * it, Raze it and Give it up as the server allows. Any member adds groups and encampments; Edit
+ * and Remove show where the server's `capabilities` allow (William, 1 Jan 2027).
  */
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -81,7 +81,10 @@ describe("The Encampments page", () => {
     const fort = screen.getByRole("button", { name: /Old Fort/ });
     expect(fort).toHaveTextContent("Fortified");
     expect(fort).toHaveTextContent("Held by Rats");
-    expect(screen.queryByRole("button", { name: /^(Add|Edit|Remove)/ })).toBeNull();
+    // any member adds (William, 1 Jan 2027: "anyone should be able to add an encampment at any
+    // time"); nothing of another's to edit or remove
+    expect(screen.getByRole("button", { name: "Add encampment" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^(Edit|Remove)/ })).toBeNull();
 
     await user.click(fort);
     expect(screen.getByText("Exploration 11111")).toBeInTheDocument();
@@ -98,7 +101,7 @@ describe("The Encampments page", () => {
         name: "Old Fort",
         fortified: true,
         holder: { id: 3, name: "Monks", player: "Raider" },
-        capabilities: { take: true, raze: true, give_up: true },
+        capabilities: { take: true, raze: true, give_up: true, edit: false },
       }),
       warnings: [{ code: "encampment_taken_from", message: warning }],
     }));
@@ -118,7 +121,7 @@ describe("The Encampments page", () => {
     const user = setupUser();
     const mine = makeEncampment({
       holder: { id: 3, name: "Monks", player: "Raider" },
-      capabilities: { take: false, raze: true, give_up: true },
+      capabilities: { take: false, raze: true, give_up: true, edit: false },
     });
     fakeApi.on(
       `GET ${GROUPS}`,
@@ -166,7 +169,7 @@ describe("The Encampments page", () => {
       encampments: [
         makeEncampment({
           holder: { id: 3, name: "Monks", player: "Raider" },
-          capabilities: { take: true, raze: true, give_up: true },
+          capabilities: { take: true, raze: true, give_up: true, edit: false },
         }),
       ],
     });
@@ -248,6 +251,8 @@ describe("The Encampments page", () => {
   it("removes a group and its encampments after a confirm", async () => {
     const user = setupUser();
     fakeApi.on(`DELETE ${GROUPS}2/`, null);
+    const editable = makeEncampmentGroup({ capabilities: { edit: true, add: true } });
+    fakeApi.on(`GET ${GROUPS}`, makeEncampmentsPage({ groups: [editable] }));
     openAs("owner");
 
     await user.click(await screen.findByRole("button", { name: /Marienburg city/ }));

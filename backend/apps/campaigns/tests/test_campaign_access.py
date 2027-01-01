@@ -59,10 +59,10 @@ MATRIX: list[tuple[str, str, dict[str, Any] | None, tuple[int, int, int, int]]] 
     ("GET", "active-battles/", None, (403, 200, 200, 200)),
     ("POST", "active-battles/{battle}/cancel/", {}, (403, 200, 200, 200)),
     ("GET", "encampment-groups/", None, OK_ALL),
-    ("POST", "encampment-groups/", {"name": "Ward"}, (403, 201, 201, 201)),
+    ("POST", "encampment-groups/", {"name": "Ward"}, (201, 201, 201, 201)),  # any member adds (William, 1 Jan 2027)
     ("PATCH", "encampment-groups/{camp_group}/", {"name": "Ward 2"}, (403, 200, 200, 200)),
     ("DELETE", "encampment-groups/{camp_group}/", None, (403, 204, 204, 204)),
-    ("POST", "encampments/", {"group_id": "{camp_group}", "name": "Camp"}, (403, 201, 201, 201)),
+    ("POST", "encampments/", {"group_id": "{camp_group}", "name": "Camp"}, (201, 201, 201, 201)),
     ("PATCH", "encampments/{camp}/", {"name": "Camp 2"}, (403, 200, 200, 200)),
     ("DELETE", "encampments/{camp}/", None, (403, 204, 204, 204)),
     # anyone takes one for his own warband, whoever holds it; for another's, manage_encampments (William, 24 Nov)

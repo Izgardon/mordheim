@@ -13,7 +13,7 @@ const camp = (overrides: Partial<CampaignEncampment> = {}): CampaignEncampment =
   holder: null,
   razed: false,
   order: 0,
-  capabilities: { take: true, raze: false, give_up: false },
+  capabilities: { take: true, raze: false, give_up: false, edit: false },
   ...overrides,
 });
 
@@ -23,6 +23,7 @@ const city: EncampmentGroup = {
   name: "Marienburg city",
   description: "Inside the walls.",
   order: 0,
+  capabilities: { edit: false, add: true },
   encampments: [
     camp(),
     camp({

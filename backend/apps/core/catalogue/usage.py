@@ -28,7 +28,8 @@ def count_usage(kind: "CatalogueKindSpec", entry_id: Any, campaign_id: int) -> d
     if kind.twin is not None and (twin := kind.twin.of(entry_id)) is not None:
         held += [(holder, twin.pk) for holder in kind.twin.kind.holders]
     for holder, held_id in held:
-        rows = holder.model._default_manager.filter(**{f"{holder.field}_id": held_id, holder.campaign: campaign_id})
+        # every row, a deleted warband's too: it still holds the entry (a plot is RESTRICT)
+        rows = holder.model._base_manager.filter(**{f"{holder.field}_id": held_id, holder.campaign: campaign_id})
         columns = [holder.holder_id] if holder.warband is None else [holder.holder_id, holder.warband]
         for row in rows.values_list(*columns).distinct():
             if holder.warband is not None:

@@ -239,7 +239,7 @@ class DeletingTests(WorkshopTestCase):
         copy = self.post_as(self.rival, "/api/workshop/import/", {"code": row["share_code"]}).data
         self.assertEqual(self.delete_as(self.rival, f"/api/warbands/{row['id']}/").status_code, 404)
         self.assertEqual(self.delete_as(self.player, f"/api/warbands/{row['id']}/").status_code, 204)
-        warband = Warband.objects.get(pk=row["id"])
+        warband = Warband.all_objects.get(pk=row["id"])
         self.assertIsNotNone(warband.deleted_at)
         self.assertEqual(warband.share_code, row["share_code"])  # never given out again
         self.assertEqual(self.get_as(self.player, "/api/workshop/").data["warbands"], [])

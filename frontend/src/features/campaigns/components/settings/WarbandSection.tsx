@@ -250,7 +250,8 @@ function DeleteWarband({ warband, onDeleted }: { warband: Warband; onDeleted: ()
         description={
           <div className="flex flex-col gap-3">
             <p className="m-0 text-ink">
-              Delete <span className="font-bold">{warband.name}</span> and all its units? This
+              Delete <span className="font-bold">{warband.name}</span> and all its units? Its
+              battles stay in the campaign&apos;s record, and anything it holds is let go. This
               can&apos;t be undone.
             </p>
             <Field label="Type delete to confirm" htmlFor="delete-warband-typed">
@@ -347,7 +348,7 @@ function LeaveCampaign({ campaign }: { campaign: CampaignSummary }) {
 
 /**
  * Settings → Your warband (every member): its name and size, its warband type and what it counts
- * as, its plot while the campaign has Plots on, its colour and heraldry, the warband sheet link, Delete warband, and Leave campaign. An archived campaign reads only, and keeps Leave.
+ * as, its plot while the campaign has Plots on, its colour and heraldry, the warband sheet link, Delete warband, and Leave campaign. An archived campaign reads only: no Leave either, as it sits folded under Archived on Home.
  */
 export default function WarbandSection({ campaign }: { campaign: CampaignSummary }) {
   const navigate = useNavigate();

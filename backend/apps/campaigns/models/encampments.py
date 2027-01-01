@@ -25,9 +25,13 @@ class CampaignEncampmentGroup(models.Model):
     name = models.CharField(max_length=160)
     description = models.TextField(max_length=4000, blank=True, default="")
     order = models.PositiveIntegerField(default=0)
+    # the member who added it, who edits and removes it with the managers (null: a preset's, or added by hand before)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, related_name="+", on_delete=models.SET_NULL, null=True, blank=True
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-    # soft delete by a manage_encampments holder: no longer listed, and its encampments with it
+    # soft delete by a manage_encampments holder or its creator: no longer listed, and its encampments with it
     removed_at = models.DateTimeField(null=True, blank=True)
     removed_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, related_name="+", on_delete=models.SET_NULL, null=True, blank=True
@@ -56,9 +60,13 @@ class CampaignEncampment(models.Model):
     )
     razed = models.BooleanField(default=False)
     order = models.PositiveIntegerField(default=0)
+    # the member who added it, who edits and removes it with the managers (null: a preset's, or added by hand before)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, related_name="+", on_delete=models.SET_NULL, null=True, blank=True
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-    # soft delete by a manage_encampments holder: no longer listed
+    # soft delete by a manage_encampments holder or its creator: no longer listed
     removed_at = models.DateTimeField(null=True, blank=True)
     removed_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, related_name="+", on_delete=models.SET_NULL, null=True, blank=True

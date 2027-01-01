@@ -1,6 +1,7 @@
 """A campaign's encampments (William, 24 Nov 2026): every member reads them while the Encampments page is on;
-`manage_encampments` adds, edits and removes groups and encampments; a warband's player (or a manager) takes one,
-and its holder's player (or a manager) razes it or gives it up. Every write tells the campaign's other members
+any member adds groups and encampments, which their creator, owners and admins or a `manage_encampments` holder edit
+and remove (William, 1 Jan 2027); a warband's player (or a manager, or a `manage_warbands` holder) takes one, and its
+holder's player (or the same managers) razes it or gives it up. Every write tells the campaign's other members
 (`encampments.changed`), and a change of holder the pages of the warbands it touched (`warband.changed`)."""
 
 from rest_framework import status
@@ -29,7 +30,7 @@ class EncampmentView(CampaignScopedView):
 
     def context(self) -> dict:
         """What each encampment's capabilities read: the reader's access, and the warbands he may take one for."""
-        manages = self.access.has(WRITE)
+        manages = self.access.has(WRITE) or self.access.has("manage_warbands")
         mine = encampments.takers(self.access.campaign_id, self.access.user_id, manages)
         return {"access": self.access, "takers": mine, "taker_ids": {warband.pk for warband in mine}}
 
@@ -64,9 +65,9 @@ class EncampmentView(CampaignScopedView):
 
 class CampaignEncampmentGroupsView(EncampmentView):
     """GET: the encampment rules, the groups in their order with their encampments, and the warbands the reader may
-    take one for (his own; every warband for a manager). POST: add a group, last."""
+    take one for (his own; every warband for a manager). POST: add a group, last (any member)."""
 
-    rules = {"GET": "view", "POST": WRITE}
+    rules = {"GET": "view", "POST": "view"}  # any member adds a group (William, 1 Jan 2027)
 
     def get(self, request, campaign_id):
         context = self.context()
@@ -80,24 +81,28 @@ class CampaignEncampmentGroupsView(EncampmentView):
                     {"id": warband.pk, "name": warband.name, "mine": warband.user_id == self.access.user_id}
                     for warband in context["takers"]
                 ],
+                # any member adds a group or an encampment, while the campaign isn't archived
+                "can_add": not self.access.archived,
             }
         )
 
     def post(self, request, campaign_id):
         serializer = CampaignEncampmentGroupSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        group = encampments.create_group(campaign_id, dict(serializer.validated_data))
+        group = encampments.create_group(campaign_id, {**serializer.validated_data, "created_by": request.user})
         self.announce()
         return Response(self.group_answer(campaign_id, group.id), status=status.HTTP_201_CREATED)
 
 
 class CampaignEncampmentGroupDetailView(EncampmentView):
-    """PATCH: its name and description. DELETE: take it and its encampments off the list."""
+    """PATCH: its name and description. DELETE: take it and its encampments off the list. Owners and admins, a
+    manage_encampments holder, or the member who added it."""
 
-    rules = {"PATCH": WRITE, "DELETE": WRITE}
+    rules = {"PATCH": "view", "DELETE": "view"}  # then edit_encampment for the group
 
     def patch(self, request, campaign_id, group_id):
         group = self.group(campaign_id, group_id)
+        self.check_rule("edit_encampment", group)
         serializer = CampaignEncampmentGroupSerializer(group, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         encampments.update_group(group, dict(serializer.validated_data))
@@ -105,31 +110,36 @@ class CampaignEncampmentGroupDetailView(EncampmentView):
         return Response(self.group_answer(campaign_id, group.id))
 
     def delete(self, request, campaign_id, group_id):
-        encampments.remove_group(self.group(campaign_id, group_id), request.user)
+        group = self.group(campaign_id, group_id)
+        self.check_rule("edit_encampment", group)
+        encampments.remove_group(group, request.user)
         self.announce()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class CampaignEncampmentsView(EncampmentView):
-    """POST: add an encampment, last in its group, held by nobody."""
+    """POST: add an encampment, last in its group, held by nobody. Any member (William, 1 Jan 2027: "anyone should be
+    able to add an encampment at any time")."""
 
-    rules = {"POST": WRITE}
+    rules = {"POST": "view"}
 
     def post(self, request, campaign_id):
         serializer = CampaignEncampmentWriteSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        made = encampments.create_encampment(campaign_id, dict(serializer.validated_data))
+        made = encampments.create_encampment(campaign_id, {**serializer.validated_data, "created_by": request.user})
         self.announce()
         return Response(self.encampment_answer(campaign_id, made.id), status=status.HTTP_201_CREATED)
 
 
 class CampaignEncampmentDetailView(EncampmentView):
-    """PATCH: the fields sent (never who holds it). DELETE: take it off the list (a soft delete)."""
+    """PATCH: the fields sent (never who holds it). DELETE: take it off the list (a soft delete). Owners and admins,
+    a manage_encampments holder, or the member who added it."""
 
-    rules = {"PATCH": WRITE, "DELETE": WRITE}
+    rules = {"PATCH": "view", "DELETE": "view"}  # then edit_encampment for the encampment
 
     def patch(self, request, campaign_id, encampment_id):
         found = self.encampment(campaign_id, encampment_id)
+        self.check_rule("edit_encampment", found)
         serializer = CampaignEncampmentWriteSerializer(found, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         encampments.update_encampment(found, dict(serializer.validated_data))
@@ -138,6 +148,7 @@ class CampaignEncampmentDetailView(EncampmentView):
 
     def delete(self, request, campaign_id, encampment_id):
         found = self.encampment(campaign_id, encampment_id)
+        self.check_rule("edit_encampment", found)
         encampments.remove_encampment(found, request.user)
         self.announce([found.holder_id] if found.holder_id else [])
         return Response(status=status.HTTP_204_NO_CONTENT)

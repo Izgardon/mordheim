@@ -317,6 +317,12 @@ class MapHoldingTests(MapTestCase):
         self.grant(self.player, "manage_map")
         self.assertEqual(self.take(self.player, self.rival_warband).status_code, 200)
 
+    def test_a_warband_manager_takes_and_gives_up_for_any_warband(self):
+        # William, 1 Jan 2027: manage_warbands takes an encampment or a district for any warband
+        self.grant(self.player, "manage_warbands")
+        self.assertEqual(self.take(self.player, self.rival_warband).status_code, 200)
+        self.assertEqual(self.post_as(self.player, self.district_url(self.bridge, "give-up/")).status_code, 200)
+
     def test_giving_it_up_frees_it_and_logs_it(self):
         self.take(self.player, self.warband)
         self.assertEqual(self.post_as(self.rival, self.district_url(self.bridge, "give-up/")).status_code, 403)

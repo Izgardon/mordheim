@@ -19,17 +19,16 @@ type Removing = { group: EncampmentGroup } | { encampment: CampaignEncampment } 
 /**
  * The campaign's encampments: its encampment rules, then a row per group opening to its
  * encampments, each opening to how it is gained, what it gives and Take it, Raze it and Give it
- * up. Those who manage encampments (`canManage`) add, edit and remove groups and encampments.
+ * up. Any member adds groups and encampments (the page's `can_add`); each is edited and removed
+ * where its own `capabilities` allow (William, 1 Jan 2027).
  */
 export default function EncampmentTree({
   campaignId,
-  canManage,
   canManageRules,
   openId,
   isMobile,
 }: {
   campaignId: number;
-  canManage: boolean;
   canManageRules: boolean;
   /** Opened at first: the encampment a link names (the warband sheet's). */
   openId: number | null;
@@ -43,15 +42,13 @@ export default function EncampmentTree({
   const [editing, setEditing] = useState<EncampmentEditing>(undefined);
   const [removing, setRemoving] = useState<Removing>(null);
   const [removeError, setRemoveError] = useState("");
-  const manage: GroupManage | null = canManage
-    ? {
-        editGroup: setEditingGroup,
-        removeGroup: (group) => setRemoving({ group }),
-        addEncampment: (group) => setEditing({ groupId: group.id }),
-        editEncampment: (encampment) => setEditing({ encampment }),
-        removeEncampment: (encampment) => setRemoving({ encampment }),
-      }
-    : null;
+  const manage: GroupManage = {
+    editGroup: setEditingGroup,
+    removeGroup: (group) => setRemoving({ group }),
+    addEncampment: (group) => setEditing({ groupId: group.id }),
+    editEncampment: (encampment) => setEditing({ encampment }),
+    removeEncampment: (encampment) => setRemoving({ encampment }),
+  };
   const isGroup = Boolean(removing && "group" in removing);
   const removingName =
     removing && ("group" in removing ? removing.group.name : removing.encampment.name);
@@ -86,7 +83,7 @@ export default function EncampmentTree({
             onChange={(event) => tree.setSearch(event.target.value)}
             className="h-11 min-w-0 flex-1 md:h-11"
           />
-          {canManage ? (
+          {page.data?.can_add ? (
             <Button variant="secondary" className="h-11" onClick={() => setEditingGroup(null)}>
               Add group
             </Button>

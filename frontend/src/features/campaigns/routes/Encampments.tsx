@@ -44,7 +44,6 @@ export default function Encampments() {
       {campaign.enable_encampments ? (
         <EncampmentTree
           campaignId={campaign.id}
-          canManage={capabilities.manage_encampments}
           canManageRules={capabilities.manage_campaign_rules}
           openId={Number.isInteger(opened) && opened > 0 ? opened : null}
           isMobile={isMobile}

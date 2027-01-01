@@ -7,7 +7,7 @@ import { encampmentCount, holdingLine } from "../encampment-filter";
 import type { CampaignEncampment, EncampmentGroup, EncampmentTaker } from "../types";
 import EncampmentDetail from "./EncampmentDetail";
 
-/** What those who manage encampments do from a group's row. */
+/** What a group's row offers, each where the server's `capabilities` allow it. */
 export type GroupManage = {
   editGroup: (group: EncampmentGroup) => void;
   removeGroup: (group: EncampmentGroup) => void;
@@ -58,22 +58,28 @@ export default function EncampmentGroupRow({
         {group.description ? (
           <p className="m-0 whitespace-pre-line text-sm text-text2">{group.description}</p>
         ) : null}
-        {manage ? (
+        {manage && (group.capabilities.add || group.capabilities.edit) ? (
           <div className="flex flex-wrap gap-2">
-            <Button size="sm" variant="secondary" onClick={() => manage.addEncampment(group)}>
-              Add encampment
-            </Button>
-            <Button size="sm" variant="ghost" onClick={() => manage.editGroup(group)}>
-              Edit group
-            </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              className="text-danger"
-              onClick={() => manage.removeGroup(group)}
-            >
-              Remove group
-            </Button>
+            {group.capabilities.add ? (
+              <Button size="sm" variant="secondary" onClick={() => manage.addEncampment(group)}>
+                Add encampment
+              </Button>
+            ) : null}
+            {group.capabilities.edit ? (
+              <>
+                <Button size="sm" variant="ghost" onClick={() => manage.editGroup(group)}>
+                  Edit group
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="text-danger"
+                  onClick={() => manage.removeGroup(group)}
+                >
+                  Remove group
+                </Button>
+              </>
+            ) : null}
           </div>
         ) : null}
         {group.encampments.length ? (
@@ -92,7 +98,7 @@ export default function EncampmentGroupRow({
                   encampment={camp}
                   takers={takers}
                   actions={
-                    manage ? (
+                    manage && camp.capabilities.edit ? (
                       <>
                         <Button
                           size="sm"

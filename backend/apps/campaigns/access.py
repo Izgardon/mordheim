@@ -132,30 +132,45 @@ def with_feature(flag: str, code: str) -> Rule:
     return switched_on_and_holds
 
 
+def _manages_holdings(access: CampaignAccess, code: str) -> bool:
+    """He holds the page's code, or manage_warbands, which takes and gives up for any warband (William, 1 Jan 2027:
+    a warband manager takes an encampment or a district for any warband)."""
+    return access.has(code) or access.has("manage_warbands")
+
+
 def takes_for(access: CampaignAccess, obj: Any = None) -> bool:
-    """The warband (`obj`) taking an encampment is his, or he holds manage_encampments (William, 24 Nov 2026: anyone
-    takes one, whoever holds it now; the view has checked the Encampments page is on)."""
-    return access.has("manage_encampments") or (obj is not None and obj.user_id == access.user_id)
+    """The warband (`obj`) taking an encampment is his, or he holds manage_encampments or manage_warbands (William,
+    24 Nov 2026: anyone takes one, whoever holds it now; the view has checked the Encampments page is on)."""
+    return _manages_holdings(access, "manage_encampments") or (obj is not None and obj.user_id == access.user_id)
 
 
 def holds_or_manages(access: CampaignAccess, obj: Any = None) -> bool:
-    """The encampment (`obj`) is held by a warband of his, or he holds manage_encampments: who razes it or gives it
-    up."""
-    if access.has("manage_encampments"):
+    """The encampment (`obj`) is held by a warband of his, or he holds manage_encampments or manage_warbands: who
+    razes it or gives it up."""
+    if _manages_holdings(access, "manage_encampments"):
         return True
     holder = getattr(obj, "holder", None) if obj is not None else None
     return holder is not None and holder.user_id == access.user_id
 
 
+def edits_encampment(access: CampaignAccess, obj: Any = None) -> bool:
+    """Who edits or removes an encampment or a group (`obj`): owners and admins, a manage_encampments holder, or the
+    member who added it (William, 1 Jan 2027: "anyone should be able to add an encampment at any time, only
+    admins/owners/creators can edit")."""
+    if access.has("manage_encampments"):
+        return True
+    return obj is not None and obj.created_by_id is not None and obj.created_by_id == access.user_id
+
+
 def takes_district_for(access: CampaignAccess, obj: Any = None) -> bool:
-    """The warband (`obj`) taking a map district is his, or he holds manage_map (William, 30 Nov 2026: as an
-    encampment, anyone takes one whoever holds it; the view has checked the map is on)."""
-    return access.has("manage_map") or (obj is not None and obj.user_id == access.user_id)
+    """The warband (`obj`) taking a map district is his, or he holds manage_map or manage_warbands (William, 30 Nov
+    2026: as an encampment, anyone takes one whoever holds it; the view has checked the map is on)."""
+    return _manages_holdings(access, "manage_map") or (obj is not None and obj.user_id == access.user_id)
 
 
 def holds_district_or_manages(access: CampaignAccess, obj: Any = None) -> bool:
-    """The district (`obj`) is held by a warband of his, or he holds manage_map: who gives it up."""
-    if access.has("manage_map"):
+    """The district (`obj`) is held by a warband of his, or he holds manage_map or manage_warbands: who gives it up."""
+    if _manages_holdings(access, "manage_map"):
         return True
     holder = getattr(obj, "holder", None) if obj is not None else None
     return holder is not None and holder.user_id == access.user_id
@@ -214,6 +229,7 @@ CAMPAIGN_RULES: Mapping[str, Rule] = {
     **CATALOGUE_PLACE_RULES,
     "take_encampment": takes_for,  # for a warband (object rule)
     "change_holding": holds_or_manages,  # raze it or give it up (object rule)
+    "edit_encampment": edits_encampment,  # edit or remove an encampment or its group (object rule)
     "take_district": takes_district_for,  # a map district, for a warband (object rule)
     "give_up_district": holds_district_or_manages,  # a map district (object rule)
     # who plays whom, for the Start a battle dialog (William, 3 Dec 2026): any member who may start a battle; no flag,
